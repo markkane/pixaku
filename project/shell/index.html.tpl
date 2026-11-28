@@ -15,6 +15,7 @@
 %%INCLUDE games/pixaku/css/pixaku.css%%
 %%INCLUDE games/quest/css/level.css%%
 %%INCLUDE games/quest/css/screens.css%%
+%%INCLUDE games/ninja/css/game.css%%
 </style>
 </head>
 <body>
@@ -25,6 +26,7 @@
 %%INCLUDE games/pixaku/html/game.html%%
 %%INCLUDE games/quest/html/screens.html%%
 %%INCLUDE games/pixaku/html/screens.html%%
+%%INCLUDE games/ninja/html/screens.html%%
 <div id="scrim"></div>
 <div id="sheet" class="glass" role="dialog" aria-modal="true"></div>
 <div id="loader"><div class="glass"><s><u></u><u></u><u></u></s><span id="loadTxt">Rätsel wird gebaut</span></div></div>
@@ -59,6 +61,8 @@
 %%INCLUDE games/pixaku/js/home.js%%
 /*__GSAP__*/
 /*__LAB__*/
+%%INCLUDE games/ninja/core.js%%
+%%INCLUDE games/ninja/js/game.js%%
 %%INCLUDE shell/js/boot.js%%
 </script>
 </body>

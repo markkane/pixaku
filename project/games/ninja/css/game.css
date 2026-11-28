@@ -1,0 +1,8 @@
+/* Stil von Ninja Gewinner 2033. Jede Regel beginnt mit #ninja, damit sie nur den eigenen Bildschirm trifft. */
+#ninja{height:100dvh;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#ninja.on{display:block}
+#ninjaCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ninja .bar{position:absolute;left:12px;right:12px;top:calc(10px + var(--sat));z-index:2}
+#ninjaHint{position:absolute;left:50%;bottom:calc(26px + var(--sab,0px));transform:translateX(-50%);z-index:2;max-width:88vw;padding:10px 16px;border-radius:14px;background:rgba(6,16,24,.86);border:1px solid var(--line);color:#fff;font:600 15px var(--body);text-align:center;pointer-events:none;transition:opacity .25s}
+#ninjaHint:empty{opacity:0}
+html.k3 #ninjaHint{border-radius:0}

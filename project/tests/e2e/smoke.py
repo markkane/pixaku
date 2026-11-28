@@ -46,6 +46,13 @@ async def main():
         await ev("Shell.select('quest',true)");await wait(600);check('Wechsel zu Pias Quest',await ev("Shell.is('quest')&&$('#gLbl').textContent==='Pias Quest'"))
         await ev("Shell.select('pixaku',true)");await wait(400);await pg.reload();await wait(1200);check('Spielauswahl bleibt nach Neuladen erhalten',await ev("Shell.is('pixaku')"))
         await ev("openSettings()");await wait(400);check('Einstellungen öffnen sich',await ev("sheetOpen"));await ev("closeSheet()");await wait(500);noerr('Rahmen')
+        # ---------- Ninja Gewinner 2033 ----------
+        print('Ninja');await ev("Shell.select('ninja',true)");await wait(500);await pg.click('#ninjaPlay');await wait(3200)
+        check('Ninja: Parcours läuft, ohne Eingabe gibt es einen Sturz',await ev("$('#ninja').classList.contains('on')&&ninjaS.falls>=1&&ninjaS.t>2"))
+        await pg.click('#ninjaBack');await wait(400);check('Ninja: Zurück führt zur Startseite',await ev("$('#home').classList.contains('on')&&ninjaS===null"))
+        await pg.click('#ninjaDemo');await wait(15500);check('Ninja: Vorführung erreicht den Buzzer ohne Sturz',await ev("!!ninjaS&&ninjaS.done&&ninjaS.falls===0"))
+        await wait(3500);check('Ninja: Vorführung kehrt zur Startseite zurück',await ev("$('#home').classList.contains('on')"));noerr('Ninja')
+        await ev("Shell.select('pixaku',true)");await wait(400)
         # ---------- Pixaku ----------
         print('Pixaku');await pg.click('#bArcade');await wait(700)
         check('Arcade startet mit Countdown und stehender Uhr',await ev("A&&A.hold===true&&A.time===75&&!$('#cdn').hidden"));await wait(3600)
