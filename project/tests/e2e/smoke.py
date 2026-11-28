@@ -72,8 +72,10 @@ async def main():
         await wait(700);await pg.click('#bDaily');await wait(900)
         if await ev("sheetOpen"): await ev("document.querySelector('#tB').click()")
         await wait(2500);check('Tagesbild startet',await ev("$('#game').classList.contains('on')&&!!G&&!A"))
-        box=await ev("(()=>{const r=bcv.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()")
-        await pg.mouse.move(box[0]+box[2]*.3,box[1]+box[3]*.4);await pg.mouse.down();await pg.mouse.move(box[0]+box[2]*.4,box[1]+box[3]*.4,steps=4);await pg.mouse.up();await wait(400)
+        # zwei freie Nachbarfelder suchen, damit der Test nicht vom Rätsel des Tages abhängt
+        box=await ev("""(()=>{const r=bcv.getBoundingClientRect(),k=cw/(r.width||cw),free=c=>c.x>=0&&c.y>=0&&c.x<G.W&&c.y<G.H&&!blockedAt(c.x,c.y,1,1)&&!(G.rects.get(G.cellR[c.y*G.W+c.x])||{}).lock;
+          for(let py=ch*.2;py<ch*.8;py+=3)for(let px=cw*.1;px<cw*.8;px+=3){const a=cellAt(px,py);if(!free(a))continue;for(let qx=px+3;qx<cw*.95;qx+=3){const b=cellAt(qx,py);if(b.y!==a.y||b.x>a.x+1)break;if(b.x===a.x+1&&free(b))return[r.left+px/k,r.top+py/k,r.left+qx/k,r.top+py/k]}}return null})()""")
+        await pg.mouse.move(box[0],box[1]);await pg.mouse.down();await pg.mouse.move(box[2],box[3],steps=4);await pg.mouse.up();await wait(400)
         await pg.click('#gBack');await wait(900);check('Angefangenes Bild wird gespeichert',await ev("saves().length===1&&!$('#bCont').hidden"))
         bb=await ev("(()=>{const r=$('#contCv').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()");await pg.mouse.click(bb[0],bb[1]);await wait(1200)
         check('Tipp auf das Vorschaubild setzt direkt fort',await ev("$('#game').classList.contains('on')&&!sheetOpen"));noerr('Pixaku')
