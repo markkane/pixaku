@@ -6,11 +6,12 @@ Dieses Verzeichnis enthält den Quellcode. Die fertige Web-App liegt im Wurzelve
 
 | Ordner | Inhalt |
 |---|---|
-| `shell/` | Der Rahmen: Seitengerüst (`index.html.tpl`), Grundstil und Looks (`css/`), Startseite (`html/home.html`, `js/home.js`), Speicher, Ton, Blätter und Navigation (`js/app.js`), Schnittstelle zu den Spielen (`js/games.js`), Start (`js/boot.js`) |
+| `shell/` | Der Rahmen: Seitengerüst (`index.html.tpl`), Grundstil und Looks (`css/`), Startseite, Speicher, Ton, Blätter und Navigation (`js/app.js`), Schnittstelle zu den Spielen (`js/games.js`), Einstellungen (`js/settings.js`), Effekte, 3D-Bibliothek, Zufall und Farben (`lib/`), Start (`js/boot.js`) |
 | `games/pixaku/` | Pixaku: Rätselgenerator (`core.js`), 3D-Brett (`r3.js`), Oberfläche in `js/`, eigene Bildschirme in `html/`, eigener Stil in `css/` |
 | `games/quest/` | Pias Quest: Regeln und Generator (`labcore.js`), Spiel und 3D (`lab.js`), Bosse, Filme, eigene Bildschirme und Stil |
 | `tools/` | Bau der HTML-Datei, Bau der Web-App, Veröffentlichung |
-| `tests/` | Regeltests (`unit/`), Spieltest im Browser (`e2e/`), festgehaltener Stand (`golden/`) |
+| `games/_template/` | Vorlage für jedes neue Spiel |
+| `tests/` | Regeltests (`unit/`), Spieltest im Browser (`e2e/`), Bildvergleich (`visual/`), festgehaltener Stand (`golden/`) |
 
 Das Gerüst `shell/index.html.tpl` besteht nur aus Zeilen der Form `%%INCLUDE pfad%%`. Der Bau setzt die Dateien in dieser Reihenfolge zu einer einzigen HTML-Datei zusammen.
 
@@ -28,30 +29,38 @@ Ein Spiel meldet sich mit `Shell.register({...})` an. Der Rahmen kennt keine Spi
 | `onShow(id)` | nein | nach jedem Bildschirmwechsel |
 | `onBack()` | nein | Zurück-Taste, liefert `true`, wenn behandelt |
 | `onResize()`, `onWake()` | nein | Fenstergröße geändert, App aus der Pause zurück |
-| `settingsRows()`, `settingsBind(el)` | nein | eigene Zeilen in den Einstellungen |
+| `help()`, `records()` | nein | Spielregeln, Erfolge. Fehlt ein Feld, verschwindet der Knopf oben rechts |
+| `onHide()`, `onSkin()` | nein | Seite wird verlassen, Look gewechselt |
+| `settingsRows()`, `settingsButtons()`, `settingsBind(el)` | nein | eigene Zeilen und Knöpfe in den Einstellungen |
 | `scrollScreens` | nein | eigene Bildschirme mit scrollbarem Inhalt |
 
 Das Menü eines Spiels liegt in `games/<id>/html/menu.html`. Der Rahmen zeigt nur das Menü des gewählten Spiels.
 
 ### Ein neues Spiel anlegen
 
-1. Ordner `games/<id>/` mit `js/`, `html/menu.html`, bei Bedarf `html/screens.html` und `css/`.
-2. Die Dateien im Gerüst `shell/index.html.tpl` eintragen und das Menü in `shell/html/home.html` in einem `<div class="gmenu" data-game="<id>">` einbinden.
-3. Am Ende des Spielcodes `Shell.register({...})` aufrufen.
-4. Regeltests unter `tests/unit/` ergänzen, den Spieltest um Start und einen Durchlauf erweitern.
+Immer mit dem Werkzeug, nie von Hand:
+
+```
+python3 tools/new-game.py <kennung> "<Name>" "<Unterzeile>"
+```
+
+Das Werkzeug kopiert die Vorlage `games/_template/` nach `games/<kennung>/`, trägt das Spiel im Gerüst und auf der Startseite ein und legt Regeltests an. Das Ergebnis ist sofort lauffähig: ein kleines Beispielspiel, das sich in der Spielauswahl anwählen lässt. Die festen Regeln stehen in `CLAUDE.md` im Wurzelverzeichnis, die Prüfung dazu in `tests/unit/architecture.test.js`.
+
+### Was der Rahmen den Spielen bietet
+
+`$`, `store`, `Shell.store(id)`, `show`, `openSheet`, `closeSheet`, `toast`, `tone`, `sfx`, `buzz`, Symbole in `I`, `celebrate` (Feuerwerk), `Shell3D.load()` (three.js), `mulberry32`, `hashStr`, `hex2rgb`, `rgb2hex`, `lumOf`, `fmt`, `today`, `starStr`, `openSettings`.
 
 ### Bekannte Reste
 
-- Die Einstellungen (`openSettings`) und das Tutorial liegen noch in `games/pixaku/js/`, obwohl sie zum Rahmen gehören.
-- `shell/css/base.css` und `skins.css` enthalten noch Stilregeln für Pixakus Spielbildschirm.
-- Alle Spiele teilen sich einen Speicherbereich mit dem Präfix `pixaku.`. Schlüssel umzubenennen würde gespeicherte Spielstände löschen.
-- Pias Quest nutzt den Zufallsgenerator aus `games/pixaku/core.js`.
+- Pixaku und Pias Quest teilen sich aus Rücksicht auf alte Spielstände noch den gemeinsamen Speicherbereich. Neue Spiele bekommen über `Shell.store(id)` einen eigenen.
+- Pixaku und Pias Quest sind vor der Vorlage entstanden und halten die Namensregel nicht ein.
+- Die Symbolsammlung `I` im Rahmen enthält auch Symbole, die bisher nur Pixaku nutzt.
 
 ## Befehle
 
 ```
 npm install                # einmalig
-npm test                   # 52 Regeltests, etwa eine halbe Minute
+npm test                   # 60 Regeltests, etwa eine halbe Minute
 npm run build              # dist/index.html und dist/pwa
 npm run test:browser       # Spieltest, etwa drei Minuten
 npm run test:browser:alles # mit allen Bosskämpfen und Filmen, etwa 15 Minuten

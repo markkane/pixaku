@@ -25,3 +25,6 @@
 .lw .lvg{grid-template-columns:repeat(5,1fr);gap:7px}.lw .lvb{background:rgba(6,10,18,.55);border-color:rgba(255,255,255,.25);padding:8px 1px 6px}.lw .lvb b{font-size:17px}.lw .lvb.cur{background:var(--pc);color:#1a1020;border-color:#fff}.lw .lvb .st{font-size:9px;letter-spacing:0}
 html.k3 .lw,html.k3 .lw-h i{border-radius:0}.lst-w{font:700 12px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:0 0 6px}.lst-g{font-weight:700;color:var(--mint)}
 #blGo span{display:flex;flex-direction:column;align-items:center;line-height:1.1}#blGo small{font:600 11px var(--body);letter-spacing:.04em;text-transform:none;opacity:.8}
+/* Aus dem Rahmen übernommen: Regeln, die nur Elemente von Pias Quest treffen */
+.lvg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lvg{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0}

@@ -27,11 +27,10 @@ async function pixakuHero(){const run=++heroRun,cv=$('#hero'),c=cv.getContext('2
     await new Promise(res=>{(function f(now){if(run!==heroRun)return res();const k=now<end?1:Math.max(0,1-(now-end)/600);paint(now,k);if(now<end+2600)requestAnimationFrame(f);else res()})(t0)});
   }}
 $('#bPlay').onclick=()=>{if(needTut()){startTutorial();return}seed=(Math.random()*2**32)>>>0;openSetup(true)};
-$('#bCont').onclick=e=>e.target.id==='contCv'||saves().length<2?resume():openSaves();$('#bCamp').onclick=()=>needTut()?startTutorial():show('camp');$('#bAch').onclick=()=>show('ach');
+$('#bCont').onclick=e=>e.target.id==='contCv'||saves().length<2?resume():openSaves();$('#bCamp').onclick=()=>needTut()?startTutorial():show('camp');
 $('#campBack').innerHTML=I.back;$('#achBack').innerHTML=I.back;$('#campBack').onclick=$('#achBack').onclick=()=>show('home');$('#bDaily').onclick=()=>needTut()?startTutorial():openToday();$('#bArcade').onclick=()=>needTut()?startTutorial():arcadeStart();$('#bGal').onclick=()=>show('gallery');
-$('#bSet').onclick=openSettings;
 $('#bUpload').onclick=()=>$('#file').click();
-$('#bHelp').onclick=()=>openSheet(`<div class="sh-head"><h2>So geht Pixaku</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+function pixakuHelp(){openSheet(`<div class="sh-head"><h2>So geht Pixaku</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
  <ul class="rules"><li><i>1</i><span>Ziehe mit dem Finger über das Raster und spanne ein Rechteck auf.</span></li>
  <li><i>2</i><span>In jedes Rechteck gehört genau eine Zahl. Die Zahl nennt die Fläche des Rechtecks in Feldern.</span></li>
  <li><i>3</i><span>Passt beides, füllt sich der Block mit seiner Farbe. Sind alle Felder gefüllt, steht das Bild.</span></li>
@@ -39,7 +38,7 @@ $('#bHelp').onclick=()=>openSheet(`<div class="sh-head"><h2>So geht Pixaku</h2><
  <li><i>5</i><span>Ein farbiger Block passt zu seiner Zahl, kann aber trotzdem falsch liegen. Der Tipp-Knopf räumt zuerst falsch liegende Blöcke ab. Kein Block ist länger als 9 Felder, und dünne Streifen bleiben kurz.</span></li>
  <li><i>6</i><span>Zwei Finger verschieben und zoomen das Brett. Am Rechner hilft das Mausrad, zum Schieben hältst du die Leertaste oder ziehst außerhalb des Bretts.</span></li></ul>
  <p>Jedes Rätsel hat genau eine Lösung und lässt sich ohne Raten herleiten.</p>
- <button class="primary" id="hTut">Tutorial spielen</button>`).querySelector('#hTut').onclick=startTutorial;
+ <button class="primary" id="hTut">Tutorial spielen</button>`).querySelector('#hTut').onclick=startTutorial}
 $('#file').onchange=async e=>{const inp=e.target,f=inp.files&&inp.files[0];if(!f)return;
   try{let src=null;if(window.createImageBitmap){try{src=await createImageBitmap(f)}catch(_){}}
     if(!src)src=await new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=fr.result};fr.readAsDataURL(f)});
@@ -62,7 +61,15 @@ function pixakuBack(){if(!($('#game').classList.contains('on')&&G&&!G.won))retur
       else{const quick=A||G.meta.mode==='sprint'||G.meta.mode==='rule'||TUT;
         const s=openSheet(`<div class="sh-head"><h2>Spiel verlassen?</h2></div><p>${quick?'Diese Runde wird nicht gespeichert und endet beim Verlassen.':'Dein Stand bleibt gespeichert, du kannst später weitermalen.'}</p><div class="btns"><button class="ghost" id="lvY">Verlassen</button><button class="primary" id="lvN">Weiterspielen</button></div>`);
         s.querySelector('#lvN').onclick=closeSheet;s.querySelector('#lvY').onclick=()=>{closeSheet();$('#gBack').onclick()}}return true}
-Shell.register({id:'pixaku',name:'Pixaku',tagline:'Shikaku trifft Pixel-Art',logo:pixakuLogo,hero:pixakuHero,onHome:pixakuHome,onWake:pixakuWake,onBack:pixakuBack,scrollScreens:['gallery','camp','ach'],
+Shell.register({id:'pixaku',name:'Pixaku',tagline:'Shikaku trifft Pixel-Art',logo:pixakuLogo,hero:pixakuHero,onHome:pixakuHome,onWake:pixakuWake,onBack:pixakuBack,scrollScreens:['gallery','camp','ach'],help:pixakuHelp,records(){show('ach')},onHide(){saveNow()},onSkin(){if(G)requestDraw()},
+  /* Eigene Zeilen in den Einstellungen: 3D-Brett, Tutorial, Brett leeren */
+  settingsRows(){return `<button class="opt" id="o3d" role="switch"><span><b>3D-Ansicht</b><small id="o3dTxt"></small></span><i class="tg"></i></button>`},
+  settingsButtons(){const inGame=$('#game').classList.contains('on')&&G&&!G.won&&!A;return ($('#game').classList.contains('on')?'':'<button class="ghost" id="oTut">Tutorial</button>')+(inGame?'<button class="ghost" id="oClear">Brett leeren</button>':'')},
+  settingsBind(s){const b=s.querySelector('#o3d'),sync=()=>{const on3=R3.on&&!R3.failed;b.classList.toggle('on',on3);b.setAttribute('aria-checked',on3);b.disabled=R3.failed;
+      s.querySelector('#o3dTxt').textContent=R3.failed?'Auf diesem Gerät nicht verfügbar, das Brett läuft in 2D.':'Glasquader mit Licht und Funken. Ausgeschaltet läuft das flache 2D-Brett.'};
+    b.onclick=()=>{setView(!R3.on,true).then(sync);sync()};const ot=s.querySelector('#oTut');if(ot)ot.onclick=startTutorial;
+    const c=s.querySelector('#oClear');let armed=false;if(c)c.onclick=()=>{if(!armed){armed=true;c.textContent='Wirklich leeren?';return}clearBoard();closeSheet()};sync()},
+
   onShow(id){if(id==='game')resize();if(id==='gallery')renderGallery();if(id==='camp')renderCamp();if(id==='ach')renderAch()},
   init(){paintIcons();
     $('#gl').addEventListener('webglcontextrestored',()=>{R3.lost=false;setTimeout(refreshVisuals,50)});

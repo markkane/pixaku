@@ -67,26 +67,6 @@ $('#tUndo').onclick=undo;$('#tHint').onclick=hint;
 $('#tMode').onclick=()=>{if(G&&G.fixed){toast('Kleine Bretter stehen fest. Schieben und Zoomen gibt es ab 11 Feldern.',2400);return}tool=tool==='draw'?'pan':'draw';toolbar()};
 $('#tFit').onclick=()=>{if(G&&!G.fixed)tweenTo(Math.abs(V.s-fitScale())<.5&&fitScale()<18?{s:30,ox:V.ox,oy:V.oy}:fitTarget())};
 function clearBoard(){if(!G||G.won)return;for(const r of[...G.rects.values()])if(!(r.lock&&r.w*r.h===1))removeRect(r.id);G.undo.length=0;changed()}
-function openSettings(){
-  const inGame=$('#game').classList.contains('on')&&G&&!G.won&&!A;
-  const s=openSheet(`<div class="sh-head"><h2>Optionen</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-  <button class="opt" id="oSound" role="switch"><span><b>Ton</b><small>Klänge beim Setzen und Lösen</small></span><i class="tg"></i></button>
-  <button class="opt" id="o3d" role="switch"><span><b>3D-Ansicht</b><small id="o3dTxt"></small></span><i class="tg"></i></button>
-  <div class="opt col"><span><b>Look</b><small id="oSkinTxt"></small></span><div class="seg s3" id="oSkin"><button data-s="rund">Klassisch</button><button data-s="k3">3D</button><button data-s="arc">Retro</button></div></div>
-  ${Shell.games.map(g=>g.settingsRows?g.settingsRows():'').join('')}
-  <div class="btns"><button class="ghost" id="oHelp">Spielregeln</button>${$('#game').classList.contains('on')?'':'<button class="ghost" id="oTut">Tutorial</button>'}${inGame?'<button class="ghost" id="oClear">Brett leeren</button>':''}${window.PX_CHECK?'<button class="ghost" id="oUpd">Update suchen</button>':''}</div>
-  <p style="text-align:center;font-size:12px">Version ${window.PX_VER||'Vorschau in Claude'}</p>`);
-  Shell.each('settingsBind',s);
-  const up=s.querySelector('#oUpd');if(up)up.onclick=()=>{toast('Suche nach einer neuen Version. Sie wird beim nächsten Besuch der Startseite geladen.',3200);window.PX_CHECK()};
-  const a=s.querySelector('#oSound'),b=s.querySelector('#o3d'),sync=()=>{const on3=R3.on&&!R3.failed;a.classList.toggle('on',S.sound);a.setAttribute('aria-checked',S.sound);b.classList.toggle('on',on3);b.setAttribute('aria-checked',on3);b.disabled=R3.failed;s.querySelectorAll('#oSkin button').forEach(x=>x.classList.toggle('sel',x.dataset.s===SKIN));s.querySelector('#oSkinTxt').textContent={rund:'Runde Glasflächen, alles gerade.',k3:'Harte Kanten, Leuchtrand und eine gefaltete Glasbahn auf der Startseite.',arc:'Die Startseite als Spielautomat mit Leuchtschild, Bildschirm und Pult.'}[SKIN];
-    s.querySelector('#o3dTxt').textContent=R3.failed?'Auf diesem Gerät nicht verfügbar, das Brett läuft in 2D.':'Glasquader mit Licht und Funken. Ausgeschaltet läuft das flache 2D-Brett.'};
-  a.onclick=()=>{S.sound=!S.sound;store.set('snd',S.sound);if(S.sound)sfx.ok(4);sync()};
-  b.onclick=()=>{setView(!R3.on,true).then(sync);sync()};
-  s.querySelector('#oSkin').onclick=e=>{const x=e.target.closest('[data-s]');if(x){setSkin(x.dataset.s,true);sync()}};
-  const ot=s.querySelector('#oTut');if(ot)ot.onclick=startTutorial;
-  s.querySelector('#oHelp').onclick=()=>$('#bHelp').click();
-  const c=s.querySelector('#oClear');let armed=false;if(c)c.onclick=()=>{if(!armed){armed=true;c.textContent='Wirklich leeren?';return}clearBoard();closeSheet()};
-  sync()}
 $('#tSet').onclick=openSettings;
 $('#gBack').innerHTML=I.back;$('#galBack').innerHTML=I.back;
 $('#gBack').onclick=()=>{if(TUT){tutEnd();G=null;show('home');return}if(A){endArcade(true);return}clearTimeout(saveT);saveNow();const kept=!!G.meta.sid,to=G.meta.lv?'camp':'home';G=null;show(to);if(kept)toast('Stand gespeichert.',1500)};

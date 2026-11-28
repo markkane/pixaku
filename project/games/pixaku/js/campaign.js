@@ -18,7 +18,6 @@ const worldCount=(wi,c=campGet())=>WORLDS[wi].lv.filter((_,j)=>c.lv[lvId(wi,j)])
 const worldDone=(wi,c)=>wi>=0&&worldCount(wi,c)===WORLDS[wi].lv.length;
 const worldOpen=(wi,c)=>wi===0||worldCount(wi-1,c)>=5;
 const campStars=(c=campGet())=>Object.values(c.lv).reduce((a,v)=>a+v.s,0);
-const starStr=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
 function lvImage(id){const d=lvDef(id),sp=SPRITES.find(s=>s.id===d.motif),base=sp?spriteImage(sp):compact(SCENES.find(s=>s.id===d.motif).gen(d.size,mulberry32(hashStr('lv'+id))));
   return applyPalette(base,d.pal?RAMPS.find(r=>r.id===d.pal).ramp:null)}
 const MAPSC=[['kacheln',12],['bogen',22],['wellen',14],['gipfel',8],['skyline',22],['planet',14]],

@@ -1,5 +1,7 @@
 /* ---------- Startseite: Aufteilung, Schriftzug und Vorschau. Die Inhalte liefert das gewählte Spiel. ---------- */
 function refreshHome(){$('#bAch').innerHTML=I.trophy;$('#bSet').innerHTML=I.gear;Shell.each('onHome');layoutHome();heroStart()}
+/* Die drei Knöpfe oben rechts gehören dem Rahmen und rufen das gewählte Spiel */
+$('#bSet').onclick=openSettings;$('#bHelp').onclick=()=>{if(Shell.game.help)Shell.game.help()};$('#bAch').onclick=()=>{if(Shell.game.records)Shell.game.records()};
 const HOME={col:340,hh:340};
 function layoutHome(){const hm=$('.hm');if(!hm.clientWidth)return;const k3=document.documentElement.classList.contains('k3'),cs=getComputedStyle(hm),zs=getComputedStyle($('.z2')),
     zx=k3?parseFloat(zs.paddingLeft)*2:0,zy=k3?parseFloat(zs.paddingTop)*2:0,iw=hm.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-zx,ih=hm.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),z1=$('.z1'),z3=$('.z3'),lg=$('#logo'),cv=$('#hero');

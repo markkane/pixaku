@@ -31,8 +31,16 @@ async def main():
         # ---------- Rahmen ----------
         print('Rahmen');await fresh(0)
         check('Startseite von Pixaku ist sichtbar',await ev("$('#home').classList.contains('on')&&Shell.is('pixaku')"))
-        check('Zwei Spiele sind beim Rahmen angemeldet',await ev("Shell.games.map(g=>g.id).join()")=='pixaku,quest')
+        check('Pixaku und Pias Quest sind beim Rahmen angemeldet',(await ev("Shell.games.map(g=>g.id).join()")).startswith('pixaku,quest'))
         check('Nur das Menü des gewählten Spiels ist sichtbar',await ev("[...document.querySelectorAll('.gmenu.on')].map(m=>m.dataset.game).join()==='pixaku'&&$('#blGo').offsetParent===null&&$('#bCamp').offsetParent!==null"))
+        for gid in await ev("Shell.games.map(g=>g.id)"):
+            await ev("Shell.select('%s',true)"%gid);await wait(500)
+            r=await ev("(()=>{const g=Shell.game,on=[...document.querySelectorAll('.gmenu.on')].map(m=>m.dataset.game).join(),vis=[...document.querySelectorAll('.gmenu.on button')].filter(b=>b.offsetParent!==null).length;return [g.id,on,vis>0,$('#gLbl').textContent===g.name,$('.tagline').textContent===g.tagline,$('#logo').width>50,$('#bHelp').hidden===!g.help,$('#bAch').hidden===!g.records]})()")
+            check('Spiel %s: Auswahl zeigt Name, Unterzeile, Schriftzug und nur das eigene Menü'%gid,r==[gid,gid,True,True,True,True,True,True],r)
+            if await ev("!!Shell.game.help"):
+                await pg.click('#bHelp');await wait(400);check('Spiel %s: Spielregeln öffnen sich'%gid,await ev("sheetOpen"));await ev("closeSheet()");await wait(400)
+            await ev("openSettings()");await wait(400);check('Spiel %s: Einstellungen öffnen sich mit Ton und Look'%gid,await ev("sheetOpen&&!!$('#oSound')&&!!$('#oSkin')"));await ev("closeSheet()");await wait(400)
+        await ev("Shell.select('pixaku',true)");await wait(400)
         check('Logo ist gezeichnet',await ev("$('#logo').width>50"))
         check('Ziffernschrift ist geladen',await ev("document.fonts.check('700 20px PixNum')"))
         await ev("Shell.select('quest',true)");await wait(600);check('Wechsel zu Pias Quest',await ev("Shell.is('quest')&&$('#gLbl').textContent==='Pias Quest'"))

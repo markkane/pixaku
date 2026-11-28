@@ -14,19 +14,28 @@
      onBack()          Zurück-Taste des Geräts: liefert true, wenn das Spiel sie selbst behandelt hat
      scrollScreens     Liste eigener Bildschirme mit scrollbarem Inhalt
      onWake()          nach einer längeren Pause der App: gezeichnete Flächen erneuern
+     onHide()          die Seite wird verlassen oder geschlossen: Stand sichern
+     onSkin()          der Look wurde gewechselt: eigene Flächen neu zeichnen
+     help()            öffnet die Spielregeln. Fehlt das Feld, verschwindet der Knopf mit dem Fragezeichen.
+     records()         öffnet Erfolge und Rekorde. Fehlt das Feld, verschwindet der Pokal-Knopf.
      settingsRows()    liefert HTML für eigene Zeilen in den Einstellungen
-     settingsBind(el)  verdrahtet diese Zeilen im geöffneten Blatt
+     settingsButtons() liefert HTML für eigene Knöpfe am Fuß der Einstellungen
+     settingsBind(el)  verdrahtet Zeilen und Knöpfe im geöffneten Blatt
+   Die Einstellungen zeigen Ton, Look, Update und Version des Rahmens und dazu nur die Zeilen des gewählten Spiels.
    Das Menü eines Spiels liegt in games/<id>/html/menu.html und wird auf der Startseite in <div class="gmenu" data-game="<id>"> eingesetzt.
    Der Rahmen zeigt immer nur das Menü des gewählten Spiels. */
 const Shell={games:[],cur:0,
   register(g){for(const k of['id','name','tagline','logo','hero'])if(!g[k])throw new Error('Spiel ohne Feld '+k);if(this.games.some(x=>x.id===g.id))throw new Error('Spiel doppelt angemeldet: '+g.id);this.games.push(g);return g},
   get game(){return this.games[this.cur]},
+  /* Eigener Speicherbereich eines Spiels: Shell.store('kennung').get('rekord',0). Pixaku und Pias Quest nutzen aus Rücksicht auf alte Spielstände noch den gemeinsamen Bereich. */
+  store(id){return{get:(k,d)=>store.get(id+'.'+k,d),set:(k,v)=>store.set(id+'.'+k,v),del:k=>store.del(id+'.'+k)}},
   is(id){return this.game&&this.game.id===id},
   each(hook,...a){for(const g of this.games)if(typeof g[hook]==='function')g[hook](...a)},
   /* Wählt ein Spiel nach Nummer oder Kennung. user: der Wechsel kommt von einer Eingabe und wird gespeichert und animiert. */
   select(which,user){let i=typeof which==='string'?this.games.findIndex(g=>g.id===which):which|0;const n=this.games.length;i=((i%n)+n)%n;this.cur=i;const g=this.game;if(user)store.set('game',i);
     for(const m of document.querySelectorAll('.gmenu'))m.classList.toggle('on',m.dataset.game===g.id);$('.hm').dataset.game=g.id;$('.tagline').textContent=g.tagline;$('#gLbl').textContent=g.name;
     $('#gDots').innerHTML=this.games.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('');for(const b of[$('#gPrev'),$('#gNext')])b.hidden=n<2;$('#gDots').hidden=n<2;
+$('#bAch').hidden=!g.records;$('#bHelp').hidden=!g.help;$('#home h1').textContent=g.name;
     if(g.onHome)g.onHome();if(user){const h=$('#hero');h.classList.remove('sw');void h.offsetWidth;h.classList.add('sw');sfx.tick();layoutHome();drawLogo(false);heroStart()}},
   /* Einmal beim Start: Spielauswahl verdrahten, gespeichertes Spiel wählen */
   init(){const z=$('.z2'),ar=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;let p=null;z.addEventListener('pointerdown',e=>{p={x:e.clientX,y:e.clientY}});

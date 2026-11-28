@@ -1,5 +1,5 @@
 /* ================= LABYRINTH: Regeln, Generator, Prüfung ================= */
-if(typeof module!=='undefined'&&typeof mulberry32==='undefined'){const C=require('../pixaku/core.js');global.mulberry32=C.mulberry32;global.hashStr=C.hashStr}
+if(typeof module!=='undefined'&&typeof mulberry32==='undefined'){const C=require('../../shell/lib/rng.js');global.mulberry32=C.mulberry32;global.hashStr=C.hashStr}
 /* Feldarten: 0 Wand, 1 Boden, 2 Gegenstand, 3 Wasser, 4 Loch. Richtungen: 0 rechts, 1 links, 2 unten, 3 oben.
    Schlösser: L.locks=[{d:Türfeld,k:Schlüsselfeld,bomb}], der Spielstand dazu ist eine Bitmaske der geöffneten Schlösser. */
 const LDIR=[[1,0],[-1,0],[0,1],[0,-1]];

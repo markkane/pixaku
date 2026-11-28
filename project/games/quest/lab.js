@@ -54,7 +54,7 @@ function labStart(n,seed,pre){
     LAB.ball=null;LB={L,n,seed:pre?'tut'+pre.tut:rnd?seed:'n'+n,rnd,th:LTH[sp.w],wi:sp.w,N:L.W*L.H,tut:pre?pre.tut:undefined};labReset();loader(false);show('lab');
     $('#lName').textContent=pre?pre.name:rnd?'Zufallslevel':'Level '+n;$('#lTip').hidden=!(pre&&pre.tut!==undefined);if(pre&&pre.tut!==undefined){$('#lTip').textContent=LTUT[pre.tut];setTimeout(()=>{if(LB&&LB.L===L&&!LB.moves){labHint();LB.hints=0}},1600)}$('#lab').style.background=`linear-gradient(${LB.th.bg[0]},${LB.th.bg[1]})`;
     const go=()=>{if(LB&&LB.L===L){labScene();labResize()}};
-    if(LAB.fail||R3.failed){LAB.fail=true;go()}else load3D().then(()=>{try{lab3Init()}catch(e){LAB.fail=true}go()}).catch(()=>{LAB.fail=true;go()});
+    if(LAB.fail||Shell3D.failed){LAB.fail=true;go()}else Shell3D.load().then(()=>{try{lab3Init()}catch(e){LAB.fail=true}go()}).catch(()=>{LAB.fail=true;go()});
     labLoop()},40)}
 function labReset(){const L=LB.L;LB.painted=new Uint8Array(LB.N);LB.left=0;for(let i=0;i<LB.N;i++)if(L.grid[i]===1)LB.left++;LB.total=LB.left;LB.painted[L.start]=1;LB.left--;
   LB.pos=L.start;LB.mask=0;LB.got=0;LB.fz=L.locks.map(()=>0);LB.doorK=L.locks.map(()=>0);LB.dopen=L.locks.map(()=>false);LB.gp=[];LB.gt0=performance.now();LB.safe=0;LB.moves=0;LB.t0=0;LB.roll=null;LB.queue=[];LB.dead=0;LB.burn=false;LB.won=false;LB.hints=0;LB.fall=0;LB.tp=1;LB.mini=true;
@@ -512,6 +512,6 @@ function questLogo(anim,run){const word=[['P',0,0],['I',0,1],['A',0,0],['S',0,1]
     if(!more||!anim){const tw=reduce?1:.5+.5*Math.sin(now/260);c.fillStyle='#fff';sp.forEach(([x,y],i)=>{const a=reduce?1:.35+.65*Math.abs(Math.sin(now/420+i*1.7));c.globalAlpha=a;R(x,y-1,1,3);R(x-1,y,3,1)});c.globalAlpha=1}
     if(more||(!reduce&&$('#home').classList.contains('on')&&Shell.is('quest')))requestAnimationFrame(f)})(t0)}
 /* ---------- Anmeldung beim Rahmen ---------- */
-Shell.register({id:'quest',name:'Pias Quest',tagline:'Ein Kugel-Abenteuer',logo:questLogo,hero:labHero,onHome:labHomeInfo,
+Shell.register({id:'quest',name:'Pias Quest',tagline:'Ein Kugel-Abenteuer',logo:questLogo,hero:labHero,onHome:labHomeInfo,help:labHelp,
   onResize(){if($('#lab').classList.contains('on'))labResize()},onShow(id){if(id==='lab')labResize();if(id==='lcamp')labCamp()},scrollScreens:['lcamp'],
   onBack(){if(!($('#lab').classList.contains('on')&&LB&&!LB.won))return false;navPush();labNavBack();return true},settingsRows:labSpeedRow,settingsBind:labSpeedBind});

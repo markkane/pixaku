@@ -9,12 +9,12 @@
 <style>
 @font-face{font-family:'PixNum';font-weight:400 800;font-display:block;src:url(data:font/woff2;base64,__PIXNUM__) format('woff2');unicode-range:U+30-39}
 %%INCLUDE shell/css/base.css%%
-%%INCLUDE games/pixaku/css/arcade.css%%
 %%INCLUDE shell/css/skins.css%%
-%%INCLUDE games/quest/css/level.css%%
 %%INCLUDE shell/css/selector.css%%
-%%INCLUDE games/quest/css/screens.css%%
 %%INCLUDE shell/css/shared.css%%
+%%INCLUDE games/pixaku/css/pixaku.css%%
+%%INCLUDE games/quest/css/level.css%%
+%%INCLUDE games/quest/css/screens.css%%
 </style>
 </head>
 <body>
@@ -39,6 +39,10 @@
 <script>
 %%INCLUDE shell/js/app.js%%
 %%INCLUDE shell/js/games.js%%
+%%INCLUDE shell/js/settings.js%%
+%%INCLUDE shell/js/three.js%%
+%%INCLUDE shell/js/effects.js%%
+%%INCLUDE games/pixaku/js/base.js%%
 %%INCLUDE games/pixaku/js/motive.js%%
 %%INCLUDE games/pixaku/js/setup.js%%
 /*__R3__*/

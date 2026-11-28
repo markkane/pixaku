@@ -1,10 +1,9 @@
 /* ---------- 3D-Ansicht (three.js, wird erst beim Einschalten geladen) ---------- */
-const R3={on:store.get('view','3d')==='3d',ready:false,failed:!(()=>{try{const c=document.createElement('canvas');return c.getContext('webgl2')||c.getContext('webgl')}catch(e){return null}})(),p:null,tilt:12*Math.PI/180,hT:.46,parts:[],light:{t0:-1e9,i:0},last:0,rgb:{}};
+const R3={on:store.get('view','3d')==='3d',ready:false,failed:Shell3D.failed,p:null,tilt:12*Math.PI/180,hT:.46,parts:[],light:{t0:-1e9,i:0},last:0,rgb:{}};
 const use3D=()=>R3.on&&R3.ready&&!R3.failed&&!R3.lost;
 function load3D(){
   if(R3.p)return R3.p;
-  R3.p=new Promise((res,rej)=>{if(window.THREE)return res();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=()=>res();s.onerror=()=>rej(new Error('load'));document.head.append(s)})
-    .then(init3D).catch(e=>{R3.p=null;throw e});
+  R3.p=Shell3D.load().then(init3D).catch(e=>{R3.p=null;throw e});
   return R3.p;
 }
 function init3D(){

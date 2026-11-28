@@ -1,0 +1,8 @@
+/* Stil von __NAME__. Jede Regel beginnt mit #__ID__, damit sie nur den eigenen Bildschirm trifft. */
+#__ID__{height:100dvh;flex-direction:column;align-items:center;gap:18px;padding:calc(14px + var(--sat)) 14px 14px}
+#__ID__.on{display:flex}
+#__ID__ .bar{width:min(100%,460px)}
+#__ID__Grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(86vw,360px);margin:auto 0}
+#__ID__Grid button{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08)}
+#__ID__Grid button.on{background:var(--amber);box-shadow:0 0 26px rgba(255,200,87,.6)}
+html.k3 #__ID__Grid button{border-radius:0}
