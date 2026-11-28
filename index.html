@@ -536,7 +536,7 @@ html.k3 #ninjaHint{border-radius:0}
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='28.11.2026 23:29 · 0f9ea';
+window.PX_VER='28.11.2026 23:45 · a5820';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -3364,9 +3364,10 @@ if(typeof module!=='undefined')module.exports={NINJA,ninjaCourse,ninjaZone,ninja
 /* ================= Ninja Gewinner 2033: Bildschirm, Eingabe, Zeichnen, Anmeldung beim Rahmen =================
    Die Regeln stehen in core.js. Hier wird nur gezeichnet, Eingabe gelesen und Ton gemacht. */
 const ninjaSave=Shell.store('ninja');
-const NINJA_TXT={start:'',steps:'Tippe kurz vor der Kante zum Springen.',beam:'Halten und nach links oder rechts ziehen, um die Balance zu halten.',bars:'Tippen zum Greifen und halten. Ziehen holt Schwung, loslassen lässt los.',wall:'Halten zum Sprinten. Oben an der Wand tippen zum Greifen.',top:'Hau auf den Buzzer!'};
+const ninjaDesk=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const NINJA_TXT=ninjaDesk?{start:'',steps:'Leertaste oder Klick kurz vor der Kante zum Springen.',beam:'Pfeiltasten links und rechts halten die Balance. Mit der Maus: halten und ziehen.',bars:'Leertaste drücken zum Greifen und halten. Pfeiltasten holen Schwung, loslassen lässt los.',wall:'Leertaste halten zum Sprinten. Oben an der Wand nochmal drücken zum Greifen.',top:'Leertaste: Hau auf den Buzzer!'}:{start:'',steps:'Tippe kurz vor der Kante zum Springen.',beam:'Halten und nach links oder rechts ziehen, um die Balance zu halten.',bars:'Tippen zum Greifen und halten. Ziehen holt Schwung, loslassen lässt los.',wall:'Halten zum Sprinten. Oben an der Wand tippen zum Greifen.',top:'Hau auf den Buzzer!'};
 let ninjaS=null,ninjaIn={down:false,tap:false,ix:0,sx:0},ninjaAuto=false,ninjaRaf=0,ninjaLast=0,ninjaCam=0,ninjaFx=[],ninjaAcc=0,ninjaEnd=0;
-function ninjaStart(auto){ninjaAuto=!!auto;ninjaS=ninjaNew((Math.random()*2**32)>>>0);ninjaIn={down:false,tap:false,ix:0,sx:0};ninjaCam=ninjaS.x-3.4;ninjaFx=[];ninjaAcc=0;ninjaEnd=0;show('ninja');ninjaHud();$('#ninjaHint').textContent=auto?'Vorführung: So läuft ein Profi.':'Los geht es!';
+function ninjaStart(auto){ninjaAuto=!!auto;ninjaS=ninjaNew((Math.random()*2**32)>>>0);ninjaIn={down:false,tap:false,ix:0};ninjaKey={hold:false,l:false,r:false};ninjaPtr={down:false,ix:0,sx:0};ninjaCam=ninjaS.x-3.4;ninjaFx=[];ninjaAcc=0;ninjaEnd=0;show('ninja');ninjaHud();$('#ninjaHint').textContent=auto?'Vorführung: So läuft ein Profi.':'Los geht es!';
   cancelAnimationFrame(ninjaRaf);ninjaLast=performance.now();ninjaRaf=requestAnimationFrame(ninjaLoop)}
 function ninjaStop(){cancelAnimationFrame(ninjaRaf);ninjaRaf=0;ninjaS=null}
 function ninjaHud(){const S=ninjaS;if(!S)return;$('#ninjaTime').textContent=S.t.toFixed(1).replace('.',',');$('#ninjaSub').textContent='Stürze '+S.falls+(S.perfect?' · Flow '+S.perfect:'');$('#ninjaZone').textContent=ninjaZone(S.C,S.x).name}
@@ -3392,7 +3393,7 @@ function ninjaFinish(S){ninjaEnd=performance.now();tone(140,.5,'sawtooth',.08);t
     <div class="btns"><button class="ghost" id="ninjaHome">Startseite</button><button class="primary" id="ninjaAgain">Nochmal</button></div>`,true);
     sh.querySelector('#ninjaAgain').onclick=()=>{closeSheet();ninjaStart(false)};sh.querySelector('#ninjaHome').onclick=()=>{closeSheet();ninjaStop();show('home')}},1700)}
 function ninjaLoop(now){if(!ninjaS||!$('#ninja').classList.contains('on')){ninjaRaf=0;return}const S=ninjaS,dt=Math.min(.05,(now-ninjaLast)/1000);ninjaLast=now;
-  if(ninjaAuto){ninjaAcc+=dt;while(ninjaAcc>=NINJA.H){ninjaAcc-=NINJA.H;ninjaTick(S,ninjaBot(S))}}else{ninjaStep(S,ninjaIn,dt);ninjaIn.tap=false}
+  if(ninjaAuto){ninjaAcc+=dt;while(ninjaAcc>=NINJA.H){ninjaAcc-=NINJA.H;ninjaTick(S,ninjaBot(S))}}else{ninjaRead();ninjaStep(S,ninjaIn,dt);ninjaIn.tap=false}
   ninjaEvents(S);for(const p of ninjaFx){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.smoke)p.vy-=6*dt;else p.vx*=.98}ninjaFx=ninjaFx.filter(p=>p.t<p.T);
   ninjaHud();const cv=$('#ninjaCv'),d=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
   const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);ninjaCam+=(S.x-3.4-ninjaCam)*Math.min(1,dt*6);ninjaDraw(c,W,H,S,ninjaCam,now/1000,ninjaFx,true);
@@ -3442,13 +3443,21 @@ function ninjaMan(c,u,X,Y,S,t){const N=NINJA,C=S.C;let fx=S.x,fy=S.y,hip,sh,head
   /* Balance-Anzeige */
   if(S.mode==='run'){const p=ninjaGround(C,S.x,S.y);if(p&&p.beam){const cx=X(head[0]),cy=Y(head[1]+.75),r=u*.7;c.lineWidth=u*.09;c.strokeStyle='rgba(255,90,78,.8)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.2,Math.PI*1.8);c.stroke();c.strokeStyle='rgba(125,255,176,.9)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.38,Math.PI*1.62);c.stroke();const a=Math.PI*1.5+S.lean*.94;c.fillStyle='#fff';c.beginPath();c.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,u*.11,0,7);c.fill()}}}
 /* Eingabe: ein Finger. Aufsetzen ist ein Tipp, Halten und Ziehen steuert Balance und Schwung. */
-{const cv=$('#ninjaCv');cv.addEventListener('pointerdown',e=>{if(!ninjaS||ninjaAuto)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}ninjaIn.down=true;ninjaIn.tap=true;ninjaIn.ix=0;ninjaIn.sx=e.clientX});
-  cv.addEventListener('pointermove',e=>{if(ninjaIn.down)ninjaIn.ix=Math.max(-1,Math.min(1,(e.clientX-ninjaIn.sx)/55))});const up=()=>{ninjaIn.down=false;ninjaIn.ix=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+let ninjaKey={hold:false,l:false,r:false},ninjaPtr={down:false,ix:0,sx:0};
+function ninjaRead(){const S=ninjaS,k=ninjaKey,arrow=k.l||k.r;ninjaIn.down=ninjaPtr.down||k.hold||(arrow&&S&&S.mode!=='hang');ninjaIn.ix=ninjaPtr.down&&ninjaPtr.ix?ninjaPtr.ix:(k.r?1:0)-(k.l?1:0)}
+{const el=$('#ninja');el.addEventListener('pointerdown',e=>{if(!ninjaS||ninjaAuto||e.target.closest('.bar')||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}ninjaPtr.down=true;ninjaPtr.ix=0;ninjaPtr.sx=e.clientX;ninjaIn.tap=true});
+  el.addEventListener('pointermove',e=>{if(ninjaPtr.down)ninjaPtr.ix=Math.max(-1,Math.min(1,(e.clientX-ninjaPtr.sx)/55))});const up=()=>{ninjaPtr.down=false;ninjaPtr.ix=0};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('contextmenu',e=>e.preventDefault());
+  const key=(e,on)=>{if(!ninjaS||ninjaAuto||sheetOpen||!el.classList.contains('on'))return;const c=e.key;let hit=true;
+    if(c===' '||c==='Enter'||c==='ArrowUp'||c==='w'||c==='W'){if(on&&!e.repeat)ninjaIn.tap=true;ninjaKey.hold=on}
+    else if(c==='ArrowLeft'||c==='a'||c==='A')ninjaKey.l=on;else if(c==='ArrowRight'||c==='d'||c==='D')ninjaKey.r=on;
+    else if(c==='Escape'&&on){ninjaStop();show('home')}else hit=false;if(hit)e.preventDefault()};
+  addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));addEventListener('blur',()=>{ninjaKey={hold:false,l:false,r:false};up()})}
 function ninjaHelp(){openSheet(`<div class="sh-head"><h2>So geht Ninja Gewinner 2033</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
  <ul class="rules"><li><i>1</i><span><b>Inselsprung:</b> Die Figur läuft von allein. Tippe kurz vor der Kante, dann landet der Sprung auf der nächsten Insel.</span></li>
  <li><i>2</i><span><b>Wackelbalken:</b> Finger halten und nach links oder rechts ziehen. Halte den weißen Punkt im grünen Bereich.</span></li>
  <li><i>3</i><span><b>Hangelstangen:</b> Im Flug tippen, wenn die Stange grün aufleuchtet, und halten. Ziehen holt Schwung, loslassen lässt los, wieder tippen greift die nächste Stange. Wer im Schwung bleibt, schafft alle Stangen im Flow.</span></li>
  <li><i>4</i><span><b>Die Wand:</b> Halten zum Sprinten. Oben an der Wand tippen zum Greifen. Dann auf den Buzzer hauen.</span></li>
+ <li><i>⌨</i><span><b>Am Computer:</b> Klicken und Halten mit der Maus wirkt wie der Finger. Auf der Tastatur ist die Leertaste das Tippen und Halten, die Pfeiltasten links und rechts sind das Ziehen.</span></li>
  <li><i>5</i><span>Wer ins Wasser fällt, startet am letzten Hindernis neu. Die Uhr läuft weiter. Gold gibt es unter 20 Sekunden ohne Sturz.</span></li></ul>`)}
 /* Schriftzug: schräge Blockschrift mit Tempo-Streifen */
 function ninjaLogo(anim,run){const cv=$('#logo'),W=HOME.col,H=Math.round(W*5/28),d=Math.min(3,devicePixelRatio||1);cv.style.width=W+'px';cv.style.height=H+'px';cv.width=W*d;cv.height=H*d;const c=cv.getContext('2d'),t0=performance.now();
