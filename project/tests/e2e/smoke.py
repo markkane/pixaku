@@ -50,8 +50,14 @@ async def main():
         print('Ninja');await ev("Shell.select('ninja',true)");await wait(500);await pg.click('#ninjaPlay');await wait(3200)
         check('Ninja: Parcours läuft, ohne Eingabe gibt es einen Sturz',await ev("$('#ninja').classList.contains('on')&&ninjaS.falls>=1&&ninjaS.t>2"))
         await pg.click('#ninjaBack');await wait(400);check('Ninja: Zurück führt zur Startseite',await ev("$('#home').classList.contains('on')&&ninjaS===null"))
-        await pg.click('#ninjaDemo');await wait(15500);check('Ninja: Vorführung erreicht den Buzzer ohne Sturz',await ev("!!ninjaS&&ninjaS.done&&ninjaS.falls===0"))
-        await wait(3500);check('Ninja: Vorführung kehrt zur Startseite zurück',await ev("$('#home').classList.contains('on')"));noerr('Ninja')
+        await pg.click('#ninjaTrain');await wait(1500);check('Ninja: Training startet',await ev("ninjaS.C.id==='train'"));await pg.click('#ninjaBack');await wait(300)
+        await pg.click('#ninjaRnd');await wait(600);check('Ninja: Zufall erzeugt einen eigenen Parcours',await ev("ninjaS.C.id.startsWith('s')&&ninjaS.C.zones.length>=5"));await pg.click('#ninjaBack');await wait(300)
+        await pg.click('#ninjaDemo')
+        for _ in range(40):
+            await wait(1000)
+            if await ev("!ninjaS||ninjaS.done"):break
+        check('Ninja: Vorführung erreicht den Buzzer ohne Sturz',await ev("!!ninjaS&&ninjaS.done&&ninjaS.falls===0"))
+        await wait(3800);check('Ninja: Vorführung kehrt zur Startseite zurück',await ev("$('#home').classList.contains('on')"));noerr('Ninja')
         await ev("Shell.select('pixaku',true)");await wait(400)
         # ---------- Pixaku ----------
         print('Pixaku');await pg.click('#bArcade');await wait(700)
