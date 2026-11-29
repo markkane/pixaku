@@ -79,3 +79,10 @@ test('ninja: Gefahr wird früh genug erkannt, damit die Zeitlupe für die Rettun
   for(const setup of[S=>{},S=>{S.x=C.zones[1].cp+2.5}])for(let s=1;s<=10;s++){const S=N.ninjaNew(s,{course:C,diff:0});S.freeze=0;setup(S);let td=-1;for(let i=0;i<120*20&&!S.falls;i++){if(td<0&&N.ninjaDanger(S))td=S.t;N.ninjaTick(S,idle);S.ev.length=0}
     assert.ok(td>=0,'Gefahr erkannt');assert.ok((S.t-td)>=N.NINJA.DIFF[0].save*.05,'Vorlauf '+(S.t-td))}
   const S=N.ninjaNew(1,{course:C});S.freeze=0;while(!N.ninjaDanger(S))N.ninjaTick(S,idle);N.ninjaRescue(S);assert.strictEqual(S.falls,0);assert.strictEqual(S.x,C.zones[0].cp);assert.ok(S.ev.includes('saved'))});
+test('ninja: Münzen für Lauf, Medaille, Flow, Mega-Wand, Bestzeit, Turnier, im Training keine',()=>{
+  const o=N.ninjaEarn({kind:'day',medal:3,flows:2,nails:1,mega:true,record:true,firstToday:true});assert.strictEqual(N.ninjaSum(o),5+20+6+2+25+15+20);
+  assert.deepStrictEqual(N.ninjaEarn({kind:'prac',medal:3,flows:5,mega:true}),[]);
+  const t=N.ninjaEarn({kind:'tour',flows:1,reached:5});assert.strictEqual(N.ninjaSum(t),3+75);assert.ok(t.some(([n])=>n.includes('Drachenturm')));
+  assert.strictEqual(N.ninjaSum(N.ninjaEarn({kind:'tour',win:true})),200)});
+test('ninja: Shop hat mindestens 20 Gegenstände mit eindeutigen Namen, darunter die Weihnachtsmütze',()=>{const S=N.NINJA_SHOP;assert.ok(S.length>=20);assert.strictEqual(new Set(S.map(i=>i.id)).size,S.length);
+  const x=S.find(i=>i.id==='xmas');assert.ok(x&&x.slot==='head'&&x.price<=N.ninjaSum(N.ninjaEarn({kind:'day',medal:2,flows:3}))*2,'in zwei guten Läufen erreichbar');for(const i of S)assert.ok(i.price>0&&['head','hair','top','pants','shoes','extra','skin'].includes(i.slot))});

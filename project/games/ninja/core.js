@@ -253,5 +253,24 @@ function ninjaSolve(C,diff,pick){const S=ninjaNew(1,{course:C,diff:diff===undefi
 /* Bestzeit des Testläufers auf Normal: Maßstab für Medaillen und Zeitlimit */
 function ninjaRef(C){if(!C.ref)C.ref=Math.max(ninjaSolve(C,1,{split:'a',wall:'wall'}),C.zones.some(z=>z.type==='split')?ninjaSolve(C,1,{split:'b',wall:'wall'}):0)||30;return C.ref}
 function ninjaMedal(t,falls,ref){ref=ref||14.5;return t<=ref*1.4&&falls===0?3:t<=ref*2.1?2:t<=ref*3.4?1:0}
-if(typeof module!=='undefined')module.exports={NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaTourCourse,ninjaLimit,
+/* ---------- Münzen und Shop ----------
+   Belohnungen in Münzen. Im Hindernistraining gibt es keine, damit man dort nicht sammeln kann. */
+const NINJA_PAY={done:5,medal:[0,5,10,20],flow:3,nail:2,mega:25,record:15,today:20,tour:[0,20,30,40,50,75],win:200};
+function ninjaEarn(r){const P=NINJA_PAY,o=[];if(r.kind==='prac')return o;
+  if(r.kind!=='tour'){o.push(['Parcours geschafft',P.done]);if(r.medal)o.push([['','Bronze','Silber','Gold'][r.medal],P.medal[r.medal]])}
+  if(r.flows)o.push([r.flows+'× Flow',r.flows*P.flow]);if(r.nails)o.push([r.nails+'× perfekt gesprungen',r.nails*P.nail]);if(r.mega)o.push(['Mega-Wand',P.mega]);
+  if(r.record)o.push(['Neue Bestzeit',P.record]);if(r.firstToday)o.push(['Erster Lauf heute',P.today]);
+  if(r.reached)o.push([NINJA_TOUR[r.reached].name+' erreicht',P.tour[r.reached]]);if(r.win)o.push(['Turniersieg',P.win]);return o}
+const ninjaSum=o=>o.reduce((a,[,v])=>a+v,0);
+/* Shop: slot sagt, wo der Gegenstand am Ninja sitzt. value ist der Wert im Aussehen. */
+const NINJA_SHOP=[
+  {id:'xmas',slot:'head',name:'Weihnachtsmütze',price:45,hot:true},{id:'geweih',slot:'head',name:'Rentiergeweih',price:70,hot:true},{id:'schal',slot:'extra',name:'Winterschal',price:50,hot:true},{id:'xmaspulli',slot:'top',name:'Weihnachtspulli',price:70,hot:true},
+  {id:'party',slot:'head',name:'Partyhut',price:40},{id:'pirat',slot:'head',name:'Piratentuch',price:60},{id:'maske',slot:'head',name:'Ninja-Maske',price:70},{id:'cowboy',slot:'head',name:'Cowboyhut',price:80},
+  {id:'zylinder',slot:'head',name:'Zylinder',price:90},{id:'wikinger',slot:'head',name:'Wikingerhelm',price:120},{id:'halo',slot:'head',name:'Heiligenschein',price:150},
+  {id:'dutt',slot:'hair',name:'Dutt',price:40},{id:'afro',slot:'hair',name:'Afro',price:50},{id:'flammen',slot:'hair',name:'Flammenhaar',price:100},
+  {id:'hawaii',slot:'top',name:'Hawaiihemd',price:60},{id:'gi',slot:'top',name:'Ninja-Gi',price:90},
+  {id:'flossen',slot:'shoes',name:'Schwimmflossen',price:50},{id:'leucht',slot:'shoes',name:'Leuchtschuhe',price:80},{id:'raketen',slot:'shoes',name:'Raketenschuhe',price:150},
+  {id:'schwert',slot:'extra',name:'Schwert',price:100},{id:'cape',slot:'extra',name:'Umhang',price:120},{id:'glitzer',slot:'extra',name:'Glitzer',price:200},
+  {id:'gold',slot:'skin',name:'Goldener Ninja',price:250,value:'#ffd34d'}];
+if(typeof module!=='undefined')module.exports={NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaTourCourse,ninjaLimit,
   ninjaZone,ninjaZoneI,ninjaNew,ninjaDanger,ninjaRescue,ninjaOn,ninjaWallH,ninjaWobble,ninjaRoll,ninjaTip,ninjaSurf,ninjaGround,ninjaHands,ninjaGrabPt,ninjaBarInReach,ninjaWallPt,ninjaTick,ninjaStep,ninjaBot,ninjaSolve,ninjaRef,ninjaMedal};

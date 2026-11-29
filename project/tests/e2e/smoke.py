@@ -85,12 +85,13 @@ async def main():
         await pg.keyboard.press('ArrowDown');await wait(300);check('Ninja: Split Decision, Pfeil runter wählt den unteren Weg',await ev("ninjaS.alt==='b'&&ninjaS.mode==='run'"));await pg.click('#ninjaBack');await wait(300)
         await pg.click('#ninjaLookBtn');await wait(400);await pg.click('#ninjaEd [data-p="head"] [data-v="krone"]');await wait(200);check('Ninja: Editor speichert die Figur',await ev("ninjaLook().head==='krone'"));await pg.click('#ninjaEdOk');await wait(300)
         await pg.click('#ninjaRnd');await wait(600);check('Ninja: Zufall erzeugt einen eigenen Parcours',await ev("ninjaS.C.id.startsWith('s')&&ninjaS.C.zones.length>=5"));await pg.click('#ninjaBack');await wait(300)
-        await pg.click('#ninjaDemo')
+        await ev("ninjaStart('day',true)")
         for _ in range(40):
             await wait(1000)
             if await ev("!ninjaS||ninjaS.done"):break
         check('Ninja: Vorführung erreicht den Buzzer ohne Sturz',await ev("!!ninjaS&&ninjaS.done&&ninjaS.falls===0"))
-        await wait(3800);check('Ninja: Vorführung kehrt zur Startseite zurück',await ev("$('#home').classList.contains('on')"));noerr('Ninja')
+        await wait(1500);check('Ninja: Schlussbewegung trifft den Buzzer, Rauch und Feuerwerk laufen',await ev("!!ninjaS&&ninjaS.fin&&ninjaS.fin.hit&&ninjaBoom.some(p=>p.k==='smoke')&&ninjaBoom.some(p=>p.k==='rocket'||p.k==='spark')"))
+        await wait(4500);check('Ninja: Vorführung kehrt zur Startseite zurück',await ev("$('#home').classList.contains('on')"));noerr('Ninja')
         await ev("Shell.select('pixaku',true)");await wait(400)
         # ---------- Pixaku ----------
         print('Pixaku');await pg.click('#bArcade');await wait(700)

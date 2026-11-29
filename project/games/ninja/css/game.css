@@ -44,3 +44,18 @@ html.k3 #ninjaHint{border-radius:0}
 #ninjaPick button b{font:700 20px var(--display)}
 #ninjaPick button span{font:500 13px var(--body);opacity:.85}
 #ninjaPick button[data-v="up"]{border-color:#ff7a2a}
+/* Münzen und Shop */
+#ninjaShop .ninjaCoin,#ninjaEarn .ninjaCoin,#ninjaPurse .ninjaCoin,#ninjaEdShop .ninjaCoin{display:inline-block;width:.9em;height:.9em;border-radius:50%;vertical-align:-.1em;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffc21a 55%,#c78400);box-shadow:inset 0 0 0 1.5px rgba(120,70,0,.5)}
+#ninjaEarn{margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.35);display:grid;gap:4px;font:500 14px var(--body)}
+#ninjaEarn div{display:flex;justify-content:space-between;gap:10px}
+#ninjaEarn .sum{border-top:1px solid rgba(255,200,87,.35);padding-top:4px;font-weight:700}
+#ninjaPurse{font:500 14px var(--body)}
+#ninjaShop{max-height:64vh;overflow:auto}
+#ninjaShop h3{font:700 14px var(--display);margin:12px 0 6px;color:#ffc857}
+#ninjaShop .ninjaItems{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+#ninjaShop .ninjaItem{display:grid;gap:4px;justify-items:center;padding:8px 6px;border-radius:14px;background:rgba(14,20,36,.92);border:1px solid var(--line);text-align:center}
+#ninjaShop .ninjaItem.has{border-color:rgba(125,255,176,.5)}
+#ninjaShop .ninjaItem canvas{width:72px;height:84px}
+#ninjaShop .ninjaItem b{font:600 12px var(--body);min-height:2.4em}
+#ninjaShop .ninjaItem button{width:100%;min-height:34px;padding:4px 6px;font-size:13px}
+#ninjaShop .ninjaItem button[disabled]{opacity:.45}
