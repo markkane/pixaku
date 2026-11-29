@@ -54,3 +54,7 @@ test('ninja: Surfbrett kippt hinter dem Drehpunkt weg',()=>{const C=solo('surf')
 test('ninja: Turnier hat sechs lösbare Runden mit Zeitlimit, Finale endet auf dem Drachenturm',()=>{assert.strictEqual(N.NINJA_TOUR.length,6);for(let i=0;i<6;i++){const C=N.ninjaTourCourse(1,i);assert.ok(N.ninjaSolve(C,2)>0,C.name);assert.ok(N.ninjaLimit(C,1)>N.ninjaRef(C)*1.5)}
   const T=N.ninjaTourCourse(1,5);assert.strictEqual(T.zones[T.zones.length-1].type,'tower');assert.ok(T.goal.y>8);assert.deepStrictEqual(N.ninjaTourCourse(4,2).list,N.ninjaTourCourse(4,2).list)});
 test('ninja: Hindernistraining baut jedes Hindernis mit Ziel und ist lösbar',()=>{for(const k of N.NINJA_ALL.concat(['wall'])){const C=N.ninjaPractice(k,3);assert.ok(C.zones.some(z=>z.type===k),k);assert.ok(N.ninjaSolve(C,2)>0,k)}});
+test('ninja: Gefahr wird früh genug erkannt, damit die Zeitlupe für die Rettung reicht, und Rettung zählt keinen Sturz',()=>{const C=N.ninjaTrain();
+  for(const setup of[S=>{},S=>{S.x=C.zones[1].cp+2.5}])for(let s=1;s<=10;s++){const S=N.ninjaNew(s,{course:C,diff:0});S.freeze=0;setup(S);let td=-1;for(let i=0;i<120*20&&!S.falls;i++){if(td<0&&N.ninjaDanger(S))td=S.t;N.ninjaTick(S,idle);S.ev.length=0}
+    assert.ok(td>=0,'Gefahr erkannt');assert.ok((S.t-td)>=N.NINJA.DIFF[0].save*.05,'Vorlauf '+(S.t-td))}
+  const S=N.ninjaNew(1,{course:C});S.freeze=0;while(!N.ninjaDanger(S))N.ninjaTick(S,idle);N.ninjaRescue(S);assert.strictEqual(S.falls,0);assert.strictEqual(S.x,C.zones[0].cp);assert.ok(S.ev.includes('saved'))});

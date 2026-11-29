@@ -25,3 +25,14 @@ html.k3 #ninjaHint{border-radius:0}
 #ninjaEd .ninjaSw{display:flex;flex-wrap:wrap;gap:6px}
 #ninjaEd .ninjaSw button{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}
 #ninjaEd .ninjaSw button.sel{border-color:#fff;box-shadow:0 0 0 2px #ffc857}
+/* Rettung in Zeitlupe */
+#ninjaSave{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle,rgba(10,14,26,.15),rgba(10,14,26,.7));pointer-events:none}
+#ninjaSave[hidden]{display:none}
+#ninjaSave b{font:700 40px var(--display);color:#ffc857;text-shadow:0 4px 0 rgba(0,0,0,.5)}
+#ninjaSave small{font:600 15px var(--body);color:#fff}
+#ninjaArrows{display:flex;gap:14px}
+#ninjaArrows span{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;font:700 44px/1 var(--body);color:#fff;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35)}
+#ninjaArrows span.ok{background:rgba(125,255,176,.35);border-color:#7dffb0}
+#ninjaArrows span.now{border-color:#ffc857;box-shadow:0 0 0 3px rgba(255,200,87,.4)}
+#ninjaArrows span.bad{background:rgba(255,90,78,.45);border-color:#ff5a4e}
+#ninjaSaveBar{display:block;width:240px;height:8px;border-radius:4px;background:linear-gradient(90deg,#ffc857,#ff5a4e);transform-origin:left}

@@ -33,6 +33,7 @@
 <div id="toast" role="status"></div>
 %%INCLUDE games/pixaku/html/overlays.html%%
 <div id="flash"></div>
+<div id="cdn" hidden><b>3</b><small></small></div>
 <canvas id="fx"></canvas>
 
 <script>
