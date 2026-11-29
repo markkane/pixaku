@@ -6,3 +6,22 @@
 #ninjaHint{position:absolute;left:50%;bottom:calc(26px + var(--sab,0px));transform:translateX(-50%);z-index:2;max-width:88vw;padding:10px 16px;border-radius:14px;background:rgba(6,16,24,.86);border:1px solid var(--line);color:#fff;font:600 15px var(--body);text-align:center;pointer-events:none;transition:opacity .25s}
 #ninjaHint:empty{opacity:0}
 html.k3 #ninjaHint{border-radius:0}
+#ninjaTime.ninjaLow{color:#ff5a4e}
+/* Turnierliste, Hindernisauswahl und Ninja-Editor im Blatt */
+#ninjaTourList{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px;counter-reset:nt}
+#ninjaTourList li{counter-increment:nt;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font:600 14px var(--body)}
+#ninjaTourList li::before{content:counter(nt)'. ';opacity:.6}
+#ninjaTourList li.ok{background:rgba(125,255,176,.16);border-color:rgba(125,255,176,.5)}
+#ninjaTourList li.cur{background:rgba(255,200,87,.18);border-color:rgba(255,200,87,.6)}
+#ninjaPrac{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#ninjaPrac button{min-height:44px}
+#ninjaEd{display:grid;gap:10px;max-height:62vh;overflow:auto}
+#ninjaEd canvas{width:200px;height:170px;justify-self:center;border-radius:16px;background:radial-gradient(circle at 50% 30%,#2a3256,#0b1020)}
+#ninjaEd .ninjaEdRow{display:grid;gap:6px}
+#ninjaEd .ninjaEdRow b{font:700 13px var(--display);opacity:.85}
+#ninjaEd .ninjaChips{display:flex;flex-wrap:wrap;gap:6px}
+#ninjaEd .ninjaChips button{padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font:600 13px var(--body);color:inherit}
+#ninjaEd .ninjaChips button.sel{background:linear-gradient(135deg,rgba(255,200,87,.95),rgba(255,122,89,.95));color:#2a1206}
+#ninjaEd .ninjaSw{display:flex;flex-wrap:wrap;gap:6px}
+#ninjaEd .ninjaSw button{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}
+#ninjaEd .ninjaSw button.sel{border-color:#fff;box-shadow:0 0 0 2px #ffc857}

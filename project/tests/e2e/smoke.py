@@ -50,7 +50,14 @@ async def main():
         print('Ninja');await ev("Shell.select('ninja',true)");await wait(500);await pg.click('#ninjaPlay');await wait(3200)
         check('Ninja: Parcours läuft, ohne Eingabe gibt es einen Sturz',await ev("$('#ninja').classList.contains('on')&&ninjaS.falls>=1&&ninjaS.t>2"))
         await pg.click('#ninjaBack');await wait(400);check('Ninja: Zurück führt zur Startseite',await ev("$('#home').classList.contains('on')&&ninjaS===null"))
-        await pg.click('#ninjaTrain');await wait(1500);check('Ninja: Training startet',await ev("ninjaS.C.id==='train'"));await pg.click('#ninjaBack');await wait(300)
+        await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaCourse');await wait(1500);check('Ninja: Trainingsparcours startet',await ev("ninjaS.C.id==='train'"));await pg.click('#ninjaBack');await wait(300)
+        await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="ladder"]');await wait(1200);check('Ninja: Hindernistraining Himmelsleiter startet',await ev("ninjaS.C.zones[0].type==='ladder'&&!!ninjaS.C.goal"));await pg.click('#ninjaBack');await wait(300)
+        await pg.click('#ninjaTourBtn');await wait(400);await pg.click('#ninjaTourGo');await wait(2500);check('Ninja: Turnier startet mit Zeitlimit und endet beim Sturz',await ev("ninjaKind==='tour'&&ninjaS.limit>20"))
+        for _ in range(8):
+            await wait(500)
+            if await ev("sheetOpen"):break
+        check('Ninja: Sturz im Turnier zeigt Ausgeschieden',await ev("sheetOpen&&$('#sheet').textContent.includes('Ausgeschieden')"));await ev("closeSheet()");await pg.click('#ninjaBack');await wait(300)
+        await pg.click('#ninjaLookBtn');await wait(400);await pg.click('#ninjaEd [data-p="head"] [data-v="krone"]');await wait(200);check('Ninja: Editor speichert die Figur',await ev("ninjaLook().head==='krone'"));await pg.click('#ninjaEdOk');await wait(300)
         await pg.click('#ninjaRnd');await wait(600);check('Ninja: Zufall erzeugt einen eigenen Parcours',await ev("ninjaS.C.id.startsWith('s')&&ninjaS.C.zones.length>=5"));await pg.click('#ninjaBack');await wait(300)
         await pg.click('#ninjaDemo')
         for _ in range(40):
