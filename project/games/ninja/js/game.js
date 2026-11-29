@@ -11,7 +11,8 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   ladder:'Leertaste halten holt Schwung, loslassen wirft die Stange hoch. Nochmal drücken, wenn sie die nächste Stufe erreicht.',
   ledges:'Pfeil rechts halten zum Hangeln, je länger, desto schneller. Zweimal Leertaste springt zum nächsten Brett.',
   surf:'Lauf das Brett hoch. Wenn es kippt, spring an den Griff und halte die Leertaste bis zum Ende der Rutsche.',
-  tramp:'Drück die Leertaste genau beim Aufkommen auf dem Trampolin.',wall:'Leertaste halten zum Sprinten. Oben an der Wand nochmal drücken zum Greifen.',top:'Leertaste: Hau auf den Buzzer!',
+  tramp:'Drück die Leertaste genau beim Aufkommen auf dem Trampolin.',wall:'Leertaste ganz schnell drücken für Tempo, in der gelben Zone Pfeil hoch zum Absprung. Oben nochmal Leertaste.',
+  mega:'Mega-Wand: Leertaste so schnell wie möglich, in der gelben Zone Pfeil hoch. Ohne guten Absprung geht es nicht.',pick:'Deine Wahl: Pfeil hoch oder Pfeil runter.',top:'Leertaste: Hau auf den Buzzer!',
   tower:'Leertaste halten holt Schwung, loslassen wirft die Stange hoch. Nochmal drücken, wenn sie die nächste Stufe erreicht.',goal:'Leertaste: Hau auf den Buzzer!'}
  :{steps:'Tippe kurz vor der Kante zum Springen.',stairs:'Springe von Insel zu Insel. Nach oben fliegst du kürzer, nach unten weiter.',
   chaos:'Die Bälle drehen sich und tragen dich weg. Tippe schnell zum Weiterspringen.',
@@ -21,16 +22,17 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   ladder:'Halten holt Schwung, loslassen wirft die Stange hoch. Tippe, wenn sie die nächste Stufe erreicht.',
   ledges:'Halten und nach rechts ziehen zum Hangeln. Zu schnell kostet Kraft, zu langsam auch. Doppeltipp springt zum nächsten Brett.',
   surf:'Lauf das Brett hoch. Wenn es kippt, spring an den Griff und halte fest bis zum Ende der Rutsche.',
-  tramp:'Tippe genau beim Aufkommen auf dem Trampolin.',wall:'Halten zum Sprinten. Oben an der Wand tippen zum Greifen.',top:'Hau auf den Buzzer!',
+  tramp:'Tippe genau beim Aufkommen auf dem Trampolin.',wall:'Tippe ganz schnell für Tempo, in der gelben Zone nach oben wischen zum Absprung. Oben tippen zum Greifen.',
+  mega:'Mega-Wand: Tippe so schnell du kannst und wische in der gelben Zone nach oben. Ohne guten Absprung geht es nicht.',pick:'Deine Wahl: nach oben oder nach unten wischen.',top:'Hau auf den Buzzer!',
   tower:'Halten holt Schwung, loslassen wirft die Stange hoch. Tippe, wenn sie die nächste Stufe erreicht.',goal:'Hau auf den Buzzer!'};
-let ninjaS=null,ninjaIn={down:false,tap:false,ix:0},ninjaAuto=false,ninjaRaf=0,ninjaLast=0,ninjaCam=0,ninjaCamY=0,ninjaFx=[],ninjaAcc=0,ninjaEnd=0,ninjaKind='day',ninjaC=null,ninjaDay=null,ninjaPracK='steps',ninjaTour={season:1,stage:0,lives:3},ninjaOver=false,ninjaRes={used:false,on:false},ninjaWait=false;
+let ninjaS=null,ninjaIn={down:false,tap:false,ix:0,up:false,dn:false},ninjaAuto=false,ninjaRaf=0,ninjaLast=0,ninjaCam=0,ninjaCamY=0,ninjaFx=[],ninjaAcc=0,ninjaEnd=0,ninjaKind='day',ninjaC=null,ninjaDay=null,ninjaPracK='steps',ninjaTour={season:1,stage:0,lives:3},ninjaOver=false,ninjaRes={used:false,on:false},ninjaWait=false;
 const ninjaDiff=()=>ninjaSave.get('diff',1);
 function ninjaToday(){const d=today();if(!ninjaDay||ninjaDay.date!==d)ninjaDay={date:d,C:ninjaDaily(d)};return ninjaDay.C}
 const ninjaSeed=()=>(Math.random()*2**32)>>>0;
 function ninjaCourseFor(kind){return kind==='train'?ninjaTrain():kind==='rnd'?ninjaGen(ninjaSeed()):kind==='prac'?ninjaPractice(ninjaPracK,ninjaSeed()):kind==='tour'?ninjaTourCourse(ninjaTour.season,ninjaTour.stage):ninjaToday()}
 function ninjaStart(kind,auto,same){ninjaKind=kind;ninjaAuto=!!auto;ninjaOver=false;if(!same||!ninjaC)ninjaC=ninjaCourseFor(kind);
   ninjaS=ninjaNew(ninjaSeed(),{course:ninjaC,diff:auto?1:ninjaDiff()});if(kind==='tour'&&!auto)ninjaS.limit=ninjaLimit(ninjaC,ninjaS.diff);
-  ninjaIn={down:false,tap:false,ix:0};ninjaKey={hold:false,l:false,r:false,lT:0,rT:0};ninjaPtr={down:false,ix:0,sx:0};
+  ninjaIn={down:false,tap:false,ix:0,up:false,dn:false};ninjaKey={hold:false,l:false,r:false,lT:0,rT:0};ninjaPtr={down:false,ix:0,sx:0,sy:0,sw:false};
   ninjaCam=ninjaS.x-3.4;ninjaCamY=0;ninjaFx=[];ninjaAcc=0;ninjaEnd=0;show('ninja');ninjaHud();
   $('#ninjaHint').textContent=(auto?'Vorführung: ':'')+ninjaC.name+': '+ninjaC.zones.map(z=>z.name).join(', ')+'.'+(ninjaS.limit?' Zeitlimit '+ninjaS.limit+' Sekunden, kein Sturz erlaubt.':'');
   ninjaRes={used:false,on:false};$('#ninjaSave').hidden=true;ninjaWait=!auto;
@@ -38,10 +40,10 @@ function ninjaStart(kind,auto,same){ninjaKind=kind;ninjaAuto=!!auto;ninjaOver=fa
     alive:()=>ninjaS===S&&$('#ninja').classList.contains('on'),cancel:()=>{ninjaWait=false},done:()=>{S.freeze=0;ninjaWait=false;ninjaLast=performance.now()}})}
   cancelAnimationFrame(ninjaRaf);ninjaLast=performance.now();ninjaRaf=requestAnimationFrame(ninjaLoop)}
 const ninjaHearts=()=>'♥'.repeat(Math.max(0,ninjaTour.lives))+'♡'.repeat(Math.max(0,3-ninjaTour.lives));
-function ninjaStop(){$('#ninjaSave').hidden=true;ninjaRes={used:false,on:false};cancelAnimationFrame(ninjaRaf);ninjaRaf=0;ninjaS=null}
+function ninjaStop(){$('#ninjaSave').hidden=true;$('#ninjaPick').hidden=true;ninjaRes={used:false,on:false};cancelAnimationFrame(ninjaRaf);ninjaRaf=0;ninjaS=null}
 const ninjaT=t=>t.toFixed(1).replace('.',',');
 function ninjaHud(){const S=ninjaS;if(!S)return;const left=S.limit?Math.max(0,S.limit-S.t):0;$('#ninjaTime').textContent=ninjaT(S.limit?left:S.t);$('#ninjaTime').classList.toggle('ninjaLow',!!S.limit&&left<10);
-  $('#ninjaSub').textContent=(ninjaAuto?'Vorführung':ninjaKind==='tour'?'Turnier '+ninjaHearts():NINJA.DIFF[S.diff].name)+(ninjaKind==='tour'&&!ninjaAuto?'':' · Stürze '+S.falls)+(ninjaAuto?'':ninjaRes.used?'':' · Rettung bereit')+(S.perfect?' · Flow '+S.perfect:'');
+  $('#ninjaSub').textContent=(ninjaAuto?'Vorführung':ninjaKind==='tour'?'Turnier '+ninjaHearts():NINJA.DIFF[S.diff].name)+(ninjaKind==='tour'&&!ninjaAuto?'':' · Stürze '+S.falls)+(ninjaAuto?'':ninjaRes.used?'':' · Rettung bereit')+(S.zone==='wall'&&S.wallType&&!ninjaAuto?(S.wallType==='mega'?' · Mega-Versuch':S.wtLeft===1?' · Letzter Versuch':' · Versuch '+(4-S.wtLeft)+' von 3'):'')+(S.perfect?' · Flow '+S.perfect:'');
   $('#ninjaZone').textContent=S.zi>=0?S.C.zones[S.zi].name:''}
 function ninjaPuff(x,y,col,n,sp){for(let i=0;i<n;i++)ninjaFx.push({x,y,vx:(Math.random()-.5)*sp,vy:Math.random()*sp*.8,t:0,T:.5+Math.random()*.6,col,r:.08+Math.random()*.14})}
 function ninjaWord(S,text,col){ninjaFx.push({x:S.x,y:S.y+2.6,vx:0,vy:1.2,t:0,T:1,col,text,smoke:true})}
@@ -67,6 +69,14 @@ function ninjaEvents(S){for(const e of S.ev){
     else if(e==='top'){tone(660,.1,'triangle',.06);if(!ninjaAuto)$('#ninjaHint').textContent=NINJA_TXT.top}
     else if(e==='zone'&&!ninjaAuto&&S.t>.05)$('#ninjaHint').textContent=NINJA_TXT[S.zone]||''
     else if(e==='zone'&&!ninjaAuto)setTimeout(()=>{if(ninjaS===S&&S.zi===0)$('#ninjaHint').textContent=NINJA_TXT[S.zone]||''},1800)
+    else if(e==='pick'){tone(440,.12,'triangle',.06);if(!ninjaAuto)$('#ninjaHint').textContent=NINJA_TXT.pick}
+    else if(e==='chose'){tone(880,.08,'triangle',.06);if(!ninjaAuto)$('#ninjaHint').textContent=NINJA_TXT[S.wallType==='mega'?'mega':S.zone]||''}
+    else if(e==='kick'){tone(520+S.kq*500,.1,'triangle',.06);ninjaWord(S,S.kq>=.75?'Perfekter Absprung!':S.kq>=.35?'Absprung!':'Absprung daneben','#ffc857')}
+    else if(e==='early'){if(!ninjaAuto)ninjaWord(S,'Zu früh gegriffen!','#ff7a6a')}
+    else if(e==='retry'){sfx.bad();if(!ninjaAuto)toast(S.wtLeft===1?'Nicht geschafft. Letzter Versuch!':'Nicht geschafft. Versuch '+(4-S.wtLeft)+' von 3.',1600)}
+    else if(e==='megafail'){sfx.bad();if(!ninjaAuto)toast('Mega-Wand nicht geschafft. Noch ein Versuch an der normalen Wand.',2000)}
+    else if(e==='mega'){tone(523,.1,'square',.07);tone(784,.1,'square',.07,.1);tone(1047,.3,'square',.07,.2);buzz(30);ninjaWord(S,'MEGA!','#ff7a2a');celebrate(['#ff7a2a','#ffc857','#ffffff'],3,0)}
+    else if(e==='bonus'){if(!ninjaAuto)toast('Mega-Bonus: '+NINJA.MEGA_BONUS+' Sekunden weniger!',1800)}
     else if(e==='saved'){tone(523,.1,'triangle',.06);tone(784,.1,'triangle',.06,.08);tone(1047,.2,'triangle',.06,.16);buzz(15);ninjaWord(S,'Gerettet!','#7dffb0')}
     else if(e==='buzz')ninjaFinish(S)}
   S.ev.length=0}
@@ -74,15 +84,17 @@ function ninjaEvents(S){for(const e of S.ev){
 function ninjaBestKey(){return ninjaKind==='train'?'btrain':ninjaKind==='day'?'bday':null}
 function ninjaBest(){const k=ninjaBestKey();if(!k)return 0;const v=ninjaSave.get(k,0);if(k==='bday')return v&&v.date===today()?v.t:0;return v}
 function ninjaParty(S){tone(140,.5,'sawtooth',.08);tone(523,.2,'triangle',.07,.1);tone(659,.2,'triangle',.07,.25);tone(784,.4,'triangle',.07,.4);buzz(40);
-  for(const dx of[-1.6,1.6])for(let i=0;i<26;i++)ninjaFx.push({x:S.C.goal.x+dx,y:S.C.goal.y,vx:(Math.random()-.5)*1.2,vy:1.5+Math.random()*3,t:0,T:1.4+Math.random()*1.2,col:'#e8eef2',r:.25+Math.random()*.35,smoke:true});
+  for(const dx of[-1.6,1.6])for(let i=0;i<26;i++)ninjaFx.push({x:S.C.goal.x+dx,y:ninjaGoalY(S),vx:(Math.random()-.5)*1.2,vy:1.5+Math.random()*3,t:0,T:1.4+Math.random()*1.2,col:'#e8eef2',r:.25+Math.random()*.35,smoke:true});
   celebrate(['#ffc857','#ff5a4e','#58e6ff','#7dffb0','#ffffff'],5,200)}
+const ninjaGoalY=S=>S.C.wall?ninjaWallH(S):S.C.goal.y;
 function ninjaToHome(){closeSheet();ninjaStop();show('home');refreshHome()}
 function ninjaFinish(S){ninjaEnd=performance.now();ninjaParty(S);$('#ninjaHint').textContent='';if(ninjaAuto)return;
   if(ninjaKind==='tour'){ninjaTourNext(S);return}
+  if(S.megaWin)ninjaSave.set('megas',ninjaSave.get('megas',0)+1);
   const m=ninjaMedal(S.t,S.falls,ninjaRef(S.C)),old=ninjaBest(),k=ninjaBestKey(),rec=!old||S.t<old;
   if(k&&rec)ninjaSave.set(k,k==='bday'?{date:today(),t:S.t}:S.t);ninjaSave.set('medal',Math.max(ninjaSave.get('medal',0),m));
   setTimeout(()=>{if(!ninjaS||ninjaS!==S)return;const sh=openSheet(`<div class="sh-head"><h2>Geschafft!</h2></div><p style="text-align:center;margin:0;opacity:.8">${S.C.name} · ${NINJA.DIFF[S.diff].name}</p><p style="text-align:center;font:700 34px var(--display);color:var(--amber);margin:6px 0">${ninjaT(S.t)} s</p>
-    <p style="text-align:center">${['Parcours bezwungen.','Bronze! Schneller geht immer.','Silber! Stark gelaufen.','Gold! Fehlerfrei und pfeilschnell.'][m]} ${S.falls?S.falls+(S.falls===1?' Sturz':' Stürze'):'Kein Sturz'}${S.perfect?', '+S.perfect+'× Flow':''}${S.nails?', '+S.nails+'× perfekt gesprungen':''}.${k?(rec?' Neue Bestzeit!':' Bestzeit: '+ninjaT(old)+' s.'):''}</p>
+    <p style="text-align:center">${['Parcours bezwungen.','Bronze! Schneller geht immer.','Silber! Stark gelaufen.','Gold! Fehlerfrei und pfeilschnell.'][m]} ${S.falls?S.falls+(S.falls===1?' Sturz':' Stürze'):'Kein Sturz'}${S.perfect?', '+S.perfect+'× Flow':''}${S.nails?', '+S.nails+'× perfekt gesprungen':''}.${S.megaWin?' Mega-Wand bezwungen, '+NINJA.MEGA_BONUS+' Sekunden Bonus!':''}${k?(rec?' Neue Bestzeit!':' Bestzeit: '+ninjaT(old)+' s.'):''}</p>
     <div class="btns"><button class="ghost" id="ninjaHome">Startseite</button>${ninjaKind==='rnd'?'<button class="ghost" id="ninjaNext">Neuer Parcours</button>':''}${ninjaKind==='prac'?'<button class="ghost" id="ninjaNext">Anderes Hindernis</button>':''}<button class="primary" id="ninjaAgain">Nochmal</button></div>`,true);
     sh.querySelector('#ninjaAgain').onclick=()=>{closeSheet();ninjaStart(ninjaKind,false,ninjaKind!=='prac')};sh.querySelector('#ninjaHome').onclick=ninjaToHome;
     const nx=sh.querySelector('#ninjaNext');if(nx)nx.onclick=()=>{if(ninjaKind==='prac'){ninjaToHome();ninjaTrainSheet()}else{closeSheet();ninjaStart('rnd',false,false)}}},1700)}
@@ -109,6 +121,12 @@ function ninjaTourSheet(){const ts=ninjaTourSave();const s=openSheet(`<div class
   <p style="opacity:.8;font-size:14px">${ts.wins?'Gewonnen: '+ts.wins+(ts.wins===1?' Staffel. ':' Staffeln. '):''}${ts.best>=0?'Weiteste Runde in dieser Staffel: '+NINJA_TOUR[ts.best].name+'. ':''}Stufe ${NINJA.DIFF[ninjaDiff()].name}.</p>
   <div class="btns"><button class="primary" id="ninjaTourGo">Turnier starten</button></div>`);
   s.querySelector('#ninjaTourGo').onclick=()=>{closeSheet();ninjaTour={season:ts.season,stage:0,lives:3};ninjaStart('tour')}}
+/* Karten für die Wahl bei Split Decision und Mega-Wand */
+const ninjaM=h=>h.toFixed(2).replace('.',',')+' m';
+function ninjaPickShow(S){const el=$('#ninjaPick'),on=S.mode==='pick'&&!ninjaAuto&&!ninjaRes.on;if(el.hidden===!on)return;el.hidden=!on;if(!on)return;const z=S.C.zones[S.zi],[a,b]=el.querySelectorAll('button');
+  if(z.type==='wall'){a.children[0].textContent='↑ Mega-Wand';a.children[1].textContent=ninjaM(S.C.wall.mega)+' · 1 Versuch, danach 1 an der normalen Wand · Bonus '+NINJA.MEGA_BONUS+' Sekunden';
+    b.children[0].textContent='↓ '+(S.C.wall.h>4.8?'Die hohe Wand':'Die Wand');b.children[1].textContent=ninjaM(S.C.wall.h)+' · 3 Versuche'}
+  else{a.children[0].textContent='↑ '+NINJA_KINDS[z.opts[0]];a.children[1].textContent='Hangeln';b.children[0].textContent='↓ '+NINJA_KINDS[z.opts[1]];b.children[1].textContent=['beam','roll'].includes(z.opts[1])?'Balance':'Springen'}}
 /* ---------- Rettung: Zeitlupe und drei Wischbewegungen, einmal pro Parcours ---------- */
 const NINJA_DIRS={l:'←',r:'→',u:'↑',d:'↓'};
 function ninjaSaveStart(S,now){const ks=Object.keys(NINJA_DIRS),seq=[];while(seq.length<3){const k=ks[Math.floor(Math.random()*4)];if(k!==seq[seq.length-1])seq.push(k)}
@@ -125,13 +143,14 @@ function ninjaSwipe(k){if(!ninjaRes.on||!ninjaS)return;const want=ninjaRes.seq[n
 function ninjaTimeUp(S){if(ninjaOver)return;if(ninjaLife(S,'Zeit'))return;ninjaOver=true;S.done=true;setTimeout(()=>{if(ninjaS===S)ninjaStart('tour',false,true)},1600)}
 /* ---------- Training: ein Hindernis üben oder den Trainingsparcours laufen ---------- */
 function ninjaTrainSheet(){const s=openSheet(`<div class="sh-head"><h2>Training</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Wähle ein Hindernis zum Üben. Danach geht es direkt zum Buzzer.</p>
-  <div id="ninjaPrac">${NINJA_ALL.concat(['wall']).map(k=>`<button class="ghost" data-k="${k}">${NINJA_KINDS[k]}</button>`).join('')}</div>
+  <div id="ninjaPrac">${NINJA_ALL.concat(['wall','split']).map(k=>`<button class="ghost" data-k="${k}">${NINJA_KINDS[k]}</button>`).join('')}</div>
   <div class="btns"><button class="primary" id="ninjaCourse">Trainingsparcours</button></div>`);
   s.querySelector('#ninjaPrac').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;closeSheet();ninjaPracK=b.dataset.k;ninjaStart('prac')};s.querySelector('#ninjaCourse').onclick=()=>{closeSheet();ninjaStart('train')}}
 function ninjaLoop(now){if(!ninjaS||!$('#ninja').classList.contains('on')){ninjaRaf=0;return}const S=ninjaS,dt=Math.min(.05,(now-ninjaLast)/1000);ninjaLast=now;
   if(!ninjaOver&&!ninjaWait){if(ninjaAuto){ninjaAcc+=dt;while(ninjaAcc>=NINJA.H){ninjaAcc-=NINJA.H;ninjaTick(S,ninjaBot(S))}}
     else if(ninjaRes.on){const f0=S.falls;ninjaStep(S,{down:false,tap:false,ix:0},dt*.05);ninjaSaveTick(S,now,S.falls>f0||S.ev.includes('slip'))}
-    else{if(!ninjaRes.used&&ninjaDanger(S))ninjaSaveStart(S,now);else{ninjaRead();ninjaStep(S,ninjaIn,dt)}ninjaIn.tap=false}
+    else{if(!ninjaRes.used&&ninjaDanger(S))ninjaSaveStart(S,now);else{ninjaRead();ninjaStep(S,ninjaIn,dt)}ninjaIn.tap=ninjaIn.up=ninjaIn.dn=false}
+    ninjaPickShow(S)
     if(S.limit&&!S.done&&S.t>S.limit){S.ev.length=0;ninjaTimeUp(S)}ninjaEvents(S)}
   for(const p of ninjaFx){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.smoke)p.vy-=6*dt;else p.vx*=.98}ninjaFx=ninjaFx.filter(p=>p.t<p.T);
   ninjaHud();const cv=$('#ninjaCv'),d=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
@@ -146,14 +165,14 @@ function ninjaDraw(c,W,H,S,cam,t,fx,full,camY){const C=S.C,N=NINJA,u=Math.max(22
   c.fillStyle='rgba(255,255,255,.07)';for(let k=Math.floor(cam*.5)-2;k<cam*.5+W/u+2;k++)for(let r=0;r<3;r++){c.beginPath();c.arc((k+((r%2)*.5)-cam*.5)*u,Y(1.2+r*.55)-u*2.6,u*.16,0,7);c.fill()}
   const wy=Y(-.9);c.fillStyle='#0c3a5c';c.fillRect(0,wy,W,Math.max(0,H-wy));c.strokeStyle='rgba(140,220,255,.6)';c.lineWidth=2;c.beginPath();for(let x=0;x<=W;x+=8){const y=wy+Math.sin(x*.05+t*2)*2.5;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
   /* Fingerleisten-Bretter und Himmelsleiter liegen hinter der Figur */
-  C.bars.forEach((b,k)=>{if(b.kind==='ledge'&&vis(b.x0-1,b.x1+1)){const shake=S.mode==='ledge'&&S.bar===k&&S.st<.3?Math.sin(t*60)*u*.03:0,x0=X(b.x0-.25)+shake,x1=X(b.x1+.25)+shake,y0=Y(b.y+.45),y1=Y(b.y-1.5);
+  C.bars.forEach((b,k)=>{const al=ninjaVz(S,b);if(!al)return;c.globalAlpha=al;if(b.kind==='ledge'&&vis(b.x0-1,b.x1+1)){const shake=S.mode==='ledge'&&S.bar===k&&S.st<.3?Math.sin(t*60)*u*.03:0,x0=X(b.x0-.25)+shake,x1=X(b.x1+.25)+shake,y0=Y(b.y+.45),y1=Y(b.y-1.5);
       c.fillStyle='#39406a';c.fillRect((x0+x1)/2-u*.1,y1,u*.2,Math.max(0,wy-y1));c.fillStyle='#2a6fdb';c.beginPath();if(c.roundRect)c.roundRect(x0,y0,x1-x0,y1-y0,u*.5);else c.rect(x0,y0,x1-x0,y1-y0);c.fill();
       c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x0+u*.25,y0+u*.25,x1-x0-u*.5,u*.08);c.fillStyle='#ffc857';c.fillRect(X(b.x0)+shake,Y(b.y)-u*.05,X(b.x1)-X(b.x0),u*.12)}
     if(b.kind==='ladder'&&vis(b.x-1,b.x+1)){const top=b.y+b.n*N.LAD_STEP,xl=X(b.x-.22),xr=X(b.x+.22);c.fillStyle='#39406a';c.fillRect(xl-u*.06,Y(top),u*.12,wy-Y(top));c.fillRect(xr-u*.06,Y(top),u*.12,wy-Y(top));
       for(let j=0;j<=b.n;j++){const yy=Y(b.y+j*N.LAD_STEP);c.strokeStyle=j===b.n?'#ff7a2a':'#ffc857';c.lineWidth=u*.07;c.beginPath();c.moveTo(xl-u*.12,yy-u*.12);c.lineTo(xl-u*.12,yy+u*.04);c.lineTo(xl+u*.05,yy+u*.04);c.moveTo(xr+u*.12,yy-u*.12);c.lineTo(xr+u*.12,yy+u*.04);c.lineTo(xr-u*.05,yy+u*.04);c.stroke()}
-      const on=S.mode==='ladder'&&S.bar===k,done=S.x>b.x+.2||(S.mode==='climb'&&S.cly1===top),by=Y(on?b.y+S.rk*N.LAD_STEP+S.lby:done?top:b.y);c.strokeStyle='#e8eef2';c.lineWidth=u*.12;c.beginPath();c.moveTo(xl-u*.2,by);c.lineTo(xr+u*.2,by);c.stroke()}});
+      const on=S.mode==='ladder'&&S.bar===k,done=S.x>b.x+.2||(S.mode==='climb'&&S.cly1===top),by=Y(on?b.y+S.rk*N.LAD_STEP+S.lby:done?top:b.y);c.strokeStyle='#e8eef2';c.lineWidth=u*.12;c.beginPath();c.moveTo(xl-u*.2,by);c.lineTo(xr+u*.2,by);c.stroke()}c.globalAlpha=1});
   /* Plattformen */
-  for(const p of C.plat){const x0=X(p.x0),x1=X(p.x1),y=Y(p.y);if(!vis(p.x0,p.x1))continue;
+  for(const p of C.plat){const x0=X(p.x0),x1=X(p.x1),y=Y(p.y),al=ninjaVz(S,p);if(!vis(p.x0,p.x1)||!al)continue;c.globalAlpha=al;
     if(p.beam&&p.roll){c.fillStyle='#39406a';for(const s of[p.x0+.4,p.x1-.4])c.fillRect(X(s)-u*.08,y,u*.16,wy-y+6);const r=u*.3,cy=y+r*.2;c.fillStyle='#4ea8ff';c.fillRect(x0,cy-r,x1-x0,2*r);c.fillStyle='rgba(255,255,255,.35)';
       const off=(t*2.2*u)%(u*.8);c.save();c.beginPath();c.rect(x0,cy-r,x1-x0,2*r);c.clip();for(let sx=x0-u+off;sx<x1+u;sx+=u*.8){c.beginPath();c.moveTo(sx,cy-r);c.lineTo(sx+u*.25,cy-r);c.lineTo(sx-u*.05,cy+r);c.lineTo(sx-u*.3,cy+r);c.fill()}c.restore();c.fillStyle='rgba(0,0,0,.25)';c.fillRect(x0,cy+r*.4,x1-x0,r*.6)}
     else if(p.beam){c.fillStyle='#39406a';for(let s=p.x0+.6;s<p.x1;s+=4)c.fillRect(X(s)-u*.08,y,u*.16,wy-y+6);c.fillStyle='#ffc857';c.fillRect(x0,y,x1-x0,u*.16);c.fillStyle='#b8781a';c.fillRect(x0,y+u*.16,x1-x0,u*.06)}
@@ -165,15 +184,20 @@ function ninjaDraw(c,W,H,S,cam,t,fx,full,camY){const C=S.C,N=NINJA,u=Math.max(22
     else if(p.tramp){const dip=S.mode==='tramp'&&S.x>=p.x0&&S.x<=p.x1?Math.sin(Math.min(1,S.tc/N.TRAMP_T)*Math.PI)*u*.35:0;c.fillStyle='#39406a';c.fillRect(x0,y+u*.1,u*.12,wy-y);c.fillRect(x1-u*.12,y+u*.1,u*.12,wy-y);c.fillStyle='#232a4a';c.fillRect(x0,y,x1-x0,u*.14);
       c.strokeStyle='#58e6ff';c.lineWidth=u*.1;c.beginPath();c.moveTo(x0+u*.1,y);c.quadraticCurveTo((x0+x1)/2,y+dip*2,x1-u*.1,y);c.stroke()}
     else if(p.deck){c.fillStyle='#39406a';c.fillRect(x1-u*.4,y,u*.18,wy-y);c.fillStyle='#232a4a';c.fillRect(x0,y,x1-x0,u*.35);c.fillStyle='#ff7a2a';c.fillRect(x0,y,x1-x0,u*.12)}
-    else{const ext=p.top&&C.wall?60:0;c.fillStyle=p.ledge?'#2a3256':'#232a4a';c.fillRect(x0,y,x1-x0+ext,H);c.fillStyle='#ff7a2a';c.fillRect(x0,y,x1-x0+ext,u*.14);if(!p.top){c.fillStyle='rgba(255,255,255,.05)';for(let s=Math.ceil(p.x0);s<p.x1;s++)c.fillRect(X(s),y+u*.14,2,u*.6)}}}
+    else{const ext=p.top&&C.wall?60:0;c.fillStyle=p.ledge?'#2a3256':'#232a4a';c.fillRect(x0,y,x1-x0+ext,H);c.fillStyle='#ff7a2a';c.fillRect(x0,y,x1-x0+ext,u*.14);if(!p.top){c.fillStyle='rgba(255,255,255,.05)';for(let s=Math.ceil(p.x0);s<p.x1;s++)c.fillRect(X(s),y+u*.14,2,u*.6)}}c.globalAlpha=1}
   /* Die Wand: Viertelkreis als Rampe, dann senkrecht bis zur Kante */
-  if(C.wall&&vis(C.wall.x-C.wall.r-1,C.wall.x+5)){const w=C.wall,R=w.r*u,cx=X(w.x-w.r),cy=Y(w.r);c.fillStyle='#2c3560';c.beginPath();c.moveTo(X(w.x-w.r),Y(0));c.arc(cx,cy,R,Math.PI/2,0,true);c.lineTo(X(w.x),Y(w.h));c.lineTo(X(w.x)+2,Y(w.h));c.lineTo(X(w.x)+2,Y(0));c.closePath();c.fill();
-    c.strokeStyle='rgba(255,255,255,.06)';c.lineWidth=1;for(let k=1;k<6;k++){const yy=Y(w.r+(w.h-w.r)*k/6);c.beginPath();c.moveTo(X(w.x)-u*.5,yy);c.lineTo(X(w.x),yy);c.stroke()}
-    c.strokeStyle='#ff7a2a';c.lineWidth=u*.1;c.beginPath();c.arc(cx,cy,R,Math.PI/2,0,true);c.lineTo(X(w.x),Y(w.h));c.stroke()}
-  if(C.goal&&vis(C.goal.x-2,C.goal.x+2)){const bx=X(C.goal.x),by=Y(C.goal.y);c.fillStyle='#8a94a4';c.fillRect(bx-u*.12,by-u*.9,u*.24,u*.9);c.fillStyle=S.done?'#ffd0c8':'#ff2a2a';c.beginPath();c.arc(bx,by-u*(S.done?.92:1),u*.32,Math.PI,0);c.fill();c.fillStyle='#5a0a0a';c.fillRect(bx-u*.36,by-u*(S.done?.92:1),u*.72,u*.1)}
+  if(C.wall&&vis(C.wall.x-C.wall.r-3,C.wall.x+5)){const w=C.wall,R=w.r*u,cx=X(w.x-w.r),cy=Y(w.r),wt=S.wallType,
+      wallAt=(h,col,edge)=>{c.fillStyle=col;c.beginPath();c.moveTo(X(w.x-w.r),Y(0));c.arc(cx,cy,R,Math.PI/2,0,true);c.lineTo(X(w.x),Y(h));c.lineTo(X(w.x)+2,Y(h));c.lineTo(X(w.x)+2,Y(0));c.closePath();c.fill();
+        c.strokeStyle='rgba(255,255,255,.06)';c.lineWidth=1;for(let k=1;k<6;k++){const yy=Y(w.r+(h-w.r)*k/6);c.beginPath();c.moveTo(X(w.x)-u*.5,yy);c.lineTo(X(w.x),yy);c.stroke()}
+        c.strokeStyle=edge;c.lineWidth=u*.1;c.beginPath();c.arc(cx,cy,R,Math.PI/2,0,true);c.lineTo(X(w.x),Y(h));c.stroke()};
+    /* Die Mega-Wand steht hinter der normalen Wand und ist vor der Wahl nur angedeutet */
+    if(w.mega&&wt!=='wall'){c.globalAlpha=wt==='mega'?1:.45;wallAt(w.mega,'#3a2440','#ff2a4a');c.globalAlpha=1}if(wt!=='mega')wallAt(w.h,'#2c3560','#ff7a2a');
+    /* Absprungzone auf dem Boden: am hellsten an der besten Stelle */
+    if(S.zone==='wall'&&S.mode==='run'&&S.kickT<0&&S.wallType){const xr=w.x-w.r,g2=c.createLinearGradient(X(xr-1.6),0,X(xr+.4),0);g2.addColorStop(0,'rgba(255,200,87,0)');g2.addColorStop(.5,'rgba(255,200,87,.9)');g2.addColorStop(1,'rgba(255,200,87,0)');c.fillStyle=g2;c.fillRect(X(xr-1.6),Y(0)-u*.06,X(xr+.4)-X(xr-1.6),u*.2)}}
+  if(C.goal&&vis(C.goal.x-2,C.goal.x+2)){const bx=X(C.goal.x),by=Y(ninjaGoalY(S));c.fillStyle='#8a94a4';c.fillRect(bx-u*.12,by-u*.9,u*.24,u*.9);c.fillStyle=S.done?'#ffd0c8':'#ff2a2a';c.beginPath();c.arc(bx,by-u*(S.done?.92:1),u*.32,Math.PI,0);c.fill();c.fillStyle='#5a0a0a';c.fillRect(bx-u*.36,by-u*(S.done?.92:1),u*.72,u*.1)}
   /* Stangen, Seile, Ringe und Rutschgriff */
   const near=S.mode==='air'?ninjaBarInReach(S):-1,ring=(x,y,k)=>{if(near===k){c.strokeStyle='rgba(125,255,176,.9)';c.lineWidth=3;c.beginPath();c.arc(x,y,u*.42,0,7);c.stroke()}};
-  C.bars.forEach((b,k)=>{if(b.kind==='ledge'||b.kind==='ladder'){if(near===k){const[gx,gy]=ninjaGrabPt(b,S.x);ring(X(gx),Y(gy),k)}return}
+  const drawBar=(b,k)=>{if(b.kind==='ledge'||b.kind==='ladder'){if(near===k){const[gx,gy]=ninjaGrabPt(b,S.x);ring(X(gx),Y(gy),k)}return}
     if(b.kind==='slide'){if(!vis(b.x0-2,b.x1+2))return;c.strokeStyle='#39406a';c.lineWidth=u*.05;for(let j=0;j<=4;j++){const q=j/4,xx=b.x0+(b.x1-b.x0)*q,yy=b.y0+(b.y1-b.y0)*q;c.beginPath();c.moveTo(X(xx),Y(yy));c.lineTo(X(xx),Y(N.TRUSS));c.stroke()}
       c.strokeStyle='#c9d3e0';c.lineWidth=u*.14;c.beginPath();c.moveTo(X(b.x0),Y(b.y0));c.lineTo(X(b.x1),Y(b.y1));c.stroke();c.fillStyle='#ff7a2a';c.fillRect(X(b.x1)-u*.1,Y(b.y1)-u*.25,u*.2,u*.5);
       const L=Math.hypot(b.x1-b.x0,b.y1-b.y0),q=S.mode==='slide'&&S.bar===k?S.su/L:S.lastBar===k||S.x>b.x1?1:0,hx=b.x0+(b.x1-b.x0)*q,hy=b.y0+(b.y1-b.y0)*q;
@@ -181,16 +205,21 @@ function ninjaDraw(c,W,H,S,cam,t,fx,full,camY){const C=S.C,N=NINJA,u=Math.max(22
     if(!vis(b.x-4,b.x+4))return;const x=X(b.x),y=Y(b.y);
     if(b.kind==='rope'){const a=S.bar===k&&S.mode==='hang'?S.th:Math.sin(t*1.3+k)*.03,l=b.L-N.ARM,ex=X(b.x+l*Math.sin(a)),ey=Y(b.y-l*Math.cos(a));c.strokeStyle=b.ring?'#8a94a4':'#c9a66b';c.lineWidth=u*(b.ring?.05:.09);c.beginPath();c.moveTo(x,y);c.lineTo(ex,ey);c.stroke();
       c.fillStyle='#39406a';c.fillRect(x-u*.2,y-u*.1,u*.4,u*.2);ring(ex,ey,k);if(b.ring){c.strokeStyle=S.bar===k?'#7dffb0':'#ffc857';c.lineWidth=u*.08;c.beginPath();c.arc(ex,ey+u*.12,u*.2,0,7);c.stroke()}else{c.fillStyle=S.bar===k?'#7dffb0':'#e0b878';c.beginPath();c.arc(ex,ey,u*.13,0,7);c.fill()}return}
-    c.strokeStyle='#39406a';c.lineWidth=u*.05;c.beginPath();c.moveTo(x-u*.3,Y(6.6));c.lineTo(x,y);c.lineTo(x+u*.3,Y(6.6));c.stroke();ring(x,y,k);c.fillStyle=S.bar===k?'#7dffb0':'#ffc857';c.beginPath();c.arc(x,y,u*.14,0,7);c.fill()});
+    c.strokeStyle='#39406a';c.lineWidth=u*.05;c.beginPath();c.moveTo(x-u*.3,Y(6.6));c.lineTo(x,y);c.lineTo(x+u*.3,Y(6.6));c.stroke();ring(x,y,k);c.fillStyle=S.bar===k?'#7dffb0':'#ffc857';c.beginPath();c.arc(x,y,u*.14,0,7);c.fill()};
+  C.bars.forEach((b,k)=>{const al=ninjaVz(S,b);if(!al)return;c.globalAlpha=al;drawBar(b,k);c.globalAlpha=1});
   for(const p of fx){const a=1-p.t/p.T;c.globalAlpha=Math.max(0,a)*(p.text?1:p.smoke?.55:.9);c.fillStyle=p.col;
     if(p.text){c.font=`700 ${Math.round(u*.6)}px 'Pixelify Sans',sans-serif`;c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(10,14,26,.8)';c.strokeText(p.text,X(p.x),Y(p.y));c.fillText(p.text,X(p.x),Y(p.y))}
     else{c.beginPath();c.arc(X(p.x),Y(p.y),u*p.r*(p.smoke?1+p.t*1.6:1),0,7);c.fill()}}c.globalAlpha=1;
   ninjaMan(c,u,X,Y,S,t,ninjaLook());ninjaGauges(c,u,X,Y,S)}
+/* Sichtbarkeit: Teile des nicht gewählten Wegs verschwinden, vor der Wahl sind beide Wege angedeutet */
+function ninjaVz(S,o){if(o.alt){if(S.alt===null||S.alt===undefined)return .32;return o.alt===S.alt?1:0}if(o.wt){const w=S.wallType;if(o.wt==='mega')return w==='mega'?1:w?0:.35;return w==='mega'?0:1}return 1}
 /* Anzeigen über der Figur: Balance, Kraft und Tempo an den Fingerleisten, Schwung an der Himmelsleiter */
 function ninjaGauges(c,u,X,Y,S){const hx=X(S.x),hy=Y(S.y+2.75);
   if(S.mode==='run'&&S.onBeam){const cx=hx,cy=hy+u*.1,r=u*.7;c.lineWidth=u*.09;c.strokeStyle='rgba(255,90,78,.8)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.2,Math.PI*1.8);c.stroke();c.strokeStyle='rgba(125,255,176,.9)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.38,Math.PI*1.62);c.stroke();const a=Math.PI*1.5+S.lean*.94;c.fillStyle='#fff';c.beginPath();c.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,u*.11,0,7);c.fill()}
   if(S.mode==='ledge'){const w=u*1.6,x0=hx-w/2,y0=Y(S.y+2.35)-u*.9;c.fillStyle='rgba(6,16,24,.75)';c.fillRect(x0-3,y0-3,w+6,u*.62+6);c.fillStyle=S.st<.3?'#ff5a4e':S.st<.6?'#ffc857':'#7dffb0';c.fillRect(x0,y0,w*Math.max(0,S.st),u*.2);
     const v=S.lsv/NINJA.LEDGE_V,gy=y0+u*.32;c.fillStyle='rgba(255,255,255,.18)';c.fillRect(x0,gy,w,u*.22);c.fillStyle='rgba(125,255,176,.55)';c.fillRect(x0+w*.33,gy,w*.4,u*.22);c.fillStyle='#fff';c.fillRect(x0+w*Math.min(1,v)-2,gy-2,4,u*.22+4)}
+  if(S.mode==='run'&&S.zone==='wall'&&S.wallType){const w=u*1.6,x0=hx-w/2,y0=hy-u*.4,k=Math.max(0,Math.min(1,(S.vx-NINJA.RUN)/(NINJA.SPRINT-NINJA.RUN)));c.fillStyle='rgba(6,16,24,.75)';c.fillRect(x0-3,y0-3,w+6,u*.26+6);
+    c.fillStyle=k>.7?'#7dffb0':k>.4?'#ffc857':'#ff7a2a';c.fillRect(x0,y0,w*k,u*.26)}
   if(S.mode==='ladder'&&!S.lf){const x0=hx+u*.6,y0=Y(S.y+1.6),hgt=u*1.4;c.fillStyle='rgba(6,16,24,.75)';c.fillRect(x0-3,y0-hgt-3,u*.3+6,hgt+6);c.fillStyle='rgba(125,255,176,.55)';c.fillRect(x0,y0-hgt*.78,u*.3,hgt*.14);c.fillStyle='#ffc857';c.fillRect(x0,y0-hgt*S.lc,u*.3,hgt*S.lc)}}
 /* ---------- Eigene Figur ---------- */
 const NINJA_COLS=['#f4f7fb','#ff2a4a','#ff7a2a','#ffc857','#7dffb0','#2bd4a0','#58e6ff','#4e7bff','#b06bff','#ff6bd6','#8a5a3c','#1c1f2e'];
@@ -213,8 +242,9 @@ function ninjaMan(c,u,X,Y,S,t,L){const N=NINJA,C=S.C;let fx=S.x,fy=S.y,hip,sh,he
     const f1=ninjaWallPt(w,S.ws+.28*Math.sin(ph)),f2=ninjaWallPt(w,S.ws-.28*Math.sin(ph));fl=[f1[0]-.05,f1[1]];fr=[f2[0]-.05,f2[1]];
     hl=[sh[0]+.25+.2*lift,sh[1]+(-.3+Math.sin(ph)*.25)*(1-lift)+.6*lift];hr=[sh[0]+.1+.3*lift,sh[1]+(-.3-Math.sin(ph)*.25)*(1-lift)+.62*lift]}
   else if(S.mode==='climb'){const k=S.cl,e=k*k*(3-2*k);fx=S.clx0+(S.clx1-S.clx0)*e;fy=S.cly0+(S.cly1-S.cly0)*e;tilt=.35*(1-e);up([fx,fy],tilt);hl=hr=k<.7?[S.clx1-.35,S.cly1+.02]:[sh[0]+.3,sh[1]-.3];fl=[fx+.2*(1-e),fy+.3*(1-e)];fr=[fx-.1,fy+.1*(1-e)]}
+  else if(S.mode==='pick'){up([fx,fy],0);fl=[fx-.2,fy];fr=[fx+.2,fy];hl=[sh[0]-.32,sh[1]-.5];hr=[sh[0]+.32,sh[1]-.5]}
   else if(S.mode==='tramp'){const k=Math.sin(Math.min(1,S.tc/N.TRAMP_T)*Math.PI);fy=S.y-.35*k;up([fx,fy],.15);fl=[fx-.15,fy];fr=[fx+.15,fy];hl=[sh[0]-.45,sh[1]-.1-.3*k];hr=[sh[0]+.45,sh[1]-.1-.3*k]}
-  else{const p=S.mode==='run'?ninjaGround(C,S.x,S.y,S):null,beam=p&&p.beam,top=p&&p.top,ball=p&&p.ball;tilt=beam?S.lean*.45:ball?Math.sin(t*9)*.08:S.mode==='run'?.16*(S.vx/N.RUN):0;up([fx,fy],tilt);
+  else{if(S.mode==='run'&&S.zone==='wall'&&S.kickT>=0&&S.t-S.kickT<.3)fy+=Math.sin((S.t-S.kickT)/.3*Math.PI)*.35;const p=S.mode==='run'?ninjaGround(C,S.x,S.y,S):null,beam=p&&p.beam,top=p&&p.top,ball=p&&p.ball;tilt=beam?S.lean*.45:ball?Math.sin(t*9)*.08:S.mode==='run'?.16*(S.vx/N.RUN):0;up([fx,fy],tilt);
     if(S.mode==='air'){const reach=['bars','rope','rings','ledges','surf','ladder','tower'].includes(S.zone);fl=[hip[0]+.3,hip[1]-.62];fr=[hip[0]-.22,hip[1]-.7];hl=reach?[sh[0]+.08,sh[1]+.42]:[sh[0]+.42,sh[1]+.12];hr=reach?[sh[0]-.06,sh[1]+.42]:[sh[0]-.34,sh[1]+.2]}
     else if(beam||ball){const ph=beam?S.x*5:0;fl=[fx+Math.sin(ph)*.16-(ball?.18:0),fy];fr=[fx-Math.sin(ph)*.16+(ball?.18:0),fy];const a=beam?S.lean*.9:Math.sin(t*9)*.3;hl=[sh[0]+Math.cos(a)*.62,sh[1]+Math.sin(a)*.62-.05];hr=[sh[0]-Math.cos(a)*.62,sh[1]-Math.sin(a)*.62-.05]}
     else if(top&&(S.done||S.x>=C.goal.x-.55)){fl=[fx-.18,fy];fr=[fx+.18,fy];hl=S.done?[sh[0]+.3,sh[1]+.55]:[sh[0]+.5,sh[1]-.2+Math.sin(t*8)*.06];hr=S.done?[sh[0]-.3,sh[1]+.55]:[sh[0]-.2,sh[1]-.4]}
@@ -258,11 +288,14 @@ function ninjaEditor(){let L=ninjaLook(),raf=0;const sw=(key,cols)=>`<div class=
 let ninjaKey={hold:false,l:false,r:false,lT:0,rT:0},ninjaPtr={down:false,ix:0,sx:0},ninjaSw=null;
 function ninjaRead(){const S=ninjaS,k=ninjaKey,arrow=k.l||k.r,now=performance.now();ninjaIn.down=ninjaPtr.down||k.hold||(arrow&&S&&S.mode!=='hang'&&S.mode!=='ladder'&&S.mode!=='slide');
   let kx=(k.r?1:0)-(k.l?1:0);if(S&&S.mode==='ledge'&&k.r)kx=Math.min(1,(now-k.rT)/1200);ninjaIn.ix=ninjaPtr.down&&ninjaPtr.ix?ninjaPtr.ix:kx}
-{const el=$('#ninja');el.addEventListener('pointerdown',e=>{if(!ninjaS||ninjaAuto||e.target.closest('.bar')||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();if(ninjaRes.on){ninjaSw={x:e.clientX,y:e.clientY};return}try{el.setPointerCapture(e.pointerId)}catch(x){}ninjaPtr.down=true;ninjaPtr.ix=0;ninjaPtr.sx=e.clientX;ninjaIn.tap=true});
-  el.addEventListener('pointermove',e=>{if(ninjaPtr.down)ninjaPtr.ix=Math.max(-1,Math.min(1,(e.clientX-ninjaPtr.sx)/55))});const up=()=>{ninjaPtr.down=false;ninjaPtr.ix=0};el.addEventListener('pointerup',e=>{if(ninjaSw){const dx=e.clientX-ninjaSw.x,dy=e.clientY-ninjaSw.y;ninjaSw=null;if(Math.max(Math.abs(dx),Math.abs(dy))>30)ninjaSwipe(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'))}up()});el.addEventListener('pointercancel',up);el.addEventListener('contextmenu',e=>e.preventDefault());
+{const el=$('#ninja');el.addEventListener('pointerdown',e=>{if(!ninjaS||ninjaAuto||e.target.closest('.bar')||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();if(ninjaRes.on){ninjaSw={x:e.clientX,y:e.clientY};return}
+    const pb=e.target.closest('#ninjaPick button');if(pb){ninjaIn[pb.dataset.v]=true;return}ninjaPtr.sy=e.clientY;ninjaPtr.sw=false;try{el.setPointerCapture(e.pointerId)}catch(x){}ninjaPtr.down=true;ninjaPtr.ix=0;ninjaPtr.sx=e.clientX;ninjaIn.tap=true});
+  el.addEventListener('pointermove',e=>{if(!ninjaPtr.down)return;ninjaPtr.ix=Math.max(-1,Math.min(1,(e.clientX-ninjaPtr.sx)/55));const dy=e.clientY-ninjaPtr.sy;
+    /* Wischen nach oben oder unten: Absprung an der Wand und Wahl bei Split Decision und Mega-Wand */if(!ninjaPtr.sw&&Math.abs(dy)>40&&Math.abs(dy)>Math.abs(e.clientX-ninjaPtr.sx)){ninjaPtr.sw=true;if(dy<0)ninjaIn.up=true;else ninjaIn.dn=true}});const up=()=>{ninjaPtr.down=false;ninjaPtr.ix=0};el.addEventListener('pointerup',e=>{if(ninjaSw){const dx=e.clientX-ninjaSw.x,dy=e.clientY-ninjaSw.y;ninjaSw=null;if(Math.max(Math.abs(dx),Math.abs(dy))>30)ninjaSwipe(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'))}up()});el.addEventListener('pointercancel',up);el.addEventListener('contextmenu',e=>e.preventDefault());
   const key=(e,on)=>{if(!ninjaS||ninjaAuto||sheetOpen||!el.classList.contains('on'))return;const c=e.key;let hit=true;
     if(ninjaRes.on){const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',a:'l',d:'r',w:'u',s:'d'}[c];if(m){e.preventDefault();if(on&&!e.repeat)ninjaSwipe(m)}return}
-    if(c===' '||c==='Enter'||c==='ArrowUp'||c==='w'||c==='W'){if(on&&!e.repeat)ninjaIn.tap=true;ninjaKey.hold=on}
+    if(c===' '||c==='Enter'){if(on&&!e.repeat)ninjaIn.tap=true;ninjaKey.hold=on}
+    else if(c==='ArrowUp'||c==='w'||c==='W'){if(on&&!e.repeat)ninjaIn.up=true}else if(c==='ArrowDown'||c==='s'||c==='S'){if(on&&!e.repeat)ninjaIn.dn=true}
     else if(c==='ArrowLeft'||c==='a'||c==='A'){if(on&&!ninjaKey.l)ninjaKey.lT=performance.now();ninjaKey.l=on}else if(c==='ArrowRight'||c==='d'||c==='D'){if(on&&!ninjaKey.r)ninjaKey.rT=performance.now();ninjaKey.r=on}
     else if(c==='Escape'&&on){ninjaStop();show('home')}else hit=false;if(hit)e.preventDefault()};
   addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));addEventListener('blur',()=>{ninjaKey={hold:false,l:false,r:false,lT:0,rT:0};up()})}
@@ -275,10 +308,12 @@ function ninjaHelp(){const s=openSheet(`<div class="sh-head"><h2>So geht Ninja G
  <li><i>3</i><span><b>Schwingen:</b> Im Flug tippen, wenn Stange, Seil oder Ring grün aufleuchten, und halten. Ziehen holt Schwung, loslassen lässt los, wieder tippen greift. Schnell nachgreifen ergibt einen Flow.</span></li>
  <li><i>4</i><span><b>Himmelsleiter:</b> Halten holt Schwung, loslassen wirft die Stange hoch. Tippe genau, wenn sie die nächste Stufe erreicht. Mit zu wenig Schwung fällt sie zurück, wer falsch tippt, fällt ins Wasser. Der grüne Strich in der Schwunganzeige ist der beste Moment zum Loslassen.</span></li>
  <li><i>5</i><span><b>Fingerleisten:</b> Halten und nach rechts ziehen zum Hangeln. Der obere Balken ist deine Kraft, der untere dein Tempo. Im grünen Bereich hält die Kraft am längsten. Ein Doppeltipp springt zum nächsten Brett. Wird die Kraft knapp, vibriert das Handy.</span></li>
- <li><i>6</i><span><b>Surfbrett, Trampolin, Wand:</b> Am Surfbrett springst du an den Griff, wenn es kippt, und hältst fest. Am Trampolin tippst du genau beim Aufkommen. An der Wand hältst du zum Sprinten und tippst oben zum Greifen.</span></li>
+ <li><i>6</i><span><b>Surfbrett und Trampolin:</b> Am Surfbrett springst du an den Griff, wenn es kippt, und hältst fest. Am Trampolin tippst du genau beim Aufkommen.</span></li>
+ <li><i>7</i><span><b>Die Wand:</b> Tippe ganz schnell, jeder Tipp gibt Tempo. In der gelben Zone vor der Rampe nach oben wischen zum Absprung. Oben tippen zum Greifen, wer zu früh greift, rutscht ab. Drei Versuche.</span></li>
+ <li><i>8</i><span><b>Mega-Wand und Split Decision:</b> Hier bleibst du stehen und wählst, nach oben wischen für die obere Karte, nach unten für die untere. Die Mega-Wand ist 5,50 m hoch. Du hast einen Versuch, danach bleibt einer an der normalen Wand. Wer sie schafft, bekommt ${NINJA.MEGA_BONUS} Sekunden Bonus. Bei der Split Decision wählst du zwischen einem Hangel- und einem Balance- oder Sprunghindernis.</span></li>
  <li><i>!</i><span><b>Rettung:</b> Einmal pro Parcours, kurz bevor du stürzt, läuft das Spiel in Zeitlupe. Wische schnell die drei angezeigten Richtungen, am Computer mit den Pfeiltasten. Dann geht es ohne Sturz zurück zum letzten Hindernis.</span></li>
- <li><i>⌨</i><span><b>Am Computer:</b> Die Maus wirkt wie der Finger. Leertaste ist Tippen und Halten, die Pfeiltasten sind das Ziehen.</span></li>
- <li><i>7</i><span><b>Spielarten:</b> Jeden Tag gibt es einen Parcours des Tages. Im Turnier spielst du sechs Runden am Stück mit drei Leben. Im Training übst du einzelne Hindernisse.</span></li></ul>${ninjaDiffRow()}`);ninjaDiffBind(s)}
+ <li><i>⌨</i><span><b>Am Computer:</b> Die Maus wirkt wie der Finger. Leertaste ist Tippen und Halten, Pfeil links und rechts sind das Ziehen, Pfeil hoch und runter das Wischen.</span></li>
+ <li><i>9</i><span><b>Spielarten:</b> Jeden Tag gibt es einen Parcours des Tages. Im Turnier spielst du sechs Runden am Stück mit drei Leben. Im Training übst du einzelne Hindernisse.</span></li></ul>${ninjaDiffRow()}`);ninjaDiffBind(s)}
 /* Schriftzug: schräge Blockschrift mit Tempo-Streifen */
 function ninjaLogo(anim,run){const cv=$('#logo'),W=HOME.col,H=Math.round(W*5/28),d=Math.min(3,devicePixelRatio||1);cv.style.width=W+'px';cv.style.height=H+'px';cv.width=W*d;cv.height=H*d;const c=cv.getContext('2d'),t0=performance.now();
   (function f(now){if(run!==logoRun)return;const k=anim&&!reduce?Math.min(1,(now-t0)/520):1,e=1-Math.pow(1-k,3);c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);c.save();c.translate(W/2-(1-e)*W*.5,H/2);c.transform(1,0,-.2,1,0,0);

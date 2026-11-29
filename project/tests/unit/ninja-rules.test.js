@@ -5,11 +5,11 @@ const idle={down:false,tap:false,ix:0};
 const run=(S,pol,max=90)=>{const ev=[];for(let n=0;!S.done&&n<max*120;n++){N.ninjaTick(S,pol(S));ev.push(...S.ev);S.ev.length=0}return ev};
 test('ninja: Trainingsparcours hat lückenlose Abschnitte mit festem Boden am Rücksetzpunkt',()=>{const C=N.ninjaTrain();assert.deepStrictEqual(C.zones.map(z=>z.type),['steps','beam','bars','wall']);
   for(let i=1;i<C.zones.length;i++)assert.strictEqual(C.zones[i].x0,C.zones[i-1].x1);for(const z of C.zones)assert.ok(N.ninjaGround(C,z.cp,0),'Rücksetzpunkt von '+z.id)});
-test('ninja: Testläufer schafft das Training auf jeder Stufe ohne Sturz',()=>{for(const diff of[0,1,2])for(const s of[1,2,3]){const S=N.ninjaNew(s,{diff});run(S,N.ninjaBot);assert.ok(S.done,'Stufe '+diff);assert.strictEqual(S.falls,0);assert.ok(S.t>10&&S.t<20)}});
+test('ninja: Testläufer schafft das Training auf jeder Stufe ohne Sturz',()=>{for(const diff of[0,1,2])for(const s of[1,2,3]){const S=N.ninjaNew(s,{diff});run(S,N.ninjaBot);assert.ok(S.done,'Stufe '+diff);assert.strictEqual(S.falls,0);assert.ok(S.t>8&&S.t<20)}});
 test('ninja: gleicher Startwert ergibt gleichen Lauf und gleichen Zufallsparcours',()=>{const a=N.ninjaNew(3),b=N.ninjaNew(3);run(a,N.ninjaBot);run(b,N.ninjaBot);assert.strictEqual(a.t,b.t);
   assert.deepStrictEqual(N.ninjaGen(42).list,N.ninjaGen(42).list);assert.deepStrictEqual(N.ninjaDaily('2026-11-29').list,N.ninjaDaily('2026-11-29').list);assert.notDeepStrictEqual(N.ninjaDaily('2026-11-29').list,N.ninjaDaily('2026-11-30').list)});
 test('ninja: jeder Zufallsparcours ist auf Profi lösbar, endet mit der Wand und enthält ein Hangelhindernis',()=>{const seen=new Set();for(let s=1;s<=25;s++){const C=N.ninjaGen(s);assert.notStrictEqual(C.id,'train','Startwert '+s);
-  const ty=C.zones.map(z=>z.type);ty.forEach(t=>seen.add(t));assert.strictEqual(ty[ty.length-1],'wall');assert.ok(ty.some(t=>N.NINJA_HANG.includes(t)));for(let i=1;i<ty.length;i++)assert.notStrictEqual(ty[i],ty[i-1]);assert.ok(N.ninjaSolve(C,2)>0)}
+  const ty=C.zones.map(z=>z.type);ty.forEach(t=>seen.add(t));assert.strictEqual(ty[ty.length-1],'wall');assert.ok(C.wall.mega>0,'Mega-Wand wählbar');assert.ok(ty.some(t=>N.NINJA_HANG.includes(t)));for(let i=1;i<ty.length;i++)assert.notStrictEqual(ty[i],ty[i-1]);assert.ok(N.ninjaSolve(C,2)>0)}
   for(const k of N.NINJA_ALL)assert.ok(seen.has(k)||k==='steps'||k==='stairs','kommt vor: '+k)});
 test('ninja: ohne Eingabe fällt die Figur ins Wasser und startet am Abschnitt neu',()=>{const S=N.ninjaNew(1);const ev=[];for(let i=0;i<120*4&&!S.falls;i++){N.ninjaTick(S,idle);ev.push(...S.ev);S.ev.length=0}
   assert.strictEqual(S.falls,1);assert.ok(ev.includes('fall'));assert.strictEqual(S.x,S.C.zones[0].cp);assert.ok(S.t>0)});
@@ -29,11 +29,29 @@ test('ninja: Trampolin trägt nur mit perfektem Tipp auf die hohe Plattform',()=
   const bot=N.ninjaNew(1,{course:C});run(bot,N.ninjaBot);assert.ok(bot.done);assert.strictEqual(bot.falls,0);assert.strictEqual(bot.nails,1)});
 test('ninja: Seil ohne Schwung holen reicht nicht über das Wasser',()=>{const C=N.ninjaBuild([{k:'rope',land:6,gy:2.9},{k:'wall',run:9,h:4.6}]);const S=N.ninjaNew(1,{course:C});
   run(S,T=>{if(T.mode==='hang')return{down:T.t<T.gt+1.2,tap:false,ix:0};const b=N.ninjaBot(T);if(b.tap&&T.mode==='air')T.gt=T.t;return b},8);assert.ok(S.falls>=1)});
-test('ninja: Wand beginnt am Fuß der Rampe und ist ohne Sprint nicht zu schaffen',()=>{const C=N.ninjaBuild([{k:'wall',run:9,h:4.25}]);const S=N.ninjaNew(1,{course:C,diff:0});let ev=[],x0=null;
-  for(let i=0;i<120*6;i++){N.ninjaTick(S,{down:false,tap:S.mode==='wall',ix:0});if(S.ev.includes('wall')&&x0===null)x0=S.x;ev.push(...S.ev);S.ev.length=0}
-  assert.ok(Math.abs(x0-(C.wall.x-C.wall.r))<.1,'Start der Rampe '+x0);assert.ok(!ev.includes('top'));assert.ok(ev.includes('slip'))});
-test('ninja: Wandlauf folgt der Rampe ohne Sprung nach hinten',()=>{const C=N.ninjaTrain(),S=N.ninjaNew(1,{course:C});S.freeze=0;S.x=C.zones[3].cp;let px=S.x;
-  for(let i=0;i<120*5&&!(S.mode==='wall'&&S.wv<0);i++){N.ninjaTick(S,{down:true,tap:false,ix:0});assert.ok(S.x>=px-.3,'kein Rücksprung');assert.ok(S.x<=C.wall.x+1e-9);px=S.x}});
+/* Wand: Hilfen für Läufe mit festem Tipptempo und Absprung */
+const wallRun=(C,{rate=6,kick=null,pick=null,diff=1,max=20}={})=>{const S=N.ninjaNew(1,{course:C,diff});S.freeze=0;const per=Math.round(120/rate),ev=[],xr=C.wall.x-C.wall.r;let x0=null;
+  for(let i=0;i<120*max&&!S.done;i++){const I={down:false,tap:false,ix:0,up:false,dn:false};
+    if(S.mode==='pick'){if(pick==='mega')I.up=true;else I.dn=true}else if(S.mode==='run'){I.tap=i%per===0;if(kick!==null&&S.kickT<0&&S.x>=xr-.6-(1-kick))I.up=true;if(S.y>4)I.tap=S.x>=C.goal.x-.5}
+    else if(S.mode==='wall'){const wh=N.ninjaWallH(S);I.tap=S.wv<=0&&S.y+1.9>=wh-S.D.wallTol*.9}
+    N.ninjaTick(S,I);if(S.ev.includes('wall')&&x0===null)x0=S.x;ev.push(...S.ev);S.ev.length=0}return{S,ev,x0}};
+test('ninja: Wand beginnt am Fuß der Rampe, Halten bringt kein Tempo, nur schnelles Tippen',()=>{const C=N.ninjaBuild([{k:'wall',run:11,h:4.6}]);
+  const hold=N.ninjaNew(1,{course:C});hold.freeze=0;for(let i=0;i<120;i++)N.ninjaTick(hold,{down:true,tap:false,ix:0});assert.ok(Math.abs(hold.vx-N.NINJA.RUN)<1e-9,'Halten');
+  const slow=wallRun(C,{rate:2});assert.ok(Math.abs(slow.x0-(C.wall.x-C.wall.r))<.1,'Start der Rampe '+slow.x0);assert.ok(!slow.ev.includes('top'));assert.ok(slow.ev.includes('slip'));assert.strictEqual(slow.ev.slice(0,slow.ev.indexOf('slip')).filter(e=>e==='retry').length,2,'drei Versuche');assert.ok(slow.S.falls>=1);
+  const fast=wallRun(C,{rate:8});assert.ok(fast.ev.includes('top')&&fast.S.done&&fast.S.falls===0)});
+test('ninja: guter Absprung ersetzt viel Tippen',()=>{const C=N.ninjaBuild([{k:'wall',run:11,h:4.6}]);assert.ok(!wallRun(C,{rate:4}).ev.includes('top'));assert.ok(wallRun(C,{rate:4,kick:1}).ev.includes('top'))});
+test('ninja: zu früh gegriffen rutscht ab und kostet den Versuch',()=>{const C=N.ninjaBuild([{k:'wall',run:11,h:4.6}]);const S=N.ninjaNew(1,{course:C});S.freeze=0;const ev=[];
+  for(let i=0;i<120*6&&!ev.includes('early');i++){N.ninjaTick(S,{tap:S.mode==='wall'?S.t-S.wt0>.35:i%12===0});ev.push(...S.ev);S.ev.length=0}assert.ok(ev.includes('early'));assert.ok(ev.includes('retry'))});
+test('ninja: Mega-Wand hat einen Versuch, danach einen an der normalen Wand, und gibt Bonus',()=>{const C=N.ninjaBuild([{k:'wall',run:11,h:4.6,mega:true}]);
+  const fail=wallRun(C,{rate:5,pick:'mega',max:30});assert.ok(fail.ev.includes('pick')&&fail.ev.includes('megafail'));assert.strictEqual(fail.ev.filter(e=>e==='retry').length,0);assert.ok(fail.ev.includes('slip'),'danach nur ein Versuch');
+  assert.ok(!wallRun(C,{rate:6,pick:'mega'}).ev.includes('mega'),'ohne Absprung zu hoch');
+  const win=wallRun(C,{rate:9,kick:1,pick:'mega'});assert.ok(win.ev.includes('mega')&&win.ev.includes('bonus')&&win.S.done);
+  const norm=wallRun(C,{rate:9,kick:1,pick:'wall'});assert.ok(norm.S.done&&!norm.ev.includes('bonus'));assert.ok(win.S.t<norm.S.t,'Bonus zählt')});
+test('ninja: Split Decision: die Wahl schaltet den anderen Weg ab, beide Wege sind lösbar',()=>{const C=N.ninjaPractice('split',5),z=C.zones.find(q=>q.type==='split');assert.ok(z&&z.opts.length===2);
+  for(const a of['a','b']){const S=N.ninjaNew(1,{course:C});S.botPick={split:a,wall:'wall'};const ev=[];for(let i=0;i<120*60&&!S.done;i++){N.ninjaTick(S,N.ninjaBot(S));ev.push(...S.ev);S.ev.length=0}
+    assert.ok(S.done&&S.falls===0,'Weg '+a);assert.strictEqual(S.alt,a);for(const p of C.plat.filter(q=>q.alt&&q.alt!==a))assert.ok(!N.ninjaOn(S,p))}
+  const S=N.ninjaNew(1,{course:C});S.freeze=0;let i=0;while(S.mode!=='pick'&&i++<120*20)N.ninjaTick(S,N.ninjaBot(S));assert.strictEqual(S.mode,'pick');assert.strictEqual(S.alt,null);
+  const t0=S.t;for(let k=0;k<120;k++)N.ninjaTick(S,idle);assert.strictEqual(S.mode,'pick','wartet auf die Wahl');assert.ok(S.t>t0,'Uhr läuft weiter')});
 test('ninja: Medaillen richten sich nach der Zeit des Testläufers',()=>{assert.strictEqual(N.ninjaMedal(15,0,14.5),3);assert.strictEqual(N.ninjaMedal(15,1,14.5),2);assert.strictEqual(N.ninjaMedal(40,3,14.5),1);assert.strictEqual(N.ninjaMedal(80,0,14.5),0);
   assert.strictEqual(N.ninjaMedal(25,0,20),3)});
 

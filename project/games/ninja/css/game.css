@@ -36,3 +36,11 @@ html.k3 #ninjaHint{border-radius:0}
 #ninjaArrows span.now{border-color:#ffc857;box-shadow:0 0 0 3px rgba(255,200,87,.4)}
 #ninjaArrows span.bad{background:rgba(255,90,78,.45);border-color:#ff5a4e}
 #ninjaSaveBar{display:block;width:240px;height:8px;border-radius:4px;background:linear-gradient(90deg,#ffc857,#ff5a4e);transform-origin:left}
+/* Wahl bei Split Decision und Mega-Wand */
+#ninjaPick{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:3;display:grid;gap:10px;width:min(340px,88vw);text-align:center}
+#ninjaPick[hidden]{display:none}
+#ninjaPick small{font:700 13px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#ffc857}
+#ninjaPick button{display:grid;gap:2px;padding:12px 14px;border-radius:16px;background:rgba(10,14,26,.88);border:2px solid rgba(255,200,87,.55);color:#fff;text-align:left}
+#ninjaPick button b{font:700 20px var(--display)}
+#ninjaPick button span{font:500 13px var(--body);opacity:.85}
+#ninjaPick button[data-v="up"]{border-color:#ff7a2a}

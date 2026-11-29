@@ -71,6 +71,18 @@ async def main():
             await wait(300)
             if await ev("sheetOpen"):break
         check('Ninja: Ohne Leben zeigt das Turnier Ausgeschieden',await ev("sheetOpen&&$('#sheet').textContent.includes('Ausgeschieden')"));await ev("closeSheet()");await pg.click('#ninjaBack');await wait(300)
+        await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="wall"]');await wait(3600)
+        for _ in range(40):
+            await wait(100)
+            if await ev("ninjaS.mode==='pick'"):break
+        check('Ninja: Vor der Wand erscheint die Wahl Mega-Wand oder Wand',await ev("ninjaS.mode==='pick'&&!$('#ninjaPick').hidden&&$('#ninjaPick').textContent.includes('Mega-Wand')"))
+        await pg.keyboard.press('ArrowUp');await wait(300);check('Ninja: Pfeil hoch wählt die Mega-Wand mit einem Versuch',await ev("ninjaS.wallType==='mega'&&ninjaS.wtLeft===1&&$('#ninjaPick').hidden"));await pg.click('#ninjaBack');await wait(300)
+        await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="split"]');await wait(3600)
+        await ev("ninjaRes.used=true;ninjaRespawn(ninjaS,ninjaS.C.zones.find(q=>q.type==='split'));ninjaS.freeze=0")
+        for _ in range(40):
+            await wait(100)
+            if await ev("ninjaS.mode==='pick'"):break
+        await pg.keyboard.press('ArrowDown');await wait(300);check('Ninja: Split Decision, Pfeil runter wählt den unteren Weg',await ev("ninjaS.alt==='b'&&ninjaS.mode==='run'"));await pg.click('#ninjaBack');await wait(300)
         await pg.click('#ninjaLookBtn');await wait(400);await pg.click('#ninjaEd [data-p="head"] [data-v="krone"]');await wait(200);check('Ninja: Editor speichert die Figur',await ev("ninjaLook().head==='krone'"));await pg.click('#ninjaEdOk');await wait(300)
         await pg.click('#ninjaRnd');await wait(600);check('Ninja: Zufall erzeugt einen eigenen Parcours',await ev("ninjaS.C.id.startsWith('s')&&ninjaS.C.zones.length>=5"));await pg.click('#ninjaBack');await wait(300)
         await pg.click('#ninjaDemo')
