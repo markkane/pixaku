@@ -11,7 +11,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   ladder:'Leertaste halten holt Schwung, loslassen wirft die Stange hoch. Nochmal drücken, wenn sie die nächste Stufe erreicht.',
   ledges:'Pfeil rechts halten zum Hangeln, je länger, desto schneller. Zweimal Leertaste springt zum nächsten Brett.',
   surf:'Lauf das Brett hoch. Wenn es kippt, spring an den Griff und halte die Leertaste bis zum Ende der Rutsche.',
-  tramp:'Drück die Leertaste genau beim Aufkommen auf dem Trampolin.',wall:'Leertaste ganz schnell drücken für Tempo, in der gelben Zone Pfeil hoch zum Absprung. Oben nochmal Leertaste.',
+  tramp:'Drück die Leertaste genau beim Aufkommen auf dem Trampolin.',wall:'Leertaste ganz schnell drücken für Tempo. Oben an der Wand nochmal Leertaste zum Greifen.',
   mega:'Mega-Wand: Leertaste so schnell wie möglich, in der gelben Zone Pfeil hoch. Ohne guten Absprung geht es nicht.',pick:'Deine Wahl: Pfeil hoch oder Pfeil runter.',top:'Leertaste: Hau auf den Buzzer!',
   tower:'Leertaste halten holt Schwung, loslassen wirft die Stange hoch. Nochmal drücken, wenn sie die nächste Stufe erreicht.',goal:'Leertaste: Hau auf den Buzzer!'}
  :{steps:'Tippe kurz vor der Kante zum Springen.',stairs:'Springe von Insel zu Insel. Nach oben fliegst du kürzer, nach unten weiter.',
@@ -22,7 +22,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   ladder:'Halten holt Schwung, loslassen wirft die Stange hoch. Tippe, wenn sie die nächste Stufe erreicht.',
   ledges:'Halten und nach rechts ziehen zum Hangeln. Zu schnell kostet Kraft, zu langsam auch. Doppeltipp springt zum nächsten Brett.',
   surf:'Lauf das Brett hoch. Wenn es kippt, spring an den Griff und halte fest bis zum Ende der Rutsche.',
-  tramp:'Tippe genau beim Aufkommen auf dem Trampolin.',wall:'Tippe ganz schnell für Tempo, in der gelben Zone nach oben wischen zum Absprung. Oben tippen zum Greifen.',
+  tramp:'Tippe genau beim Aufkommen auf dem Trampolin.',wall:'Tippe ganz schnell für Tempo. Oben an der Wand tippen zum Greifen.',
   mega:'Mega-Wand: Tippe so schnell du kannst und wische in der gelben Zone nach oben. Ohne guten Absprung geht es nicht.',pick:'Deine Wahl: nach oben oder nach unten wischen.',top:'Hau auf den Buzzer!',
   tower:'Halten holt Schwung, loslassen wirft die Stange hoch. Tippe, wenn sie die nächste Stufe erreicht.',goal:'Hau auf den Buzzer!'};
 let ninjaS=null,ninjaIn={down:false,tap:false,ix:0,up:false,dn:false},ninjaAuto=false,ninjaRaf=0,ninjaLast=0,ninjaCam=0,ninjaCamY=0,ninjaFx=[],ninjaAcc=0,ninjaEnd=0,ninjaKind='day',ninjaC=null,ninjaDay=null,ninjaPracK='steps',ninjaTour={season:1,stage:0,lives:3},ninjaOver=false,ninjaRes={used:false,on:false},ninjaWait=false;
@@ -193,7 +193,7 @@ function ninjaDraw(c,W,H,S,cam,t,fx,full,camY){const C=S.C,N=NINJA,u=Math.max(22
     /* Die Mega-Wand steht hinter der normalen Wand und ist vor der Wahl nur angedeutet */
     if(w.mega&&wt!=='wall'){c.globalAlpha=wt==='mega'?1:.45;wallAt(w.mega,'#3a2440','#ff2a4a');c.globalAlpha=1}if(wt!=='mega')wallAt(w.h,'#2c3560','#ff7a2a');
     /* Absprungzone auf dem Boden: am hellsten an der besten Stelle */
-    if(S.zone==='wall'&&S.mode==='run'&&S.kickT<0&&S.wallType){const xr=w.x-w.r,g2=c.createLinearGradient(X(xr-1.6),0,X(xr+.4),0);g2.addColorStop(0,'rgba(255,200,87,0)');g2.addColorStop(.5,'rgba(255,200,87,.9)');g2.addColorStop(1,'rgba(255,200,87,0)');c.fillStyle=g2;c.fillRect(X(xr-1.6),Y(0)-u*.06,X(xr+.4)-X(xr-1.6),u*.2)}}
+    if(S.zone==='wall'&&S.mode==='run'&&S.kickT<0&&S.wallType==='mega'){const xr=w.x-w.r,g2=c.createLinearGradient(X(xr-1.6),0,X(xr+.4),0);g2.addColorStop(0,'rgba(255,200,87,0)');g2.addColorStop(.5,'rgba(255,200,87,.9)');g2.addColorStop(1,'rgba(255,200,87,0)');c.fillStyle=g2;c.fillRect(X(xr-1.6),Y(0)-u*.06,X(xr+.4)-X(xr-1.6),u*.2)}}
   if(C.goal&&vis(C.goal.x-2,C.goal.x+2)){const bx=X(C.goal.x),by=Y(ninjaGoalY(S));c.fillStyle='#8a94a4';c.fillRect(bx-u*.12,by-u*.9,u*.24,u*.9);c.fillStyle=S.done?'#ffd0c8':'#ff2a2a';c.beginPath();c.arc(bx,by-u*(S.done?.92:1),u*.32,Math.PI,0);c.fill();c.fillStyle='#5a0a0a';c.fillRect(bx-u*.36,by-u*(S.done?.92:1),u*.72,u*.1)}
   /* Stangen, Seile, Ringe und Rutschgriff */
   const near=S.mode==='air'?ninjaBarInReach(S):-1,ring=(x,y,k)=>{if(near===k){c.strokeStyle='rgba(125,255,176,.9)';c.lineWidth=3;c.beginPath();c.arc(x,y,u*.42,0,7);c.stroke()}};
@@ -309,8 +309,8 @@ function ninjaHelp(){const s=openSheet(`<div class="sh-head"><h2>So geht Ninja G
  <li><i>4</i><span><b>Himmelsleiter:</b> Halten holt Schwung, loslassen wirft die Stange hoch. Tippe genau, wenn sie die nächste Stufe erreicht. Mit zu wenig Schwung fällt sie zurück, wer falsch tippt, fällt ins Wasser. Der grüne Strich in der Schwunganzeige ist der beste Moment zum Loslassen.</span></li>
  <li><i>5</i><span><b>Fingerleisten:</b> Halten und nach rechts ziehen zum Hangeln. Der obere Balken ist deine Kraft, der untere dein Tempo. Im grünen Bereich hält die Kraft am längsten. Ein Doppeltipp springt zum nächsten Brett. Wird die Kraft knapp, vibriert das Handy.</span></li>
  <li><i>6</i><span><b>Surfbrett und Trampolin:</b> Am Surfbrett springst du an den Griff, wenn es kippt, und hältst fest. Am Trampolin tippst du genau beim Aufkommen.</span></li>
- <li><i>7</i><span><b>Die Wand:</b> Tippe ganz schnell, jeder Tipp gibt Tempo. In der gelben Zone vor der Rampe nach oben wischen zum Absprung. Oben tippen zum Greifen, wer zu früh greift, rutscht ab. Drei Versuche.</span></li>
- <li><i>8</i><span><b>Mega-Wand und Split Decision:</b> Hier bleibst du stehen und wählst, nach oben wischen für die obere Karte, nach unten für die untere. Die Mega-Wand ist 5,50 m hoch. Du hast einen Versuch, danach bleibt einer an der normalen Wand. Wer sie schafft, bekommt ${NINJA.MEGA_BONUS} Sekunden Bonus. Bei der Split Decision wählst du zwischen einem Hangel- und einem Balance- oder Sprunghindernis.</span></li>
+ <li><i>7</i><span><b>Die Wand:</b> Tippe ganz schnell, jeder Tipp gibt Tempo. Oben tippen zum Greifen, wer zu früh greift, rutscht ab. Drei Versuche.</span></li>
+ <li><i>8</i><span><b>Mega-Wand und Split Decision:</b> Hier bleibst du stehen und wählst, nach oben wischen für die obere Karte, nach unten für die untere. Die Mega-Wand ist 5,50 m hoch. Zusätzlich musst du in der gelben Zone vor der Rampe nach oben wischen. Du hast einen Versuch, danach bleibt einer an der normalen Wand. Wer sie schafft, bekommt ${NINJA.MEGA_BONUS} Sekunden Bonus. Bei der Split Decision wählst du zwischen einem Hangel- und einem Balance- oder Sprunghindernis.</span></li>
  <li><i>!</i><span><b>Rettung:</b> Einmal pro Parcours, kurz bevor du stürzt, läuft das Spiel in Zeitlupe. Wische schnell die drei angezeigten Richtungen, am Computer mit den Pfeiltasten. Dann geht es ohne Sturz zurück zum letzten Hindernis.</span></li>
  <li><i>⌨</i><span><b>Am Computer:</b> Die Maus wirkt wie der Finger. Leertaste ist Tippen und Halten, Pfeil links und rechts sind das Ziehen, Pfeil hoch und runter das Wischen.</span></li>
  <li><i>9</i><span><b>Spielarten:</b> Jeden Tag gibt es einen Parcours des Tages. Im Turnier spielst du sechs Runden am Stück mit drei Leben. Im Training übst du einzelne Hindernisse.</span></li></ul>${ninjaDiffRow()}`);ninjaDiffBind(s)}

@@ -6,8 +6,8 @@ if(typeof module!=='undefined'&&typeof mulberry32==='undefined')Object.assign(gl
 const NINJA={G:20,RUN:5.5,SPRINT:10,ACC:6,JUMP:7,REACH:1.9,ARM:1.5,PUMP:5.2,DAMP:.35,BEAM_V:2.6,BEAM_C:6,BEAM_D:1.6,
   WALL_K:.95,WALL_D:11,WALL_F:1,WALL_R:2,TRUSS:6.6,TRAMP_T:.16,TRAMP_LO:.7,TRAMP_HI:11,WATER:-2.2,H:1/120,
   LAD_STEP:.8,LAD_G:14,LAD_MAX:1.25,LEDGE_V:1.6,LACHE_VX:4.2,LACHE_VY:3.8,GOAL_V:4,
-  /* Wand: jeder Tipp gibt TAPV Tempo, ohne Tippen fällt es mit TAPK zurück. Der Absprung vor der Rampe gibt bis zu WALL_J Schwung. Mega-Wand MEGA Meter, Bonus MEGA_BONUS Sekunden */
-  TAPV:.45,TAPK:.7,WALL_J:1.3,MEGA:5.5,MEGA_BONUS:3,
+  /* Wand: jeder Tipp gibt TAPV Tempo, ohne Tippen fällt es mit TAPK zurück. Der Absprung vor der Rampe gibt an der Mega-Wand bis zu WALL_J Schwung, an der normalen Wand gibt es WALL_AUTO ohne Absprung. Mega-Wand MEGA Meter, Bonus MEGA_BONUS Sekunden */
+  TAPV:.45,TAPK:.7,WALL_J:1.3,WALL_AUTO:1.3,MEGA:5.5,MEGA_BONUS:3,
   /* Schwierigkeit: alle Toleranzen an einer Stelle.
      land = wie weit die Füße neben der Kante noch als Landung zählen (m), coyote = wie lange nach dem Ablaufen von der Kante ein Sprung noch gilt (s),
      buf = wie lange ein zu früher Tipp vor der Landung gemerkt wird (s), grab = Greifradius an Stangen, Seilen und Leisten (m),
@@ -145,8 +145,8 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
     if(z.type==='wall'){if(!S.wallType){if(z.pick){S.vx=N.RUN;S.x+=S.vx*h;return}S.wallType='wall';S.wtLeft=3}
       /* Tempo nur durch schnelles Tippen, Absprung durch Wischen nach oben kurz vor der Rampe */
       const xr=C.wall.x-C.wall.r;S.vx=Math.max(N.RUN,S.vx-N.TAPK*(S.vx-N.RUN)*h);if(inp.tap)S.vx=Math.min(N.SPRINT,S.vx+N.TAPV);
-      if(inp.up&&S.kickT<0){S.kickT=S.t;S.kq=Math.max(0,1-Math.abs(S.x-(xr-.6)));S.ev.push('kick')}S.x+=S.vx*h;
-      if(S.x>=xr){S.mode='wall';S.ws=0;S.wv=S.vx*N.WALL_K+N.WALL_J*S.kq;S.wt0=S.t;S.ev.push('wall')}return}
+      if(inp.up&&S.kickT<0&&S.wallType==='mega'){S.kickT=S.t;S.kq=Math.max(0,1-Math.abs(S.x-(xr-.6)));S.ev.push('kick')}S.x+=S.vx*h;
+      if(S.x>=xr){S.mode='wall';S.ws=0;S.wv=S.vx*N.WALL_K+(S.wallType==='mega'?N.WALL_J*S.kq:N.WALL_AUTO);S.wt0=S.t;S.ev.push('wall')}return}
     S.vx=N.RUN;if(inp.tap){ninjaJump(S);return}S.x+=S.vx*h;
     if(p.board){if(S.x>=p.pv&&S.tipP!==p){S.tipP=p;S.tipT=S.t;S.ev.push('tip')}const sy=ninjaSurf(S,p,Math.min(S.x,p.x1));if(sy!==null)S.y=sy}return}
   if(S.mode==='air'){S.vy-=N.G*h;const y0=S.y;S.x+=S.vx*h;S.y+=S.vy*h;
@@ -229,7 +229,7 @@ function ninjaBot(S){const N=NINJA,C=S.C,D=S.D,m=S.bot||(S.bot={down:false,safe:
   if(S.mode==='run'){const p=ninjaGround(C,S.x,S.y,S);if(!p)return I;
     if(p.top){I.tap=S.x>=C.goal.x-.5;return I}
     if(p.beam){const ramp=Math.min(1,.3+S.bt/2.5);I.down=true;I.ix=-Math.max(-1,Math.min(1,(D.beamK*ramp*S.lean+ninjaDisturb(S,p))/N.BEAM_C+1.8*S.lean+.7*S.lv));return I}
-    if(S.zone==='wall'){const xr=C.wall.x-C.wall.r;I.tap=Math.round(S.t*120)%10===0;if(S.kickT<0&&S.x>=xr-.62)I.up=true;return I}
+    if(S.zone==='wall'){const xr=C.wall.x-C.wall.r;I.tap=Math.round(S.t*120)%10===0;if(S.kickT<0&&S.wallType==='mega'&&S.x>=xr-.62)I.up=true;return I}
     if(!p.ball&&p.x1-S.x>3.2)return I;
     if(m.safe&&m.safe.p===p&&m.safe.ok)return I;
     if(!m.safe||m.safe.p!==p){const T=ninjaClone(S);const f0=T.falls;let ok=false;for(let i=0;i<240;i++){const air=T.mode!=='run';ninjaTick(T,{down:false,tap:false,ix:0});if(T.falls>f0)break;if(T.mode==='run'&&air){ok=true;break}}m.safe={p,ok};if(ok)return I}

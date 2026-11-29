@@ -39,11 +39,13 @@ test('ninja: Wand beginnt am Fuß der Rampe, Halten bringt kein Tempo, nur schne
   const hold=N.ninjaNew(1,{course:C});hold.freeze=0;for(let i=0;i<120;i++)N.ninjaTick(hold,{down:true,tap:false,ix:0});assert.ok(Math.abs(hold.vx-N.NINJA.RUN)<1e-9,'Halten');
   const slow=wallRun(C,{rate:2});assert.ok(Math.abs(slow.x0-(C.wall.x-C.wall.r))<.1,'Start der Rampe '+slow.x0);assert.ok(!slow.ev.includes('top'));assert.ok(slow.ev.includes('slip'));assert.strictEqual(slow.ev.slice(0,slow.ev.indexOf('slip')).filter(e=>e==='retry').length,2,'drei Versuche');assert.ok(slow.S.falls>=1);
   const fast=wallRun(C,{rate:8});assert.ok(fast.ev.includes('top')&&fast.S.done&&fast.S.falls===0)});
-test('ninja: guter Absprung ersetzt viel Tippen',()=>{const C=N.ninjaBuild([{k:'wall',run:11,h:4.6}]);assert.ok(!wallRun(C,{rate:4}).ev.includes('top'));assert.ok(wallRun(C,{rate:4,kick:1}).ev.includes('top'))});
+test('ninja: normale Wand braucht keinen Absprung, Wischen wirkt dort nicht, an der Mega-Wand schon',()=>{const C=N.ninjaBuild([{k:'wall',run:11,h:4.6,mega:true}]);
+  const a=wallRun(C,{rate:4,pick:'wall'}),b=wallRun(C,{rate:4,kick:1,pick:'wall'});assert.ok(a.ev.includes('top'),'4 Tipps pro Sekunde reichen');assert.ok(!b.ev.includes('kick'));assert.strictEqual(a.S.t,b.S.t);
+  assert.ok(!wallRun(C,{rate:8,pick:'mega'}).ev.includes('mega'));assert.ok(wallRun(C,{rate:8,kick:1,pick:'mega'}).ev.includes('mega'))});
 test('ninja: zu früh gegriffen rutscht ab und kostet den Versuch',()=>{const C=N.ninjaBuild([{k:'wall',run:11,h:4.6}]);const S=N.ninjaNew(1,{course:C});S.freeze=0;const ev=[];
   for(let i=0;i<120*6&&!ev.includes('early');i++){N.ninjaTick(S,{tap:S.mode==='wall'?S.t-S.wt0>.35:i%12===0});ev.push(...S.ev);S.ev.length=0}assert.ok(ev.includes('early'));assert.ok(ev.includes('retry'))});
 test('ninja: Mega-Wand hat einen Versuch, danach einen an der normalen Wand, und gibt Bonus',()=>{const C=N.ninjaBuild([{k:'wall',run:11,h:4.6,mega:true}]);
-  const fail=wallRun(C,{rate:5,pick:'mega',max:30});assert.ok(fail.ev.includes('pick')&&fail.ev.includes('megafail'));assert.strictEqual(fail.ev.filter(e=>e==='retry').length,0);assert.ok(fail.ev.includes('slip'),'danach nur ein Versuch');
+  const fail=wallRun(C,{rate:2,pick:'mega',max:30});assert.ok(fail.ev.includes('pick')&&fail.ev.includes('megafail'));assert.strictEqual(fail.ev.filter(e=>e==='retry').length,0);assert.ok(fail.ev.includes('slip'),'danach nur ein Versuch');
   assert.ok(!wallRun(C,{rate:6,pick:'mega'}).ev.includes('mega'),'ohne Absprung zu hoch');
   const win=wallRun(C,{rate:9,kick:1,pick:'mega'});assert.ok(win.ev.includes('mega')&&win.ev.includes('bonus')&&win.S.done);
   const norm=wallRun(C,{rate:9,kick:1,pick:'wall'});assert.ok(norm.S.done&&!norm.ev.includes('bonus'));assert.ok(win.S.t<norm.S.t,'Bonus zählt')});
