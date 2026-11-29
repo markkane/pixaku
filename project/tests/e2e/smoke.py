@@ -83,6 +83,9 @@ async def main():
             await wait(100)
             if await ev("ninjaS.mode==='pick'"):break
         await pg.keyboard.press('ArrowDown');await wait(300);check('Ninja: Split Decision, Pfeil runter wählt den unteren Weg',await ev("ninjaS.alt==='b'&&ninjaS.mode==='run'"));await pg.click('#ninjaBack');await wait(300)
+        check('Ninja: Training bietet alle neuen Hindernisse',await ev("['drums','wheels','monkey','bag','trapeze','curve'].every(k=>NINJA_ALL.includes(k))"))
+        await pg.click('#ninjaTrain');await wait(400);check('Ninja: Trainingsliste zeigt Hängetrommeln und Trapez',await ev("!!document.querySelector('#ninjaPrac [data-k=\"drums\"]')&&!!document.querySelector('#ninjaPrac [data-k=\"trapeze\"]')"))
+        await pg.click('#ninjaPrac [data-k="trapeze"]');await wait(1200);check('Ninja: Training Trapez startet',await ev("ninjaS.C.zones[0].type==='trapeze'"));await pg.click('#ninjaBack');await wait(300)
         await pg.click('#ninjaLookBtn');await wait(400);await pg.click('#ninjaEd [data-p="head"] [data-v="krone"]');await wait(200);check('Ninja: Editor speichert die Figur',await ev("ninjaLook().head==='krone'"));await pg.click('#ninjaEdOk');await wait(300)
         await pg.click('#ninjaRnd');await wait(600);check('Ninja: Zufall erzeugt einen eigenen Parcours',await ev("ninjaS.C.id.startsWith('s')&&ninjaS.C.zones.length>=5"));await pg.click('#ninjaBack');await wait(300)
         await ev("ninjaStart('day',true)")
