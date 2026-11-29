@@ -18,7 +18,7 @@ function fireworks(cols,n){
 
 /* Countdown vor einem Start: drei kurze Töne, dann ein hoher Startton.
    o.note: Hinweis unter der Zahl, o.alive(): bricht ab, wenn es false liefert, o.cancel(): nach Abbruch, o.done(): beim Start,
-   o.beep und o.go: [Frequenz, Dauer] der Töne, o.gap: Abstand in ms, o.goText: Text zum Start */
+   o.beep und o.go: [Frequenz, Dauer] der Töne, o.gap: Abstand in ms, o.goText: Text zum Start, o.goMs: wie lange der Starttext stehen bleibt, o.after(): wenn der Countdown verschwunden ist */
 function countdown(o){const e=$('#cdn'),b=e.firstElementChild,s=e.lastElementChild,beep=o.beep||[440,.13],go=o.go||[880,.34];let n=3;s.textContent=o.note||'';e.hidden=false;
   const step=()=>{if(o.alive&&!o.alive()){e.hidden=true;if(o.cancel)o.cancel();return}b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
-    if(n>0){b.textContent=n;tone(beep[0],beep[1],'square',.06);n--;setTimeout(step,o.gap||850)}else{b.textContent=o.goText||'Los!';tone(go[0],go[1],'square',.07);if(o.done)o.done();setTimeout(()=>{e.hidden=true},520)}};step()}
+    if(n>0){b.textContent=n;tone(beep[0],beep[1],'square',.06);n--;setTimeout(step,o.gap||850)}else{b.textContent=o.goText||'Los!';tone(go[0],go[1],'square',.07);if(o.done)o.done();setTimeout(()=>{e.hidden=true;if(o.after)o.after()},o.goMs||520)}};step()}

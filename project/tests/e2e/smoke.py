@@ -49,14 +49,14 @@ async def main():
         # ---------- Ninja Gewinner 2033 ----------
         print('Ninja');await ev("Shell.select('ninja',true)");await wait(500);await pg.click('#ninjaPlay');await wait(1200)
         check('Ninja: Countdown läuft, die Uhr steht',await ev("!$('#cdn').hidden&&ninjaWait&&ninjaS.t===0"))
-        for _ in range(60):
+        for _ in range(100):
             await wait(100)
             if await ev("ninjaRes.on"):break
         check('Ninja: Kurz vor dem Sturz kommt die Rettung in Zeitlupe',await ev("ninjaRes.on&&!$('#ninjaSave').hidden&&ninjaS.falls===0"))
         for k in await ev("ninjaRes.seq"):
             await pg.keyboard.press({'l':'ArrowLeft','r':'ArrowRight','u':'ArrowUp','d':'ArrowDown'}[k]);await wait(100)
         await wait(300);check('Ninja: Richtig gewischt rettet ohne Sturz, nur einmal pro Parcours',await ev("!ninjaRes.on&&ninjaRes.used&&ninjaS.falls===0"))
-        await wait(3000);check('Ninja: Ohne Rettung fällt die Figur und startet neu',await ev("$('#ninja').classList.contains('on')&&ninjaS.falls>=1"))
+        await wait(4500);check('Ninja: Ohne Rettung fällt die Figur und startet neu',await ev("$('#ninja').classList.contains('on')&&ninjaS.falls>=1"))
         await pg.click('#ninjaBack');await wait(400);check('Ninja: Zurück führt zur Startseite',await ev("$('#home').classList.contains('on')&&ninjaS===null"))
         await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaCourse');await wait(1500);check('Ninja: Trainingsparcours startet',await ev("ninjaS.C.id==='train'"));await pg.click('#ninjaBack');await wait(300)
         await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="ladder"]');await wait(1200);check('Ninja: Hindernistraining Himmelsleiter startet',await ev("ninjaS.C.zones[0].type==='ladder'&&!!ninjaS.C.goal"));await pg.click('#ninjaBack');await wait(300)

@@ -27,6 +27,10 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   tower:'Halten holt Schwung, loslassen wirft die Stange hoch. Tippe, wenn sie die nächste Stufe erreicht.',goal:'Hau auf den Buzzer!'};
 let ninjaS=null,ninjaIn={down:false,tap:false,ix:0,up:false,dn:false},ninjaAuto=false,ninjaRaf=0,ninjaLast=0,ninjaCam=0,ninjaCamY=0,ninjaFx=[],ninjaAcc=0,ninjaEnd=0,ninjaKind='day',ninjaC=null,ninjaDay=null,ninjaPracK='steps',ninjaTour={season:1,stage:0,lives:3},ninjaOver=false,ninjaRes={used:false,on:false},ninjaWait=false;
 const ninjaDiff=()=>ninjaSave.get('diff',1);
+/* Hinweise: Wer ein Hindernis einmal geschafft hat, sieht seinen Hinweis nur noch im Training */
+let ninjaPrevZi=-1,ninjaPrevType='';
+function ninjaMastered(k){if(ninjaAuto||!k)return;const a=ninjaSave.get('seen',[]);if(!a.includes(k)){a.push(k);ninjaSave.set('seen',a)}}
+function ninjaHint(k){if(ninjaAuto)return;$('#ninjaHint').textContent=ninjaKind==='prac'||!ninjaSave.get('seen',[]).includes(k)?NINJA_TXT[k]||'':''}
 function ninjaToday(){const d=today();if(!ninjaDay||ninjaDay.date!==d)ninjaDay={date:d,C:ninjaDaily(d)};return ninjaDay.C}
 const ninjaSeed=()=>(Math.random()*2**32)>>>0;
 function ninjaCourseFor(kind){return kind==='train'?ninjaTrain():kind==='rnd'?ninjaGen(ninjaSeed()):kind==='prac'?ninjaPractice(ninjaPracK,ninjaSeed()):kind==='tour'?ninjaTourCourse(ninjaTour.season,ninjaTour.stage):ninjaToday()}
@@ -35,9 +39,9 @@ function ninjaStart(kind,auto,same){ninjaKind=kind;ninjaAuto=!!auto;ninjaOver=fa
   ninjaIn={down:false,tap:false,ix:0,up:false,dn:false};ninjaKey={hold:false,l:false,r:false,lT:0,rT:0};ninjaPtr={down:false,ix:0,sx:0,sy:0,sw:false};
   ninjaCam=ninjaS.x-3.4;ninjaCamY=0;ninjaFx=[];ninjaAcc=0;ninjaEnd=0;show('ninja');ninjaHud();
   $('#ninjaHint').textContent=(auto?'Vorführung: ':'')+ninjaC.name+': '+ninjaC.zones.map(z=>z.name).join(', ')+'.'+(ninjaS.limit?' Zeitlimit '+ninjaS.limit+' Sekunden, kein Sturz erlaubt.':'');
-  ninjaRes={used:false,on:false};$('#ninjaSave').hidden=true;ninjaWait=!auto;
+  ninjaRes={used:false,on:false};$('#ninjaSave').hidden=true;ninjaWait=!auto;ninjaPrevZi=-1;ninjaPrevType='';
   if(!auto){const S=ninjaS;countdown({note:ninjaC.name+(kind==='tour'?' · Leben '+ninjaHearts():''),beep:[660,.15],go:[1320,.7],gap:800,
-    alive:()=>ninjaS===S&&$('#ninja').classList.contains('on'),cancel:()=>{ninjaWait=false},done:()=>{S.freeze=0;ninjaWait=false;ninjaLast=performance.now()}})}
+    alive:()=>ninjaS===S&&$('#ninja').classList.contains('on'),goMs:300,cancel:()=>{ninjaWait=false},after:()=>{S.freeze=0;ninjaWait=false;ninjaLast=performance.now()}})}
   cancelAnimationFrame(ninjaRaf);ninjaLast=performance.now();ninjaRaf=requestAnimationFrame(ninjaLoop)}
 const ninjaHearts=()=>'♥'.repeat(Math.max(0,ninjaTour.lives))+'♡'.repeat(Math.max(0,3-ninjaTour.lives));
 function ninjaStop(){$('#ninjaSave').hidden=true;$('#ninjaPick').hidden=true;ninjaRes={used:false,on:false};cancelAnimationFrame(ninjaRaf);ninjaRaf=0;ninjaS=null}
@@ -66,11 +70,10 @@ function ninjaEvents(S){for(const e of S.ev){
     else if(e==='fall'){sfx.bad();buzz(20);ninjaPuff(S.x,-1,'#7fd3ff',16,5);if(ninjaKind==='tour'&&!ninjaAuto&&ninjaLife(S,'Sturz'))return;if(!ninjaAuto)toast(S.why==='beam'?'Balance verloren. Nochmal ab dem Hindernis.':'Platsch! Nochmal ab dem letzten Hindernis.',1500)}
     else if(e==='slip'){sfx.bad();if(ninjaKind==='tour'&&!ninjaAuto&&ninjaLife(S,'Sturz'))return;if(!ninjaAuto)toast('Zu wenig Tempo oder zu spät gegriffen. Nochmal Anlauf nehmen.',1700)}
     else if(e==='wall')tone(300,.08,'triangle',.05)
-    else if(e==='top'){tone(660,.1,'triangle',.06);if(!ninjaAuto)$('#ninjaHint').textContent=NINJA_TXT.top}
-    else if(e==='zone'&&!ninjaAuto&&S.t>.05)$('#ninjaHint').textContent=NINJA_TXT[S.zone]||''
-    else if(e==='zone'&&!ninjaAuto)setTimeout(()=>{if(ninjaS===S&&S.zi===0)$('#ninjaHint').textContent=NINJA_TXT[S.zone]||''},1800)
-    else if(e==='pick'){tone(440,.12,'triangle',.06);if(!ninjaAuto)$('#ninjaHint').textContent=NINJA_TXT.pick}
-    else if(e==='chose'){tone(880,.08,'triangle',.06);if(!ninjaAuto)$('#ninjaHint').textContent=NINJA_TXT[S.wallType==='mega'?'mega':S.zone]||''}
+    else if(e==='top'){tone(660,.1,'triangle',.06);ninjaHint('top')}
+    else if(e==='zone'){if(S.zi>ninjaPrevZi&&ninjaPrevZi>=0)ninjaMastered(ninjaPrevType);ninjaPrevZi=S.zi;ninjaPrevType=S.zone;ninjaHint(S.zone)}
+    else if(e==='pick'){tone(440,.12,'triangle',.06);ninjaHint('pick')}
+    else if(e==='chose'){tone(880,.08,'triangle',.06);ninjaMastered('pick');ninjaPrevType=S.wallType==='mega'?'mega':S.zone;ninjaHint(ninjaPrevType)}
     else if(e==='kick'){tone(520+S.kq*500,.1,'triangle',.06);ninjaWord(S,S.kq>=.75?'Perfekter Absprung!':S.kq>=.35?'Absprung!':'Absprung daneben','#ffc857')}
     else if(e==='early'){if(!ninjaAuto)ninjaWord(S,'Zu früh gegriffen!','#ff7a6a')}
     else if(e==='retry'){sfx.bad();if(!ninjaAuto)toast(S.wtLeft===1?'Nicht geschafft. Letzter Versuch!':'Nicht geschafft. Versuch '+(4-S.wtLeft)+' von 3.',1600)}
@@ -88,7 +91,7 @@ function ninjaParty(S){tone(140,.5,'sawtooth',.08);tone(523,.2,'triangle',.07,.1
   celebrate(['#ffc857','#ff5a4e','#58e6ff','#7dffb0','#ffffff'],5,200)}
 const ninjaGoalY=S=>S.C.wall?ninjaWallH(S):S.C.goal.y;
 function ninjaToHome(){closeSheet();ninjaStop();show('home');refreshHome()}
-function ninjaFinish(S){ninjaEnd=performance.now();ninjaParty(S);$('#ninjaHint').textContent='';if(ninjaAuto)return;
+function ninjaFinish(S){ninjaEnd=performance.now();ninjaParty(S);$('#ninjaHint').textContent='';if(ninjaAuto)return;ninjaMastered(ninjaPrevType);ninjaMastered('top');
   if(ninjaKind==='tour'){ninjaTourNext(S);return}
   if(S.megaWin)ninjaSave.set('megas',ninjaSave.get('megas',0)+1);
   const m=ninjaMedal(S.t,S.falls,ninjaRef(S.C)),old=ninjaBest(),k=ninjaBestKey(),rec=!old||S.t<old;

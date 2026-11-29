@@ -2,6 +2,7 @@
 const test=require('node:test'),assert=require('node:assert');
 const N=require('../../games/ninja/core.js');
 const idle={down:false,tap:false,ix:0};
+const ninjaG=S=>N.ninjaGround(S.C,S.x,S.y,S);
 const run=(S,pol,max=90)=>{const ev=[];for(let n=0;!S.done&&n<max*120;n++){N.ninjaTick(S,pol(S));ev.push(...S.ev);S.ev.length=0}return ev};
 test('ninja: Trainingsparcours hat lückenlose Abschnitte mit festem Boden am Rücksetzpunkt',()=>{const C=N.ninjaTrain();assert.deepStrictEqual(C.zones.map(z=>z.type),['steps','beam','bars','wall']);
   for(let i=1;i<C.zones.length;i++)assert.strictEqual(C.zones[i].x0,C.zones[i-1].x1);for(const z of C.zones)assert.ok(N.ninjaGround(C,z.cp,0),'Rücksetzpunkt von '+z.id)});
@@ -14,15 +15,15 @@ test('ninja: jeder Zufallsparcours ist auf Profi lösbar, endet mit der Wand und
 test('ninja: ohne Eingabe fällt die Figur ins Wasser und startet am Abschnitt neu',()=>{const S=N.ninjaNew(1);const ev=[];for(let i=0;i<120*4&&!S.falls;i++){N.ninjaTick(S,idle);ev.push(...S.ev);S.ev.length=0}
   assert.strictEqual(S.falls,1);assert.ok(ev.includes('fall'));assert.strictEqual(S.x,S.C.zones[0].cp);assert.ok(S.t>0)});
 test('ninja: Absprungfenster wächst mit leichterer Stufe, Profi liegt nahe den ursprünglichen 0,18 Sekunden',()=>{const C=N.ninjaBuild([{k:'steps',run:7,isl:[[2.8,1.8]],gap:2.8},{k:'wall',run:9,h:4.6}]);
-  const win=diff=>{let ok=0;for(let k=0;k<200;k++){const S=N.ninjaNew(1,{course:C,diff});S.freeze=0;S.x=4;for(let i=0;i<k;i++)N.ninjaTick(S,idle);N.ninjaTick(S,{down:false,tap:true,ix:0});S.ev.length=0;
-    for(let i=0;i<200;i++){N.ninjaTick(S,idle);if(S.ev.includes('land')){if(S.x<12)ok++;break}if(S.falls)break;S.ev.length=0}}return ok/120};
+  const win=diff=>{let ok=0;for(let k=0;k<200;k++){const S=N.ninjaNew(1,{course:C,diff});S.freeze=0;S.x=C.plat[1].x1-3;for(let i=0;i<k;i++)N.ninjaTick(S,idle);N.ninjaTick(S,{down:false,tap:true,ix:0});S.ev.length=0;
+    for(let i=0;i<200;i++){N.ninjaTick(S,idle);if(S.ev.includes('land')){if(ninjaG(S)&&ninjaG(S).step)ok++;break}if(S.falls)break;S.ev.length=0}}return ok/120};
   const w=[0,1,2].map(win);assert.ok(w[0]>w[1]&&w[1]>w[2]&&w[2]>=.17&&w[2]<=.21&&w[1]<=.25,w.join())});
 test('ninja: Landung knapp neben der Kante zählt, Ablaufen von der Kante führt nicht zurück auf dieselbe Plattform',()=>{const C=N.ninjaBuild([{k:'steps',run:7,isl:[[2.8,1.8]],gap:2.8},{k:'wall',run:9,h:4.6}]);
-  const S=N.ninjaNew(1,{course:C});S.freeze=0;S.mode='air';S.x=C.plat[1].x0-.08;S.y=.005;S.vy=-1;S.vx=0;N.ninjaTick(S,idle);assert.strictEqual(S.mode,'run');assert.strictEqual(S.x,C.plat[1].x0);
-  const T=N.ninjaNew(1,{course:C});T.freeze=0;T.x=6.9;let fell=false;for(let i=0;i<240;i++){N.ninjaTick(T,idle);if(T.falls){fell=true;break}}assert.ok(fell)});
-test('ninja: kurz nach dem Ablaufen gilt der Sprung noch, später nicht mehr',()=>{const C=N.ninjaTrain(),go=delay=>{const S=N.ninjaNew(1,{course:C});S.freeze=0;S.x=6.99;N.ninjaTick(S,idle);N.ninjaTick(S,idle);for(let i=0;i<delay;i++)N.ninjaTick(S,idle);S.ev.length=0;N.ninjaTick(S,{down:false,tap:true,ix:0});return S.ev.includes('jump')};
+  const S=N.ninjaNew(1,{course:C});S.freeze=0;S.mode='air';S.x=C.plat.find(p=>p.step).x0-.08;S.y=.005;S.vy=-1;S.vx=0;N.ninjaTick(S,idle);assert.strictEqual(S.mode,'run');assert.strictEqual(S.x,C.plat.find(p=>p.step).x0);
+  const T=N.ninjaNew(1,{course:C});T.freeze=0;T.x=C.plat[1].x1-.1;let fell=false;for(let i=0;i<240;i++){N.ninjaTick(T,idle);if(T.falls){fell=true;break}}assert.ok(fell)});
+test('ninja: kurz nach dem Ablaufen gilt der Sprung noch, später nicht mehr',()=>{const C=N.ninjaTrain(),go=delay=>{const S=N.ninjaNew(1,{course:C});S.freeze=0;S.x=C.plat[1].x1-.01;N.ninjaTick(S,idle);N.ninjaTick(S,idle);for(let i=0;i<delay;i++)N.ninjaTick(S,idle);S.ev.length=0;N.ninjaTick(S,{down:false,tap:true,ix:0});return S.ev.includes('jump')};
   assert.ok(go(1));assert.ok(!go(40))});
-test('ninja: auf dem Balken ohne Gegensteuern kippt die Figur, der Anfang ist sanft',()=>{const C=N.ninjaTrain(),z=C.zones[1];for(const diff of[0,1,2]){const S=N.ninjaNew(4,{diff});S.freeze=0;S.x=z.cp+2.5;let tf=0;
+test('ninja: auf dem Balken ohne Gegensteuern kippt die Figur, der Anfang ist sanft',()=>{const C=N.ninjaTrain(),z=C.zones[1];for(const diff of[0,1,2]){const S=N.ninjaNew(4,{diff});S.freeze=0;S.x=C.plat.find(p=>p.beam).x0+1;let tf=0;
   for(let i=0;i<120*8&&!S.falls;i++){N.ninjaTick(S,idle);tf=S.t}assert.strictEqual(S.falls,1);assert.ok(tf>1,'kippt nicht sofort: '+tf)}});
 test('ninja: Trampolin trägt nur mit perfektem Tipp auf die hohe Plattform',()=>{const C=N.ninjaBuild([{k:'tramp',gap:2.8,gap2:1.6,h:1.8,ledge:3},{k:'wall',run:9,h:4.6}]);
   const lazy=N.ninjaNew(1,{course:C});const ev=run(lazy,S=>S.mode==='tramp'||S.mode==='air'?idle:N.ninjaBot(S),5);assert.ok(lazy.falls>=1);assert.ok(ev.includes('bounce'));
@@ -59,7 +60,7 @@ test('ninja: Medaillen richten sich nach der Zeit des Testläufers',()=>{assert.
 
 const solo=(k,o,diff=1)=>N.ninjaBuild([Object.assign(N.ninjaParts(k,()=>.5),o||{}),{k:'goal'}]);
 const at=(C,diff=1)=>{const S=N.ninjaNew(1,{course:C,diff});S.freeze=0;return S};
-test('ninja: Balance ist umgekehrt, wer nach links kippt, zieht nach rechts',()=>{const C=N.ninjaTrain(),z=C.zones[1],go=ix=>{const S=at(C);S.x=z.cp+2.5;for(let i=0;i<5;i++)N.ninjaTick(S,idle);S.lean=-.3;S.lv=0;S.ph=[0,0,0];N.ninjaTick(S,{down:true,tap:false,ix});return S.lv};
+test('ninja: Balance ist umgekehrt, wer nach links kippt, zieht nach rechts',()=>{const C=N.ninjaTrain(),z=C.zones[1],go=ix=>{const S=at(C);S.x=C.plat.find(p=>p.beam).x0+1;for(let i=0;i<5;i++)N.ninjaTick(S,idle);S.lean=-.3;S.lv=0;S.ph=[0,0,0];N.ninjaTick(S,{down:true,tap:false,ix});return S.lv};
   assert.ok(go(1)>go(0),'rechts ziehen richtet nach rechts auf');assert.ok(go(-1)<go(0))});
 test('ninja: Chaosball trägt die Figur weg, wer zu lange steht, fällt',()=>{const C=solo('chaos');const S=at(C),p=C.plat.find(q=>q.ball);S.mode='run';S.x=(p.x0+p.x1)/2;S.y=p.y;
   let t0=S.t;for(let i=0;i<120*4&&!S.falls;i++)N.ninjaTick(S,idle);assert.strictEqual(S.falls,1);assert.ok(S.t-t0<2.5,'nach '+(S.t-t0))});
