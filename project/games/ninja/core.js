@@ -3,7 +3,7 @@
    Maße in Metern, x nach rechts, y nach oben, Zeit in Sekunden. Die Position der Figur ist der Punkt unter ihren Füßen.
    Eingabe pro Schritt: down = Finger liegt auf, tap = Finger wurde gerade aufgesetzt, ix = Ziehen nach links oder rechts von -1 bis 1. */
 if(typeof module!=='undefined'&&typeof mulberry32==='undefined')Object.assign(global,require('../../shell/lib/rng.js'));
-const NINJA={G:20,RUN:5.5,SPRINT:10,ACC:6,JUMP:7,REACH:1.9,ARM:1.5,PUMP:5.2,DAMP:.35,BEAM_V:2.6,BEAM_C:6,BEAM_D:1.6,
+const NINJA={G:20,RUN:5.5,SPRINT:10,ACC:6,JUMP:7,REACH:1.9,ARM:1.5,PUMP:5.2,DAMP:.35,TRAP_P:1.2,TRAP_F:6,TRAP_D:.14,TRAP_IN:1,BEAM_V:2.6,BEAM_C:6,BEAM_D:1.6,
   WALL_K:.95,WALL_D:11,WALL_F:1,WALL_R:2,TRUSS:6.6,TRAMP_T:.16,TRAMP_LO:.7,TRAMP_HI:11,WATER:-2.2,H:1/120,
   LAD_STEP:.8,LAD_G:14,LAD_MAX:1.25,LEDGE_V:1.6,LACHE_VX:4.2,LACHE_VY:3.8,GOAL_V:4,
   /* Wand: jeder Tipp gibt TAPV Tempo, ohne Tippen fällt es mit TAPK zurück. Der Absprung vor der Rampe gibt an der Mega-Wand bis zu WALL_J Schwung, an der normalen Wand gibt es WALL_AUTO ohne Absprung. Mega-Wand MEGA Meter, Bonus MEGA_BONUS Sekunden */
@@ -114,7 +114,7 @@ function ninjaParts(k,r){
   if(k==='wheels')return{k,d0:2.6+r()*.2,cy:4.1,cx:[0,2+r()*.08,2+r()*.08],dx:1.3+r()*.15,land:2.6};
   if(k==='monkey')return{k,gap:2.7+r()*.3,d0:2.6+r()*.3,y:4.8,lads:[[4,0],[4,.22+r()*.1]],lg:1.5+r()*.3,land:2.4};
   if(k==='bag')return{k,rd:3.4+r()*.4};
-  if(k==='trapeze')return{k,sx:2.9,nd:2.6+r()*.4,nl:4.5+r()*1.5,ny:4.7};
+  if(k==="trapeze")return{k,sx:2.9,nd:4+r()*.3,nl:4.5+r()*1.5,ny:4.3};
   if(k==='curve')return{k,rails:[[7+r()*1.5,1.5+r()*.15,.3],[6.5+r()*1.5,1+r()*.1,.32]],g:1.6,up:-.1,land:.7};
   if(k==='wallmid')return{k:'wall',mid:true,run:11,h:r()<.5?4.25:4.6};
   if(k==='log')return{k,sx:3,A:.14+r()*.06,ph:r()*6.28,ld:2+r()*.3};
@@ -264,7 +264,7 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
     if(S.vy<0)for(let k=0;k<C.bars.length;k++){const b=C.bars[k];if(b.kind!=='log'||!ninjaOn(S,b)||(k===S.lastBar&&S.t-S.lastRel<.5))continue;const th=ninjaLogTh(S,b),cx=b.x+b.L*Math.sin(th),sy=b.y-b.L*Math.cos(th);
       if(Math.abs(S.x-cx)<b.half+D.land*.5&&y0>=sy&&S.y<=sy){const w=Math.sqrt(N.G/b.L);S.mode='log';S.bar=k;S.th=th;S.om=b.A*w*Math.cos(w*S.t+b.ph);S.lo=Math.max(-b.half,Math.min(b.half,S.x-cx));S.lean=0;S.lv=0;S.ev.push('land');return}}
     if(S.vy<0)for(let k=0;k<C.bars.length;k++){const b=C.bars[k];if(b.kind!=='trap'||!ninjaOn(S,b)||(k===S.lastBar&&S.t-S.lastRel<.5))continue;const sy=b.y-b.L;
-      if(Math.abs(S.x-b.x)<.55&&y0>=sy&&S.y<=sy){S.mode='trap';S.bar=k;S.th=Math.asin((S.x-b.x)/b.L);S.om=S.vx/b.L*.7;S.ev.push('land');return}}
+      if(Math.abs(S.x-b.x)<.55&&y0>=sy&&S.y<=sy){S.mode='trap';S.bar=k;S.th=Math.asin((S.x-b.x)/b.L);S.om=S.vx/b.L*N.TRAP_IN;S.trapT=S.t;S.ev.push('land');return}}
     if(S.vy<0)for(const p of C.plat){if(p===S.offP||!ninjaOn(S,p))continue;const tol=p.ball?D.land*.5:D.land;if(S.x<p.x0-tol||S.x>p.x1+tol)continue;const cx=Math.max(p.x0,Math.min(p.x1,S.x)),sy=ninjaSurf(S,p,cx);
       if(sy===null||y0<sy||S.y>sy)continue;S.x=Math.min(p.x1-.001,cx);S.y=sy;S.offT=-9;S.offP=null;
       if(p.tramp){S.mode='tramp';S.tc=0;S.vimp=-S.vy;S.vy=0;S.big=S.t-S.lastTap<=D.tramp;S.ev.push('tramp');return}
@@ -292,7 +292,8 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
     S.x=ninjaRungX(S,b,S.rk)+L*Math.sin(S.th);S.y=b.y-L*Math.cos(S.th)-(N.REACH-L);return}
   if(S.mode==='trap'){/* Trapez: im Stehen schaukeln, nach oben wischen springt ab */
     const b=C.bars[S.bar],L=b.L;if(inp.up){const[vx,vy]=ninjaVel(S);ninjaLetGo(S,vx+1.2,vy+5.2,'jump');S.y+=.05;return}
-    S.om+=(-(N.G/L)*Math.sin(S.th)+N.PUMP*.55*inp.ix*Math.cos(S.th)-.12*S.om)*h;S.th=Math.max(-1.1,Math.min(1.1,S.th+S.om*h));S.x=b.x+L*Math.sin(S.th);S.y=b.y-L*Math.cos(S.th);return}
+    /* Den Schwung vom Aufspringen kann man nur kurz halten: die Kraft zum Anschaukeln lässt nach, danach wird es immer weniger */
+    const pw=N.TRAP_P*Math.max(0,1-(S.t-S.trapT)/N.TRAP_F);S.om+=(-(N.G/L)*Math.sin(S.th)+pw*(inp.down?inp.ix:0)*Math.cos(S.th)-N.TRAP_D*S.om)*h;S.th=Math.max(-1.1,Math.min(1.1,S.th+S.om*h));S.x=b.x+L*Math.sin(S.th);S.y=b.y-L*Math.cos(S.th);return}
   if(S.mode==='net'){/* Netz: Rücken zum Wasser, im Takt tippen zieht weiter, daneben kostet Kraft */
     const b=C.bars[S.bar],len=b.x1-b.x0,st0=S.st;S.st-=.06*D.str*h;
     if(inp.tap){if(S.ns>=len-.05){ninjaLetGo(S,1.5,0,'release');return}const ph=(((S.t-S.nt0)%N.NET_BEAT)+N.NET_BEAT)%N.NET_BEAT,d=Math.min(ph,N.NET_BEAT-ph);

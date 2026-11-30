@@ -18,7 +18,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   wheels:'Ans Rad springen. Pfeiltasten holen Schwung, ganz vorne Leertaste greift das nächste Rad.',
   monkey:'Perfekt vom Trampolin abspringen. An der Leiter Leertaste, wenn der Punkt über dir grün ist. Am Ende Leertaste zum Absprung.',
   bag:'An den Boxsack springen, Pfeiltasten holen Schwung, Leertaste greift das Seil. Am Seil Leertaste zum Hochklettern.',
-  trapeze:'Aufs Trapez springen, Pfeiltasten holen Schwung, Pfeil hoch springt ans Netz. Am Netz im Takt Leertaste drücken.',
+  trapeze:'Aufs Trapez springen und gleich beim ersten Vorschwingen mit Pfeil hoch ans Netz. Wer zögert, kann mit den Pfeiltasten nur noch kurz nachschaukeln, der Schwung lässt schnell nach. Am Netz im Takt Leertaste drücken.',
   curve:'Spring an den Griff und halte die Leertaste. Lass auf dem letzten Anstieg los, sonst rutschst du zurück.',deck:'',
   log:'Spring auf den schwingenden Stamm und halte mit den Pfeiltasten die Balance. Pfeil hoch springt ab, am besten wenn der Stamm nach vorne schwingt.',
   maze:'Pfeil rechts halten zum Hangeln. Nach oben kostet doppelt Kraft. Am Ende zweimal Leertaste zum Absprung.',
@@ -44,7 +44,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   wheels:'Ans Rad springen. Ziehen holt Schwung, ganz vorne tippen greift das nächste Rad.',
   monkey:'Perfekt vom Trampolin abspringen. An der Leiter tippen, wenn der Punkt über dir grün ist. Am Ende tippen zum Absprung.',
   bag:'An den Boxsack springen, ziehen holt Schwung, tippen greift das Seil. Am Seil tippen zum Hochklettern.',
-  trapeze:'Aufs Trapez springen, ziehen holt Schwung, nach oben wischen springt ans Netz. Am Netz im Takt tippen.',
+  trapeze:'Aufs Trapez springen und gleich beim ersten Vorschwingen nach oben wischen. Wer zögert, kann mit Ziehen nur noch kurz nachschaukeln, der Schwung lässt schnell nach. Am Netz im Takt tippen.',
   curve:'Spring an den Griff und halte fest. Lass auf dem letzten Anstieg los, sonst rutschst du zurück.',deck:'',
   log:'Spring auf den schwingenden Stamm und halte die Balance mit Ziehen. Nach oben wischen springt ab, am besten wenn der Stamm nach vorne schwingt.',
   maze:'Halten und nach rechts ziehen zum Hangeln. Nach oben kostet doppelt Kraft. Am Ende Doppeltipp zum Absprung.',
@@ -97,7 +97,7 @@ function ninjaEvents(S){for(const e of S.ev){
     else if(e==='bounce'){tone(240,.1,'sine',.05);if(!ninjaAuto)ninjaWord(S,'Zu spät!','#ff7a6a')}
     else if(e==='tip')tone(110,.25,'sawtooth',.04)
     else if(e==='launch')tone(330,.06,'triangle',.05)
-    else if(e==='catch'){tone(990,.05,'square',.05);buzz(12);ninjaWord(S,'Klack!','#ffc857')}
+    else if(e==='catch'){tone(990,.05,'square',.05);buzz(12);ninjaWord(S,'Klack!','#ffc857');ninjaSnap=performance.now()/1000}
     else if(e==='reseat'){tone(200,.06,'square',.04);if(!ninjaAuto)ninjaWord(S,'Zu wenig Schwung','#cfd8e0')}
     else if(e==='miss'){if(!ninjaAuto)ninjaWord(S,'Daneben!','#ff7a6a')}
     else if(e==='drop'){if(!ninjaAuto)ninjaWord(S,'Kraft weg!','#ff7a6a')}
@@ -223,9 +223,7 @@ function ninjaDraw(c,W,H,S,cam,t,fx,full,camY){const C=S.C,N=NINJA,u=Math.max(22
     if(b.kind==='ledge'&&b.path&&vis(b.x0-1,b.x1+1)){/* Hangel-Labyrinth: das Rohr mit Stufen */const ys=b.path.map(q=>q[1]),y0=Y(Math.max(...ys)+.45),y1=Y(Math.min(...ys)-1.5),x0=X(b.x0-.25),x1=X(b.x1+.25);
       c.fillStyle='#39406a';c.fillRect((x0+x1)/2-u*.1,y1,u*.2,Math.max(0,wy-y1));c.fillStyle='#2a6fdb';c.beginPath();if(c.roundRect)c.roundRect(x0,y0,x1-x0,y1-y0,u*.5);else c.rect(x0,y0,x1-x0,y1-y0);c.fill();
       c.strokeStyle='#ffc857';c.lineWidth=u*.12;c.lineJoin='round';c.beginPath();b.path.forEach((q,j)=>j?c.lineTo(X(q[0]),Y(q[1])):c.moveTo(X(q[0]),Y(q[1])));c.stroke();c.lineJoin='miter'}
-    if(b.kind==='ladder'&&vis(b.x-1,b.x+1)){const top=b.y+b.n*N.LAD_STEP,xl=X(b.x-.22),xr=X(b.x+.22);c.fillStyle='#39406a';c.fillRect(xl-u*.06,Y(top),u*.12,wy-Y(top));c.fillRect(xr-u*.06,Y(top),u*.12,wy-Y(top));
-      for(let j=0;j<=b.n;j++){const yy=Y(b.y+j*N.LAD_STEP);c.strokeStyle=j===b.n?'#ff7a2a':'#ffc857';c.lineWidth=u*.07;c.beginPath();c.moveTo(xl-u*.12,yy-u*.12);c.lineTo(xl-u*.12,yy+u*.04);c.lineTo(xl+u*.05,yy+u*.04);c.moveTo(xr+u*.12,yy-u*.12);c.lineTo(xr+u*.12,yy+u*.04);c.lineTo(xr-u*.05,yy+u*.04);c.stroke()}
-      const on=S.mode==='ladder'&&S.bar===k,done=S.x>b.x+.2||(S.mode==='climb'&&S.cly1===top),by=Y(on?b.y+S.rk*N.LAD_STEP+S.lby:done?top:b.y);c.strokeStyle='#e8eef2';c.lineWidth=u*.12;c.beginPath();c.moveTo(xl-u*.2,by);c.lineTo(xr+u*.2,by);c.stroke()}c.globalAlpha=1});
+    if(b.kind==='ladder'&&vis(b.x-1,b.x+1)){ninjaLadder(c,u,X,Y,S,b,k,wy)}c.globalAlpha=1});
   /* Plattformen */
   for(const p of C.plat){const x0=X(p.x0),x1=X(p.x1),y=Y(p.y),al=ninjaVz(S,p);if(!vis(p.x0,p.x1)||!al)continue;c.globalAlpha=al;
     if(p.beam&&p.roll){c.fillStyle='#39406a';for(const s of[p.x0+.4,p.x1-.4])c.fillRect(X(s)-u*.08,y,u*.16,wy-y+6);const r=u*.3,cy=y+r*.2;c.fillStyle='#4ea8ff';c.fillRect(x0,cy-r,x1-x0,2*r);c.fillStyle='rgba(255,255,255,.35)';
@@ -308,6 +306,20 @@ function ninjaMan(c,u,X,Y,S,t,L){ninjaCur=S;const N=NINJA,C=S.C;let fx=S.x,fy=S.
     else if(top&&(S.done||S.x>=C.goal.x-.55)){fl=[fx-.18,fy];fr=[fx+.18,fy];hl=S.done?[sh[0]+.3,sh[1]+.55]:[sh[0]+.5,sh[1]-.2+Math.sin(t*8)*.06];hr=S.done?[sh[0]-.3,sh[1]+.55]:[sh[0]-.2,sh[1]-.4]}
     else{const ph=S.x*2.7,sw=Math.min(1.25,Math.max(.6,S.vx/N.RUN));fl=[fx+Math.sin(ph)*.42*sw,fy+Math.max(0,Math.cos(ph))*.3];fr=[fx-Math.sin(ph)*.42*sw,fy+Math.max(0,-Math.cos(ph))*.3];hl=[sh[0]-Math.sin(ph)*.4*sw,sh[1]-.38];hr=[sh[0]+Math.sin(ph)*.4*sw,sh[1]-.38]}}
   ninjaBodyRec(c,u,X,Y,{hip,sh,head,hl,hr,fl,fr},t,Math.abs(S.vx||0),L)}
+/* ---------- Himmelsleiter in Schrägansicht: zwei Holme, der hintere nach rechts oben versetzt, schräge Halterungen, die Stange liegt quer dazwischen und schnappt beim Einrasten ein ---------- */
+let ninjaSnap=-9;
+function ninjaLadder(c,u,X,Y,S,b,k,wy){const N=NINJA,st=N.LAD_STEP,top=b.y+b.n*st,dx=.45,dz=.36,on=S.mode==='ladder'&&S.bar===k,done=S.x>b.x+.2||(S.mode==='climb'&&S.cly1===top),
+    sn=performance.now()/1000-ninjaSnap,bounce=on&&sn<.3?-.07*Math.sin(sn*30)*(1-sn/.3):0,yb=(on?b.y+S.rk*st+S.lby:done?top:b.y)+bounce;
+  const rail=(x,lift,col,edge)=>{const x0=X(x-.09),x1=X(x+.09),y1=Y(top+.5+lift);c.fillStyle=col;c.fillRect(x0,y1,x1-x0,wy-y1);c.fillStyle=edge;c.fillRect(x0,y1,u*.035,wy-y1)};
+  const hooks=(x,lift,dir,col)=>{c.lineCap='round';for(let j=0;j<=b.n;j++){const y=b.y+j*st+lift,e=x+dir*.08,last=j===b.n;c.strokeStyle=last?'#ff7a2a':col;c.lineWidth=u*.07;
+      c.beginPath();c.moveTo(X(e),Y(y-.1));c.lineTo(X(e+dir*.3),Y(y+.12));c.lineTo(X(e+dir*.3),Y(y+.22));c.stroke()}c.lineCap='butt'};
+  /* hinterer Holm */rail(b.x+dx,dz/2,'#262d52','#39406a');hooks(b.x+dx,dz/2,-1,'#b89440');
+  /* Stange quer zwischen den Halterungen */const ax=X(b.x-dx+.15),ay=Y(yb-dz/2),bx2=X(b.x+dx-.15),by2=Y(yb+dz/2);
+  c.lineCap='round';c.strokeStyle='#5d6678';c.lineWidth=u*.15;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx2,by2);c.stroke();c.strokeStyle='#e8eef2';c.lineWidth=u*.1;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx2,by2);c.stroke();
+  c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=u*.03;c.beginPath();c.moveTo(ax,ay-u*.03);c.lineTo(bx2,by2-u*.03);c.stroke();c.lineCap='butt';
+  c.fillStyle='#9aa5b8';for(const[x,y]of[[ax,ay],[bx2,by2]]){c.beginPath();c.ellipse(x,y,u*.035,u*.07,0,0,7);c.fill()}
+  if(on&&sn<.25){const a=1-sn/.25;c.save();c.globalAlpha=a;c.strokeStyle='#fff6c8';c.lineWidth=u*.03;for(const[x,y]of[[ax,ay],[bx2,by2]])for(let q=0;q<6;q++){const w=q*Math.PI/3,r0=u*.1,r1=u*(.18+.15*(1-a));c.beginPath();c.moveTo(x+Math.cos(w)*r0,y+Math.sin(w)*r0);c.lineTo(x+Math.cos(w)*r1,y+Math.sin(w)*r1);c.stroke()}c.restore()}
+  /* vorderer Holm */rail(b.x-dx,-dz/2,'#39406a','#4f5a8c');hooks(b.x-dx,-dz/2,1,'#ffc857')}
 /* ---------- Effekte der besonderen Shop-Sachen: Glitzerspur mit verblassenden Schatten, Goldfunken, Feuerstoß der Raketenschuhe ---------- */
 let ninjaCos=[],ninjaCosH=[],ninjaCosT=0,ninjaCosHT=0,ninjaCur=null;
 function ninjaCosmetic(c,u,X,Y,S,t,L){const dt=Math.min(.05,Math.max(0,t-ninjaCosT));ninjaCosT=t;const J=ninjaJ,sp=Math.hypot(S.vx||0,S.vy||0),mv=sp>.6&&!S.freeze,R=Math.random,
