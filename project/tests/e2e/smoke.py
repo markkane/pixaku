@@ -101,6 +101,8 @@ async def main():
             await wait(1000)
             if await ev("!ninjaS||ninjaS.done"):break
         check('Ninja: Vorführung erreicht den Buzzer ohne Sturz',await ev("!!ninjaS&&ninjaS.done&&ninjaS.falls===0"))
+        check('Ninja: Bonus pro Parcours nur einmal, gespeichert über die Sitzung',await ev("(()=>{const r={kind:'day',medal:2,flows:4};let c=ninjaClaim('dTest');const a=ninjaSum(ninjaEarn(r,c));ninjaClaimSet('dTest',c);c=ninjaClaim('dTest');const b=ninjaSum(ninjaEarn(r,c));return a>0&&b===0})()"))
+        check('Ninja: Shop hat mindestens zehn Weihnachtssachen',await ev("NINJA_SHOP.filter(i=>i.hot).length>=10"))
         await wait(1500);check('Ninja: Schlussbewegung trifft den Buzzer, Rauch und Feuerwerk laufen',await ev("!!ninjaS&&ninjaS.fin&&ninjaS.fin.hit&&ninjaBoom.some(p=>p.k==='smoke')&&ninjaBoom.some(p=>p.k==='rocket'||p.k==='spark')"))
         await wait(4500);check('Ninja: Vorführung kehrt zur Startseite zurück',await ev("$('#home').classList.contains('on')"));noerr('Ninja')
         await ev("Shell.select('pixaku',true)");await wait(400)

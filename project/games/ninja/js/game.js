@@ -89,6 +89,7 @@ function ninjaEvents(S){for(const e of S.ev){
     if(e==='jump'){tone(520,.08,'triangle',.05);ninjaPuff(S.x,S.y,'#cfd8e0',5,2)}
     else if(e==='land'){tone(180,.06,'sine',.05);ninjaPuff(S.x,S.y,'#cfd8e0',6,2.4)}
     else if(e==='grab'){tone(700,.06,'square',.04);buzz(6)}
+    else if(e==='flowlost'){if(!ninjaAuto)ninjaWord(S,'−'+S.lostF+' Flow','#ff7a6a')}
     else if(e==='flow'){tone(880,.1,'triangle',.06);tone(1320,.14,'triangle',.05,.07);ninjaWord(S,'Flow!','#7dffb0')}
     else if(e==='release'||e==='lache')tone(420,.05,'sine',.04)
     else if(e==='tramp')tone(150,.12,'sine',.07)
@@ -137,13 +138,16 @@ function ninjaFinish(S){ninjaEnd=performance.now();S.fin={m:ninjaPickMove(),t0:p
   if(S.megaWin)ninjaSave.set('megas',ninjaSave.get('megas',0)+1);
   const m=ninjaMedal(S.t,S.falls,ninjaRef(S.C)),old=ninjaBest(),k=ninjaBestKey(),rec=!old||S.t<old;
   if(k&&rec)ninjaSave.set(k,k==='bday'?{date:today(),t:S.t}:S.t);ninjaGhostSave(S);ninjaSave.set('medal',Math.max(ninjaSave.get('medal',0),m));
-  const earn=ninjaEarn({kind:ninjaKind,medal:m,flows:S.perfect,nails:S.nails,mega:S.megaWin,record:!!(k&&old&&S.t<old),firstToday:ninjaKind==='day'&&!old});
-  S.fin.after=()=>{if(!ninjaS||ninjaS!==S)return;const pay=ninjaPay(earn);const sh=openSheet(`<div class="sh-head"><h2>Geschafft!</h2></div><p style="text-align:center;margin:0;opacity:.8">${S.C.name} · ${NINJA.DIFF[S.diff].name}</p><p style="text-align:center;font:700 34px var(--display);color:var(--amber);margin:6px 0">${ninjaT(S.t)} s</p>
+  const cl=ninjaClaim(S.C.id),earn=ninjaEarn({kind:ninjaKind,medal:m,flows:S.perfect,nails:S.nails,mega:S.megaWin,record:!!(k&&old&&S.t<old),firstToday:ninjaKind==='day'&&!old},cl);
+  S.fin.after=()=>{if(!ninjaS||ninjaS!==S)return;ninjaClaimSet(S.C.id,cl);const pay=ninjaPay(earn)||(ninjaKind==='prac'?'':'<p id="ninjaNoPay" style="text-align:center;opacity:.75">Hier hast du schon alles abgeräumt. Münzen gibt es nur noch für eine bessere Medaille oder mehr Flow als bisher.</p>');const sh=openSheet(`<div class="sh-head"><h2>Geschafft!</h2></div><p style="text-align:center;margin:0;opacity:.8">${S.C.name} · ${NINJA.DIFF[S.diff].name}</p><p style="text-align:center;font:700 34px var(--display);color:var(--amber);margin:6px 0">${ninjaT(S.t)} s</p>
     <p style="text-align:center">${['Parcours bezwungen.','Bronze! Schneller geht immer.','Silber! Stark gelaufen.','Gold! Fehlerfrei und pfeilschnell.'][m]} ${S.falls?S.falls+(S.falls===1?' Sturz':' Stürze'):'Kein Sturz'}${S.perfect?', '+S.perfect+'× Flow':''}${S.nails?', '+S.nails+'× perfekt gesprungen':''}.${S.megaWin?' Mega-Wand bezwungen, '+NINJA.MEGA_BONUS+' Sekunden Bonus!':''}${k?(rec?' Neue Bestzeit!':' Bestzeit: '+ninjaT(old)+' s.'):''}</p>${pay}
     <div class="btns"><button class="ghost" id="ninjaHome">Startseite</button>${ninjaKind==='rnd'?'<button class="ghost" id="ninjaNext">Neuer Parcours</button>':''}${ninjaKind==='prac'?'<button class="ghost" id="ninjaNext">Anderes Hindernis</button>':''}<button class="primary" id="ninjaAgain">Nochmal</button></div>`,true);
     sh.querySelector('#ninjaAgain').onclick=()=>{closeSheet();ninjaStart(ninjaKind,false,ninjaKind!=='prac')};sh.querySelector('#ninjaHome').onclick=ninjaToHome;
     const nx=sh.querySelector('#ninjaNext');if(nx)nx.onclick=()=>{if(ninjaKind==='prac'){ninjaToHome();ninjaTrainSheet()}else{closeSheet();ninjaStart('rnd',false,false)}}}}
 /* ---------- Turnier: sechs Runden am Stück, ein Sturz oder zu viel Zeit beendet den Lauf ---------- */
+/* Was je Parcours schon bezahlt wurde, damit sich nichts mehrfach abstauben lässt. Die ältesten Einträge fallen nach 80 Parcours weg. */
+function ninjaClaim(id){return Object.assign({},ninjaSave.get('claim',{})[id]||{})}
+function ninjaClaimSet(id,cl){const all=ninjaSave.get('claim',{});delete all[id];all[id]=cl;const ks=Object.keys(all);for(const k of ks.slice(0,Math.max(0,ks.length-80)))delete all[k];ninjaSave.set('claim',all)}
 function ninjaTourSave(){return ninjaSave.get('tour',{season:1,best:-1,wins:0})}
 function ninjaTourList(cur){return`<ol id="ninjaTourList">${NINJA_TOUR.map((st,i)=>`<li class="${i<cur?'ok':i===cur?'cur':''}">${st.name}</li>`).join('')}</ol>`}
 /* Ein Leben weg. Liefert true, wenn das Turnier damit vorbei ist. */
@@ -154,7 +158,7 @@ function ninjaOut(S,why){if(ninjaOver)return;ninjaOver=true;S.done=true;const st
     ${ninjaTourList(ninjaTour.stage)}<div class="btns"><button class="ghost" id="ninjaHome">Startseite</button><button class="primary" id="ninjaAgain">Von vorn</button></div>`,true);
     sh.querySelector('#ninjaAgain').onclick=()=>{closeSheet();ninjaTour.stage=0;ninjaTour.lives=3;ninjaStart('tour')};sh.querySelector('#ninjaHome').onclick=ninjaToHome},900)}
 function ninjaTourNext(S){const i=ninjaTour.stage,last=i===NINJA_TOUR.length-1,ts=ninjaTourSave(),paid=ts.paid||0,reach=!last&&i+1>paid?i+1:0;
-  const pay=ninjaPay(ninjaEarn({kind:'tour',flows:S.perfect,nails:S.nails,mega:S.megaWin,reached:reach,win:last}));if(reach)ts.paid=reach;
+  const cl=ninjaClaim(S.C.id),pay=ninjaPay(ninjaEarn({kind:'tour',flows:S.perfect,nails:S.nails,mega:S.megaWin,reached:reach,win:last},cl));ninjaClaimSet(S.C.id,cl);if(reach)ts.paid=reach;
   if(last){ts.wins++;ts.season++;ts.best=-1;ts.paid=0;setTimeout(()=>celebrate(['#ffc857','#ff2a4a','#58e6ff','#ffffff'],8,0),600)}else if(i>ts.best)ts.best=i;ninjaSave.set('tour',ts);
   setTimeout(()=>{if(ninjaS!==S)return;const sh=openSheet(last?`<div class="sh-head"><h2>Ninja Gewinner!</h2></div><p style="text-align:center;font:700 22px var(--display);color:var(--amber)">Du hast den Drachenturm bezwungen.</p><p style="text-align:center">Alle sechs Runden ohne einen einzigen Fehler. Die nächste Staffel wartet mit neuen Parcours.</p>${pay}
       <div class="btns"><button class="ghost" id="ninjaHome">Startseite</button><button class="primary" id="ninjaAgain">Nächste Staffel</button></div>`
@@ -349,7 +353,7 @@ function ninjaHelp(){const s=openSheet(`<div class="sh-head"><h2>So geht Ninja G
  <li><i>8</i><span><b>Mega-Wand und Split Decision:</b> Hier bleibst du stehen und wählst, nach oben wischen für die obere Karte, nach unten für die untere. Die Mega-Wand ist 5,50 m hoch. Zusätzlich musst du in der gelben Zone vor der Rampe nach oben wischen. Du hast einen Versuch, danach bleibt einer an der normalen Wand. Wer sie schafft, bekommt ${NINJA.MEGA_BONUS} Sekunden Bonus. Bei der Split Decision wählst du zwischen einem Hangel- und einem Balance- oder Sprunghindernis.</span></li>
  <li><i>!</i><span><b>Rettung:</b> Einmal pro Parcours, kurz bevor du stürzt, läuft das Spiel in Zeitlupe. Wische schnell die drei angezeigten Richtungen, am Computer mit den Pfeiltasten. Dann geht es ohne Sturz zurück zum letzten Hindernis.</span></li>
  <li><i>⌨</i><span><b>Am Computer:</b> Die Maus wirkt wie der Finger. Leertaste ist Tippen und Halten, Pfeil links und rechts sind das Ziehen, Pfeil hoch und runter das Wischen.</span></li>
- <li><i>10</i><span><b>Münzen und Shop:</b> Münzen gibt es für jeden geschafften Parcours, Medaillen, Flow, perfekte Absprünge, die Mega-Wand, Bestzeiten, den ersten Lauf des Tages und jede erreichte Turnierrunde. Im Hindernistraining gibt es keine. Im Shop kaufst du damit neue Sachen für deinen Ninja.</span></li>
+ <li><i>10</i><span><b>Münzen und Shop:</b> Münzen gibt es für geschaffte Parcours, Medaillen, Flow, perfekte Absprünge, die Mega-Wand, Bestzeiten, den ersten Lauf des Tages und jede erreichte Turnierrunde. Jeder Bonus zählt pro Parcours nur einmal, danach bringen nur eine bessere Medaille oder mehr Flow als bisher noch etwas. Flow an einem Hindernis, an dem du scheiterst, verfällt. Zufallsparcours zahlen weniger, im Hindernistraining gibt es keine. Im Shop kaufst du damit neue Sachen für deinen Ninja.</span></li>
  <li><i>9</i><span><b>Spielarten:</b> Jeden Tag gibt es einen Parcours des Tages. Im Turnier spielst du sechs Runden am Stück mit drei Leben. Im Training übst du einzelne Hindernisse.</span></li></ul>${ninjaDiffRow()}`);ninjaDiffBind(s)}
 /* Schriftzug: schräge Blockschrift mit Tempo-Streifen */
 function ninjaLogo(anim,run){const cv=$('#logo'),W=HOME.col,H=Math.round(W*5/28),d=Math.min(3,devicePixelRatio||1);cv.style.width=W+'px';cv.style.height=H+'px';cv.width=W*d;cv.height=H*d;const c=cv.getContext('2d'),t0=performance.now();

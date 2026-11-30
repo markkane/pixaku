@@ -80,12 +80,23 @@ test('ninja: Gefahr wird früh genug erkannt, damit die Zeitlupe für die Rettun
     assert.ok(td>=0,'Gefahr erkannt');assert.ok((S.t-td)>=N.NINJA.DIFF[0].save*.05,'Vorlauf '+(S.t-td))}
   const S=N.ninjaNew(1,{course:C});S.freeze=0;while(!N.ninjaDanger(S))N.ninjaTick(S,idle);N.ninjaRescue(S);assert.strictEqual(S.falls,0);assert.strictEqual(S.x,C.zones[0].cp);assert.ok(S.ev.includes('saved'))});
 test('ninja: Münzen für Lauf, Medaille, Flow, Mega-Wand, Bestzeit, Turnier, im Training keine',()=>{
-  const o=N.ninjaEarn({kind:'day',medal:3,flows:2,nails:1,mega:true,record:true,firstToday:true});assert.strictEqual(N.ninjaSum(o),5+20+6+2+25+15+20);
+  const cl={},o=N.ninjaEarn({kind:'day',medal:3,flows:2,nails:1,mega:true,record:true,firstToday:true},cl);assert.strictEqual(N.ninjaSum(o),10+40+2+1+25+10+15);
   assert.deepStrictEqual(N.ninjaEarn({kind:'prac',medal:3,flows:5,mega:true}),[]);
-  const t=N.ninjaEarn({kind:'tour',flows:1,reached:5});assert.strictEqual(N.ninjaSum(t),3+75);assert.ok(t.some(([n])=>n.includes('Drachenturm')));
-  assert.strictEqual(N.ninjaSum(N.ninjaEarn({kind:'tour',win:true})),200)});
+  const t=N.ninjaEarn({kind:'tour',flows:1,reached:5},{});assert.strictEqual(N.ninjaSum(t),1+80);assert.ok(t.some(([n])=>n.includes('Drachenturm')));
+  assert.strictEqual(N.ninjaSum(N.ninjaEarn({kind:'tour',win:true},{})),250)});
+test('ninja: Münzen lassen sich nicht mehrfach abstauben',()=>{const cl={};const run=r=>N.ninjaSum(N.ninjaEarn(Object.assign({kind:'day'},r),cl));
+  assert.strictEqual(run({medal:1,flows:3}),10+10+3);assert.strictEqual(run({medal:1,flows:3}),0,'derselbe Lauf nochmal bringt nichts');
+  assert.strictEqual(run({medal:2,flows:2}),10,'Silber zahlt nur den Unterschied, weniger Flow nichts');assert.strictEqual(run({medal:2,flows:5}),2,'nur zusätzlicher Flow zählt');
+  assert.strictEqual(run({medal:3,mega:true,record:true}),20+25+10);assert.strictEqual(run({medal:3,mega:true,record:true}),0);
+  const r={};assert.ok(N.ninjaSum(N.ninjaEarn({kind:'rnd',medal:3},r))<N.ninjaSum(N.ninjaEarn({kind:'day',medal:3},{})),'Zufallsparcours zahlen weniger')});
+test('ninja: Flow an einem Hindernis, an dem man scheitert, verfällt',()=>{const C=course('bars');const S=N.ninjaNew(1,{course:C});S.freeze=0;
+  for(let i=0;i<120*20&&S.mode!=='hang';i++)N.ninjaTick(S,N.ninjaBot(S));S.perfect=3;S.zf=3;S.nails=1;S.zn=1;N.ninjaRescue(S);assert.strictEqual(S.perfect,0);assert.strictEqual(S.nails,0);assert.ok(S.ev.includes('flowlost'));
+  const S2=N.ninjaNew(1,{course:C});S2.freeze=0;run(S2,N.ninjaBot);assert.ok(S2.done);assert.strictEqual(S2.zf,0)});
+test('ninja: wer in den Kamin springt, wird aufgefangen statt dahinter ins Wasser zu fallen',()=>{const C=N.ninjaBuild([N.ninjaParts('kamin',mulberry32(1))]),b=C.bars.find(q=>q.kind==='kamin');
+  for(const t0 of[.5,.7,.8,.9,1.0,1.05]){const S=N.ninjaNew(1,{course:C});S.freeze=0;let jumped=false;for(let i=0;i<120*4&&S.mode!=='chim'&&!S.falls;i++){const tap=!jumped&&S.x>=b.x-.6-t0*5;if(tap)jumped=true;N.ninjaTick(S,{tap})}
+    assert.strictEqual(S.mode,'chim',`Absprung ${t0}`);assert.strictEqual(S.falls,0);assert.ok(S.ch>=0&&S.ch<b.H-2.5)}});
 test('ninja: Shop hat mindestens 20 Gegenstände mit eindeutigen Namen, darunter die Weihnachtsmütze',()=>{const S=N.NINJA_SHOP;assert.ok(S.length>=20);assert.strictEqual(new Set(S.map(i=>i.id)).size,S.length);
-  const x=S.find(i=>i.id==='xmas');assert.ok(x&&x.slot==='head'&&x.price<=N.ninjaSum(N.ninjaEarn({kind:'day',medal:2,flows:3}))*2,'in zwei guten Läufen erreichbar');for(const i of S)assert.ok(i.price>0&&['head','hair','top','pants','shoes','extra','skin'].includes(i.slot))});
+  const x=S.find(i=>i.id==='xmas');assert.ok(x&&x.slot==='head'&&x.price<=N.ninjaSum(N.ninjaEarn({kind:'day',medal:2,flows:3,firstToday:true},{}))*2,'in zwei guten Läufen erreichbar');for(const i of S)assert.ok(i.price>0&&['head','hair','top','pants','shoes','extra','skin'].includes(i.slot))});
 const R2=require('../../shell/lib/rng.js');
 const course=k=>N.ninjaBuild([N.ninjaParts(k,R2.mulberry32(3)),{k:'goal'}]);
 const gripAt=(C,kind,n=0)=>C.bars.map((b,k)=>[b,k]).filter(([b])=>b.kind===kind)[n][1];

@@ -162,7 +162,7 @@ function ninjaZoneI(C,x){for(let i=0;i<C.zones.length;i++)if(x>=C.zones[i].x0&&x
 function ninjaZone(C,x){return C.zones[ninjaZoneI(C,x)]}
 function ninjaNew(seed,o){o=o||{};const C=o.course||ninjaTrain(),r=mulberry32(seed>>>0),diff=o.diff===undefined?1:o.diff;
   return{C,seed:seed>>>0,diff,D:NINJA.DIFF[diff],mode:'run',x:1,y:0,vx:NINJA.RUN,vy:0,t:0,falls:0,done:false,freeze:.6,bar:-1,th:0,om:0,lean:0,lv:0,bt:0,onBeam:false,
-    ph:[r()*6.28,r()*6.28,r()*6.28],ws:0,wv:0,cl:0,tc:0,big:false,vimp:0,offT:-9,offY:0,offP:null,lastTap:-9,lastBar:-1,lastRel:-9,zone:'',zi:-1,ev:[],perfect:0,nails:0,
+    ph:[r()*6.28,r()*6.28,r()*6.28],ws:0,wv:0,cl:0,tc:0,big:false,vimp:0,offT:-9,offY:0,offP:null,lastTap:-9,lastBar:-1,lastRel:-9,zone:'',zi:-1,ev:[],perfect:0,nails:0,zf:0,zn:0,
     tipP:null,tipT:0,ballP:null,bb:0,rk:0,lc:0,lf:false,lby:0,lvv:0,noLad:false,ls:0,lsv:0,st:1,stG:-1,tap1:-9,su:0,sv:0,alt:null,wallType:null,wtLeft:0,kickT:-1,kq:0,megaWin:false,wt0:0}}
 /* Störung auf dem Wackelbalken und der Drehwalze: fest für einen Startwert */
 function ninjaWobble(S){const t=S.t;return .9*Math.sin(t*2.1+S.ph[0])+.6*Math.sin(t*3.7+S.ph[1])+.4*Math.sin(t*5.9+S.ph[2])}
@@ -200,7 +200,9 @@ function ninjaBarInReach(S,f){const[hx,hy]=ninjaHands(S),R=S.D.grab*(f||1);for(l
 /* Punkt auf der Wand: erst ein Viertelkreis als Rampe, dann senkrecht */
 function ninjaWallPt(w,s){const A=w.r*Math.PI/2;if(s<A){const a=Math.max(0,s)/w.r;return[w.x-w.r+w.r*Math.sin(a),w.r-w.r*Math.cos(a),a]}return[w.x,Math.min(w.h,w.r+s-A),Math.PI/2]}
 function ninjaFall(S,why){S.falls++;S.why=why;S.ev.push('fall');const z=ninjaZone(S.C,S.x);ninjaRespawn(S,z)}
-function ninjaRespawn(S,z){Object.assign(S,{x:z.cp,y:0,vx:NINJA.RUN,vy:0,mode:'run',freeze:.7,bar:-1,lean:0,lv:0,onBeam:false,lastBar:-1,offT:-9,offP:null,lastTap:-9,big:false,
+/* Wer an einem Hindernis scheitert, verliert den Flow und die perfekten Absprünge, die er dort gesammelt hat */
+function ninjaDropFlow(S){if(S.zf>0){S.lostF=S.zf;S.ev.push('flowlost')}S.perfect-=S.zf||0;S.nails-=S.zn||0;S.zf=0;S.zn=0}
+function ninjaRespawn(S,z){ninjaDropFlow(S);Object.assign(S,{x:z.cp,y:0,vx:NINJA.RUN,vy:0,mode:'run',freeze:.7,bar:-1,lean:0,lv:0,onBeam:false,lastBar:-1,offT:-9,offP:null,lastTap:-9,big:false,
   tipP:null,ballP:null,lf:false,lc:0,lby:0,noLad:false,stG:-1,st:1,tap1:-9,kickT:-1,kq:0,plankP:null});if(z.type==='split')S.alt=null}
 function ninjaJump(S,y){S.mode='air';S.offP=null;S.vy=NINJA.JUMP;if(y!==undefined)S.y=y;S.offT=-9;S.lastTap=-9;S.ev.push('jump')}
 function ninjaLetGo(S,vx,vy,ev){S.mode='air';S.vx=vx;S.vy=vy;S.offT=-9;S.offP=null;S.lastBar=S.bar;S.lastRel=S.t;S.bar=-1;S.ev.push(ev)}
@@ -218,7 +220,7 @@ function ninjaGrab(S,k){const N=NINJA,C=S.C,b=C.bars[k],flow=S.lastBar>=0&&S.las
   else if(b.kind==='monkey'){S.mode='monkey';S.mkT=S.t;const[gx]=ninjaGrabPt(b,hx,hy,S);S.rk=Math.max(0,Math.min(b.n-1,Math.round((gx-b.x-ninjaSway(S,b))/N.RUNG)));S.th=Math.asin(Math.max(-.9,Math.min(.9,(S.x-gx)/N.MK_L)));S.om=Math.max(.8,(S.vx*Math.cos(S.th)+S.vy*Math.sin(S.th))/N.MK_L)}
   else if(b.kind==='wheel'){S.mode='hang';const[gx,gy]=ninjaGrabPt(b,hx,hy,S);S.th=Math.atan2(gx-b.x,b.y-gy);S.om=(S.vx*Math.cos(S.th)+S.vy*Math.sin(S.th))/b.L}
   else{S.mode='hang';S.th=Math.asin(Math.max(-.99,Math.min(.99,(S.x-b.x)/b.L)));S.om=(S.vx*Math.cos(S.th)+S.vy*Math.sin(S.th))/b.L}
-  if(flow){S.perfect++;S.ev.push('flow')}S.ev.push('grab')}
+  if(flow){S.perfect++;S.zf++;S.ev.push('flow')}S.ev.push('grab')}
 /* Geschwindigkeit der Hände im aktuellen Griff */
 function ninjaVel(S){const b=S.C.bars[S.bar];if(!b)return[S.vx,S.vy];
   if(S.mode==='hang'||S.mode==='trap'){const L=S.mode==='trap'?b.L:b.L;return[L*S.om*Math.cos(S.th),L*S.om*Math.sin(S.th)]}
@@ -229,7 +231,7 @@ function ninjaVel(S){const b=S.C.bars[S.bar];if(!b)return[S.vx,S.vy];
 function ninjaTransfer(S,f){const k=ninjaBarInReach(S,f);if(k<0)return false;const[vx,vy]=ninjaVel(S);S.vx=vx;S.vy=vy;S.lastBar=S.bar;S.lastRel=S.t;ninjaGrab(S,k);return true}
 /* Ein fester Zeitschritt */
 function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=h;if(S.freeze>0){S.freeze-=h;return}
-  const zi=ninjaZoneI(C,S.x),z=C.zones[zi];if(zi!==S.zi){S.zi=zi;S.zone=z.type;S.ev.push('zone')}
+  const zi=ninjaZoneI(C,S.x),z=C.zones[zi];if(zi!==S.zi){if(zi>S.zi){S.zf=0;S.zn=0}S.zi=zi;S.zone=z.type;S.ev.push('zone')}
   if(S.mode==='run'){const p=ninjaGround(C,S.x,S.y,S);
     if(!p){const q=C.plat.find(q=>Math.abs(q.y-S.y)<.06&&S.x>q.x1&&S.x-q.x1<.2&&!q.board);S.mode='air';S.vy=0;S.offT=S.t;S.offY=S.y;S.offP=q||null;S.onBeam=false;if(S.ballP&&!q)S.offP=S.ballP;return}
     if(p.top){/* auf dem Ziel: zum Buzzer laufen und draufhauen */
@@ -252,6 +254,8 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
     S.vx=N.RUN;if(inp.tap){ninjaJump(S);return}S.x+=S.vx*h;
     if(p.domino){const sy=ninjaSurf(S,p,Math.min(S.x,p.x1));if(sy!==null)S.y=sy}
     if(p.board){if(S.x>=p.pv&&S.tipP!==p){S.tipP=p;S.tipT=S.t;S.ev.push('tip')}const sy=ninjaSurf(S,p,Math.min(S.x,p.x1));if(sy!==null)S.y=sy}return}
+  if(S.mode==='air'&&z.type==='kamin'){const kb=C.bars.findIndex(q=>q.kind==='kamin'),b=C.bars[kb];if(S.x>=b.x-.15&&S.y<b.H-2){
+    Object.assign(S,{mode:'chim',bar:kb,ch:Math.max(0,Math.min(b.H-3,S.y)),cv:0,st:1,cbr:true,crel:-9,cstep:false,kb:0,kp:0,x:b.x,vx:0,vy:0});S.ev.push('grab');return}}
   if(S.mode==='air'){S.vy-=N.G*h;const y0=S.y;S.x+=S.vx*h;S.y+=S.vy*h;
     if(inp.tap){const k=ninjaBarInReach(S);if(k>=0){ninjaGrab(S,k);return}
       if(S.t-S.offT<=D.coyote){if(S.offP&&S.offP.ball)S.vx=N.RUN;ninjaJump(S,S.offY);return}S.lastTap=S.t}
@@ -267,7 +271,7 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
   if(S.mode==='pick'){/* Wahl: nach oben wischen nimmt die erste Möglichkeit, nach unten die zweite */
     if(inp.up||inp.dn){const first=!!inp.up;if(z.type==='split'){S.alt=first?'a':'b';S.zone=z.opts[first?0:1];S.ev.push('zone')}else{S.wallType=first?'mega':'wall';S.wtLeft=first?1:3}S.mode='run';S.vx=N.RUN;S.ev.push('chose')}return}
   if(S.mode==='tramp'){S.tc+=h;if(inp.tap&&S.tc<=D.tramp)S.big=true;
-    if(S.tc>=N.TRAMP_T){S.mode='air';S.vy=S.big?N.TRAMP_HI:N.TRAMP_LO*S.vimp;S.lastTap=-9;if(S.big)S.nails++;S.ev.push(S.big?'nail':'bounce');S.big=false}return}
+    if(S.tc>=N.TRAMP_T){S.mode='air';S.vy=S.big?N.TRAMP_HI:N.TRAMP_LO*S.vimp;S.lastTap=-9;if(S.big){S.nails++;S.zn++}S.ev.push(S.big?'nail':'bounce');S.big=false}return}
   if(S.mode==='hang'){const b=C.bars[S.bar],L=b.L,auto=b.kind==='wheel'||b.kind==='bag';
     if(auto){if(inp.tap&&ninjaTransfer(S,b.kind==='wheel'?1.3:1.25))return}
     else if(!inp.down){const c=Math.cos(S.th),s=Math.sin(S.th);ninjaLetGo(S,L*S.om*c,L*S.om*s,'release');return}
@@ -308,7 +312,7 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
     if(inp.down){if(!S.cbr){const rel=S.t-S.crel;S.cbr=true;S.cv=0;if(rel>=.04&&rel<=D.chim&&S.cstep){if(blk)S.ev.push('blocked');else{S.ch=Math.min(b.H,S.ch+N.CHIM_STEP);S.st-=.01;S.ev.push('zug')}}}
       S.st-=.03*D.str*h;if(inp.up&&blk){S.kp++;S.st-=.03;S.ev.push('shove');if(S.kp>=3){S.kb++;S.kp=0;S.ev.push('push')}}}
     else{if(S.cbr){S.cbr=false;S.crel=S.t;S.cstep=true}S.cv-=10*h;S.ch=Math.max(0,S.ch+S.cv*h);if(S.ch<=0)S.cv=0;if(S.t-S.crel>D.chim)S.cstep=false}
-    if(S.st<=0){S.falls++;S.why='slip';S.ev.push('slip');S.ch=0;S.cv=0;S.st=1;S.freeze=.6}
+    if(S.st<=0){S.falls++;S.why='slip';S.ev.push('slip');ninjaDropFlow(S);S.ch=0;S.cv=0;S.st=1;S.freeze=.6}
     if(S.st<.3&&Math.floor(S.st*20)!==Math.floor(st0*20))S.ev.push('weak');
     if(S.ch+N.REACH>=b.H-.3){ninjaClimbTo(S,b.x,S.ch,b.x+.9,b.H);S.ev.push('top');return}S.x=b.x;S.y=S.ch;return}
   if(S.mode==='crope'){/* Kletterseil: jeder Tipp zieht höher, oben tippen steigt auf die Plattform */
@@ -420,22 +424,28 @@ function ninjaRef(C){if(!C.ref)C.ref=Math.max(ninjaSolve(C,1,{split:'a',wall:'wa
 function ninjaMedal(t,falls,ref){ref=ref||14.5;return t<=ref*1.4&&falls===0?3:t<=ref*2.1?2:t<=ref*3.4?1:0}
 /* ---------- Münzen und Shop ----------
    Belohnungen in Münzen. Im Hindernistraining gibt es keine, damit man dort nicht sammeln kann. */
-const NINJA_PAY={done:5,medal:[0,5,10,20],flow:3,nail:2,mega:25,record:15,today:20,tour:[0,20,30,40,50,75],win:200};
-function ninjaEarn(r){const P=NINJA_PAY,o=[];if(r.kind==='prac')return o;
-  if(r.kind!=='tour'){o.push(['Parcours geschafft',P.done]);if(r.medal)o.push([['','Bronze','Silber','Gold'][r.medal],P.medal[r.medal]])}
-  if(r.flows)o.push([r.flows+'× Flow',r.flows*P.flow]);if(r.nails)o.push([r.nails+'× perfekt gesprungen',r.nails*P.nail]);if(r.mega)o.push(['Mega-Wand',P.mega]);
-  if(r.record)o.push(['Neue Bestzeit',P.record]);if(r.firstToday)o.push(['Erster Lauf heute',P.today]);
+/* Münzen. Je Parcours merkt sich das Spiel in cl, was schon bezahlt wurde: Geschafft, Medaille, Mega-Wand und Bestzeit gibt es nur einmal,
+   eine bessere Medaille zahlt nur den Unterschied, Flow und perfekte Absprünge nur, was über den bisher besten Lauf hinausgeht.
+   Zufallsparcours zahlen weniger, weil es davon unendlich viele gibt. */
+const NINJA_PAY={done:10,medal:[0,10,20,40],flow:1,nail:1,mega:25,record:10,today:15,tour:[0,20,30,40,60,80],win:250,rnd:{done:3,medal:[0,2,5,10]}};
+function ninjaEarn(r,cl){const P=NINJA_PAY,o=[];cl=cl||{};if(r.kind==='prac')return o;const R=r.kind==='rnd'?P.rnd:P;
+  if(r.kind!=='tour'){if(!cl.d){cl.d=1;o.push(['Parcours geschafft',R.done])}const m=r.medal||0,pm=cl.m||0;if(m>pm){o.push([['','Bronze','Silber','Gold'][m]+(pm?' statt '+['','Bronze','Silber'][pm]:''),R.medal[m]-R.medal[pm]]);cl.m=m}}
+  const nf=(r.flows||0)-(cl.f||0),nn=(r.nails||0)-(cl.n||0);
+  if(nf>0){o.push([nf+'× Flow'+(cl.f?' mehr als bisher':''),nf*P.flow]);cl.f=r.flows}if(nn>0){o.push([nn+'× perfekt gesprungen'+(cl.n?' mehr als bisher':''),nn*P.nail]);cl.n=r.nails}
+  if(r.mega&&!cl.g){cl.g=1;o.push(['Mega-Wand',P.mega])}if(r.record&&!cl.r){cl.r=1;o.push(['Neue Bestzeit',P.record])}if(r.firstToday)o.push(['Erster Lauf heute',P.today]);
   if(r.reached)o.push([NINJA_TOUR[r.reached].name+' erreicht',P.tour[r.reached]]);if(r.win)o.push(['Turniersieg',P.win]);return o}
 const ninjaSum=o=>o.reduce((a,[,v])=>a+v,0);
 /* Shop: slot sagt, wo der Gegenstand am Ninja sitzt. value ist der Wert im Aussehen. */
 const NINJA_SHOP=[
-  {id:'xmas',slot:'head',name:'Weihnachtsmütze',price:45,hot:true},{id:'geweih',slot:'head',name:'Rentiergeweih',price:70,hot:true},{id:'schal',slot:'extra',name:'Winterschal',price:50,hot:true},{id:'xmaspulli',slot:'top',name:'Weihnachtspulli',price:70,hot:true},
-  {id:'party',slot:'head',name:'Partyhut',price:40},{id:'pirat',slot:'head',name:'Piratentuch',price:60},{id:'maske',slot:'head',name:'Ninja-Maske',price:70},{id:'cowboy',slot:'head',name:'Cowboyhut',price:80},
-  {id:'zylinder',slot:'head',name:'Zylinder',price:90},{id:'wikinger',slot:'head',name:'Wikingerhelm',price:120},{id:'halo',slot:'head',name:'Heiligenschein',price:150},
-  {id:'dutt',slot:'hair',name:'Dutt',price:40},{id:'afro',slot:'hair',name:'Afro',price:50},{id:'flammen',slot:'hair',name:'Flammenhaar',price:100},
-  {id:'hawaii',slot:'top',name:'Hawaiihemd',price:60},{id:'gi',slot:'top',name:'Ninja-Gi',price:90},
-  {id:'flossen',slot:'shoes',name:'Schwimmflossen',price:50},{id:'leucht',slot:'shoes',name:'Leuchtschuhe',price:80},{id:'raketen',slot:'shoes',name:'Raketenschuhe',price:150},
-  {id:'schwert',slot:'extra',name:'Schwert',price:100},{id:'cape',slot:'extra',name:'Umhang',price:120},{id:'glitzer',slot:'extra',name:'Glitzer',price:200},
-  {id:'gold',slot:'skin',name:'Goldener Ninja',price:250,value:'#ffd34d'}];
+  {id:'xmas',slot:'head',name:'Weihnachtsmütze',price:50,hot:true},{id:'wichtel',slot:'head',name:'Wichtelmütze',price:60,hot:true},{id:'schal',slot:'extra',name:'Winterschal',price:60,hot:true},{id:'fell',slot:'shoes',name:'Fellstiefel',price:75,hot:true},
+  {id:'geweih',slot:'head',name:'Rentiergeweih',price:90,hot:true},{id:'xmaspulli',slot:'top',name:'Weihnachtspulli',price:90,hot:true},{id:'zuckerstange',slot:'extra',name:'Zuckerstange',price:90,hot:true},{id:'sack',slot:'extra',name:'Geschenkesack',price:110,hot:true},
+  {id:'nikolaus',slot:'top',name:'Nikolausmantel',price:130,hot:true},{id:'lichter',slot:'extra',name:'Lichterkette',price:180,hot:true},{id:'stern',slot:'head',name:'Weihnachtsstern',price:280,hot:true},{id:'schnee',slot:'extra',name:'Schneegestöber',price:350,hot:true},
+  {id:'party',slot:'head',name:'Partyhut',price:45},{id:'pirat',slot:'head',name:'Piratentuch',price:70},{id:'maske',slot:'head',name:'Ninja-Maske',price:90},{id:'cowboy',slot:'head',name:'Cowboyhut',price:100},
+  {id:'zylinder',slot:'head',name:'Zylinder',price:120},{id:'wikinger',slot:'head',name:'Wikingerhelm',price:220},{id:'halo',slot:'head',name:'Heiligenschein',price:350},
+  {id:'dutt',slot:'hair',name:'Dutt',price:45},{id:'afro',slot:'hair',name:'Afro',price:60},{id:'flammen',slot:'hair',name:'Flammenhaar',price:180},
+  {id:'hawaii',slot:'top',name:'Hawaiihemd',price:70},{id:'gi',slot:'top',name:'Ninja-Gi',price:130},
+  {id:'flossen',slot:'shoes',name:'Schwimmflossen',price:60},{id:'leucht',slot:'shoes',name:'Leuchtschuhe',price:100},{id:'raketen',slot:'shoes',name:'Raketenschuhe',price:400},
+  {id:'schwert',slot:'extra',name:'Schwert',price:150},{id:'cape',slot:'extra',name:'Umhang',price:250},{id:'glitzer',slot:'extra',name:'Glitzer',price:500},
+  {id:'gold',slot:'skin',name:'Goldener Ninja',price:900,value:'#ffd34d'}];
 if(typeof module!=='undefined')module.exports={NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaTourCourse,ninjaLimit,
   ninjaZone,ninjaZoneI,ninjaNew,ninjaDanger,ninjaRescue,ninjaOn,ninjaWallH,ninjaLogTh,ninjaClone,ninjaSimAir,ninjaPathPt,ninjaPathLen,ninjaLedgeLen,ninjaRail,ninjaSway,ninjaRungX,ninjaVel,ninjaGrab,ninjaWobble,ninjaRoll,ninjaTip,ninjaSurf,ninjaGround,ninjaHands,ninjaGrabPt,ninjaBarInReach,ninjaWallPt,ninjaTick,ninjaStep,ninjaBot,ninjaSolve,ninjaRef,ninjaMedal};
