@@ -38,7 +38,7 @@ function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,go
     else if(o.k==='tramp'){P(x,x+4,0);const t0=x+4+o.gap;P(t0,t0+1.4,0,{tramp:true});const l0=t0+1.4+o.gap2;P(l0,l0+o.ledge,o.h,{ledge:true});x=l0+o.ledge}
     else if(o.k==='surf'){P(x,x+3,0);const b0=x+3,b1=b0+o.len;P(b0,b1,0,{board:true,k:o.rise/o.len,pv:b0+o.len*.55});const sx=b1+o.hx;B({kind:'slide',x0:sx,y0:o.sy,x1:sx+o.rl,y1:o.sy-o.drop});x=sx+o.rl-.5}
     else if(o.k==='ladder'||o.k==='tower'){P(x,x+3.5,0);const lx=x+5.5,y0=o.y0||3,dy=y0+o.n*N.LAD_STEP;B({kind:'ladder',x:lx,y:y0,n:o.n});
-      if(o.k==='tower'){P(lx+.15,lx+4.5,dy,{top:true,deck:true});C.goal={x:lx+2.6,y:dy};z.x1=1e9}else{P(lx+.15,lx+2.5,dy,{ledge:true,deck:true});P(lx+2.5,lx+8,0);x=lx+8}}
+      if(o.k==='tower'){P(lx+.15,lx+4.5,dy,{top:true,deck:true});C.goal={x:lx+2.6,y:dy};z.x1=1e9}else{P(lx+.15,lx+2.5,dy,{ledge:true,deck:true,pole:true});P(lx+2.5,lx+8,0);x=lx+8}}
     else if(o.k==='ledges'){P(x,x+3.5,0);let e=x+3.5+1.6;o.boards.forEach(([len,y,gap],j)=>{B({kind:'ledge',x0:e,x1:e+len,y,g:i,last:j===o.boards.length-1});e+=len+(j<o.boards.length-1?gap:0)});x=e+o.land}
     else if(o.k==='wall'&&o.mid){const wx=x+o.run+N.WALL_R;P(x,wx,0);P(wx,wx+3,o.h,{ledge:true,deck:true});C.wall={x:wx,h:o.h,r:N.WALL_R,mega:0,mid:true};
       const sx=wx+4.3;B({kind:'slide',x0:sx,y0:o.h+2.3,x1:sx+9,y1:2.8});x=sx+9-.5}
@@ -55,7 +55,7 @@ function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,go
       o.lads.forEach(([n,sw],j)=>{if(j)lx+=o.lg;B({kind:'monkey',x:lx,y:o.y,n,sw,ph:j*Math.PI});lx+=(n-1)*N.RUNG});x=lx+o.land}
     else if(o.k==='bag'){/* Boxsack schwingen, ans Kletterseil greifen, hochklettern, oben aussteigen */
       P(x,x+3.5,0);const px=x+5.8;B({kind:'bag',x:px,y:N.TRUSS,L:N.TRUSS-3+N.ARM});const rx=px+o.rd;B({kind:'crope',x:rx,y0:2.4,y1:6.1,deck:5});
-      P(rx+.3,rx+2.6,5,{ledge:true,deck:true});P(rx+2.6,rx+9,0);x=rx+9}
+      P(rx+.3,rx+2.6,5,{ledge:true,deck:true,pole:true});P(rx+2.6,rx+9,0);x=rx+9}
     else if(o.k==='trapeze'){/* Auf das Trapez springen, schaukeln, nach oben wischen zum Absprung, unter dem Netz durchhangeln */
       P(x,x+3.5,0);const px=x+3.5+o.sx;B({kind:'trap',x:px,y:N.TRUSS,L:N.TRUSS-.8});const nx=px+o.nd;B({kind:'net',x0:nx,x1:nx+o.nl,y:o.ny,g:i});x=nx+o.nl-.8}
     else if(o.k==='log'){/* Pendel-Stamm: der Stamm schwingt schon, man springt im richtigen Moment drauf, balanciert und springt mit Wischen nach oben ab */
@@ -238,6 +238,7 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
     if(!p){const q=C.plat.find(q=>Math.abs(q.y-S.y)<.06&&S.x>q.x1&&S.x-q.x1<.2&&!q.board);S.mode='air';S.vy=0;S.offT=S.t;S.offY=S.y;S.offP=q||null;S.onBeam=false;if(S.ballP&&!q)S.offP=S.ballP;return}
     if(p.top){/* auf dem Ziel: zum Buzzer laufen und draufhauen */
       if(inp.tap)S.lastTap=S.t;if(S.x<C.goal.x-.5)S.x+=N.GOAL_V*h;else if(S.t-S.lastTap<=.3){if(S.megaWin){S.t=Math.max(0,S.t-N.MEGA_BONUS);S.ev.push('bonus')}S.done=true;S.ev.push('buzz')}return}
+    if(p.pole&&S.x>=p.x1-.12){/* oben auf dem Podest: an der Rutschstange wieder hinunter */Object.assign(S,{mode:'fpole',x:p.x1+.2,vx:0,vy:0});S.ev.push('pole');return}
     if(p.beam){if(!S.onBeam){S.onBeam=true;S.bt=0;S.lean=0;S.lv=0}if(p.plank&&S.plankP!==p){S.plankP=p;S.lv+=p.kick*S.D.wob;S.ev.push('plank')}S.bt+=h;S.vx=N.BEAM_V;const ramp=Math.min(1,.3+S.bt/2.5);
       /* Wer nach links kippt, zieht nach rechts */
       S.lv+=(D.beamK*ramp*S.lean+ninjaDisturb(S,p)+N.BEAM_C*(inp.down?inp.ix:0)-N.BEAM_D*S.lv)*h;S.lean+=S.lv*h;S.x+=S.vx*h;if(Math.abs(S.lean)>1)ninjaFall(S,'beam');return}
@@ -299,6 +300,7 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
     if(inp.tap){if(S.ns>=len-.05){ninjaLetGo(S,1.5,0,'release');return}const ph=(((S.t-S.nt0)%N.NET_BEAT)+N.NET_BEAT)%N.NET_BEAT,d=Math.min(ph,N.NET_BEAT-ph);
       /* ein Zug pro Takt */const beat=Math.round((S.t-S.nt0)/N.NET_BEAT);if(d<=D.net&&beat!==S.nlb){S.nlb=beat;S.ns=Math.min(len,S.ns+N.NET_STEP);S.st-=.01;S.ev.push('zug')}else{S.st-=.12;S.ev.push('tangle')}}
     if(S.st<=0){S.st=0;ninjaLetGo(S,0,0,'drop');return}if(S.st<.3&&Math.floor(S.st*20)!==Math.floor(st0*20))S.ev.push('weak');S.x=b.x0+S.ns;S.y=b.y-N.REACH;return}
+  if(S.mode==='fpole'){S.vy=Math.max(-6,S.vy-14*h);S.y+=S.vy*h;if(S.y<=0){S.y=0;S.vy=0;S.mode='run';S.vx=N.RUN;S.ev.push('land')}return}
   if(S.mode==='log'){/* Pendel-Stamm: schwingt weiter, Balance wie auf dem Balken, nach oben wischen springt ab */
     const b=C.bars[S.bar],L=b.L;if(inp.up){const[vx,vy]=ninjaVel(S);ninjaLetGo(S,vx+4.2,vy+6,"jump");S.y+=.05;return}
     S.om+=(-(N.G/L)*Math.sin(S.th)-.04*S.om)*h;S.th+=S.om*h;const dist=D.wob*(.6*Math.sin(S.t*2.3+S.ph[0])+.8*S.om);

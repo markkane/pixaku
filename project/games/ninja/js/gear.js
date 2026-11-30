@@ -46,7 +46,8 @@ function ninjaGear(c,u,X,Y,S,t,b,k,near,ring,wy){const N=NINJA,T=Y(N.TRUSS),on=S
     b.blocks.forEach((by,j)=>{const gone=on?j<S.kb:S.x>b.x+.5||S.y>by;if(gone)return;const sh=on&&j===S.kb?S.kp*.12:0;c.fillStyle='#8a5a3c';c.fillRect(xl+u*.05,Y(by+.25+sh),xr-xl-u*.1,u*.3);c.fillStyle='rgba(255,255,255,.2)';c.fillRect(xl+u*.05,Y(by+.25+sh),xr-xl-u*.1,u*.06)});return true}
   return false}
 /* Haltungen der Figur an den neuen Geräten. Liefert Gelenke oder null. */
-function ninjaGearPose(S,t){const N=NINJA,b=S.bar>=0?S.C.bars[S.bar]:null;if(!b)return null;
+function ninjaGearPose(S,t){const N=NINJA;if(S.mode==='fpole'){const x=S.x,y=S.y;return{hl:[x,y+2.05],hr:[x,y+1.8],sh:[x-.14,y+1.55],head:[x-.24,y+1.74],hip:[x-.16,y+.95],fl:[x-.02,y+.35],fr:[x+.02,y+.55]}}
+  const b=S.bar>=0?S.C.bars[S.bar]:null;if(!b)return null;
   const hangAt=(hd,lean,kn)=>{const sh=[hd[0]-.03,hd[1]-.5],hip=[sh[0]-.05+lean*.3,sh[1]-.62],head=[sh[0]-.05,sh[1]+.2];return{hl:hd,hr:hd,sh,head,hip,fl:[hip[0]+.2+kn*.35,hip[1]-.85+kn*.45],fr:[hip[0]+.1+kn*.3,hip[1]-.85+kn*.4]}};
   if(S.mode==='drum'){const hd=ninjaHands(S);return hangAt(hd,-S.dw*.05,.2+.1*Math.sin(t*4))}
   if(S.mode==='log'){/* Stehen auf dem Stamm, Arme zur Balance */const tl=S.lean*.45,f=[S.x,S.y],hip=[f[0]+Math.sin(tl)*.95,f[1]+Math.cos(tl)*.95],sh=[hip[0]+Math.sin(tl)*.55,hip[1]+Math.cos(tl)*.55],a=S.lean*.9;

@@ -225,7 +225,8 @@ function ninjaDraw(c,W,H,S,cam,t,fx,full,camY){const C=S.C,N=NINJA,u=Math.max(22
       c.strokeStyle='#ffc857';c.lineWidth=u*.12;c.lineJoin='round';c.beginPath();b.path.forEach((q,j)=>j?c.lineTo(X(q[0]),Y(q[1])):c.moveTo(X(q[0]),Y(q[1])));c.stroke();c.lineJoin='miter'}
     if(b.kind==='ladder'&&vis(b.x-1,b.x+1)){ninjaLadder(c,u,X,Y,S,b,k,wy)}c.globalAlpha=1});
   /* Plattformen */
-  for(const p of C.plat){const x0=X(p.x0),x1=X(p.x1),y=Y(p.y),al=ninjaVz(S,p);if(!vis(p.x0,p.x1)||!al)continue;c.globalAlpha=al;
+  for(const p of C.plat){const x0=X(p.x0),x1=X(p.x1),y=Y(p.y),al=ninjaVz(S,p);if(!vis(p.x0,p.x1+.5)||!al)continue;c.globalAlpha=al;
+    if(p.pole){/* Rutschstange vom Podest */const px=X(p.x1+.2);c.strokeStyle='#39406a';c.lineWidth=u*.08;c.beginPath();c.moveTo(x1-u*.05,Y(p.y+1.7));c.lineTo(px,Y(p.y+1.7));c.stroke();c.lineCap='round';c.strokeStyle='#8a94a4';c.lineWidth=u*.13;c.beginPath();c.moveTo(px,Y(p.y+1.7));c.lineTo(px,wy);c.stroke();c.strokeStyle='#e8eef2';c.lineWidth=u*.05;c.beginPath();c.moveTo(px-u*.02,Y(p.y+1.65));c.lineTo(px-u*.02,wy);c.stroke();c.lineCap='butt'}
     if(p.beam&&p.roll){c.fillStyle='#39406a';for(const s of[p.x0+.4,p.x1-.4])c.fillRect(X(s)-u*.08,y,u*.16,wy-y+6);const r=u*.3,cy=y+r*.2;c.fillStyle='#4ea8ff';c.fillRect(x0,cy-r,x1-x0,2*r);c.fillStyle='rgba(255,255,255,.35)';
       const off=(t*2.2*u)%(u*.8);c.save();c.beginPath();c.rect(x0,cy-r,x1-x0,2*r);c.clip();for(let sx=x0-u+off;sx<x1+u;sx+=u*.8){c.beginPath();c.moveTo(sx,cy-r);c.lineTo(sx+u*.25,cy-r);c.lineTo(sx-u*.05,cy+r);c.lineTo(sx-u*.3,cy+r);c.fill()}c.restore();c.fillStyle='rgba(0,0,0,.25)';c.fillRect(x0,cy+r*.4,x1-x0,r*.6)}
     else if(p.plank){/* Planke an Ketten, die aktuelle wackelt mit */const a=S.plankP===p&&S.onBeam?S.lean*.12:Math.sin(t*1.7+p.plank)*.02,cx=(x0+x1)/2;c.strokeStyle='#8a94a4';c.lineWidth=u*.035;c.setLineDash([u*.08,u*.06]);
@@ -308,18 +309,25 @@ function ninjaMan(c,u,X,Y,S,t,L){ninjaCur=S;const N=NINJA,C=S.C;let fx=S.x,fy=S.
   ninjaBodyRec(c,u,X,Y,{hip,sh,head,hl,hr,fl,fr},t,Math.abs(S.vx||0),L)}
 /* ---------- Himmelsleiter in Schrägansicht: zwei Holme, der hintere nach rechts oben versetzt, schräge Halterungen, die Stange liegt quer dazwischen und schnappt beim Einrasten ein ---------- */
 let ninjaSnap=-9;
-function ninjaLadder(c,u,X,Y,S,b,k,wy){const N=NINJA,st=N.LAD_STEP,top=b.y+b.n*st,dx=.45,dz=.36,on=S.mode==='ladder'&&S.bar===k,done=S.x>b.x+.2||(S.mode==='climb'&&S.cly1===top),
+function ninjaLadder(c,u,X,Y,S,b,k,wy){const N=NINJA,st=N.LAD_STEP,top=b.y+b.n*st,dx=.5,dz=.4,sh=-.18,on=S.mode==='ladder'&&S.bar===k,done=S.x>b.x+.2||(S.mode==='climb'&&S.cly1===top),
     sn=performance.now()/1000-ninjaSnap,bounce=on&&sn<.3?-.07*Math.sin(sn*30)*(1-sn/.3):0,yb=(on?b.y+S.rk*st+S.lby:done?top:b.y)+bounce;
-  const rail=(x,lift,col,edge)=>{const x0=X(x-.09),x1=X(x+.09),y1=Y(top+.5+lift);c.fillStyle=col;c.fillRect(x0,y1,x1-x0,wy-y1);c.fillStyle=edge;c.fillRect(x0,y1,u*.035,wy-y1)};
-  const hooks=(x,lift,dir,col)=>{c.lineCap='round';for(let j=0;j<=b.n;j++){const y=b.y+j*st+lift,e=x+dir*.08,last=j===b.n;c.strokeStyle=last?'#ff7a2a':col;c.lineWidth=u*.07;
-      c.beginPath();c.moveTo(X(e),Y(y-.1));c.lineTo(X(e+dir*.3),Y(y+.12));c.lineTo(X(e+dir*.3),Y(y+.22));c.stroke()}c.lineCap='butt'};
-  /* hinterer Holm */rail(b.x+dx,dz/2,'#262d52','#39406a');hooks(b.x+dx,dz/2,-1,'#b89440');
-  /* Stange quer zwischen den Halterungen */const ax=X(b.x-dx+.15),ay=Y(yb-dz/2),bx2=X(b.x+dx-.15),by2=Y(yb+dz/2);
-  c.lineCap='round';c.strokeStyle='#5d6678';c.lineWidth=u*.15;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx2,by2);c.stroke();c.strokeStyle='#e8eef2';c.lineWidth=u*.1;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx2,by2);c.stroke();
-  c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=u*.03;c.beginPath();c.moveTo(ax,ay-u*.03);c.lineTo(bx2,by2-u*.03);c.stroke();c.lineCap='butt';
-  c.fillStyle='#9aa5b8';for(const[x,y]of[[ax,ay],[bx2,by2]]){c.beginPath();c.ellipse(x,y,u*.035,u*.07,0,0,7);c.fill()}
-  if(on&&sn<.25){const a=1-sn/.25;c.save();c.globalAlpha=a;c.strokeStyle='#fff6c8';c.lineWidth=u*.03;for(const[x,y]of[[ax,ay],[bx2,by2]])for(let q=0;q<6;q++){const w=q*Math.PI/3,r0=u*.1,r1=u*(.18+.15*(1-a));c.beginPath();c.moveTo(x+Math.cos(w)*r0,y+Math.sin(w)*r0);c.lineTo(x+Math.cos(w)*r1,y+Math.sin(w)*r1);c.stroke()}c.restore()}
-  /* vorderer Holm */rail(b.x-dx,-dz/2,'#39406a','#4f5a8c');hooks(b.x-dx,-dz/2,1,'#ffc857')}
+  /* Holm als Kasten: Vorderfläche mit oranger Kante, Seitenfläche schräg nach hinten */
+  const rail=(x,lift,dark)=>{const w=.2,x0=X(x-w/2),x1=X(x+w/2),y1=Y(top+.55+lift),ox=u*.16,oy=-u*.12,g=c.createLinearGradient(x0,0,x1,0);
+    g.addColorStop(0,dark?'#1d2342':'#2c3563');g.addColorStop(.5,dark?'#2a3260':'#46519a');g.addColorStop(1,dark?'#1a1f3c':'#2a3260');
+    c.fillStyle=dark?'#141936':'#1f2547';c.beginPath();c.moveTo(x1,y1);c.lineTo(x1+ox,y1+oy);c.lineTo(x1+ox,wy+oy);c.lineTo(x1,wy);c.fill();
+    c.fillStyle=dark?'#242c55':'#3a4580';c.beginPath();c.moveTo(x0,y1);c.lineTo(x0+ox,y1+oy);c.lineTo(x1+ox,y1+oy);c.lineTo(x1,y1);c.fill();
+    c.fillStyle=g;c.fillRect(x0,y1,x1-x0,wy-y1);c.fillStyle=dark?'#b8561c':'#ff7a2a';c.fillRect(x0,y1,u*.045,wy-y1);c.fillStyle='rgba(255,255,255,.18)';c.fillRect(x1-u*.05,y1,u*.025,wy-y1)};
+  /* schräge Halterungen, beide zeigen nach links zum Athleten */
+  const hooks=(x,lift,dark)=>{c.lineCap='round';c.lineJoin='round';for(let j=0;j<=b.n;j++){const y=b.y+j*st+lift,e=x-.1,last=j===b.n,col=last?'#ff7a2a':dark?'#b8902e':'#ffc857';
+      const path=()=>{c.beginPath();c.moveTo(X(e),Y(y-.12));c.lineTo(X(e-.32),Y(y+.12));c.lineTo(X(e-.32),Y(y+.24));c.stroke()};
+      c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=u*.13;path();c.strokeStyle=col;c.lineWidth=u*.09;path();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=u*.025;c.beginPath();c.moveTo(X(e),Y(y-.1));c.lineTo(X(e-.3),Y(y+.13));c.stroke()}c.lineCap='butt';c.lineJoin='miter'};
+  rail(b.x+dx+sh,dz/2,true);hooks(b.x+dx+sh,dz/2,true);
+  /* Stange: dick, metallisch, orange Endkappen */const ax=X(b.x-dx+sh-.2),ay=Y(yb-dz/2),bx2=X(b.x+dx+sh-.2),by2=Y(yb+dz/2);
+  c.lineCap='round';c.strokeStyle='#2a2f3e';c.lineWidth=u*.22;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx2,by2);c.stroke();c.strokeStyle='#aeb8c8';c.lineWidth=u*.17;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx2,by2);c.stroke();
+  c.strokeStyle='#eef3fa';c.lineWidth=u*.07;c.beginPath();c.moveTo(ax,ay-u*.04);c.lineTo(bx2,by2-u*.04);c.stroke();c.lineCap='butt';
+  for(const[x,y]of[[ax,ay],[bx2,by2]]){c.fillStyle='#ff7a2a';c.beginPath();c.ellipse(x,y,u*.06,u*.11,-.4,0,7);c.fill();c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.ellipse(x-u*.015,y-u*.03,u*.02,u*.04,-.4,0,7);c.fill()}
+  if(on&&sn<.25){const a=1-sn/.25;c.save();c.globalAlpha=a;c.strokeStyle='#fff6c8';c.lineWidth=u*.035;for(const[x,y]of[[ax,ay],[bx2,by2]])for(let q=0;q<6;q++){const w=q*Math.PI/3,r0=u*.13,r1=u*(.22+.18*(1-a));c.beginPath();c.moveTo(x+Math.cos(w)*r0,y+Math.sin(w)*r0);c.lineTo(x+Math.cos(w)*r1,y+Math.sin(w)*r1);c.stroke()}c.restore()}
+  rail(b.x-dx+sh,-dz/2,false);hooks(b.x-dx+sh,-dz/2,false)}
 /* ---------- Effekte der besonderen Shop-Sachen: Glitzerspur mit verblassenden Schatten, Goldfunken, Feuerstoß der Raketenschuhe ---------- */
 let ninjaCos=[],ninjaCosH=[],ninjaCosT=0,ninjaCosHT=0,ninjaCur=null;
 function ninjaCosmetic(c,u,X,Y,S,t,L){const dt=Math.min(.05,Math.max(0,t-ninjaCosT));ninjaCosT=t;const J=ninjaJ,sp=Math.hypot(S.vx||0,S.vy||0),mv=sp>.6&&!S.freeze,R=Math.random,
