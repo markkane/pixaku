@@ -73,7 +73,7 @@ function ninjaStart(kind,auto,same){ninjaKind=kind;ninjaAuto=!!auto;ninjaOver=fa
   ninjaIn={down:false,tap:false,ix:0,up:false,dn:false};ninjaKey={hold:false,l:false,r:false,lT:0,rT:0};ninjaPtr={down:false,ix:0,sx:0,sy:0,sw:false};
   ninjaCam=ninjaS.x-3.4;ninjaCamY=0;ninjaGhostLoad(ninjaS);ninjaFx=[];ninjaAcc=0;ninjaEnd=0;show('ninja');ninjaHud();
   $('#ninjaHint').textContent=(auto?'Vorführung: ':'')+ninjaC.name+': '+ninjaC.zones.map(z=>z.name).join(', ')+'.'+(ninjaS.limit?' Zeitlimit '+ninjaS.limit+' Sekunden, kein Sturz erlaubt.':'');
-  ninjaBoom=[];ninjaFlash=0;ninjaShake=0;ninjaRes={used:false,on:false};$('#ninjaSave').hidden=true;ninjaWait=!auto;ninjaPrevZi=-1;ninjaPrevType='';
+  ninjaBoom=[];ninjaFlash=0;ninjaShake=0;ninjaCos=[];ninjaCosH=[];ninjaRes={used:false,on:false};$('#ninjaSave').hidden=true;ninjaWait=!auto;ninjaPrevZi=-1;ninjaPrevType='';
   if(!auto){const S=ninjaS;countdown({note:ninjaC.name+(kind==='tour'?' · Leben '+ninjaHearts():''),beep:[660,.15],go:[1320,.7],gap:800,
     alive:()=>ninjaS===S&&$('#ninja').classList.contains('on'),goMs:300,cancel:()=>{ninjaWait=false},after:()=>{S.freeze=0;ninjaWait=false;ninjaLast=performance.now()}})}
   cancelAnimationFrame(ninjaRaf);ninjaLast=performance.now();ninjaRaf=requestAnimationFrame(ninjaLoop)}
@@ -268,7 +268,7 @@ function ninjaDraw(c,W,H,S,cam,t,fx,full,camY){const C=S.C,N=NINJA,u=Math.max(22
   for(const p of fx){const a=1-p.t/p.T;c.globalAlpha=Math.max(0,a)*(p.text?1:p.smoke?.55:.9);c.fillStyle=p.col;
     if(p.text){c.font=`700 ${Math.round(u*.6)}px 'Pixelify Sans',sans-serif`;c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(10,14,26,.8)';c.strokeText(p.text,X(p.x),Y(p.y));c.fillText(p.text,X(p.x),Y(p.y))}
     else{c.beginPath();c.arc(X(p.x),Y(p.y),u*p.r*(p.smoke?1+p.t*1.6:1),0,7);c.fill()}}c.globalAlpha=1;
-  if(full)ninjaGhostDraw(c,u,X,Y,S,t);ninjaMan(c,u,X,Y,S,t,ninjaLook());if(full)ninjaGhostRec(S);ninjaGauges(c,u,X,Y,S);if(full)ninjaBoomDraw(c,u,X,Y,W,H)}
+  const look=ninjaLook();if(full)ninjaGhostDraw(c,u,X,Y,S,t);ninjaCosmetic(c,u,X,Y,S,t,look);ninjaMan(c,u,X,Y,S,t,look);if(full)ninjaGhostRec(S);ninjaGauges(c,u,X,Y,S);if(full)ninjaBoomDraw(c,u,X,Y,W,H)}
 /* Sichtbarkeit: Teile des nicht gewählten Wegs verschwinden, vor der Wahl sind beide Wege angedeutet */
 function ninjaVz(S,o){if(o.alt){if(S.alt===null||S.alt===undefined)return .32;return o.alt===S.alt?1:0}if(o.wt){const w=S.wallType;if(o.wt==='mega')return w==='mega'?1:w?0:.35;return w==='mega'?0:1}return 1}
 /* Anzeigen über der Figur: Balance, Kraft und Tempo an den Fingerleisten, Schwung an der Himmelsleiter */
@@ -285,7 +285,7 @@ function ninjaGauges(c,u,X,Y,S){const hx=X(S.x),hy=Y(S.y+2.75);
     c.fillStyle=k>.7?'#7dffb0':k>.4?'#ffc857':'#ff7a2a';c.fillRect(x0,y0,w*k,u*.26)}
   if(S.mode==='ladder'&&!S.lf){const x0=hx+u*.6,y0=Y(S.y+1.6),hgt=u*1.4;c.fillStyle='rgba(6,16,24,.75)';c.fillRect(x0-3,y0-hgt-3,u*.3+6,hgt+6);c.fillStyle='rgba(125,255,176,.55)';c.fillRect(x0,y0-hgt*.78,u*.3,hgt*.14);c.fillStyle='#ffc857';c.fillRect(x0,y0-hgt*S.lc,u*.3,hgt*S.lc)}}
 /* Strichfigur: Gelenke je nach Zustand, dann Körper mit Kleidung */
-function ninjaMan(c,u,X,Y,S,t,L){const N=NINJA,C=S.C;let fx=S.x,fy=S.y,hip,sh,head,hl,hr,fl,fr,tilt=0;const ang=(o,a,l)=>[o[0]+Math.sin(a)*l,o[1]-Math.cos(a)*l],up=(b,tl)=>{hip=[b[0]+Math.sin(tl)*.95,b[1]+Math.cos(tl)*.95];sh=[hip[0]+Math.sin(tl)*.55,hip[1]+Math.cos(tl)*.55];head=[sh[0]+Math.sin(tl)*.24,sh[1]+Math.cos(tl)*.24]},
+function ninjaMan(c,u,X,Y,S,t,L){ninjaCur=S;const N=NINJA,C=S.C;let fx=S.x,fy=S.y,hip,sh,head,hl,hr,fl,fr,tilt=0;const ang=(o,a,l)=>[o[0]+Math.sin(a)*l,o[1]-Math.cos(a)*l],up=(b,tl)=>{hip=[b[0]+Math.sin(tl)*.95,b[1]+Math.cos(tl)*.95];sh=[hip[0]+Math.sin(tl)*.55,hip[1]+Math.cos(tl)*.55];head=[sh[0]+Math.sin(tl)*.24,sh[1]+Math.cos(tl)*.24]},
     hangFrom=(hd,a,lag)=>{hl=hr=hd;sh=ang(hd,a,.5);hip=ang(sh,a+lag*.4,.62);fl=ang(hip,a+lag,.86);fr=ang(hip,a+lag*1.5+.12,.84);head=[sh[0]-Math.sin(a)*.02-.04,sh[1]+.2]};
   if(S.fin){ninjaBodyRec(c,u,X,Y,ninjaFinJ(S,t),t,0,L);return}
   {const G=ninjaGearPose(S,t);if(G){ninjaBodyRec(c,u,X,Y,G,t,1,L);return}}
@@ -307,10 +307,27 @@ function ninjaMan(c,u,X,Y,S,t,L){const N=NINJA,C=S.C;let fx=S.x,fy=S.y,hip,sh,he
     else if(top&&(S.done||S.x>=C.goal.x-.55)){fl=[fx-.18,fy];fr=[fx+.18,fy];hl=S.done?[sh[0]+.3,sh[1]+.55]:[sh[0]+.5,sh[1]-.2+Math.sin(t*8)*.06];hr=S.done?[sh[0]-.3,sh[1]+.55]:[sh[0]-.2,sh[1]-.4]}
     else{const ph=S.x*2.7,sw=Math.min(1.25,Math.max(.6,S.vx/N.RUN));fl=[fx+Math.sin(ph)*.42*sw,fy+Math.max(0,Math.cos(ph))*.3];fr=[fx-Math.sin(ph)*.42*sw,fy+Math.max(0,-Math.cos(ph))*.3];hl=[sh[0]-Math.sin(ph)*.4*sw,sh[1]-.38];hr=[sh[0]+Math.sin(ph)*.4*sw,sh[1]-.38]}}
   ninjaBodyRec(c,u,X,Y,{hip,sh,head,hl,hr,fl,fr},t,Math.abs(S.vx||0),L)}
+/* ---------- Effekte der besonderen Shop-Sachen: Glitzerspur mit verblassenden Schatten, Goldfunken, Feuerstoß der Raketenschuhe ---------- */
+let ninjaCos=[],ninjaCosH=[],ninjaCosT=0,ninjaCosHT=0,ninjaCur=null;
+function ninjaCosmetic(c,u,X,Y,S,t,L){const dt=Math.min(.05,Math.max(0,t-ninjaCosT));ninjaCosT=t;const J=ninjaJ,sp=Math.hypot(S.vx||0,S.vy||0),mv=sp>.6&&!S.freeze,R=Math.random,
+    gold=L.skin==='#ffd34d',add=(n,f)=>{for(let k=n+R();k>=1&&ninjaCos.length<180;k--)ninjaCos.push(f())},on=(a,b)=>{const q=R();return[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]};
+  if(J&&dt>0){const pts=[J.head,J.sh,J.hip,J.hl,J.hr,J.fl,J.fr],any=()=>on(pts[Math.floor(R()*7)],pts[Math.floor(R()*7)]);
+    if(L.extra==='glitzer'){add(dt*(mv?34+sp*5:6),()=>{const[x,y]=any();return{k:'star',x:x+(R()-.5)*.3,y:y+(R()-.5)*.3,vx:(R()-.5)*.3,vy:(R()-.2)*.25,t:0,T:.5+R()*.7,s:.6+R()*.8,col:R()<.4?L.extraC:['#ffffff','#fff6c8','#ffd6f5','#c9f6ff'][Math.floor(R()*4)]}});
+      if(mv&&t-ninjaCosHT>.06){ninjaCosHT=t;ninjaCosH.push({J:JSON.parse(JSON.stringify(J)),t});if(ninjaCosH.length>6)ninjaCosH.shift()}}
+    if(gold&&mv)add(dt*(2+sp*1.2),()=>{const[x,y]=any();return{k:'glint',x,y,vx:0,vy:.15,t:0,T:.35+R()*.25,s:.7+R()*.6,col:'#fff6c8'}});
+    if(L.shoes==='raketen'&&S.mode==='air'&&S.vy>-1)for(const f of[J.fl,J.fr])add(dt*45*Math.min(1,(S.vy+1)/5),()=>({k:'fire',x:f[0]-.05+(R()-.5)*.08,y:f[1]-.05,vx:-(S.vx||0)*.25+(R()-.5)*.6,vy:-2.5-R()*2,t:0,T:.25+R()*.2,s:.7+R()*.5}))}
+  ninjaCosH=ninjaCosH.filter(h=>t-h.t<.45);
+  if(ninjaCosH.length){const sil=Object.assign({},NINJA_LOOK0,{skin:L.extraC,hair:'glatze',head:'none',top:'none',pants:'none',shoes:'none',extra:'none'});c.save();
+    ninjaCosH.forEach(h=>{c.globalAlpha=.24*(1-(t-h.t)/.45);ninjaBody(c,u,X,Y,h.J,t,0,sil)});c.restore()}
+  c.save();for(const p of ninjaCos){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const a=1-p.t/p.T;if(a<=0)continue;const x=X(p.x),y=Y(p.y);
+    if(p.k==='fire'){c.globalCompositeOperation='lighter';c.fillStyle=a>.8?'rgba(255,235,160,'+a+')':a>.45?'rgba(255,140,40,'+a*.9+')':'rgba(255,60,30,'+a*.8+')';c.beginPath();c.arc(x,y,u*.045*p.s*(.4+a),0,7);c.fill();continue}
+    c.globalCompositeOperation='source-over';const z=u*(p.k==='glint'?.13:.11)*p.s*Math.sin(Math.PI*p.t/p.T)*(p.k==='star'?.6+.4*Math.sin(p.t*25+p.s*9):1);if(z<.4)continue;c.globalAlpha=Math.min(1,a*1.5);c.fillStyle=p.col;
+    c.beginPath();c.moveTo(x,y-z);c.lineTo(x+z*.22,y-z*.22);c.lineTo(x+z,y);c.lineTo(x+z*.22,y+z*.22);c.lineTo(x,y+z);c.lineTo(x-z*.22,y+z*.22);c.lineTo(x-z,y);c.lineTo(x-z*.22,y-z*.22);c.fill()}
+  c.restore();ninjaCos=ninjaCos.filter(p=>p.t<p.T)}
 /* ---------- Geisterläufer: der beste eigene Lauf läuft im Training und beim Parcours des Tages als Schatten mit ---------- */
 let ninjaRec=null,ninjaGhost=null,ninjaJ=null;
 const NINJA_GJ=['hip','sh','head','hl','hr','fl','fr'],ninjaGLook=()=>Object.assign({},NINJA_LOOK0,{skin:'#cfe6ff',headC:'#cfe6ff',hairC:'#cfe6ff'});
-function ninjaBodyRec(c,u,X,Y,J,t,v,L){ninjaJ=J;ninjaBody(c,u,X,Y,J,t,v,L)}
+function ninjaBodyRec(c,u,X,Y,J,t,v,L){ninjaJ=J;ninjaBody(c,u,X,Y,J,t,v,L,ninjaCur)}
 function ninjaGhostKey(){return ninjaKind==='train'||ninjaKind==='day'?ninjaKind:null}
 function ninjaGhostLoad(S){const k=ninjaAuto?null:ninjaGhostKey(),g=k?ninjaSave.get('ghost',{})[k]:null;ninjaRec=k?{f:[],next:0}:null;ninjaGhost=g&&g.id===S.C.id&&g.f&&g.f.length>2?g:null;ninjaJ=null}
 function ninjaGhostRec(S){if(!ninjaRec||!ninjaJ||S.fin||S.t<ninjaRec.next)return;ninjaRec.next=S.t+.1;const r=v=>Math.round(v*100)/100,f=[r(S.t)];for(const k of NINJA_GJ)f.push(r(ninjaJ[k][0]),r(ninjaJ[k][1]));ninjaRec.f.push(f)}
