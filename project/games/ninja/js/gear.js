@@ -16,7 +16,7 @@ function ninjaGear(c,u,X,Y,S,t,b,k,near,ring,wy){const N=NINJA,T=Y(N.TRUSS),on=S
   if(b.kind==='bag'){const a=on&&S.mode==='hang'?S.th:Math.sin(t*1.1+k)*.02,l=b.L-N.ARM,ex=b.x+l*Math.sin(a),ey=b.y-l*Math.cos(a);line(X(b.x),T,X(ex+Math.sin(a)*.7),Y(ey+Math.cos(a)*.7),'#c9a66b',.06);
     c.save();c.translate(X(ex),Y(ey));c.rotate(a);c.fillStyle='#b8322e';c.beginPath();if(c.roundRect)c.roundRect(-u*.32,-u*.75,u*.64,u*1.45,u*.25);else c.rect(-u*.32,-u*.75,u*.64,u*1.45);c.fill();
     c.fillStyle='rgba(255,255,255,.18)';c.fillRect(-u*.2,-u*.6,u*.1,u*1.15);c.fillStyle='#1c1f2e';c.fillRect(-u*.33,-u*.1,u*.66,u*.12);c.restore();if(near===k)ring(X(ex),Y(ey),k);return true}
-  if(b.kind==='crope'){line(X(b.x),T,X(b.x),Y(b.y0),'#c9a66b',.11);c.strokeStyle='rgba(120,80,30,.6)';c.lineWidth=u*.03;for(let yy=b.y0;yy<N.TRUSS;yy+=.3){c.beginPath();c.moveTo(X(b.x)-u*.05,Y(yy));c.lineTo(X(b.x)+u*.05,Y(yy+.15));c.stroke()}
+  if(b.kind==='crope'){const tp=b.top?Y(b.top):T;if(b.top){c.fillStyle='#39406a';c.fillRect(X(b.x)-u*.6,tp-u*.12,u*1.2,u*.24)}line(X(b.x),tp,X(b.x),Y(b.y0),'#c9a66b',.11);c.strokeStyle='rgba(120,80,30,.6)';c.lineWidth=u*.03;for(let yy=b.y0;yy<(b.top||N.TRUSS);yy+=.3){c.beginPath();c.moveTo(X(b.x)-u*.05,Y(yy));c.lineTo(X(b.x)+u*.05,Y(yy+.15));c.stroke()}
     c.fillStyle='#8a5a3c';c.beginPath();c.arc(X(b.x),Y(b.y0),u*.12,0,7);c.fill();if(near===k){const[gx,gy]=ninjaGrabPt(b,S.x,S.y+N.REACH,S);ring(X(gx),Y(gy),k)}return true}
   if(b.kind==='trap'){const a=on&&S.mode==='trap'?S.th:0,sx=b.x+b.L*Math.sin(a),sy=b.y-b.L*Math.cos(a),dx=Math.cos(a)*.5,dy=Math.sin(a)*.5;
     line(X(b.x-.12),T,X(sx-dx),Y(sy-dy),'#c9d3e0',.04);line(X(b.x+.12),T,X(sx+dx),Y(sy+dy),'#c9d3e0',.04);line(X(sx-dx),Y(sy-dy),X(sx+dx),Y(sy+dy),'#ffc857',.13);return true}
@@ -29,11 +29,33 @@ function ninjaGear(c,u,X,Y,S,t,b,k,near,ring,wy){const N=NINJA,T=Y(N.TRUSS),on=S
     const[ex,ey]=ninjaRail(b,b.x1-b.x0);c.fillStyle='#ff2a4a';c.fillRect(X(ex)-u*.1,Y(ey)-u*.25,u*.2,u*.5);
     const su=on&&S.mode==='slide'?S.su:S.lastBar===k||S.x>b.x1?b.x1-b.x0:0,[hx,hy]=ninjaRail(b,su);
     c.strokeStyle='#ffc857';c.lineWidth=u*.08;c.beginPath();c.moveTo(X(hx),Y(hy));c.lineTo(X(hx),Y(hy-.35));c.moveTo(X(hx-.22),Y(hy-.35));c.lineTo(X(hx+.22),Y(hy-.35));c.stroke();ring(X(hx),Y(hy-.35),k);return true}
+  if(b.kind==='log'){/* Pendel-Stamm an zwei Ketten */const a=on&&S.mode==='log'?S.th:ninjaLogTh(S,b),cx=b.x+b.L*Math.sin(a),cy=b.y-b.L*Math.cos(a),dx=b.half,dy=0;
+    for(const s2 of[-.7,.7]){c.strokeStyle='#8a94a4';c.lineWidth=u*.04;c.setLineDash([u*.08,u*.06]);c.beginPath();c.moveTo(X(b.x+s2*b.half),T);c.lineTo(X(cx+dx*s2),Y(cy+dy*s2));c.stroke();c.setLineDash([])}
+    c.lineCap='round';c.strokeStyle='#7a4a2a';c.lineWidth=u*.34;c.beginPath();c.moveTo(X(cx-dx),Y(cy-dy)+u*.17);c.lineTo(X(cx+dx),Y(cy+dy)+u*.17);c.stroke();
+    c.strokeStyle='rgba(255,220,170,.25)';c.lineWidth=u*.06;c.beginPath();c.moveTo(X(cx-dx),Y(cy-dy)+u*.08);c.lineTo(X(cx+dx),Y(cy+dy)+u*.08);c.stroke();c.lineCap='butt';
+    c.fillStyle='#c9925a';for(const e of[-1,1]){c.beginPath();c.arc(X(cx+dx*e),Y(cy+dy*e)+u*.17,u*.17,0,7);c.fill()}return true}
+  if(b.kind==='pole'){/* Senkrechte Mikado-Stange */line(X(b.x),T,X(b.x),Y(b.y1+.2),'#39406a',.05);c.lineCap='round';line(X(b.x),Y(b.y1+.2),X(b.x),Y(b.y0),on?'#7dffb0':'#e8eef2',.12);c.lineCap='butt';
+    c.fillStyle='#ff7a2a';c.fillRect(X(b.x)-u*.1,Y(b.y0)-u*.04,u*.2,u*.08);if(near===k){const[gx,gy]=ninjaGrabPt(b,S.x,S.y+N.REACH,S);ring(X(gx),Y(gy),k)}return true}
+  if(b.kind==='sling'){/* Schleudergriff an Gummiseilen, nach hinten gezogen gespannt */const sg=on&&S.mode==='sling'?S.sg:0,hx=b.x-1.6*sg,hy=b.y-.35;
+    c.strokeStyle=sg>.6?'#ff7a2a':'#58e6ff';c.lineWidth=u*(.07-.03*sg);for(const o2 of[-.25,.25]){c.beginPath();c.moveTo(X(b.x+o2),T);c.lineTo(X(hx),Y(hy+.1));c.stroke()}
+    line(X(hx-.25),Y(hy),X(hx+.25),Y(hy),'#ffc857',.12);if(near===k)ring(X(hx),Y(hy),k);return true}
+  if(b.kind==='kamin'){/* Kamin: zwei hohe Wände, innen dunkel, Klötze als Querbalken */const xl=X(b.x-.55),xr=X(b.x+.55),yt=Y(b.H),yb=Y(0),w2=u*.3;
+    c.fillStyle='#141a30';c.fillRect(xl,yt,xr-xl,yb-yt);c.fillStyle='#2c3560';c.fillRect(xl-w2,yt,w2,yb-yt+u);c.fillRect(xr,yt,w2,yb-yt+u);
+    c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=1;for(let yy=1;yy<b.H;yy++){c.beginPath();c.moveTo(xl-w2,Y(yy));c.lineTo(xl,Y(yy));c.moveTo(xr,Y(yy));c.lineTo(xr+w2,Y(yy));c.stroke();c.fillStyle='rgba(255,200,87,.35)';c.font=`${Math.round(u*.28)}px sans-serif`;c.textAlign='right';if(yy%2===0)c.fillText(yy+' m',xl-w2-u*.08,Y(yy)+u*.1)}
+    c.fillStyle='#ff7a2a';c.fillRect(xl-w2,yt,xr-xl+2*w2,u*.12);
+    b.blocks.forEach((by,j)=>{const gone=on?j<S.kb:S.x>b.x+.5||S.y>by;if(gone)return;const sh=on&&j===S.kb?S.kp*.12:0;c.fillStyle='#8a5a3c';c.fillRect(xl+u*.05,Y(by+.25+sh),xr-xl-u*.1,u*.3);c.fillStyle='rgba(255,255,255,.2)';c.fillRect(xl+u*.05,Y(by+.25+sh),xr-xl-u*.1,u*.06)});return true}
   return false}
 /* Haltungen der Figur an den neuen Geräten. Liefert Gelenke oder null. */
 function ninjaGearPose(S,t){const N=NINJA,b=S.bar>=0?S.C.bars[S.bar]:null;if(!b)return null;
   const hangAt=(hd,lean,kn)=>{const sh=[hd[0]-.03,hd[1]-.5],hip=[sh[0]-.05+lean*.3,sh[1]-.62],head=[sh[0]-.05,sh[1]+.2];return{hl:hd,hr:hd,sh,head,hip,fl:[hip[0]+.2+kn*.35,hip[1]-.85+kn*.45],fr:[hip[0]+.1+kn*.3,hip[1]-.85+kn*.4]}};
   if(S.mode==='drum'){const hd=ninjaHands(S);return hangAt(hd,-S.dw*.05,.2+.1*Math.sin(t*4))}
+  if(S.mode==='log'){/* Stehen auf dem Stamm, Arme zur Balance */const tl=S.lean*.45,f=[S.x,S.y],hip=[f[0]+Math.sin(tl)*.95,f[1]+Math.cos(tl)*.95],sh=[hip[0]+Math.sin(tl)*.55,hip[1]+Math.cos(tl)*.55],a=S.lean*.9;
+    return{hip,sh,head:[sh[0]+Math.sin(tl)*.24,sh[1]+Math.cos(tl)*.24],fl:[f[0]-.2,f[1]],fr:[f[0]+.2,f[1]],hl:[sh[0]+Math.cos(a)*.62,sh[1]+Math.sin(a)*.62-.05],hr:[sh[0]-Math.cos(a)*.62,sh[1]-Math.sin(a)*.62-.05]}}
+  if(S.mode==='pole'){/* An der senkrechten Stange: Hände oben, Füße klemmen, Körper schwingt */const hd=[b.x,S.py],a=S.th,sh=[hd[0]+Math.sin(a)*.5,hd[1]-Math.cos(a)*.5],hip=[sh[0]+Math.sin(a)*.6,sh[1]-Math.cos(a)*.6],tuck=Math.max(0,1-Math.abs(a)*2);
+    return{hl:hd,hr:[b.x,S.py-.25],sh,head:[sh[0]-.06,sh[1]+.2],hip,fl:[b.x*tuck+(hip[0]+Math.sin(a)*.8)*(1-tuck),Math.max(b.y0,hip[1]-.55)],fr:[b.x*tuck+(hip[0]+Math.sin(a)*.85+.1)*(1-tuck),Math.max(b.y0,hip[1]-.7)]}}
+  if(S.mode==='sling'){const hd=[b.x-1.6*S.sg,b.y-.35],lean=-.15-.35*S.sg,sh=[hd[0]-.15-.2*S.sg,hd[1]-.48],hip=[sh[0]-.15-.25*S.sg,sh[1]-.6];return{hl:hd,hr:hd,sh,head:[sh[0]-.08,sh[1]+.2],hip,fl:[hip[0]+.25,hip[1]-.85],fr:[hip[0]+.05,hip[1]-.85+lean*.2]}}
+  if(S.mode==='chim'){/* Spreizschritt im Kamin: gestemmt sind Arme und Beine an den Wänden, gelöst ziehen sie sich zusammen */const y=S.ch,sp=S.cbr?1:.45,wl=b.x-.55,wr=b.x+.55,hip=[b.x,y+.95],sh=[b.x,y+1.5],ph=Math.floor(y/N.CHIM_STEP)%2;
+    return{hip,sh,head:[b.x,y+1.74],hl:[b.x-(.55*sp),y+1.55+(ph?.15:0)],hr:[b.x+(.55*sp),y+1.55+(ph?0:.15)],fl:[b.x-(.55*sp),y+.25+(ph?0:.15)],fr:[b.x+(.55*sp),y+.25+(ph?.15:0)]}}
   if(S.mode==='monkey'){const hd=[ninjaRungX(S,b,S.rk),b.y],a=S.th,sh=[hd[0]+Math.sin(a)*.5,hd[1]-Math.cos(a)*.5],hip=[sh[0]+Math.sin(a)*.55,sh[1]-Math.cos(a)*.55],k=.6;
     return{hl:hd,hr:S.rk<b.n-1?[hd[0]+N.RUNG*(.4+.4*Math.max(0,Math.sin(a*2))),b.y-.15]:hd,sh,head:[sh[0]-.05,sh[1]+.2],hip,fl:[hip[0]+.35*k+Math.sin(a)*.3,hip[1]-.6],fr:[hip[0]+.25*k+Math.sin(a)*.3,hip[1]-.65]}}
   if(S.mode==='trap'){/* Der Körper zeigt vom Sitz zum Aufhängepunkt, die Hände halten die Seile */
