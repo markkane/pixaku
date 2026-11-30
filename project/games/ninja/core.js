@@ -156,6 +156,8 @@ const NINJA_TOUR=[
   {id:'f2',name:'Finale Stufe 2',n:[5,5],pool:['ladder','drums','wheels','monkey','bag','ledges','rings','curve','mikado','sling'],first:['ladder'],end:{k:'goal'},lim:2.1},
   {id:'f3',name:'Finale Stufe 3',n:[5,5],pool:['ledges','wheels','drums','monkey','trapeze','rings','bars','rope','maze','window','mikado'],first:['ledges'],end:{k:'goal'},lim:2},
   {id:'top',name:'Der Drachenturm',n:[1,1],pool:['ledges','rings','bars','wheels'],end:{k:'tower'},lim:1.9}];
+/* Turnier-Staffeln wechseln jeden Montag. Staffel 1 begann am Montag, 30. November 2026. */
+function ninjaSeason(date){const[y,m,d]=date.split('-').map(Number);return Math.max(1,Math.floor((Date.UTC(y,m-1,d)-Date.UTC(2026,10,30))/6048e5)+1)}
 function ninjaTourCourse(season,i){const st=NINJA_TOUR[i],C=ninjaGen(hashStr('ninja-tour-'+season+'-'+st.id),st);C.id='t'+season+st.id;C.name=st.name;C.stage=i;return C}
 function ninjaLimit(C,diff){const st=NINJA_TOUR[C.stage];return st?Math.ceil(ninjaRef(C)*st.lim*NINJA.DIFF[diff].lim):0}
 function ninjaZoneI(C,x){for(let i=0;i<C.zones.length;i++)if(x>=C.zones[i].x0&&x<C.zones[i].x1)return i;return x<0?0:C.zones.length-1}
@@ -427,7 +429,7 @@ function ninjaMedal(t,falls,ref){ref=ref||14.5;return t<=ref*1.4&&falls===0?3:t<
 /* Münzen. Je Parcours merkt sich das Spiel in cl, was schon bezahlt wurde: Geschafft, Medaille, Mega-Wand und Bestzeit gibt es nur einmal,
    eine bessere Medaille zahlt nur den Unterschied, Flow und perfekte Absprünge nur, was über den bisher besten Lauf hinausgeht.
    Zufallsparcours zahlen weniger, weil es davon unendlich viele gibt. */
-const NINJA_PAY={done:10,medal:[0,10,20,40],flow:1,nail:1,mega:25,record:10,today:15,tour:[0,20,30,40,60,80],win:250,rnd:{done:3,medal:[0,2,5,10]}};
+const NINJA_PAY={done:10,medal:[0,10,20,40],flow:1,nail:1,mega:25,record:10,today:15,tour:[0,40,50,60,70,90],win:250,rnd:{done:3,medal:[0,2,5,10]}};
 function ninjaEarn(r,cl){const P=NINJA_PAY,o=[];cl=cl||{};if(r.kind==='prac')return o;const R=r.kind==='rnd'?P.rnd:P;
   if(r.kind!=='tour'){if(!cl.d){cl.d=1;o.push(['Parcours geschafft',R.done])}const m=r.medal||0,pm=cl.m||0;if(m>pm){o.push([['','Bronze','Silber','Gold'][m]+(pm?' statt '+['','Bronze','Silber'][pm]:''),R.medal[m]-R.medal[pm]]);cl.m=m}}
   const nf=(r.flows||0)-(cl.f||0),nn=(r.nails||0)-(cl.n||0);
@@ -447,5 +449,5 @@ const NINJA_SHOP=[
   {id:'flossen',slot:'shoes',name:'Schwimmflossen',price:60},{id:'leucht',slot:'shoes',name:'Leuchtschuhe',price:100},{id:'raketen',slot:'shoes',name:'Raketenschuhe',price:400},
   {id:'schwert',slot:'extra',name:'Schwert',price:150},{id:'cape',slot:'extra',name:'Umhang',price:250},{id:'glitzer',slot:'extra',name:'Glitzer',price:500},
   {id:'gold',slot:'skin',name:'Goldener Ninja',price:900,value:'#ffd34d'}];
-if(typeof module!=='undefined')module.exports={NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaTourCourse,ninjaLimit,
+if(typeof module!=='undefined')module.exports={ninjaSeason,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaTourCourse,ninjaLimit,
   ninjaZone,ninjaZoneI,ninjaNew,ninjaDanger,ninjaRescue,ninjaOn,ninjaWallH,ninjaLogTh,ninjaClone,ninjaSimAir,ninjaPathPt,ninjaPathLen,ninjaLedgeLen,ninjaRail,ninjaSway,ninjaRungX,ninjaVel,ninjaGrab,ninjaWobble,ninjaRoll,ninjaTip,ninjaSurf,ninjaGround,ninjaHands,ninjaGrabPt,ninjaBarInReach,ninjaWallPt,ninjaTick,ninjaStep,ninjaBot,ninjaSolve,ninjaRef,ninjaMedal};

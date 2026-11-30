@@ -148,7 +148,8 @@ function ninjaFinish(S){ninjaEnd=performance.now();S.fin={m:ninjaPickMove(),t0:p
 /* Was je Parcours schon bezahlt wurde, damit sich nichts mehrfach abstauben lässt. Die ältesten Einträge fallen nach 80 Parcours weg. */
 function ninjaClaim(id){return Object.assign({},ninjaSave.get('claim',{})[id]||{})}
 function ninjaClaimSet(id,cl){const all=ninjaSave.get('claim',{});delete all[id];all[id]=cl;const ks=Object.keys(all);for(const k of ks.slice(0,Math.max(0,ks.length-80)))delete all[k];ninjaSave.set('claim',all)}
-function ninjaTourSave(){return ninjaSave.get('tour',{season:1,best:-1,wins:0})}
+/* Turnierstand der laufenden Woche: best = weiteste Runde, paid = bis zu welcher Runde die Rundenprämie schon bezahlt ist, won = Staffel des letzten Siegs */
+function ninjaTourSave(){const now=ninjaSeason(today()),ts=ninjaSave.get('tour',{season:now,best:-1,wins:0});if(ts.season!==now||ts.v!==2){ts.season=now;ts.best=-1;ts.paid=0;ts.v=2;ninjaSave.set('tour',ts)}return ts}
 function ninjaTourList(cur){return`<ol id="ninjaTourList">${NINJA_TOUR.map((st,i)=>`<li class="${i<cur?'ok':i===cur?'cur':''}">${st.name}</li>`).join('')}</ol>`}
 /* Ein Leben weg. Liefert true, wenn das Turnier damit vorbei ist. */
 function ninjaLife(S,why){ninjaTour.lives--;if(ninjaTour.lives<=0){ninjaOut(S,why);return true}toast((why==='Zeit'?'Zeit abgelaufen. ':'')+'Noch '+ninjaTour.lives+(ninjaTour.lives===1?' Leben ':' Leben ')+ninjaHearts(),1800);return false}
@@ -158,16 +159,16 @@ function ninjaOut(S,why){if(ninjaOver)return;ninjaOver=true;S.done=true;const st
     ${ninjaTourList(ninjaTour.stage)}<div class="btns"><button class="ghost" id="ninjaHome">Startseite</button><button class="primary" id="ninjaAgain">Von vorn</button></div>`,true);
     sh.querySelector('#ninjaAgain').onclick=()=>{closeSheet();ninjaTour.stage=0;ninjaTour.lives=3;ninjaStart('tour')};sh.querySelector('#ninjaHome').onclick=ninjaToHome},900)}
 function ninjaTourNext(S){const i=ninjaTour.stage,last=i===NINJA_TOUR.length-1,ts=ninjaTourSave(),paid=ts.paid||0,reach=!last&&i+1>paid?i+1:0;
-  const cl=ninjaClaim(S.C.id),pay=ninjaPay(ninjaEarn({kind:'tour',flows:S.perfect,nails:S.nails,mega:S.megaWin,reached:reach,win:last},cl));ninjaClaimSet(S.C.id,cl);if(reach)ts.paid=reach;
-  if(last){ts.wins++;ts.season++;ts.best=-1;ts.paid=0;setTimeout(()=>celebrate(['#ffc857','#ff2a4a','#58e6ff','#ffffff'],8,0),600)}else if(i>ts.best)ts.best=i;ninjaSave.set('tour',ts);
-  setTimeout(()=>{if(ninjaS!==S)return;const sh=openSheet(last?`<div class="sh-head"><h2>Ninja Gewinner!</h2></div><p style="text-align:center;font:700 22px var(--display);color:var(--amber)">Du hast den Drachenturm bezwungen.</p><p style="text-align:center">Alle sechs Runden ohne einen einzigen Fehler. Die nächste Staffel wartet mit neuen Parcours.</p>${pay}
-      <div class="btns"><button class="ghost" id="ninjaHome">Startseite</button><button class="primary" id="ninjaAgain">Nächste Staffel</button></div>`
+  const cl=ninjaClaim(S.C.id),pay=ninjaPay(ninjaEarn({kind:'tour',flows:S.perfect,nails:S.nails,mega:S.megaWin,reached:reach,win:last&&ts.won!==ts.season},cl));ninjaClaimSet(S.C.id,cl);if(reach)ts.paid=reach;
+  if(last){if(ts.won!==ts.season){ts.wins++;ts.won=ts.season}ts.best=i;setTimeout(()=>celebrate(['#ffc857','#ff2a4a','#58e6ff','#ffffff'],8,0),600)}else if(i>ts.best)ts.best=i;ninjaSave.set('tour',ts);
+  setTimeout(()=>{if(ninjaS!==S)return;const sh=openSheet(last?`<div class="sh-head"><h2>Ninja Gewinner!</h2></div><p style="text-align:center;font:700 22px var(--display);color:var(--amber)">Du hast den Drachenturm bezwungen.</p><p style="text-align:center">Alle sechs Runden am Stück. Am Montag beginnt die nächste Staffel mit neuen Parcours.</p>${pay}
+      <div class="btns"><button class="ghost" id="ninjaHome">Startseite</button><button class="primary" id="ninjaAgain">Nochmal</button></div>`
      :`<div class="sh-head"><h2>${NINJA_TOUR[i].name} geschafft!</h2></div><p style="text-align:center;font:700 30px var(--display);color:var(--amber);margin:4px 0">${ninjaT(S.t)} s</p><p style="text-align:center">Noch ${ninjaT(S.limit-S.t)} Sekunden übrig, Leben ${ninjaHearts()}. Weiter geht es mit: ${NINJA_TOUR[i+1].name}.</p>${pay}${ninjaTourList(i+1)}
       <div class="btns"><button class="ghost" id="ninjaHome">Aufhören</button><button class="primary" id="ninjaAgain">Weiter</button></div>`,true);
     sh.querySelector('#ninjaAgain').onclick=()=>{closeSheet();if(last)ninjaTour={season:ninjaTourSave().season,stage:0,lives:3};else ninjaTour.stage++;ninjaStart('tour')};
     sh.querySelector('#ninjaHome').onclick=ninjaToHome;if(!last)ninjaTourPre(ninjaTour.season,i+1)},200)}
 function ninjaTourSheet(){const ts=ninjaTourSave();const s=openSheet(`<div class="sh-head"><h2>Turnier · Staffel ${ts.season}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-  <p>Sechs Runden wie in der großen Show, alle am Stück. Du hast drei Leben für das ganze Turnier. Jeder Sturz und jedes abgelaufene Zeitlimit kostet eins. Einmal pro Runde kannst du dich in Zeitlupe retten: Wische schnell die drei angezeigten Richtungen.</p>${ninjaTourList(0)}
+  <p>Sechs Runden wie in der großen Show, alle am Stück. Du hast drei Leben für das ganze Turnier. Jeder Sturz und jedes abgelaufene Zeitlimit kostet eins. Einmal pro Runde kannst du dich in Zeitlupe retten: Wische schnell die drei angezeigten Richtungen.</p><p style="font-size:14px">Jeden Montag beginnt eine neue Staffel mit neuen Parcours. Jede Runde, die du in einer Staffel zum ersten Mal erreichst, bringt Münzen: ${NINJA_TOUR.slice(1).map((st,k)=>st.name+' '+NINJA_PAY.tour[k+1]).join(', ')} und für den Sieg ${NINJA_PAY.win}.</p>${ninjaTourList(0)}
   <p style="opacity:.8;font-size:14px">${ts.wins?'Gewonnen: '+ts.wins+(ts.wins===1?' Staffel. ':' Staffeln. '):''}${ts.best>=0?'Weiteste Runde in dieser Staffel: '+NINJA_TOUR[ts.best].name+'. ':''}Stufe ${NINJA.DIFF[ninjaDiff()].name}.</p>
   <div class="btns"><button class="primary" id="ninjaTourGo">Turnier starten</button></div>`);
   s.querySelector('#ninjaTourGo').onclick=()=>{closeSheet();ninjaTour={season:ts.season,stage:0,lives:3};ninjaStart('tour')}}

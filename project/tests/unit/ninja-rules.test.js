@@ -82,8 +82,9 @@ test('ninja: Gefahr wird früh genug erkannt, damit die Zeitlupe für die Rettun
 test('ninja: Münzen für Lauf, Medaille, Flow, Mega-Wand, Bestzeit, Turnier, im Training keine',()=>{
   const cl={},o=N.ninjaEarn({kind:'day',medal:3,flows:2,nails:1,mega:true,record:true,firstToday:true},cl);assert.strictEqual(N.ninjaSum(o),10+40+2+1+25+10+15);
   assert.deepStrictEqual(N.ninjaEarn({kind:'prac',medal:3,flows:5,mega:true}),[]);
-  const t=N.ninjaEarn({kind:'tour',flows:1,reached:5},{});assert.strictEqual(N.ninjaSum(t),1+80);assert.ok(t.some(([n])=>n.includes('Drachenturm')));
+  const t=N.ninjaEarn({kind:'tour',flows:1,reached:5},{});assert.strictEqual(N.ninjaSum(t),1+90);assert.ok(N.ninjaSum(N.ninjaEarn({kind:'tour',reached:1},{}))>=N.ninjaSum(N.ninjaEarn({kind:'day',medal:1,flows:4,firstToday:true},{})),'Halbfinale erreichen bringt so viel wie ein Tageslauf');assert.ok(t.some(([n])=>n.includes('Drachenturm')));
   assert.strictEqual(N.ninjaSum(N.ninjaEarn({kind:'tour',win:true},{})),250)});
+test('ninja: Turnier-Staffel wechselt jeden Montag',()=>{assert.strictEqual(N.ninjaSeason('2026-11-30'),1);assert.strictEqual(N.ninjaSeason('2026-12-06'),1);assert.strictEqual(N.ninjaSeason('2026-12-07'),2);assert.strictEqual(N.ninjaSeason('2027-01-04'),6);assert.strictEqual(N.ninjaSeason('2026-11-01'),1)});
 test('ninja: Münzen lassen sich nicht mehrfach abstauben',()=>{const cl={};const run=r=>N.ninjaSum(N.ninjaEarn(Object.assign({kind:'day'},r),cl));
   assert.strictEqual(run({medal:1,flows:3}),10+10+3);assert.strictEqual(run({medal:1,flows:3}),0,'derselbe Lauf nochmal bringt nichts');
   assert.strictEqual(run({medal:2,flows:2}),10,'Silber zahlt nur den Unterschied, weniger Flow nichts');assert.strictEqual(run({medal:2,flows:5}),2,'nur zusätzlicher Flow zählt');
