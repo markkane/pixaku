@@ -205,7 +205,7 @@ function ninjaFall(S,why){S.falls++;S.why=why;S.ev.push('fall');const z=ninjaZon
 /* Wer an einem Hindernis scheitert, verliert den Flow und die perfekten Absprünge, die er dort gesammelt hat */
 function ninjaDropFlow(S){if(S.zf>0){S.lostF=S.zf;S.ev.push('flowlost')}S.perfect-=S.zf||0;S.nails-=S.zn||0;S.zf=0;S.zn=0}
 function ninjaRespawn(S,z){ninjaDropFlow(S);Object.assign(S,{x:z.cp,y:0,vx:NINJA.RUN,vy:0,mode:'run',freeze:.7,bar:-1,lean:0,lv:0,onBeam:false,lastBar:-1,offT:-9,offP:null,lastTap:-9,big:false,
-  tipP:null,ballP:null,lf:false,lc:0,lby:0,noLad:false,stG:-1,st:1,tap1:-9,kickT:-1,kq:0,plankP:null});if(z.type==='split')S.alt=null}
+  tipP:null,ballP:null,lf:false,lc:0,lby:0,noLad:false,stG:-1,st:1,tap1:-9,kickT:-1,kq:0,plankP:null,logOff:-1});if(z.type==='split')S.alt=null}
 function ninjaJump(S,y){S.mode='air';S.offP=null;S.vy=NINJA.JUMP;if(y!==undefined)S.y=y;S.offT=-9;S.lastTap=-9;S.ev.push('jump')}
 function ninjaLetGo(S,vx,vy,ev){S.mode='air';S.vx=vx;S.vy=vy;S.offT=-9;S.offP=null;S.lastBar=S.bar;S.lastRel=S.t;S.bar=-1;S.ev.push(ev)}
 function ninjaClimbTo(S,x0,y0,x1,y1){S.mode='climb';S.cl=0;S.clx0=x0;S.cly0=y0;S.clx1=x1;S.cly1=y1}
@@ -262,8 +262,9 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
   if(S.mode==='air'){S.vy-=N.G*h;const y0=S.y;S.x+=S.vx*h;S.y+=S.vy*h;
     if(inp.tap){const k=ninjaBarInReach(S);if(k>=0){ninjaGrab(S,k);return}
       if(S.t-S.offT<=D.coyote){if(S.offP&&S.offP.ball)S.vx=N.RUN;ninjaJump(S,S.offY);return}S.lastTap=S.t}
-    if(S.vy<0)for(let k=0;k<C.bars.length;k++){const b=C.bars[k];if(b.kind!=='log'||!ninjaOn(S,b)||(k===S.lastBar&&S.t-S.lastRel<.5))continue;const th=ninjaLogTh(S,b),cx=b.x+b.L*Math.sin(th),sy=b.y-b.L*Math.cos(th);
-      if(Math.abs(S.x-cx)<b.half+D.land*.5&&y0>=sy&&S.y<=sy){const w=Math.sqrt(N.G/b.L);S.mode='log';S.bar=k;S.th=th;S.om=b.A*w*Math.cos(w*S.t+b.ph);S.lo=Math.max(-b.half,Math.min(b.half,S.x-cx));S.lean=0;S.lv=0;S.ev.push('land');return}}
+    if(S.vy<0)for(let k=0;k<C.bars.length;k++){const b=C.bars[k];if(b.kind!=='log'||!ninjaOn(S,b)||k===S.logOff)continue;const th=ninjaLogTh(S,b),cx=b.x+b.L*Math.sin(th),sy=b.y-b.L*Math.cos(th);
+      /* Landung großzügig: die Füße zählen bis über die Stammenden hinaus, und wer schon leicht im Stamm steckt, wird oben draufgesetzt */
+      if(Math.abs(S.x-cx)<b.half+.35+D.land&&y0>=sy-.3&&S.y<=sy){S.y=sy;const w=Math.sqrt(N.G/b.L);S.mode='log';S.bar=k;S.th=th;S.om=b.A*w*Math.cos(w*S.t+b.ph);S.lo=Math.max(-b.half,Math.min(b.half,S.x-cx));S.lean=0;S.lv=0;S.ev.push('land');return}}
     if(S.vy<0)for(let k=0;k<C.bars.length;k++){const b=C.bars[k];if(b.kind!=='trap'||!ninjaOn(S,b)||(k===S.lastBar&&S.t-S.lastRel<.5))continue;const sy=b.y-b.L;
       if(Math.abs(S.x-b.x)<.55&&y0>=sy&&S.y<=sy){S.mode='trap';S.bar=k;S.th=Math.asin((S.x-b.x)/b.L);S.om=S.vx/b.L*N.TRAP_IN;S.trapT=S.t;S.ev.push('land');return}}
     if(S.vy<0)for(const p of C.plat){if(p===S.offP||!ninjaOn(S,p))continue;const tol=p.ball?D.land*.5:D.land;if(S.x<p.x0-tol||S.x>p.x1+tol)continue;const cx=Math.max(p.x0,Math.min(p.x1,S.x)),sy=ninjaSurf(S,p,cx);
@@ -302,7 +303,7 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
     if(S.st<=0){S.st=0;ninjaLetGo(S,0,0,'drop');return}if(S.st<.3&&Math.floor(S.st*20)!==Math.floor(st0*20))S.ev.push('weak');S.x=b.x0+S.ns;S.y=b.y-N.REACH;return}
   if(S.mode==='fpole'){S.vy=Math.max(-6,S.vy-14*h);S.y+=S.vy*h;if(S.y<=0){S.y=0;S.vy=0;S.mode='run';S.vx=N.RUN;S.ev.push('land')}return}
   if(S.mode==='log'){/* Pendel-Stamm: schwingt weiter, Balance wie auf dem Balken, nach oben wischen springt ab */
-    const b=C.bars[S.bar],L=b.L;if(inp.up){const[vx,vy]=ninjaVel(S);ninjaLetGo(S,vx+4.2,vy+6,"jump");S.y+=.05;return}
+    const b=C.bars[S.bar],L=b.L;if(inp.up){const[vx,vy]=ninjaVel(S);S.logOff=S.bar;ninjaLetGo(S,vx+4.2,vy+6,"jump");S.y+=.05;return}
     S.om+=(-(N.G/L)*Math.sin(S.th)-.04*S.om)*h;S.th+=S.om*h;const dist=D.wob*(.6*Math.sin(S.t*2.3+S.ph[0])+.8*S.om);
     S.lv+=(D.beamK*.8*S.lean+dist+N.BEAM_C*(inp.down?inp.ix:0)-N.BEAM_D*S.lv)*h;S.lean+=S.lv*h;S.x=b.x+L*Math.sin(S.th)+S.lo;S.y=b.y-L*Math.cos(S.th);if(Math.abs(S.lean)>1)ninjaFall(S,'beam');return}
   if(S.mode==='pole'){/* Senkrechte Stange: halten, man rutscht langsam ab, ziehen holt Schwung, loslassen fliegt zur nächsten */

@@ -193,9 +193,18 @@ function ninjaSwipe(k){if(!ninjaRes.on||!ninjaS)return;const want=ninjaRes.seq[n
 /* Zeitlimit im Turnier: kostet ein Leben, die Runde beginnt neu */
 function ninjaTimeUp(S){if(ninjaOver)return;if(ninjaLife(S,'Zeit'))return;ninjaOver=true;S.done=true;setTimeout(()=>{if(ninjaS===S)ninjaStart('tour',false,true)},1600)}
 /* ---------- Training: ein Hindernis üben oder den Trainingsparcours laufen ---------- */
-function ninjaTrainSheet(){const s=openSheet(`<div class="sh-head"><h2>Training</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Wähle ein Hindernis zum Üben. Danach geht es direkt zum Buzzer.</p>
-  <div id="ninjaPrac">${NINJA_ALL.concat(['wall','split','kamin','ropeend']).map(k=>`<button class="ghost" data-k="${k}">${NINJA_KINDS[k]}</button>`).join('')}</div>
+/* Hindernisse im Training nach Art gruppiert, mit Farbe und Schnellfilter, innerhalb der Gruppe alphabetisch */
+const NINJA_CATS=[{id:'bal',name:'Sprung & Balance',col:'#7dffb0',ks:['beam','chaos','domino','log','planks','roll','stairs','steps','surf','tramp']},
+  {id:'swing',name:'Schwingen',col:'#58e6ff',ks:['bag','bars','curve','rings','rope','sling','trapeze','wheels']},
+  {id:'hang',name:'Hangeln & Kraft',col:'#ffc857',ks:['drums','ledges','maze','mikado','monkey','window']},
+  {id:'spec',name:'Spezial & Finale',col:'#ff7a6a',ks:['kamin','ladder','ropeend','split','wall']}];
+function ninjaTrainSheet(){const f0=ninjaSave.get('pracF','all'),seen=ninjaSave.get('seen',{});
+  const s=openSheet(`<div class="sh-head"><h2>Training</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Wähle ein Hindernis zum Üben. Danach geht es direkt zum Buzzer.</p>
+  <div id="ninjaPracF"><button data-f="all">Alle</button>${NINJA_CATS.map(g=>`<button data-f="${g.id}" style="--c:${g.col}">${g.name}</button>`).join('')}</div>
+  <div id="ninjaPrac">${NINJA_CATS.map(g=>`<div class="ninjaPG" data-c="${g.id}" style="--c:${g.col}"><h3>${g.name}</h3><div class="ninjaPGrid">${g.ks.slice().sort((a,b)=>NINJA_KINDS[a].localeCompare(NINJA_KINDS[b],'de')).map(k=>`<button class="ghost" data-k="${k}">${NINJA_KINDS[k]}</button>`).join('')}</div></div>`).join('')}</div>
   <div class="btns"><button class="primary" id="ninjaCourse">Trainingsparcours</button></div>`);
+  const filt=f=>{s.querySelectorAll('#ninjaPracF [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===f));s.querySelectorAll('#ninjaPrac .ninjaPG').forEach(g=>g.hidden=f!=='all'&&g.dataset.c!==f);ninjaSave.set('pracF',f)};
+  filt(NINJA_CATS.some(g=>g.id===f0)?f0:'all');s.querySelector('#ninjaPracF').onclick=e=>{const b=e.target.closest('[data-f]');if(b)filt(b.dataset.f)};
   s.querySelector('#ninjaPrac').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;closeSheet();ninjaPracK=b.dataset.k;ninjaStart('prac')};s.querySelector('#ninjaCourse').onclick=()=>{closeSheet();ninjaStart('train')}}
 function ninjaLoop(now){if(!ninjaS||!$('#ninja').classList.contains('on')){ninjaRaf=0;return}const S=ninjaS,dt=Math.min(.05,(now-ninjaLast)/1000);ninjaLast=now;
   if(!ninjaOver&&!ninjaWait){if(ninjaAuto){ninjaAcc+=dt;while(ninjaAcc>=NINJA.H){ninjaAcc-=NINJA.H;ninjaTick(S,ninjaBot(S))}}

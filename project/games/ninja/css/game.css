@@ -13,8 +13,14 @@ html.k3 #ninjaHint{border-radius:0}
 #ninjaTourList li::before{content:counter(nt)'. ';opacity:.6}
 #ninjaTourList li.ok{background:rgba(125,255,176,.16);border-color:rgba(125,255,176,.5)}
 #ninjaTourList li.cur{background:rgba(255,200,87,.18);border-color:rgba(255,200,87,.6)}
-#ninjaPrac{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-#ninjaPrac button{min-height:44px}
+#ninjaPracF{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+#ninjaPracF button{border:1.5px solid var(--c,rgba(255,255,255,.4));background:transparent;color:inherit;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
+#ninjaPracF button.on{background:var(--c,rgba(255,255,255,.85));color:#101426;font-weight:700}
+#ninjaPrac{margin:6px 0 10px}
+#ninjaPrac .ninjaPG{margin-top:10px}
+#ninjaPrac .ninjaPG h3{margin:0 0 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
+#ninjaPrac .ninjaPGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ninjaPrac button{min-height:44px;border-left:5px solid var(--c);text-align:left;padding-left:10px}
 #ninjaEd{display:grid;gap:10px;max-height:62vh;overflow:auto}
 #ninjaEd canvas{width:200px;height:170px;justify-self:center;border-radius:16px;background:radial-gradient(circle at 50% 30%,#2a3256,#0b1020)}
 #ninjaEd .ninjaEdRow{display:grid;gap:6px}
