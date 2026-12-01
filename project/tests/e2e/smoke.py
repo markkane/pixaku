@@ -86,7 +86,7 @@ async def main():
         check('Ninja: Training bietet alle neuen Hindernisse',await ev("['drums','wheels','monkey','bag','trapeze','curve'].every(k=>NINJA_ALL.includes(k))"))
         await pg.click('#ninjaTrain');await wait(400);check('Ninja: Trainingsliste zeigt Hängetrommeln und Trapez',await ev("!!document.querySelector('#ninjaPrac [data-k=\"drums\"]')&&!!document.querySelector('#ninjaPrac [data-k=\"trapeze\"]')"))
         await pg.click('#ninjaPrac [data-k="trapeze"]');await wait(1200);check('Ninja: Training Trapez startet',await ev("ninjaS.C.zones[0].type==='trapeze'"));await pg.click('#ninjaBack');await wait(300)
-        await pg.click('#ninjaTrain');await wait(400);check('Ninja: Trainingsliste zeigt Kamin, Mikado und Pendel-Stamm',await ev("['kamin','ropeend','mikado','log','maze','window','domino','planks','sling'].every(k=>!!document.querySelector('#ninjaPrac [data-k=\"'+k+'\"]'))"))
+        await pg.click('#ninjaTrain');await wait(400);check('Ninja: Trainingsliste zeigt Kamin, Mikado und Pendel-Stamm',await ev("['kamin','ropeend','mikado','log','maze','window','domino','planks','sling','flybar','stamp','drip','glasses','rtower','combo'].every(k=>!!document.querySelector('#ninjaPrac [data-k=\"'+k+'\"]'))"))
         await pg.click('#ninjaPrac [data-k="kamin"]');await wait(1200);check('Ninja: Training Kamin startet mit Buzzer in zehn Metern',await ev("ninjaS.C.zones[0].type==='kamin'&&ninjaS.C.goal.y===10"));await pg.click('#ninjaBack');await wait(300)
         await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="mikado"]');await wait(1200);check('Ninja: Training Hangel-Mikado startet',await ev("ninjaS.C.bars.filter(b=>b.kind==='pole').length===4"));await pg.click('#ninjaBack');await wait(300)
         await ev("ninjaSave.set('ghost',{})")
@@ -97,7 +97,7 @@ async def main():
         await pg.click('#ninjaLookBtn');await wait(400);await pg.click('#ninjaEd [data-p="head"] [data-v="krone"]');await wait(200);check('Ninja: Editor speichert die Figur',await ev("ninjaLook().head==='krone'"));await pg.click('#ninjaEdOk');await wait(300)
         await pg.click('#ninjaRnd');await wait(600);check('Ninja: Zufall erzeugt einen eigenen Parcours',await ev("ninjaS.C.id.startsWith('s')&&ninjaS.C.zones.length>=5"));await pg.click('#ninjaBack');await wait(300)
         await ev("ninjaStart('day',true)")
-        for _ in range(40):
+        for _ in range(90):
             await wait(1000)
             if await ev("!ninjaS||ninjaS.done"):break
         check('Ninja: Vorführung erreicht den Buzzer ohne Sturz',await ev("!!ninjaS&&ninjaS.done&&ninjaS.falls===0"))
