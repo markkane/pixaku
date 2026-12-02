@@ -18,7 +18,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   wheels:'Ans Rad springen. Pfeiltasten holen Schwung, ganz vorne Leertaste greift das nächste Rad.',
   monkey:'Perfekt vom Trampolin abspringen. An der Leiter Leertaste, wenn der Punkt über dir grün ist. Am Ende Leertaste zum Absprung.',
   bag:'An den Boxsack springen, Pfeiltasten holen Schwung, Leertaste greift das Seil. Am Seil Leertaste zum Hochklettern.',
-  trapeze:'Aufs Trapez springen und gleich beim ersten Vorschwingen mit Pfeil hoch ans Netz. Wer zögert, kann mit den Pfeiltasten nur noch kurz nachschaukeln, der Schwung lässt schnell nach. Am Netz im Takt Leertaste drücken.',
+  trapeze:'Aufs Trapez springen und gleich beim ersten Vorschwingen mit Pfeil hoch ans Netz. Wer zögert, kann mit den Pfeiltasten nur noch kurz nachschaukeln, der Schwung lässt schnell nach. Am Netz steigst du mit Pfeil rechts mit den Füßen vor und ziehst mit Pfeil links die Hände nach. Lang gestreckt kostet mehr Kraft. Am Ende Leertaste.',
   curve:'Spring an den Griff und halte die Leertaste. Lass auf dem letzten Anstieg los, sonst rutschst du zurück.',deck:'',
   log:'Spring auf den schwingenden Stamm und halte mit den Pfeiltasten die Balance. Pfeil hoch springt ab, am besten wenn der Stamm nach vorne schwingt.',
   maze:'Pfeil rechts halten zum Hangeln. Nach oben kostet doppelt Kraft. Am Ende zweimal Leertaste zum Absprung.',
@@ -50,7 +50,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   wheels:'Ans Rad springen. Ziehen holt Schwung, ganz vorne tippen greift das nächste Rad.',
   monkey:'Perfekt vom Trampolin abspringen. An der Leiter tippen, wenn der Punkt über dir grün ist. Am Ende tippen zum Absprung.',
   bag:'An den Boxsack springen, ziehen holt Schwung, tippen greift das Seil. Am Seil tippen zum Hochklettern.',
-  trapeze:'Aufs Trapez springen und gleich beim ersten Vorschwingen nach oben wischen. Wer zögert, kann mit Ziehen nur noch kurz nachschaukeln, der Schwung lässt schnell nach. Am Netz im Takt tippen.',
+  trapeze:'Aufs Trapez springen und gleich beim ersten Vorschwingen nach oben wischen. Wer zögert, kann mit Ziehen nur noch kurz nachschaukeln, der Schwung lässt schnell nach. Am Netz ziehst du nach rechts, um mit den Füßen vorzusteigen, und nach links, um die Hände nachzuziehen. Lang gestreckt kostet mehr Kraft. Am Ende tippen.',
   curve:'Spring an den Griff und halte fest. Lass auf dem letzten Anstieg los, sonst rutschst du zurück.',deck:'',
   log:'Spring auf den schwingenden Stamm und halte die Balance mit Ziehen. Nach oben wischen springt ab, am besten wenn der Stamm nach vorne schwingt.',
   maze:'Halten und nach rechts ziehen zum Hangeln. Nach oben kostet doppelt Kraft. Am Ende Doppeltipp zum Absprung.',
@@ -301,8 +301,7 @@ function ninjaVz(S,o){if(o.alt){if(S.alt===null||S.alt===undefined)return .32;re
 /* Anzeigen über der Figur: Balance, Kraft und Tempo an den Fingerleisten, Schwung an der Himmelsleiter */
 function ninjaGauges(c,u,X,Y,S){const hx=X(S.x),hy=Y(S.y+2.75);
   if((S.mode==='run'&&S.onBeam)||S.mode==='log'){const cx=hx,cy=hy+u*.1,r=u*.7;c.lineWidth=u*.09;c.strokeStyle='rgba(255,90,78,.8)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.2,Math.PI*1.8);c.stroke();c.strokeStyle='rgba(125,255,176,.9)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.38,Math.PI*1.62);c.stroke();const a=Math.PI*1.5+S.lean*.94;c.fillStyle='#fff';c.beginPath();c.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,u*.11,0,7);c.fill()}
-  if(S.mode==='net'){const ph=(((S.t-S.nt0)%NINJA.NET_BEAT)+NINJA.NET_BEAT)%NINJA.NET_BEAT,d=Math.min(ph,NINJA.NET_BEAT-ph),ok=d<=S.D.net,x=X(S.x),y=Y(S.C.bars[S.bar].y+.55);
-    c.fillStyle=ok?'#7dffb0':'rgba(255,255,255,.25)';c.beginPath();c.arc(x,y,u*(.12+.18*(1-d/(NINJA.NET_BEAT/2))),0,7);c.fill()}
+  if(S.mode==='net'){const b=S.C.bars[S.bar],x=X(b.x0+S.nf),y=Y(b.y+.5),full=S.nf-S.ns>=NINJA.NET_MAX-.05;c.fillStyle=full?'#ffc857':'rgba(255,255,255,.3)';c.beginPath();c.arc(x,y,u*.14,0,7);c.fill()}
   if(S.mode==='monkey'){const b=S.C.bars[S.bar],ok=S.rk<b.n-1&&S.om>0&&S.th>-S.D.mk&&S.t-S.mkT>=.35;c.fillStyle=ok?'#7dffb0':'rgba(255,255,255,.25)';c.beginPath();c.arc(X(ninjaRungX(S,b,S.rk)),Y(b.y+.55),u*.16,0,7);c.fill()}
   if(S.mode==='sling'){const w=u*1.6,x0=hx-w/2,y0=Y(S.y+2.35)-u*.6;c.fillStyle='rgba(6,16,24,.75)';c.fillRect(x0-3,y0-3,w+6,u*.26+6);c.fillStyle=S.sg>.7?'#ff7a2a':'#58e6ff';c.fillRect(x0,y0,w*S.sg,u*.26)}
   if(S.mode==='chim'){const ok=!S.cbr&&S.cstep&&S.t-S.crel<=S.D.chim,x=X(S.x),y=Y(S.y+2.1);c.fillStyle=S.cbr?'rgba(255,255,255,.25)':ok?'#7dffb0':'#ff5a4e';c.beginPath();c.arc(x+u*1.1,y,u*.16,0,7);c.fill()}

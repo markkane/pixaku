@@ -109,8 +109,11 @@ test('ninja: Kurvenrutsche: wer bis zum Ende festhält, prallt ab und rutscht zu
 test('ninja: Sprossenleiter: Greifen im Rückschwung ist ein Fehlgriff, zu schnelles Nachgreifen auch',()=>{const C=course('monkey'),k=gripAt(C,'monkey');const S=N.ninjaNew(1,{course:C});S.freeze=0;S.vx=3;S.vy=0;N.ninjaGrab(S,k);
   S.om=-1;S.th=.1;S.t+=1;N.ninjaTick(S,{tap:true});assert.ok(S.ev.includes('fumble'));assert.strictEqual(S.rk,0);S.ev.length=0;
   S.om=1.5;S.th=.2;S.t+=1;N.ninjaTick(S,{tap:true});assert.ok(S.ev.includes('catch'));assert.strictEqual(S.rk,1);S.ev.length=0;S.om=1.5;S.th=.2;N.ninjaTick(S,{tap:true});assert.ok(S.ev.includes('fumble'),'zu schnell')});
-test('ninja: Netz: nur ein Zug pro Takt, daneben verheddert man sich und verliert Kraft',()=>{const C=course('trapeze'),k=gripAt(C,'net');const S=N.ninjaNew(1,{course:C});S.freeze=0;S.vx=0;S.vy=0;N.ninjaGrab(S,k);const B=N.NINJA.NET_BEAT;
-  while(Math.abs((((S.t-S.nt0)%B)+B)%B)>.005)N.ninjaTick(S,{});const s0=S.ns;N.ninjaTick(S,{tap:true});assert.ok(S.ns>s0);const st=S.st;N.ninjaTick(S,{tap:true});assert.ok(S.ev.includes('tangle'));assert.ok(S.st<st-.1)});
+test('ninja: Netz: Füße steigen vor, Hände ziehen nach, lang gestreckt kostet mehr Kraft',()=>{const C=course('trapeze'),k=gripAt(C,'net');
+  const S=N.ninjaNew(1,{course:C});S.freeze=0;S.x=C.bars[k].x0+.2;S.y=C.bars[k].y-1.9;N.ninjaGrab(S,k);assert.strictEqual(S.mode,'net');
+  for(let i=0;i<240;i++)N.ninjaTick(S,{down:true,ix:1});assert.ok(Math.abs(S.nf-S.ns-N.NINJA.NET_MAX)<.01,'Spannweite begrenzt');const ns0=S.ns;
+  const a=S.st;for(let i=0;i<120;i++)N.ninjaTick(S,{down:true,ix:0});const longCost=a-S.st;for(let i=0;i<240;i++)N.ninjaTick(S,{down:true,ix:-1});assert.ok(S.ns>ns0+.8,'Hände ziehen nach');
+  const b2=S.st;for(let i=0;i<120;i++)N.ninjaTick(S,{down:true,ix:0});assert.ok(longCost>(b2-S.st)*1.5,'gestreckt kostet mehr')});
 test('ninja: Turnierlängen: Vorrunde 7 und Wand, Halbfinale 8 und Wand, im Finale endet keine Runde an der Wand',()=>{const C=[0,1,2,3,4].map(i=>N.ninjaTourCourse(2,i)),ty=c=>c.zones.map(z=>z.type);
   assert.strictEqual(ty(C[0]).length,8);assert.strictEqual(ty(C[0])[7],'wall');assert.strictEqual(ty(C[1]).length,9);assert.ok(['wall','kamin'].includes(ty(C[1])[8]));
   for(const c of C.slice(2)){assert.ok(['goal','kamin','ropeend'].includes(ty(c)[ty(c).length-1]));assert.ok(!c.goalWall)}
@@ -144,3 +147,7 @@ test('ninja: Brillenweg: einhängen nur, wenn der Ring über dem Haken ist',()=>
   for(let i=0;i<40;i++)N.ninjaTick(S,{down:true,ix:1});const g=S.gphi;N.ninjaTick(S,{tap:true});assert.ok(g<2.4&&S.gp===1,'zu früh');for(let i=0;i<200&&Math.abs(S.gphi-Math.PI)>.1&&S.mode==='glass';i++)N.ninjaTick(S,{});N.ninjaTick(S,{tap:true});assert.strictEqual(S.gp,2)});
 test('ninja: Tropfsteine: die Hände können nicht beliebig weit auseinander',()=>{const C=course('drip'),k=gripAt(C,'drip');const S=N.ninjaNew(1,{course:C});S.freeze=0;N.ninjaGrab(S,k);const b=C.bars[k];
   for(let i=0;i<600;i++)N.ninjaTick(S,{down:true,ix:1});const[a,c]=N.ninjaDripHands(S,b);assert.ok(Math.hypot(a[0]-c[0],a[1]-c[1])<=N.NINJA.DRIP_SPAN+.01)});
+test('ninja: Greifen verzeiht: zu früh drücken und halten greift, knapp zu spät tippen auch noch',()=>{const C=course('bars'),k=gripAt(C,'bar');const b=C.bars[k];
+  const fly=(dx)=>{const S=N.ninjaNew(1,{course:C});S.freeze=0;S.mode='air';S.x=b.x-dx;S.y=b.y-N.NINJA.REACH;S.vx=4;S.vy=0;return S};
+  let S=fly(1.6);N.ninjaTick(S,{tap:true,down:true});assert.strictEqual(S.mode,'air');for(let i=0;i<30&&S.mode==='air';i++)N.ninjaTick(S,{down:true});assert.strictEqual(S.mode,'hang','früh gedrückt und gehalten');
+  S=fly(0);let out=-1;for(let i=0;i<80;i++){N.ninjaTick(S,{});if(N.ninjaBarInReach(S)<0){out=i;break}}assert.ok(out>0);N.ninjaTick(S,{tap:true});assert.strictEqual(S.mode,'hang','knapp zu spät')});

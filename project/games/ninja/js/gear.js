@@ -99,8 +99,9 @@ function ninjaGearPose(S,t){const N=NINJA;if(S.mode==='fpole'){const x=S.x,y=S.y
   if(S.mode==='trap'){/* Der Körper zeigt vom Sitz zum Aufhängepunkt, die Hände halten die Seile */
     const a=S.th,ux=-Math.sin(a),uy=Math.cos(a),px=Math.cos(a),py=Math.sin(a),f=[S.x,S.y],at=(l,s)=>[f[0]+ux*l+px*s,f[1]+uy*l+py*s],hip=at(.95,0),sh=at(1.5,0);
     return{hip,sh,head:at(1.74,0),hl:at(1.3,-.45),hr:at(1.3,.45),fl:at(0,-.18),fr:at(0,.18)}}
-  if(S.mode==='net'){const hx=b.x0+S.ns,y=b.y,st=Math.sin((S.t-S.nt0)/N.NET_BEAT*Math.PI*2)*.08,sh=[hx-.3,y-.42],hip=[hx-.95,y-.55],head=[hx-.05,y-.62];
-    return{hl:[hx+st,y],hr:[hx-.1-st,y],sh,head,hip,fl:[hx-1.55,y-.02],fr:[hx-1.45+st,y-.05]}}
+  if(S.mode==='net'){/* Rücken zum Wasser: Hände hinten, Füße vorne im Netz, der Körper hängt dazwischen durch */const hx=b.x0+S.ns,fx=b.x0+S.nf,y=b.y,sp=fx-hx,sag=.35+.5*Math.max(0,1-sp/N.NET_MAX),
+    sh=[hx+.35,y-.45-sag*.35],hip=[hx+.35+Math.max(.5,sp*.55),y-.55-sag],head=[hx+.12,y-.62-sag*.2],w=Math.sin(S.t*3)*.04;
+    return{hl:[hx-.05,y],hr:[hx+.12,y+w],sh,head,hip,fl:[fx,y-.02],fr:[fx-.15,y-.05-w]}}
   if(S.mode==='crope'){const hd=[b.x,S.ch],sh=[b.x-.08,S.ch-.5],hip=[b.x-.12,S.ch-1.12],ph=Math.sin(S.ch*7)*.1;
     return{hl:[b.x,S.ch+ph],hr:[b.x,S.ch-.2-ph],sh,head:[sh[0]-.08,sh[1]+.2],hip,fl:[b.x+.05,hip[1]-.7],fr:[b.x-.25,hip[1]-.85]}}
   return null}
