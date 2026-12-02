@@ -39,6 +39,9 @@ function ninjaFinJ(S,t){const F=S.fin,m=F.m,tt=t-F.t0,T=[S.C.goal.x,ninjaGoalY(S
 /* ---------- Buzzer, Rauch und Feuerwerk ---------- */
 let ninjaBoom=[],ninjaFlash=0,ninjaShake=0;
 function ninjaBuzzerSound(){tone(98,1.1,'sawtooth',.16);tone(101,1.1,'square',.11);tone(196,1.1,'square',.05);tone(49,1.1,'square',.07)}
+/* Training: nur ein kurzer Buzzer und ein paar Funken, damit das große Feuerwerk etwas Besonderes bleibt */
+function ninjaImpactMini(S){const gx=S.C.goal.x,gy=ninjaGoalY(S),R=Math.random;tone(98,.25,'sawtooth',.1);tone(196,.25,'square',.04);buzz(40);
+  for(let i=0;i<16;i++){const a=Math.PI/2+(R()-.5)*1.6,v=3+R()*3;ninjaSpark(gx,gy+.9,Math.cos(a)*v,Math.sin(a)*v,['#ffc857','#ff7a2a','#fff6c8'][i%3],.4+R()*.3,.8)}}
 function ninjaImpact(S){const gx=S.C.goal.x,gy=ninjaGoalY(S),R=Math.random;ninjaBuzzerSound();buzz([60,40,120]);ninjaFlash=1;ninjaShake=.45;
   /* Rauchgranate: dichte Schwaden, die anschwellen und langsam treiben, in der Mitte ein rotes Leuchtfeuer */
   ninjaBoom.push({k:'flare',x:gx,y:gy+.3,t:0,T:3.2});

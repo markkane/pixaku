@@ -313,7 +313,7 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
     if(p.board){if(S.x>=p.pv&&S.tipP!==p){S.tipP=p;S.tipT=S.t;S.ev.push('tip')}const sy=ninjaSurf(S,p,Math.min(S.x,p.x1));if(sy!==null)S.y=sy}return}
   if(S.mode==='air'&&z.type==='kamin'){const kb=C.bars.findIndex(q=>q.kind==='kamin'),b=C.bars[kb];if(S.x>=b.x-.15&&S.y<b.H-2){
     Object.assign(S,{mode:'chim',bar:kb,ch:Math.max(0,Math.min(b.H-3,S.y)),cv:0,st:1,cbr:true,crel:-9,cstep:false,kb:0,kp:0,x:b.x,vx:0,vy:0});S.ev.push('grab');return}}
-  if(S.mode==='air'){S.vy-=N.G*h;const y0=S.y;S.x+=S.vx*h;S.y+=S.vy*h;
+  if(S.mode==='air'){S.vy-=N.G*h;const y0=S.y;S.x+=S.vx*h;S.y+=S.vy*h;if(inp.up)S.lastUp=S.t;
     /* Greifen verzeiht etwas: wer etwas zu früh drückt und festhält, greift, sobald die Stange in Reichweite ist; wer knapp zu spät tippt, bekommt sie noch */
     {const nk=ninjaBarInReach(S);if(inp.tap){if(nk>=0){ninjaGrab(S,nk);return}if(S.nearK>=0&&S.t-S.nearT<=D.coyote+.05){ninjaGrab(S,S.nearK);return}
       if(S.t-S.offT<=D.coyote){if(S.offP&&S.offP.ball)S.vx=N.RUN;ninjaJump(S,S.offY);return}S.lastTap=S.t;S.gTap=S.t}
@@ -327,7 +327,7 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
     if(S.vy<0)for(const p of C.plat){if(p===S.offP||!ninjaOn(S,p))continue;const tol=p.ball?D.land*.5:D.land;if(S.x<p.x0-tol||S.x>p.x1+tol)continue;const cx=Math.max(p.x0,Math.min(p.x1,S.x)),sy=ninjaSurf(S,p,cx);
       if(sy===null||y0<sy||S.y>sy)continue;S.x=Math.min(p.x1-.001,cx);S.y=sy;S.offT=-9;S.offP=null;
       if(p.tramp){S.mode='tramp';S.tc=0;S.vimp=-S.vy;S.vy=0;S.big=S.t-S.lastTap<=D.tramp;S.ev.push('tramp');return}
-      if(p.qs){S.mode='qs';S.qsP=p;S.qsT=S.t;S.vx=0;S.vy=0;S.x=(p.x0+p.x1)/2;S.ev.push('land');if(S.t-S.lastTap<=D.buf)ninjaQsJump(S,C,true);return}
+      if(p.qs){S.mode='qs';S.qsP=p;S.qsT=S.t;S.vx=0;S.vy=0;S.x=(p.x0+p.x1)/2;S.ev.push('land');if(S.t-S.lastUp<=D.buf)ninjaQsJump(S,C,true);return}
       S.vy=0;S.mode='run';S.vx=N.RUN;S.ev.push('land');if(!p.beam&&!p.top&&S.t-S.lastTap<=D.buf){if(p.ball)S.vx=N.RUN;ninjaJump(S)}return}
     if(S.y<N.WATER)ninjaFall(S,'water');return}
   if(S.mode==='pick'){/* Wahl: nach oben wischen nimmt die erste Möglichkeit, nach unten die zweite */
@@ -368,7 +368,8 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
     S.x=b.x0+(S.ns+S.nf)/2;S.y=b.y-.9;return}
   if(S.mode==='fpole'){S.vy=Math.max(-6,S.vy-14*h);S.y+=S.vy*h;if(S.y<=0){S.y=0;S.vy=0;S.mode='run';S.vx=N.RUN;S.ev.push('land')}return}
   if(S.mode==='qs'){/* Auf der schrägen Planke: gleich weiterspringen verbindet, danach muss sich die Figur erst umdrehen, zu früh rutscht sie ab */
-    const p=S.qsP;S.x=(p.x0+p.x1)/2;S.y=p.y;if(inp.tap||inp.up){const dt=S.t-S.qsT;if(dt<=D.jolt){ninjaQsJump(S,C,true);return}if(dt>=N.QS_TURN){ninjaQsJump(S,C,false);return}
+    /* Verbinden geht nur mit Wischen nach oben, einfaches Tippen vor dem Umdrehen lässt abrutschen */
+    const p=S.qsP;S.x=(p.x0+p.x1)/2;S.y=p.y;if(inp.tap||inp.up){const dt=S.t-S.qsT;if(inp.up&&dt<=D.jolt){ninjaQsJump(S,C,true);return}if(dt>=N.QS_TURN){ninjaQsJump(S,C,false);return}
       S.ev.push('slipqs');ninjaLetGo(S,-.6,-1,'slip');S.y-=.05;return}return}
   if(S.mode==='tpole'){/* Kippstange: tippen klettert, die Stange kippt immer schneller, je höher man hängt */
     const b=C.bars[S.bar],L=N.TP_L;if(inp.tap&&S.t-S.ptT>=.16&&S.tph<L-.2){S.tph=Math.min(L-.2,S.tph+.38);S.ptT=S.t;S.ev.push('zug')}
@@ -533,7 +534,7 @@ function ninjaBot(S){const N=NINJA,C=S.C,D=S.D,m=S.bot||(S.bot={down:false,safe:
   if(S.mode==='trap'){I.down=true;I.ix=S.om>=0?1:-1;if(Math.abs(S.om)<.2&&Math.abs(S.th)<.1)I.ix=1;
     if(S.om>.2&&S.th>.05){const T=ninjaClone(S);ninjaTick(T,{down:false,tap:false,ix:0,up:true});const o=ninjaSimAir(T,300);if(o.grab!==undefined&&o.grab!==S.bar)I.up=true}return I}
   if(S.mode==='net'){const b=C.bars[S.bar],len=b.x1-b.x0;if(S.ns>=len-.05){I.tap=!m.nt;m.nt=!m.nt;return I}I.down=true;I.ix=S.nf<Math.min(len+.5,S.ns+1.25)-.02?1:-1;return I}
-  if(S.mode==='qs'){I.tap=S.t-S.qsT<=D.jolt*.4||S.t-S.qsT>=N.QS_TURN+.02;return I}
+  if(S.mode==='qs'){if(S.t-S.qsT<=D.jolt*.4)I.up=true;else I.tap=S.t-S.qsT>=N.QS_TURN+.02;return I}
   if(S.mode==='tpole'){I.tap=S.t-S.ptT>=.17;return I}
   if(S.mode==='lgrip'){I.down=true;I.up=S.ldk>=0&&!S.ljolt&&S.t>=S.ldT+N.LG_DROP-.004;return I}
   if(S.mode==='fly'){const b=C.bars[S.bar],last=S.fk>=b.sup.length-1;I.down=true;if(S.ff)return I;
