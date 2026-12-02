@@ -151,3 +151,5 @@ test('ninja: Greifen verzeiht: zu fr체h dr체cken und halten greift, knapp zu sp�
   const fly=(dx)=>{const S=N.ninjaNew(1,{course:C});S.freeze=0;S.mode='air';S.x=b.x-dx;S.y=b.y-N.NINJA.REACH;S.vx=4;S.vy=0;return S};
   let S=fly(1.6);N.ninjaTick(S,{tap:true,down:true});assert.strictEqual(S.mode,'air');for(let i=0;i<30&&S.mode==='air';i++)N.ninjaTick(S,{down:true});assert.strictEqual(S.mode,'hang','fr체h gedr체ckt und gehalten');
   S=fly(0);let out=-1;for(let i=0;i<80;i++){N.ninjaTick(S,{});if(N.ninjaBarInReach(S)<0){out=i;break}}assert.ok(out>0);N.ninjaTick(S,{tap:true});assert.strictEqual(S.mode,'hang','knapp zu sp채t')});
+test('ninja: Gefahrenpr체fung f체r die Rettung l채uft in jedem Zustand fehlerfrei',()=>{for(const k of N.NINJA_ALL.concat(['kamin','ropeend','rtower','combo','tower'])){const C=N.ninjaPractice(k,3);const S=N.ninjaNew(1,{course:C,diff:1});
+    for(let i=0;i<120*25&&!S.done;i++){const I=N.ninjaBot(S);if(k==='tpole'&&S.mode==='tpole')I.tap=false;N.ninjaTick(S,I);N.ninjaDanger(S);S.ev.length=0}}});
