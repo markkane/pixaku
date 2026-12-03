@@ -16,6 +16,7 @@
 %%INCLUDE games/quest/css/level.css%%
 %%INCLUDE games/quest/css/screens.css%%
 %%INCLUDE games/ninja/css/game.css%%
+%%INCLUDE games/cosmodoku/css/game.css%%
 </style>
 </head>
 <body>
@@ -27,6 +28,7 @@
 %%INCLUDE games/quest/html/screens.html%%
 %%INCLUDE games/pixaku/html/screens.html%%
 %%INCLUDE games/ninja/html/screens.html%%
+%%INCLUDE games/cosmodoku/html/screens.html%%
 <div id="scrim"></div>
 <div id="sheet" class="glass" role="dialog" aria-modal="true"></div>
 <div id="loader"><div class="glass"><s><u></u><u></u><u></u></s><span id="loadTxt">Rätsel wird gebaut</span></div></div>
@@ -69,6 +71,8 @@
 %%INCLUDE games/ninja/js/finale.js%%
 %%INCLUDE games/ninja/js/shop.js%%
 %%INCLUDE games/ninja/js/ach.js%%
+%%INCLUDE games/cosmodoku/core.js%%
+%%INCLUDE games/cosmodoku/js/game.js%%
 %%INCLUDE shell/js/boot.js%%
 </script>
 </body>

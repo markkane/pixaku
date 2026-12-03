@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spieltest im echten Browser. Prüft, dass beide Spiele starten und die Kernabläufe ohne Fehler laufen.
+"""Spieltest im echten Browser. Prüft, dass alle Spiele starten und die Kernabläufe ohne Fehler laufen.
 Aufruf: python3 tests/e2e/smoke.py [schnell|alles] [pfad/zur/index.html]
   schnell: Start, Pixaku, Level, Tor, Schild, alle Bosse starten, zwei Filme (etwa 3 Minuten)
   alles:   zusätzlich alle 13 Bosskämpfe per Bot und alle 16 Filme (etwa 15 Minuten)"""
@@ -105,6 +105,25 @@ async def main():
         check('Ninja: Shop hat mindestens zehn Weihnachtssachen',await ev("NINJA_SHOP.filter(i=>i.hot).length>=10"))
         await wait(1500);check('Ninja: Schlussbewegung trifft den Buzzer, Rauch und Feuerwerk laufen',await ev("!!ninjaS&&ninjaS.fin&&ninjaS.fin.hit&&ninjaBoom.some(p=>p.k==='smoke')&&ninjaBoom.some(p=>p.k==='rocket'||p.k==='spark')"))
         await wait(4500);check('Ninja: Vorführung kehrt zur Startseite zurück',await ev("$('#home').classList.contains('on')"));noerr('Ninja')
+        # ---------- Cosmodoku ----------
+        print('Cosmodoku');await ev("Shell.select('cosmodoku',true)");await wait(500);await pg.click('#cosmodokuPlay');await wait(900)
+        check('Cosmodoku: Fall 1 startet mit Fallbeschreibung',await ev("$('#cosmodoku').classList.contains('on')&&sheetOpen&&cosmodokuG.def.id==='fall1'"))
+        await ev("closeSheet()");await wait(400);await pg.click('#cosmodokuBoard [data-i="7"]');await wait(450)
+        check('Cosmodoku: Einmal tippen setzt ein Kreuz',await ev("cosmodokuG.st.marks[7]===true&&!!$('#cosmodokuBoard [data-i=\"7\"] .cosmodokuX')"))
+        await pg.click('#cosmodokuBoard [data-i="8"]');await wait(60);await pg.click('#cosmodokuBoard [data-i="8"]');await wait(450)
+        check('Cosmodoku: Doppelt tippen setzt die gewählte Person, ohne Kreuz',await ev("cosmodokuG.st.place.Vega===8&&!cosmodokuG.st.marks[8]"))
+        await pg.click('#cosmodokuBoard [data-i="1"]');await wait(60);await pg.click('#cosmodokuBoard [data-i="1"]');await wait(450)
+        check('Cosmodoku: Auf sperrenden Objekten kann niemand stehen',await ev("cosmodokuG.st.place.Vega===8"))
+        await pg.click('#cosmodokuNext');await wait(200);check('Cosmodoku: Hinweisleiste blättert weiter',await ev("cosmodokuG.st.cur===1&&$('#cosmodokuClue').textContent.includes('2/7')"))
+        await pg.click('#cosmodokuClue');await wait(500);check('Cosmodoku: Tipp auf die Leiste zeigt alle Hinweise',await ev("sheetOpen&&$('#sheet #cosmodokuList').children.length===7"))
+        await ev("closeSheet()");await wait(400)
+        await ev("for(const id of cosmodokuG.P.crew)cosmodokuG.st.place[id]=cosmodokuG.C.solution[id];cosmodokuDraw();cosmodokuWinCheck()");await wait(1200)
+        check('Cosmodoku: Richtige Aufstellung führt zur Frage nach dem Täter',await ev("sheetOpen&&!!$('#sheet #cosmodokuAccuse')"))
+        await pg.click('#cosmodokuAccuse [data-id="Atlas"]');await wait(700);check('Cosmodoku: Atlas zu beschuldigen löst den Fall',await ev("cosmodokuG.st.won&&$('#sheet').textContent.includes('Fall gelöst')"))
+        await pg.click('#cosmodokuMore');await wait(500);await pg.click('#cosmodokuSegN [data-n="10"]');await pg.click('#cosmodokuGen');await wait(2000)
+        check('Cosmodoku: Simulation 10×10 entsteht mit zehn Personen',await ev("cosmodokuG.def.id==='sim'&&cosmodokuG.P.N===10&&cosmodokuG.P.crew.length===10&&cosmodokuG.C.unique"))
+        await ev("closeSheet()");await wait(300);await pg.click('#cosmodokuBack');await wait(400)
+        check('Cosmodoku: Zurück zur Startseite, Weiterspielen wird angeboten',await ev("$('#home').classList.contains('on')&&$('#cosmodokuPlayT').textContent==='Weiterspielen'"));noerr('Cosmodoku')
         await ev("Shell.select('pixaku',true)");await wait(400)
         # ---------- Pixaku ----------
         print('Pixaku');await pg.click('#bArcade');await wait(700)

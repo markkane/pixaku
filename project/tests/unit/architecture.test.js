@@ -25,4 +25,8 @@ test('Neue Spiele halten die Namensregeln der Vorlage ein',()=>{for(const g of G
     for(const f of walk('games/'+g,'.css'))for(const m of rd(f).replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/(^|\})\s*([^{}@]+)\{/g))for(const sel of m[2].split(','))assert.ok(sel.includes('#'+g),f+': Regel ohne #'+g+': '+sel.trim());
     for(const f of walk('games/'+g,'.html'))for(const m of rd(f).matchAll(/id="([\w-]+)"/g))assert.ok(m[1].startsWith(g),f+': id ohne Kennung: '+m[1]);
     assert.ok(!jsOf(g).map(f=>code(rd(f))).join('').includes('localStorage'),g+': speichert am Rahmen vorbei')}});
+test('Kein Name auf oberster Ebene ist im Gerüst doppelt vergeben',()=>{/* Alle Dateien landen in einem Skript: eine zweite Funktion gleichen Namens überschreibt die erste still */
+  const files=[...rd('shell/index.html.tpl').matchAll(/%%INCLUDE ([^%]+\.js)%%/g)].map(m=>m[1]),seen={};
+  for(const f of files)for(const m of rd(f).matchAll(/^(?:async )?(?:function|const|let|var|class) ([A-Za-z_$][\w$]*)/gm))(seen[m[1]]=seen[m[1]]||[]).push(f);
+  assert.deepEqual(Object.entries(seen).filter(([,v])=>v.length>1).map(([k,v])=>k+': '+v.join(', ')),[])});
 test('Der Rahmen prüft Anmeldungen und bietet jedem Spiel einen eigenen Speicher',()=>{const s=rd('shell/js/games.js');for(const k of['register(','select(','store(','each(','init('])assert.ok(s.includes(k),k);assert.ok(s.includes("for(const k of['id','name','tagline','logo','hero'])"))});
