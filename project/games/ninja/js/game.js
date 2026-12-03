@@ -221,9 +221,9 @@ function ninjaSaveStart(S,now){const ks=Object.keys(NINJA_DIRS),seq=[];while(seq
 function ninjaSaveShow(){[...$('#ninjaArrows').children].forEach((e,i)=>{e.className=i<ninjaRes.i?'ok':i===ninjaRes.i?'now':''})}
 function ninjaSaveEnd(ok){ninjaRes.on=false;setTimeout(()=>{if(!ninjaRes.on)$('#ninjaSave').hidden=true},ok?250:450)}
 function ninjaSaveTick(S,now,fell){if(!ninjaRes.on)return;const left=1-(now-ninjaRes.t0)/ninjaRes.win;$('#ninjaSaveBar').style.transform=`scaleX(${Math.max(0,left)})`;
-  if(fell||left<=0){[...$('#ninjaArrows').children].forEach((e,i)=>{if(i>=ninjaRes.i)e.className='bad'});sfx.bad();ninjaSaveEnd(false)}}
+  if(fell||left<=0){[...$('#ninjaArrows').children].forEach((e,i)=>{if(i>=ninjaRes.i)e.className='bad'});sfx.bad();ninjaSaveEnd(false);if(!fell)ninjaRescueFail(S)}}
 function ninjaSwipe(k){if(!ninjaRes.on||!ninjaS)return;const want=ninjaRes.seq[ninjaRes.i];
-  if(k!==want){const e=$('#ninjaArrows').children[ninjaRes.i];if(e)e.className='bad';sfx.bad();ninjaSaveEnd(false);return}
+  if(k!==want){const e=$('#ninjaArrows').children[ninjaRes.i];if(e)e.className='bad';sfx.bad();ninjaSaveEnd(false);ninjaRescueFail(ninjaS);return}
   ninjaRes.i++;tone(600+ninjaRes.i*200,.08,'triangle',.06);ninjaSaveShow();if(ninjaRes.i>=3){ninjaRescue(ninjaS);ninjaSaveEnd(true)}}
 /* Zeitlimit im Turnier: kostet ein Leben, die Runde beginnt neu */
 function ninjaTimeUp(S){if(ninjaOver)return;if(ninjaLife(S,'Zeit'))return;ninjaOver=true;S.done=true;setTimeout(()=>{if(ninjaS===S)ninjaStart('tour',false,true)},1600)}

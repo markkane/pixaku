@@ -164,3 +164,8 @@ test('ninja: Himmelsleiter: Wurf über zwei Stufen rastet zwei Stufen höher ein
   for(let i=0;i<200&&S.lf;i++){const tap=Math.abs(S.lby-2*N.NINJA.LAD_STEP)<.03&&S.lvv<=0;N.ninjaTick(S,{tap})}assert.strictEqual(S.rk,2);
   S.st=.3;for(let i=0;i<240;i++)N.ninjaTick(S,{});assert.ok(S.st>.5,'Pause erholt')});
 test('ninja: Erfolge haben eindeutige Kennungen und Rekordbonus ist festgelegt',()=>{assert.ok(N.NINJA_PAY.rek>0)});
+test('ninja: Rettung setzt an die letzte sichere Haltung im Hindernis zurück, misslungene Rettung lässt wirklich fallen',()=>{const C=course('flybar'),k=gripAt(C,'flybar'),b=C.bars[k];const S=N.ninjaNew(1,{course:C});S.freeze=0;
+  for(let i=0;i<120*30&&!(S.mode==='fly'&&S.fk>=1);i++)N.ninjaTick(S,N.ninjaBot(S));assert.strictEqual(S.mode,'fly');for(let i=0;i<120;i++)N.ninjaTick(S,{down:true,ix:0});const fk=S.fk;
+  for(let i=0;i<120*8&&!N.ninjaDanger(S)&&S.mode==='fly';i++)N.ninjaTick(S,{down:true,ix:S.om>=0?1:-1});assert.ok(N.ninjaDanger(S),'Gefahr erkannt');
+  const T=N.ninjaClone(S);N.ninjaRescue(S);assert.strictEqual(S.mode,'fly');assert.strictEqual(S.fk,fk,'gleiche Auflage');assert.ok(Math.abs(S.th)<.7);
+  N.ninjaRescueFail(T);assert.strictEqual(T.mode,'air')});
