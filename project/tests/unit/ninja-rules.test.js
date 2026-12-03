@@ -153,3 +153,9 @@ test('ninja: Greifen verzeiht: zu fr체h dr체cken und halten greift, knapp zu sp�
   S=fly(0);let out=-1;for(let i=0;i<80;i++){N.ninjaTick(S,{});if(N.ninjaBarInReach(S)<0){out=i;break}}assert.ok(out>0);N.ninjaTick(S,{tap:true});assert.strictEqual(S.mode,'hang','knapp zu sp채t')});
 test('ninja: Gefahrenpr체fung f체r die Rettung l채uft in jedem Zustand fehlerfrei',()=>{for(const k of N.NINJA_ALL.concat(['kamin','ropeend','rtower','combo','tower'])){const C=N.ninjaPractice(k,3);const S=N.ninjaNew(1,{course:C,diff:1});
     for(let i=0;i<120*25&&!S.done;i++){const I=N.ninjaBot(S);if(k==='tpole'&&S.mode==='tpole')I.tap=false;N.ninjaTick(S,I);N.ninjaDanger(S);S.ev.length=0}}});
+test('ninja: Eingabe bleibt liegen, wenn ein Bild keinen Rechenschritt hat (Bildschirme 체ber 120 Hz)',()=>{const C=course('steps');const S=N.ninjaNew(1,{course:C});S.freeze=0;S.acc=0;
+  N.ninjaStep(S,{tap:true},.004);assert.strictEqual(S.ate,false);assert.strictEqual(S.mode,'run');N.ninjaStep(S,{tap:true},.006);assert.strictEqual(S.ate,true);assert.strictEqual(S.mode,'air')});
+test('ninja: einfache Hindernisse nur am Anfang, schwere am Tag nur zuletzt und im Turnier erst ab Finale Stufe 2, keine Wiederholung ohne XL',()=>{
+  for(let d=1;d<=6;d++){const k=N.ninjaDaily('2027-01-0'+d).kinds;k.forEach((q,i)=>{if(i>0)assert.ok(!N.NINJA_EASY.includes(q),q);if(N.NINJA_HARD.includes(q))assert.ok(i>=k.length-2,q)})}
+  const seen={};for(let i=0;i<6;i++){const C=N.ninjaTourCourse(3,i,false);C.kinds.forEach((q,j)=>{if(N.NINJA_EASY.includes(q))assert.ok(i===0&&j===0,q);if(N.NINJA_HARD.includes(q))assert.ok(i>=3,q);
+    if(seen[q]!==undefined&&!['wall','goal','kamin','ropeend','tower','rtower','combo'].includes(q))assert.ok(C.xls.includes(q),'doppelt ohne XL: '+q);seen[q]=i})}});

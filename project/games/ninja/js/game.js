@@ -223,7 +223,7 @@ function ninjaTimeUp(S){if(ninjaOver)return;if(ninjaLife(S,'Zeit'))return;ninjaO
 /* Hindernisse im Training nach Art gruppiert, mit Farbe und Schnellfilter, innerhalb der Gruppe alphabetisch */
 const NINJA_CATS=[{id:'bal',name:'Sprung & Balance',col:'#7dffb0',ks:['beam','chaos','domino','log','planks','qsteps','roll','stairs','steps','surf','tpole','tramp']},
   {id:'swing',name:'Schwingen',col:'#58e6ff',ks:['bag','bars','curve','flybar','rings','rope','sling','stamp','trapeze','wheels']},
-  {id:'hang',name:'Hangeln & Kraft',col:'#ffc857',ks:['drip','drums','glasses','ledges','lgrip','maze','mikado','monkey','window']},
+  {id:'hang',name:'Hangeln & Kraft',col:'#ffc857',ks:['drip','drums','glasses','ladx','ledges','lgrip','maze','mikado','monkey','window']},
   {id:'spec',name:'Spezial & Finale',col:'#ff7a6a',ks:['combo','kamin','ladder','ropeend','rtower','split','tower','wall']}];
 function ninjaTrainSheet(){const f0=ninjaSave.get('pracF','all'),seen=ninjaSave.get('seen',{});
   const s=openSheet(`<div class="sh-head"><h2>Training</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Wähle ein Hindernis zum Üben. Danach geht es direkt zum Buzzer.</p>
@@ -236,7 +236,7 @@ function ninjaTrainSheet(){const f0=ninjaSave.get('pracF','all'),seen=ninjaSave.
 function ninjaLoop(now){if(!ninjaS||!$('#ninja').classList.contains('on')){ninjaRaf=0;return}const S=ninjaS,dt=Math.min(.05,(now-ninjaLast)/1000);ninjaLast=now;
   if(!ninjaOver&&!ninjaWait){if(ninjaAuto){ninjaAcc+=dt;while(ninjaAcc>=NINJA.H){ninjaAcc-=NINJA.H;ninjaTick(S,ninjaBot(S))}}
     else if(ninjaRes.on){const f0=S.falls;ninjaStep(S,{down:false,tap:false,ix:0},dt*.05);ninjaSaveTick(S,now,S.falls>f0||S.ev.includes('slip'))}
-    else{if(!ninjaRes.used&&ninjaDanger(S))ninjaSaveStart(S,now);else{ninjaRead();ninjaStep(S,ninjaIn,dt)}ninjaIn.tap=ninjaIn.up=ninjaIn.dn=false}
+    else{if(!ninjaRes.used&&ninjaDanger(S)){ninjaSaveStart(S,now);ninjaIn.tap=ninjaIn.up=ninjaIn.dn=false}else{ninjaRead();ninjaStep(S,ninjaIn,dt);if(S.ate)ninjaIn.tap=ninjaIn.up=ninjaIn.dn=false}}
     ninjaPickShow(S)
     if(S.limit&&!S.done&&S.t>S.limit){S.ev.length=0;ninjaTimeUp(S)}ninjaEvents(S)}
   for(const p of ninjaFx){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.smoke)p.vy-=6*dt;else p.vx*=.98}ninjaFx=ninjaFx.filter(p=>p.t<p.T);
