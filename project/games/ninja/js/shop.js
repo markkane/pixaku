@@ -4,7 +4,7 @@ const ninjaCoins=()=>ninjaSave.get('coins',0);
 const ninjaOwned=id=>ninjaSave.get('owned',[]).includes(id);
 const ninjaCoin='<i class="ninjaCoin"></i>';
 /* Zahlt eine Liste von Belohnungen aus und liefert sie als Zeilen für das Ergebnisblatt */
-function ninjaPay(list){const sum=ninjaSum(list);if(!sum)return'';ninjaSave.set('coins',ninjaCoins()+sum);setTimeout(()=>{tone(1320,.06,'square',.04);tone(1760,.1,'square',.04,.07)},300);
+function ninjaPay(list){const sum=ninjaSum(list);if(!sum)return'';ninjaSave.set('coins',ninjaCoins()+sum);ninjaStat(st=>st.coins+=sum);setTimeout(()=>{tone(1320,.06,'square',.04);tone(1760,.1,'square',.04,.07)},300);
   return`<div id="ninjaEarn">${list.map(([n,v])=>`<div><span>${n}</span><b>+${v} ${ninjaCoin}</b></div>`).join('')}<div class="sum"><span>Zusammen</span><b>+${sum} ${ninjaCoin}</b></div></div>`}
 /* Vorschau einer Figur in einem kleinen Bild */
 function ninjaThumb(cv,L,t,bust){const d=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||72,H=cv.clientHeight||84;cv.width=W*d;cv.height=H*d;const c=cv.getContext('2d'),u=bust?H/1.5:H/2.85,S={C:{plat:[],bars:[],zones:[]},mode:'pick',x:0,y:0,vx:0,bar:-1,freeze:0,falls:0};

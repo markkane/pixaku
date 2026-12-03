@@ -68,6 +68,7 @@
 %%INCLUDE games/ninja/js/gear.js%%
 %%INCLUDE games/ninja/js/finale.js%%
 %%INCLUDE games/ninja/js/shop.js%%
+%%INCLUDE games/ninja/js/ach.js%%
 %%INCLUDE shell/js/boot.js%%
 </script>
 </body>
