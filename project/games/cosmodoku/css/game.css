@@ -74,3 +74,69 @@
 #cosmodokuStat{grid-column:1/-1;margin:0;text-align:center;font:600 13px var(--body);opacity:.8}
 #cosmodokuStat:empty{display:none}
 html.k3 #cosmodokuFrame,html.k3 #cosmodokuBoard,html.k3 #cosmodokuClue,html.k3 #cosmodokuTicker>button,html.k3 #cosmodokuTray button,html.k3 #sheet #cosmodokuAccuse button,html.k3 #sheet #cosmodokuComp,html.k3 #sheet #cosmodokuGoalBox,html.k3 #sheet #cosmodokuStorm{border-radius:0}
+/* Regeln der Orte und des Tagesdienstes auf dem Brett */
+#cosmodokuBoard .cosmodokuShade::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(30,40,80,.26) 0 3px,transparent 3px 8px);pointer-events:none;z-index:1}
+#cosmodokuClue .cosmodokuFog,#sheet #cosmodokuList .cosmodokuFog,#cosmodokuSideList .cosmodokuFog{color:var(--muted);font-style:italic}
+#sheet #cosmodokuLegend .cosmodokuShadeKey{background:repeating-linear-gradient(135deg,rgba(30,40,80,.55) 0 2px,#e4e3ec 2px 5px)}
+#cosmodoku .tools .tb:disabled{opacity:.35}
+#cosmodokuTodayTag.done{background:var(--mint);color:#06221b}
+/* Kampagnenkarte */
+#cosmodokuMap h1,#cosmodokuRec h1{font:700 clamp(19px,6vw,26px)/1.1 var(--display)}
+#cosmodokuSpace{position:relative;isolation:isolate;overflow:hidden;border:4px solid #0c1020;outline:2px solid rgba(190,220,255,.6);box-shadow:8px 8px 0 rgba(4,8,16,.6);border-radius:6px}
+#cosmodokuSpaceCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cosmodokuNodes .cosmodokuNode{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:99px;background:rgba(10,16,40,.78);border:1px solid rgba(255,255,255,.35);font:700 13px var(--body);color:var(--text);white-space:nowrap;z-index:2;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#cosmodokuNodes .cosmodokuNode i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--display);font-style:normal;background:rgba(255,255,255,.16)}
+#cosmodokuNodes .cosmodokuNode i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+#cosmodokuNodes .cosmodokuNode span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+#cosmodokuNodes .cosmodokuNode small{font:600 11px var(--body);color:var(--muted)}
+#cosmodokuNodes .cosmodokuNode.cosmodokuCurP{background:linear-gradient(135deg,rgba(255,200,87,.95),rgba(255,122,89,.95));color:#2a1206;border-color:#fff}
+#cosmodokuNodes .cosmodokuNode.cosmodokuCurP small{color:#5a2a10}
+#cosmodokuNodes .cosmodokuNode.cosmodokuDoneP i{background:var(--amber);color:#2a1206}
+#cosmodokuNodes .cosmodokuNode.cosmodokuLock{opacity:.6}
+#cosmodokuNodes .cosmodokuNode.cosmodokuSoon{opacity:.85}
+#cosmodokuMapNote{margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
+#sheet #cosmodokuRuleBox{display:flex;flex-direction:column;gap:3px;border-radius:14px;padding:9px 12px;font-size:14px;background:rgba(200,103,63,.24);border:1px solid rgba(255,160,110,.4);color:var(--text)}
+#sheet #cosmodokuRuleBox b{color:var(--amber)}
+#sheet #cosmodokuMissions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#sheet #cosmodokuMissions .lvb small{font:600 11px/1.2 var(--body);color:var(--muted);text-align:center;padding:0 4px;min-height:27px}
+#sheet #cosmodokuMissions .lvb .st svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+#sheet #cosmodokuBadge{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,200,87,.14);border:1px solid rgba(255,200,87,.5)}
+#sheet #cosmodokuBadge i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 18px var(--display);font-style:normal;background:var(--amber);color:#2a1206;box-shadow:0 0 0 3px rgba(255,200,87,.35)}
+#sheet #cosmodokuBadge span{display:flex;flex-direction:column}#sheet #cosmodokuBadge small{color:var(--muted)}
+/* Dienstplan und Sternkarte */
+#sheet #cosmodokuTasks{display:flex;flex-direction:column;gap:8px}
+#sheet #cosmodokuTasks .cosmodokuTask{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(4,14,20,.4);border:1px solid var(--line);text-align:left}
+#sheet #cosmodokuTasks .cosmodokuTask i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;border:2px solid var(--line);color:transparent}
+#sheet #cosmodokuTasks .cosmodokuTask i.cosmodokuGot{background:var(--mint);border-color:var(--mint);color:#06221b}
+#sheet #cosmodokuTasks .cosmodokuTask span{flex:1;min-width:0;display:flex;flex-direction:column}#sheet #cosmodokuTasks .cosmodokuTask small{color:var(--muted);font-size:12.5px}
+#sheet #cosmodokuTasks .cosmodokuTask em{font:700 14px var(--display);font-style:normal;color:var(--amber)}
+#sheet #cosmodokuSkyCv{width:100%;border-radius:14px;border:1px solid var(--line)}
+#sheet #cosmodokuWeek{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#sheet #cosmodokuWeek button{min-height:40px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid var(--line);font:700 13px var(--display)}
+#sheet #cosmodokuWeek button.cosmodokuGot{background:var(--amber);color:#2a1206}
+#sheet #cosmodokuWeek button.cosmodokuNow{border-color:var(--amber)}#sheet #cosmodokuWeek button:disabled{opacity:.35}
+#sheet #cosmodokuBig{font:700 54px var(--display);text-align:center;color:var(--amber)}
+#sheet #cosmodokuSkies{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#sheet #cosmodokuSkies>div{padding:10px;border-radius:16px;display:flex;flex-direction:column;gap:4px}
+#sheet #cosmodokuSkies canvas{width:100%;border-radius:12px}#sheet #cosmodokuSkies small{color:var(--muted);font-size:13px}
+#sheet #cosmodokuSkies>div:not(.cosmodokuGot) b{color:var(--muted)}
+/* Logbuch */
+#cosmodokuRec h3{font:700 14px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:6px 0 2px}
+#cosmodokuRecStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+#cosmodokuRecStats div{padding:10px 4px;border-radius:14px;background:rgba(4,14,20,.4);border:1px solid var(--line)}
+#cosmodokuRecStats b{display:block;font:700 20px var(--display)}#cosmodokuRecStats span{font-size:11.5px;color:var(--muted)}
+#cosmodokuRecBest{display:flex;flex-direction:column;gap:8px}
+#cosmodokuBadges,#cosmodokuBestT{display:flex;flex-wrap:wrap;gap:8px}
+#cosmodokuBadges span{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+#cosmodokuBadges i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--display);font-style:normal;background:rgba(255,255,255,.1)}
+#cosmodokuBadges span.cosmodokuGot{color:var(--text)}#cosmodokuBadges span.cosmodokuGot i{background:var(--amber);color:#2a1206}
+#cosmodokuBestT span{padding:6px 10px;border-radius:12px;background:rgba(4,14,20,.4);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}#cosmodokuBestT b{color:var(--text);margin-right:6px}
+#cosmodokuRecList{display:flex;flex-direction:column;gap:8px}
+#cosmodokuRecList .cosmodokuAch{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;opacity:.7}
+#cosmodokuRecList .cosmodokuAch.cosmodokuGot{opacity:1}
+#cosmodokuRecList .cosmodokuAch i svg{width:26px;height:26px;fill:none;stroke:var(--muted);stroke-width:2}
+#cosmodokuRecList .cosmodokuAch.cosmodokuGot i svg{stroke:var(--amber)}
+#cosmodokuRecList .cosmodokuAch div{flex:1;display:flex;flex-direction:column}#cosmodokuRecList .cosmodokuAch span{font-size:13px;color:var(--muted)}
+#cosmodokuRecList .cosmodokuAch u{display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden}
+#cosmodokuRecList .cosmodokuAch s{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--amber))}
+html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,html.k3 #sheet #cosmodokuTasks .cosmodokuTask,html.k3 #sheet #cosmodokuWeek button,html.k3 #cosmodokuRecStats div,html.k3 #cosmodokuRecList .cosmodokuAch,html.k3 #sheet #cosmodokuRuleBox,html.k3 #sheet #cosmodokuBadge,html.k3 #cosmodokuBadges span,html.k3 #cosmodokuBestT span{border-radius:0}

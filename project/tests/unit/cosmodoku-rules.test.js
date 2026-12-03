@@ -1,38 +1,49 @@
-/* Regeltests für Cosmodoku. Jede Regel aus core.js bekommt hier mindestens einen Test. */
+/* Regeltests für Cosmodoku: Regeln, Löser, Generator, Wertung, Kalender und Erfolge. Jede Regel aus core.js bekommt hier mindestens einen Test. */
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('path'),fs=require('fs'),crypto=require('crypto');
 const G=require(path.join(__dirname,'..','..','games','cosmodoku','core.js'));
 const F=G.COSMODOKU_FALL1;
+const{valid}=require('./cosmodoku-helpers.js');
 
-test('Fall 1 hat genau eine Lösung, ist ohne Raten lösbar und Atlas war es',()=>{const C=G.cosmodokuCheck(F);
-  assert.equal(C.unique,true);assert.equal(C.logical,true);assert.equal(C.culprit,'Atlas');
+test('Fall 1 hat genau eine Lösung, ist ohne Raten lösbar und Atlas war es',()=>{const C=valid(F,'Fall 1');assert.equal(C.culprit,'Atlas');
   assert.deepEqual(C.solution,{Vega:15,Orion:18,Lyra:28,Atlas:32,Nova:7,Kepler:5})});
-
-test('Die Lösung von Fall 1 erfüllt jeden Hinweis und jede Grundregel',()=>{const P=G.cosmodokuPrep(F),C=G.cosmodokuCheck(F),A=P.crew.map(id=>C.solution[id]),N=P.N;
-  for(const cl of P.clues)assert.ok(G.cosmodokuHolds(P,cl,A),JSON.stringify(cl));
-  assert.equal(new Set(A.map(v=>Math.floor(v/N))).size,N,'eine Person pro Zeile');assert.equal(new Set(A.map(v=>v%N)).size,N,'eine Person pro Spalte');
-  for(const v of A)assert.ok(P.walk[v],'niemand steht draußen oder auf einem Objekt')});
-
 test('Ohne den letzten Hinweis ist Fall 1 nicht mehr eindeutig',()=>{const P=G.cosmodokuPrep(F);assert.ok(G.cosmodokuCount(P,P.clues.slice(0,-1),5).count>1)});
-
 test('Außenfelder und sperrende Objekte sind nicht begehbar, Kojen und Sitze schon',()=>{const P=G.cosmodokuPrep(F);
-  assert.equal(P.walk[11],false,'F2 ist draußen');assert.equal(P.walk[1],false,'Spind');assert.equal(P.walk[33],false,'Sauerstoffanlage');
-  assert.equal(P.walk[0],true,'Koje');assert.equal(P.walk[9],true,'Sitz')});
-
-test('Hinweistexte nennen Ort und Personen',()=>{const P=G.cosmodokuPrep(F);
+  assert.equal(P.walk[11],false,'F2 ist draußen');assert.equal(P.walk[1],false,'Spind');assert.equal(P.walk[33],false,'Sauerstoffanlage');assert.equal(P.walk[0],true,'Koje');assert.equal(P.walk[9],true,'Sitz')});
+test('Hinweistexte nennen Ort, Objekt, Personen und Funkschatten',()=>{const P=G.cosmodokuPrep(F);
   assert.equal(G.cosmodokuClueText(P,P.clues[1]),'Orion war im Gewächshaus.');assert.equal(G.cosmodokuClueText(P,P.clues[0]),'Nova stand direkt neben dem Spind.');
-  assert.equal(G.cosmodokuClueText(P,{k:'diag',a:['Vega','Nova']}),'Vega stand schräg neben Nova.')});
-
-test('cosmodokuSolved erkennt nur die richtige Aufstellung',()=>{const C=G.cosmodokuCheck(F);assert.equal(G.cosmodokuSolved(F,C.solution),true);
-  assert.equal(G.cosmodokuSolved(F,Object.assign({},C.solution,{Vega:14})),false)});
-
-test('Gleicher Startwert ergibt das gleiche Rätsel',()=>{assert.deepEqual(G.cosmodokuGenerate(8,'mittel',4711),G.cosmodokuGenerate(8,'mittel',4711))});
-
-test('Erzeugte Rätsel von 6×6 bis 10×10 sind eindeutig, ohne Raten lösbar und haben genau einen Täter',()=>{
-  for(const N of[6,7,8,9,10])for(const d of G.COSMODOKU_DIFFS)for(const seed of[1,2]){const def=G.cosmodokuGenerate(N,d,seed*1009+N);assert.ok(def,`${N} ${d} ${seed}`);
-    const C=G.cosmodokuCheck(def);assert.equal(def.crew.length,N);assert.ok(C.unique,`${N} ${d}: eindeutig`);assert.ok(C.logical,`${N} ${d}: ohne Raten`);assert.ok(C.culprit,`${N} ${d}: Täter`);
-    assert.ok(!def.clues.some(cl=>cl.a.length>1&&cl.a[1]===def.culpritMod),'Täter-Modul wird nicht direkt genannt')}});
-
+  assert.equal(G.cosmodokuClueText(P,{k:'diag',a:['Vega','Nova']}),'Vega stand schräg neben Nova.');assert.equal(G.cosmodokuClueText(P,{k:'shade',a:['Lyra']}),'Lyra war im Funkschatten.');
+  assert.equal(G.cosmodokuClueText(P,{k:'lit',a:['Lyra']}),'Lyra hatte Funkkontakt.');assert.equal(G.cosmodokuClueText(P,{k:'notin',a:['Vega','G']}),'Vega war nicht im Gewächshaus.');
+  for(const k of['in','notin','on','next','same','diff','north','west','diag','alone','shade','lit'])assert.ok(G.cosmodokuClueText(P,{k,a:['Vega',k==='on'?'koje':k==='next'?'spind':['in','notin'].includes(k)?'G':'Nova']}).length>10,k)});
+test('Funkschatten: shade und lit gelten genau für die schraffierten Felder',()=>{const P=G.cosmodokuPrep(Object.assign({},F,{shade:[0,1,6]}));
+  assert.ok(G.cosmodokuHolds(P,{k:'shade',a:['Vega']},[6,0,0,0,0,0]));assert.ok(!G.cosmodokuHolds(P,{k:'lit',a:['Vega']},[6,0,0,0,0,0]));assert.ok(G.cosmodokuHolds(P,{k:'lit',a:['Vega']},[7,0,0,0,0,0]))});
+test('cosmodokuSolved erkennt nur die richtige Aufstellung',()=>{const C=G.cosmodokuCheck(F);assert.equal(G.cosmodokuSolved(F,C.solution),true);assert.equal(G.cosmodokuSolved(F,Object.assign({},C.solution,{Vega:14})),false)});
+test('Gleicher Startwert ergibt das gleiche Rätsel, auch mit Funkschatten und Nebel',()=>{assert.deepEqual(G.cosmodokuGenerate(8,'mittel',4711),G.cosmodokuGenerate(8,'mittel',4711));
+  const o={goal:'probe',theme:'mond',funk:true,fog:true};assert.deepEqual(G.cosmodokuGenerate(7,'mittel',99,o),G.cosmodokuGenerate(7,'mittel',99,o))});
+test('Simulationen von 6×6 bis 10×10 in jeder Stufe sind spielbar',()=>{for(const N of[6,7,8,9,10])for(const d of G.COSMODOKU_DIFFS)for(const seed of[1,2,3]){const def=G.cosmodokuGenerate(N,d,seed*1009+N);assert.ok(def,`${N} ${d}`);assert.equal(def.crew.length,N);valid(def,`${N}×${N} ${d} ${seed}`)}});
+test('Jedes Ziel und jeder Ort lässt sich erzeugen',()=>{for(const goal of Object.keys(G.COSMODOKU_GOALS))for(const theme of Object.keys(G.COSMODOKU_THEMES)){const def=G.cosmodokuGenerate(7,'mittel',31,{goal,theme,funk:theme==='mond'});
+  valid(def,goal+' '+theme);if(theme==='mond'){assert.ok(def.shade.length>3,'Funkschatten vorhanden');assert.ok(def.shade.every(i=>def.map[Math.floor(i/7)][i%7]!=='#'),'Funkschatten nur in der Basis')}}});
+test('Nebel: die Reihenfolge trägt bis zum Schluss, mit weniger lesbaren Hinweisen als insgesamt',()=>{for(const seed of[5,6,7,8]){const def=G.cosmodokuGenerate(7,'mittel',seed,{fog:true});
+  assert.ok(def.fog>=2&&def.fog<def.clues.length,'Nebel verdeckt etwas');valid(def,'Nebel '+seed);const P=G.cosmodokuPrep(def);
+  for(let k=0;def.fog+k<=def.clues.length;k++)assert.ok(G.cosmodokuLogic(P,def.clues.slice(0,def.fog+k)).fixed>=Math.min(k+1,7),'Stufe '+k)}});
+test('Die Logikprüfung behauptet nie eine Lösung, wo es mehrere gibt',()=>{/* Gegenprobe: Hinweise weglassen, dann muss logisch gelöst immer auch eindeutig heißen */
+  for(const seed of[11,12,13,14,15,16]){const def=G.cosmodokuGenerate(7+seed%3,'mittel',seed),P=G.cosmodokuPrep(def);
+    for(let i=0;i<def.clues.length;i++){const less=def.clues.filter((_,j)=>j!==i),L=G.cosmodokuLogic(P,less),C=G.cosmodokuCount(P,less,2);if(L.solved)assert.equal(C.count,1,'logisch gelöst heißt eindeutig');assert.ok(C.count>=1,'die echte Lösung bleibt erhalten')}}});
+test('Zielzeit wächst mit der Brettgröße, Sterne folgen Zeit, Tipps und Fehlverdacht',()=>{const a=G.cosmodokuPar(G.cosmodokuGenerate(6,'mittel',3)),b=G.cosmodokuPar(G.cosmodokuGenerate(10,'mittel',3));
+  assert.ok(b>a,'10×10 dauert länger');assert.equal(a%5,0);assert.equal(G.cosmodokuStars(100,0,0,120),3);assert.equal(G.cosmodokuStars(130,0,0,120),2);assert.equal(G.cosmodokuStars(100,1,0,120),2);
+  assert.equal(G.cosmodokuStars(100,0,1,120),2);assert.equal(G.cosmodokuStars(250,0,0,120),1);assert.equal(G.cosmodokuStars(100,2,0,120),1)});
+test('Kalender: Wochentag, Wochenbeginn und Datumsrechnung',()=>{assert.equal(G.cosmodokuWeekday('2026-12-07'),0,'Montag');assert.equal(G.cosmodokuWeekday('2026-12-13'),6,'Sonntag');
+  assert.equal(G.cosmodokuWeekStart('2026-12-10'),'2026-12-07');assert.equal(G.cosmodokuWeekStart('2027-01-03'),'2026-12-28');assert.equal(G.cosmodokuDateOf(G.cosmodokuDayNo('2028-02-29')+1),'2028-03-01')});
+test('Serie zählt Tage am Stück, auch über Monats- und Jahreswechsel',()=>{const d=['2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-05'];
+  assert.deepEqual(G.cosmodokuStreak(d,'2027-01-01'),{cur:4,best:4});assert.deepEqual(G.cosmodokuStreak(d,'2027-01-02'),{cur:4,best:4});assert.deepEqual(G.cosmodokuStreak(d,'2027-01-03'),{cur:0,best:4});
+  assert.deepEqual(G.cosmodokuStreak(d,'2027-01-05'),{cur:1,best:4});assert.deepEqual(G.cosmodokuStreak([],'2027-01-05'),{cur:0,best:0})});
+test('Sternbilder: sieben Sterne, Linien innerhalb des Bilds, jede Woche eines',()=>{for(const s of G.COSMODOKU_SKY){assert.equal(s.stars.length,7,s.name);
+  for(const[a,b]of s.lines)assert.ok(a>=0&&a<7&&b>=0&&b<7&&a!==b,s.name);for(const[x,y]of s.stars)assert.ok(x>=0&&x<=100&&y>=0&&y<=80);assert.ok(s.fact.length>40)}
+  assert.notEqual(G.cosmodokuSkyOf('2026-12-07').id,G.cosmodokuSkyOf('2026-12-14').id,'nächste Woche ein anderes Sternbild')});
+test('Erfolge: neue Erfolge werden einmal erkannt, die Fortschritte bleiben im Rahmen',()=>{const s={solved:1,clean:0,big:0,days:['2027-01-01'],streakBest:1,funkBest:55,specials:['nebel'],allToday:0,campStars:3,places:[],perfectPlace:0,skies:0};
+  const fresh=G.cosmodokuAchNew(s,{});assert.deepEqual(fresh.sort(),['day1','first','funk60']);assert.deepEqual(G.cosmodokuAchNew(s,{first:1,day1:1,funk60:1}),[]);
+  const ids=G.COSMODOKU_ACH_ALL.map(a=>a[0]);assert.equal(new Set(ids).size,ids.length,'Kennungen eindeutig');for(const a of G.COSMODOKU_ACH_ALL){const[h,n]=a[3](s);assert.ok(Number.isFinite(h)&&n>=1,a[0])}});
 test('Der Generator bleibt stabil (festgehaltener Stand)',()=>{const sig=d=>crypto.createHash('sha1').update(JSON.stringify(d)).digest('hex').slice(0,16);
   const now={};for(const N of[6,8,10])for(const d of G.COSMODOKU_DIFFS)now[N+'-'+d]=sig(G.cosmodokuGenerate(N,d,20261203));
+  now.funk=sig(G.cosmodokuGenerate(7,'mittel',20261203,{goal:'probe',theme:'mond',funk:true}));now.nebel=sig(G.cosmodokuGenerate(7,'mittel',20261203,{fog:true,goal:'vorrat'}));
   const f=path.join(__dirname,'..','golden','cosmodoku-puzzles.json');if(process.env.UPDATE_GOLDEN||!fs.existsSync(f))fs.writeFileSync(f,JSON.stringify(now,null,1));
   assert.deepEqual(now,JSON.parse(fs.readFileSync(f,'utf8')))});

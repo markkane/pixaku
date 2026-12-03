@@ -1,5 +1,5 @@
 <section id="cosmodoku" class="screen">
-  <div class="bar glass"><button class="ib" id="cosmodokuBack" aria-label="Zurück"></button><div class="t"><b id="cosmodokuTitle">Cosmodoku</b><span id="cosmodokuGoal">Wer war allein bei der O₂-Anlage?</span></div><b class="n" id="cosmodokuTime">0:00</b></div>
+  <div class="bar glass"><button class="ib" id="cosmodokuBack" aria-label="Zurück"></button><div class="t"><b id="cosmodokuTitle">Cosmodoku</b><span id="cosmodokuGoal"></span></div><b class="n" id="cosmodokuTime">0:00</b><i class="prog" id="cosmodokuProg"></i></div>
   <div id="cosmodokuMain">
     <div id="cosmodokuStage"><div id="cosmodokuFrame"><div id="cosmodokuGrid"><i></i><div id="cosmodokuColH"></div><div id="cosmodokuRowH"></div><div id="cosmodokuBoard"></div></div></div></div>
     <aside id="cosmodokuSide" class="glass"><h3>Hinweise</h3><ol id="cosmodokuSideList"></ol><small>Tippe einen Hinweis an, um ihn abzuhaken.</small></aside>
@@ -14,3 +14,14 @@
     <button class="tb" id="cosmodokuCase"><span id="cosmodokuCaseIc"></span>Fall</button>
   </div>
 </section>
+<section id="cosmodokuMap" class="screen"><div class="wrap">
+  <header class="top"><div class="row"><button class="ib" id="cosmodokuMapBack" aria-label="Zurück"></button><h1 id="cosmodokuMapH">Die Reise der Ares</h1></div><b class="ws" id="cosmodokuMapStars"></b></header>
+  <div id="cosmodokuSpace"><canvas id="cosmodokuSpaceCv" class="px"></canvas><div id="cosmodokuNodes"></div></div>
+  <p id="cosmodokuMapNote">Tippe einen Ort an. Jeder Ort öffnet, sobald im vorigen fünf von sechs Aufträgen gelöst sind.</p>
+</div></section>
+<section id="cosmodokuRec" class="screen"><div class="wrap">
+  <header class="top"><div class="row"><button class="ib" id="cosmodokuRecBack" aria-label="Zurück"></button><h1 id="cosmodokuRecH">Logbuch</h1></div><b class="ws" id="cosmodokuRecCount"></b></header>
+  <div id="cosmodokuRecStats"></div>
+  <div id="cosmodokuRecBest"></div>
+  <div id="cosmodokuRecList"></div>
+</div></section>

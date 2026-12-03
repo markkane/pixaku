@@ -594,6 +594,72 @@ html.k3 #ninjaHint{border-radius:0}
 #cosmodokuStat{grid-column:1/-1;margin:0;text-align:center;font:600 13px var(--body);opacity:.8}
 #cosmodokuStat:empty{display:none}
 html.k3 #cosmodokuFrame,html.k3 #cosmodokuBoard,html.k3 #cosmodokuClue,html.k3 #cosmodokuTicker>button,html.k3 #cosmodokuTray button,html.k3 #sheet #cosmodokuAccuse button,html.k3 #sheet #cosmodokuComp,html.k3 #sheet #cosmodokuGoalBox,html.k3 #sheet #cosmodokuStorm{border-radius:0}
+/* Regeln der Orte und des Tagesdienstes auf dem Brett */
+#cosmodokuBoard .cosmodokuShade::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(30,40,80,.26) 0 3px,transparent 3px 8px);pointer-events:none;z-index:1}
+#cosmodokuClue .cosmodokuFog,#sheet #cosmodokuList .cosmodokuFog,#cosmodokuSideList .cosmodokuFog{color:var(--muted);font-style:italic}
+#sheet #cosmodokuLegend .cosmodokuShadeKey{background:repeating-linear-gradient(135deg,rgba(30,40,80,.55) 0 2px,#e4e3ec 2px 5px)}
+#cosmodoku .tools .tb:disabled{opacity:.35}
+#cosmodokuTodayTag.done{background:var(--mint);color:#06221b}
+/* Kampagnenkarte */
+#cosmodokuMap h1,#cosmodokuRec h1{font:700 clamp(19px,6vw,26px)/1.1 var(--display)}
+#cosmodokuSpace{position:relative;isolation:isolate;overflow:hidden;border:4px solid #0c1020;outline:2px solid rgba(190,220,255,.6);box-shadow:8px 8px 0 rgba(4,8,16,.6);border-radius:6px}
+#cosmodokuSpaceCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cosmodokuNodes .cosmodokuNode{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:99px;background:rgba(10,16,40,.78);border:1px solid rgba(255,255,255,.35);font:700 13px var(--body);color:var(--text);white-space:nowrap;z-index:2;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#cosmodokuNodes .cosmodokuNode i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--display);font-style:normal;background:rgba(255,255,255,.16)}
+#cosmodokuNodes .cosmodokuNode i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+#cosmodokuNodes .cosmodokuNode span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+#cosmodokuNodes .cosmodokuNode small{font:600 11px var(--body);color:var(--muted)}
+#cosmodokuNodes .cosmodokuNode.cosmodokuCurP{background:linear-gradient(135deg,rgba(255,200,87,.95),rgba(255,122,89,.95));color:#2a1206;border-color:#fff}
+#cosmodokuNodes .cosmodokuNode.cosmodokuCurP small{color:#5a2a10}
+#cosmodokuNodes .cosmodokuNode.cosmodokuDoneP i{background:var(--amber);color:#2a1206}
+#cosmodokuNodes .cosmodokuNode.cosmodokuLock{opacity:.6}
+#cosmodokuNodes .cosmodokuNode.cosmodokuSoon{opacity:.85}
+#cosmodokuMapNote{margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
+#sheet #cosmodokuRuleBox{display:flex;flex-direction:column;gap:3px;border-radius:14px;padding:9px 12px;font-size:14px;background:rgba(200,103,63,.24);border:1px solid rgba(255,160,110,.4);color:var(--text)}
+#sheet #cosmodokuRuleBox b{color:var(--amber)}
+#sheet #cosmodokuMissions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#sheet #cosmodokuMissions .lvb small{font:600 11px/1.2 var(--body);color:var(--muted);text-align:center;padding:0 4px;min-height:27px}
+#sheet #cosmodokuMissions .lvb .st svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+#sheet #cosmodokuBadge{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,200,87,.14);border:1px solid rgba(255,200,87,.5)}
+#sheet #cosmodokuBadge i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 18px var(--display);font-style:normal;background:var(--amber);color:#2a1206;box-shadow:0 0 0 3px rgba(255,200,87,.35)}
+#sheet #cosmodokuBadge span{display:flex;flex-direction:column}#sheet #cosmodokuBadge small{color:var(--muted)}
+/* Dienstplan und Sternkarte */
+#sheet #cosmodokuTasks{display:flex;flex-direction:column;gap:8px}
+#sheet #cosmodokuTasks .cosmodokuTask{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(4,14,20,.4);border:1px solid var(--line);text-align:left}
+#sheet #cosmodokuTasks .cosmodokuTask i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;border:2px solid var(--line);color:transparent}
+#sheet #cosmodokuTasks .cosmodokuTask i.cosmodokuGot{background:var(--mint);border-color:var(--mint);color:#06221b}
+#sheet #cosmodokuTasks .cosmodokuTask span{flex:1;min-width:0;display:flex;flex-direction:column}#sheet #cosmodokuTasks .cosmodokuTask small{color:var(--muted);font-size:12.5px}
+#sheet #cosmodokuTasks .cosmodokuTask em{font:700 14px var(--display);font-style:normal;color:var(--amber)}
+#sheet #cosmodokuSkyCv{width:100%;border-radius:14px;border:1px solid var(--line)}
+#sheet #cosmodokuWeek{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#sheet #cosmodokuWeek button{min-height:40px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid var(--line);font:700 13px var(--display)}
+#sheet #cosmodokuWeek button.cosmodokuGot{background:var(--amber);color:#2a1206}
+#sheet #cosmodokuWeek button.cosmodokuNow{border-color:var(--amber)}#sheet #cosmodokuWeek button:disabled{opacity:.35}
+#sheet #cosmodokuBig{font:700 54px var(--display);text-align:center;color:var(--amber)}
+#sheet #cosmodokuSkies{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#sheet #cosmodokuSkies>div{padding:10px;border-radius:16px;display:flex;flex-direction:column;gap:4px}
+#sheet #cosmodokuSkies canvas{width:100%;border-radius:12px}#sheet #cosmodokuSkies small{color:var(--muted);font-size:13px}
+#sheet #cosmodokuSkies>div:not(.cosmodokuGot) b{color:var(--muted)}
+/* Logbuch */
+#cosmodokuRec h3{font:700 14px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:6px 0 2px}
+#cosmodokuRecStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+#cosmodokuRecStats div{padding:10px 4px;border-radius:14px;background:rgba(4,14,20,.4);border:1px solid var(--line)}
+#cosmodokuRecStats b{display:block;font:700 20px var(--display)}#cosmodokuRecStats span{font-size:11.5px;color:var(--muted)}
+#cosmodokuRecBest{display:flex;flex-direction:column;gap:8px}
+#cosmodokuBadges,#cosmodokuBestT{display:flex;flex-wrap:wrap;gap:8px}
+#cosmodokuBadges span{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+#cosmodokuBadges i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--display);font-style:normal;background:rgba(255,255,255,.1)}
+#cosmodokuBadges span.cosmodokuGot{color:var(--text)}#cosmodokuBadges span.cosmodokuGot i{background:var(--amber);color:#2a1206}
+#cosmodokuBestT span{padding:6px 10px;border-radius:12px;background:rgba(4,14,20,.4);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}#cosmodokuBestT b{color:var(--text);margin-right:6px}
+#cosmodokuRecList{display:flex;flex-direction:column;gap:8px}
+#cosmodokuRecList .cosmodokuAch{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;opacity:.7}
+#cosmodokuRecList .cosmodokuAch.cosmodokuGot{opacity:1}
+#cosmodokuRecList .cosmodokuAch i svg{width:26px;height:26px;fill:none;stroke:var(--muted);stroke-width:2}
+#cosmodokuRecList .cosmodokuAch.cosmodokuGot i svg{stroke:var(--amber)}
+#cosmodokuRecList .cosmodokuAch div{flex:1;display:flex;flex-direction:column}#cosmodokuRecList .cosmodokuAch span{font-size:13px;color:var(--muted)}
+#cosmodokuRecList .cosmodokuAch u{display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden}
+#cosmodokuRecList .cosmodokuAch s{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--amber))}
+html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,html.k3 #sheet #cosmodokuTasks .cosmodokuTask,html.k3 #sheet #cosmodokuWeek button,html.k3 #cosmodokuRecStats div,html.k3 #cosmodokuRecList .cosmodokuAch,html.k3 #sheet #cosmodokuRuleBox,html.k3 #sheet #cosmodokuBadge,html.k3 #cosmodokuBadges span,html.k3 #cosmodokuBestT span{border-radius:0}
 </style>
 </head>
 <body>
@@ -630,9 +696,9 @@ html.k3 #cosmodokuFrame,html.k3 #cosmodokuBoard,html.k3 #cosmodokuClue,html.k3 #
       <p id="ninjaBest" style="grid-column:1/-1;margin:0;text-align:center;font:600 13px var(--body);opacity:.8"></p>
     </div>
     <div class="gmenu" data-game="cosmodoku">
-      <button class="gbtn go" id="cosmodokuPlay"><span><b id="cosmodokuPlayT">Fall 1</b><small id="cosmodokuPlayInfo"></small></span></button>
-      <div class="duo"><button class="gbtn" id="cosmodokuSim">Simulation</button><button class="gbtn" id="cosmodokuRules">So geht's</button></div>
-      <p id="cosmodokuStat"></p>
+      <button class="gbtn go" id="cosmodokuCont" hidden><span><b>Weiterspielen</b><small id="cosmodokuContInfo"></small></span></button>
+      <div class="duo"><button class="gbtn" id="cosmodokuCamp">Kampagne<i class="tag info" id="cosmodokuCampTag" hidden></i></button><button class="gbtn" id="cosmodokuToday">Heute<i class="tag" id="cosmodokuTodayTag">0/3</i></button></div>
+      <div class="duo"><button class="gbtn" id="cosmodokuSim">Simulation</button><button class="gbtn" id="cosmodokuSky">Sternkarte<i class="tag info" id="cosmodokuSkyTag" hidden></i></button></div>
     </div>
   </div>
 </div></section>
@@ -692,7 +758,7 @@ html.k3 #cosmodokuFrame,html.k3 #cosmodokuBoard,html.k3 #cosmodokuClue,html.k3 #
   <div id="ninjaSave" hidden><b>Rettung!</b><small>Wische schnell in diese Richtungen</small><div id="ninjaArrows"></div><i id="ninjaSaveBar"></i></div>
 </section>
 <section id="cosmodoku" class="screen">
-  <div class="bar glass"><button class="ib" id="cosmodokuBack" aria-label="Zurück"></button><div class="t"><b id="cosmodokuTitle">Cosmodoku</b><span id="cosmodokuGoal">Wer war allein bei der O₂-Anlage?</span></div><b class="n" id="cosmodokuTime">0:00</b></div>
+  <div class="bar glass"><button class="ib" id="cosmodokuBack" aria-label="Zurück"></button><div class="t"><b id="cosmodokuTitle">Cosmodoku</b><span id="cosmodokuGoal"></span></div><b class="n" id="cosmodokuTime">0:00</b><i class="prog" id="cosmodokuProg"></i></div>
   <div id="cosmodokuMain">
     <div id="cosmodokuStage"><div id="cosmodokuFrame"><div id="cosmodokuGrid"><i></i><div id="cosmodokuColH"></div><div id="cosmodokuRowH"></div><div id="cosmodokuBoard"></div></div></div></div>
     <aside id="cosmodokuSide" class="glass"><h3>Hinweise</h3><ol id="cosmodokuSideList"></ol><small>Tippe einen Hinweis an, um ihn abzuhaken.</small></aside>
@@ -707,6 +773,17 @@ html.k3 #cosmodokuFrame,html.k3 #cosmodokuBoard,html.k3 #cosmodokuClue,html.k3 #
     <button class="tb" id="cosmodokuCase"><span id="cosmodokuCaseIc"></span>Fall</button>
   </div>
 </section>
+<section id="cosmodokuMap" class="screen"><div class="wrap">
+  <header class="top"><div class="row"><button class="ib" id="cosmodokuMapBack" aria-label="Zurück"></button><h1 id="cosmodokuMapH">Die Reise der Ares</h1></div><b class="ws" id="cosmodokuMapStars"></b></header>
+  <div id="cosmodokuSpace"><canvas id="cosmodokuSpaceCv" class="px"></canvas><div id="cosmodokuNodes"></div></div>
+  <p id="cosmodokuMapNote">Tippe einen Ort an. Jeder Ort öffnet, sobald im vorigen fünf von sechs Aufträgen gelöst sind.</p>
+</div></section>
+<section id="cosmodokuRec" class="screen"><div class="wrap">
+  <header class="top"><div class="row"><button class="ib" id="cosmodokuRecBack" aria-label="Zurück"></button><h1 id="cosmodokuRecH">Logbuch</h1></div><b class="ws" id="cosmodokuRecCount"></b></header>
+  <div id="cosmodokuRecStats"></div>
+  <div id="cosmodokuRecBest"></div>
+  <div id="cosmodokuRecList"></div>
+</div></section>
 <div id="scrim"></div>
 <div id="sheet" class="glass" role="dialog" aria-modal="true"></div>
 <div id="loader"><div class="glass"><s><u></u><u></u><u></u></s><span id="loadTxt">Rätsel wird gebaut</span></div></div>
@@ -720,7 +797,7 @@ html.k3 #cosmodokuFrame,html.k3 #cosmodokuBoard,html.k3 #cosmodokuClue,html.k3 #
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='03.12.2026 21:24 · c392e';
+window.PX_VER='03.12.2026 23:05 · 31f8f';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -5011,12 +5088,13 @@ function ninjaRivals(season){const r=mulberry32(hashStr('ninja-rivals-'+season))
 function ninjaBoardHtml(season,mine){const L=ninjaRivals(season).map(x=>({...x,me:false}));if(mine)L.push({name:'Du',t:mine,me:true});L.sort((a,b)=>a.t-b.t);
   return`<ol id="ninjaBoard">${L.map(x=>`<li${x.me?' class="me"':''}><span>${x.name}</span><b>${ninjaT(x.t)} s</b></li>`).join('')}</ol>`}
 function ninjaRecDiff(t,ref){if(!ref)return'';const d=t-ref;return` <span style="font-weight:700;color:${d<=0?'#7dffb0':'#ff7a6a'}">${d<=0?'−':'+'}${ninjaT(Math.abs(d))} s</span>`}
-/* ================= Cosmodoku: Spielregeln, Generator und Löser =================
-   Diese Datei kennt keinen Browser. Alles, was über Lösung, Eindeutigkeit und Schwierigkeit entscheidet, steht hier und wird in tests/unit/cosmodoku-rules.test.js geprüft.
+/* ================= Cosmodoku: Spielregeln, Generator, Löser, Tagesdienst und Wertung =================
+   Diese Datei kennt keinen Browser. Alles, was über Lösung, Eindeutigkeit, Schwierigkeit, Sterne und Erfolge entscheidet, steht hier und wird in tests/unit/cosmodoku-*.test.js geprüft.
    Das Rätsel: Ein N×N-Grundriss einer Basis mit Modulen, Objekten und Außenfeldern. N Crewmitglieder stehen so, dass in jeder Zeile und jeder Spalte genau eine Person steht.
-   Niemand steht draußen oder auf einem sperrenden Objekt. Hinweise legen die Aufstellung eindeutig fest. Wer allein im Täter-Modul steht, war es.
+   Niemand steht draußen oder auf einem sperrenden Objekt. Hinweise legen die Aufstellung eindeutig fest. Wer allein im Zielmodul beim Zielobjekt stand, war es.
    Felder sind Zahlen i = Zeile*N + Spalte. Ein Rätsel ist ein schlichtes Objekt, das sich als JSON speichern lässt:
-   {N, map:[N Zeichenketten, '#' heißt draußen], mods:{Buchstabe:Modultyp}, obj:{"z,s":Objekttyp}, crew:[Namen], clues:[{k,a,t?}], culpritMod:Buchstabe} */
+   {N, map:[N Zeichenketten, '#' heißt draußen], mods:{Buchstabe:Modultyp}, obj:{"z,s":Objekttyp}, crew:[Namen], clues:[{k,a,t?}], culpritMod:Buchstabe,
+    goal?:Zielschlüssel, theme?:Ort, shade?:[Felder im Funkschatten], fog?:Zahl der anfangs lesbaren Hinweise, rules?:[Sonderregeln]} */
 if(typeof module!=='undefined'&&typeof mulberry32==='undefined')Object.assign(global,require('../../shell/lib/rng.js'));
 
 /* Modultypen: Anzeigename, Ortsangabe für Hinweise, Bodenfarbe und welche Objekte darin stehen können (Typ, höchstens Anzahl) */
@@ -5050,13 +5128,26 @@ const COSMODOKU_OBJS={
   funk:{name:'Funkgerät',block:true,art:'dem',next:'einem Funkgerät'},
   liege:{name:'Krankenliege',block:false,art:'der',next:'einer Krankenliege',on:'lag auf einer Krankenliege'},
   teleskop:{name:'Teleskop',block:true,art:'dem',next:'einem Teleskop'},
-  laufband:{name:'Laufband',block:true,art:'dem',next:'einem Laufband'}};
+  laufband:{name:'Laufband',block:true,art:'dem',next:'einem Laufband'},
+  vorrat:{name:'Notvorrat',block:true,art:'dem',next:'dem Notvorrat'},
+  sender:{name:'Hauptsender',block:true,art:'dem',next:'dem Hauptsender'},
+  probe:{name:'Probenschrank',block:true,art:'dem',next:'dem Probenschrank'}};
+/* Was passiert ist: Zielobjekt, Zielmodul und die Texte rund um die Frage nach dem Täter */
+const COSMODOKU_GOALS={
+  sauerstoff:{obj:'sauerstoff',mod:'werkstatt',ask:'Wer war allein bei der O₂-Anlage?',rule:'Wer zur Tatzeit allein mit der Sauerstoffanlage in der Werkstatt war, hat sie sabotiert.',accuse:'Wer war allein mit der Sauerstoffanlage in der Werkstatt?',did:'hat das Ventil der Sauerstoffanlage gelockert'},
+  vorrat:{obj:'vorrat',mod:'lager',ask:'Wer war allein beim Notvorrat?',rule:'Wer zur Tatzeit allein mit dem Notvorrat im Lager war, hat sich daran bedient.',accuse:'Wer war allein mit dem Notvorrat im Lager?',did:'hat sich am Notvorrat bedient'},
+  sender:{obj:'sender',mod:'funkraum',ask:'Wer war allein am Hauptsender?',rule:'Wer zur Tatzeit allein mit dem Hauptsender im Funkraum war, hat ihn verstellt.',accuse:'Wer war allein mit dem Hauptsender im Funkraum?',did:'hat den Hauptsender verstellt'},
+  probe:{obj:'probe',mod:'labor',ask:'Wer war allein am Probenschrank?',rule:'Wer zur Tatzeit allein mit dem Probenschrank im Labor war, hat die Probe vertauscht.',accuse:'Wer war allein mit dem Probenschrank im Labor?',did:'hat die Gesteinsproben vertauscht'}};
+/* Orte: Farbe der Außenfelder, ihr Name und die Regel dazu */
+const COSMODOKU_THEMES={
+  mars:{out:'#c8673f',outName:'Marsoberfläche',outRule:'Staubsturm: Während des Sturms war niemand draußen. Die rostroten Felder bleiben leer.',outToast:'Draußen tobt der Staubsturm. Dort war niemand.'},
+  mond:{out:'#7d8090',outName:'Mondoberfläche',outRule:'Vakuum: Ohne Anzug war niemand draußen. Die grauen Felder bleiben leer.',outToast:'Draußen ist Vakuum. Dort war niemand.'}};
 const COSMODOKU_CREW=[
   {id:'Vega',role:'Geologin',col:'#7b6cf6'},{id:'Orion',role:'Botaniker',col:'#3fa57a'},{id:'Lyra',role:'Astrobiologin',col:'#e3a33a'},
   {id:'Atlas',role:'Kommandant',col:'#d9534f'},{id:'Nova',role:'Ärztin',col:'#3b8ed0'},{id:'Kepler',role:'Pilot',col:'#b061c7'},
   {id:'Juno',role:'Funkerin',col:'#e0679a'},{id:'Sirius',role:'Ingenieur',col:'#5b6d92'},{id:'Ida',role:'Meteorologin',col:'#2fa3a3'},{id:'Rigel',role:'Navigator',col:'#a3843f'}];
 const COSMODOKU_DIFFS=['leicht','mittel','knifflig'];
-const COSMODOKU_UNARY={in:1,notin:1,on:1,next:1};
+const COSMODOKU_UNARY={in:1,notin:1,on:1,next:1,shade:1,lit:1};
 
 /* Der handgebaute erste Fall. Hinweise mit eigenem Text t nutzen {Name} als Platzhalter. */
 const COSMODOKU_FALL1={id:'fall1',title:'Stille in der Ares-Basis',N:6,
@@ -5069,13 +5160,18 @@ const COSMODOKU_FALL1={id:'fall1',title:'Stille in der Ares-Basis',N:6,
   story:'Sol 214, kurz nach drei Uhr Bordzeit. Ein Staubsturm hat die Ares-Basis eingehüllt, als plötzlich der Alarm losgeht. Jemand hat das Ventil der Sauerstoffanlage in der Werkstatt gelockert. Die Reserve reicht für zwei Tage, also bleibt genug Zeit für eine Ermittlung. Die Bewegungssensoren haben gespeichert, wo die Crew im Moment der Sabotage stand. Nur die Namen sind im Rauschen des Sturms verloren gegangen.',
   epilog:'Atlas setzt sich auf die Werkbank und seufzt. „Bei einem Sauerstoffalarm schaltet die Basis automatisch den Notfunkkanal zur Erde frei. Meine Tochter hatte heute Geburtstag, und der reguläre Funk ist seit dem Sturm tot.“ Die Crew repariert das Ventil gemeinsam. Und dann singen sechs Menschen auf dem Mars ein etwas schiefes Geburtstagslied in ein knisterndes Mikrofon.'};
 
+/* Ziel und Ort eines Rätsels, mit den Vorgaben für ältere Spielstände */
+const cosmodokuGoal=def=>COSMODOKU_GOALS[def.goal||'sauerstoff'];
+const cosmodokuTheme=def=>COSMODOKU_THEMES[def.theme||'mars'];
+
 /* Ergänzt ein Rätsel um Nachschlagetabellen. Das Ergebnis ist ein neues Objekt, das Original bleibt speicherbar. */
-function cosmodokuPrep(def){const P=JSON.parse(JSON.stringify(def)),N=P.N;P.modOf=[];P.walk=[];P.objAt=[];P.free=[];P.nb=[];
+function cosmodokuPrep(def){const P=JSON.parse(JSON.stringify(def)),N=P.N;P.modOf=[];P.walk=[];P.objAt=[];P.free=[];P.nb=[];P.shadeOf=new Array(N*N).fill(false);for(const i of P.shade||[])P.shadeOf[i]=true;
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){const i=r*N+c,m=P.map[r][c],o=P.obj[r+','+c]||null;P.modOf[i]=m;P.objAt[i]=o;P.walk[i]=m!=='#'&&!(o&&COSMODOKU_OBJS[o].block);if(P.walk[i])P.free.push(i)}
   for(let i=0;i<N*N;i++){const r=Math.floor(i/N),c=i%N,l=[];if(r>0)l.push(i-N);if(r<N-1)l.push(i+N);if(c>0)l.push(i-1);if(c<N-1)l.push(i+1);P.nb.push(l)}
   P.pidx={};P.crew.forEach((id,k)=>P.pidx[id]=k);return P}
 /* Hinweis über eine Person, geprüft an ihrem Feld v */
-function cosmodokuUnary(P,cl,v){switch(cl.k){case'in':return P.modOf[v]===cl.a[1];case'notin':return P.modOf[v]!==cl.a[1];case'on':return P.objAt[v]===cl.a[1];case'next':return P.nb[v].some(n=>P.objAt[n]===cl.a[1])}return false}
+function cosmodokuUnary(P,cl,v){switch(cl.k){case'in':return P.modOf[v]===cl.a[1];case'notin':return P.modOf[v]!==cl.a[1];case'on':return P.objAt[v]===cl.a[1];case'next':return P.nb[v].some(n=>P.objAt[n]===cl.a[1]);
+  case'shade':return P.shadeOf[v];case'lit':return!P.shadeOf[v]}return false}
 /* Hinweis über zwei Personen an den Feldern v (erste) und w (zweite) */
 function cosmodokuBinary(P,cl,v,w){const N=P.N;switch(cl.k){case'same':return P.modOf[v]===P.modOf[w];case'diff':return P.modOf[v]!==P.modOf[w];
   case'north':return Math.floor(v/N)<Math.floor(w/N);case'west':return v%N<w%N;case'diag':return Math.abs(Math.floor(v/N)-Math.floor(w/N))===1&&Math.abs(v%N-w%N)===1}return false}
@@ -5084,7 +5180,7 @@ function cosmodokuHolds(P,cl,A){const p=P.pidx[cl.a[0]];if(COSMODOKU_UNARY[cl.k]
   if(cl.k==='alone'){const m=P.modOf[A[p]];return A.filter(x=>P.modOf[x]===m).length===1}return cosmodokuBinary(P,cl,A[p],A[P.pidx[cl.a[1]]])}
 
 /* Logikprüfung ohne Raten: Paarweise Verträglichkeit (Zeile, Spalte, Hinweise) und „nur eine Person kann in diese Zeile oder Spalte“.
-   Liefert solved, die Restmengen D je Person, die Zahl der Runden und die Reihenfolge, in der Personen feststanden. */
+   Liefert solved, die Restmengen D je Person, die Zahl der Runden, die Zahl der festen Personen und die Reihenfolge, in der Personen feststanden. */
 function cosmodokuLogic(P,clues){const N=P.N,K=P.crew.length,D=[],bin=[],alone=new Array(K).fill(false);
   for(let p=0;p<K;p++){D.push(P.free.slice());bin.push([]);for(let q=0;q<K;q++)bin[p].push([])}
   for(const cl of clues){const p=P.pidx[cl.a[0]];if(COSMODOKU_UNARY[cl.k])D[p]=D[p].filter(v=>cosmodokuUnary(P,cl,v));else if(cl.k==='alone')alone[p]=true;
@@ -5093,11 +5189,11 @@ function cosmodokuLogic(P,clues){const N=P.N,K=P.crew.length,D=[],bin=[],alone=n
     for(const[cl,rev]of bin[p][q])if(!(rev?cosmodokuBinary(P,cl,w,v):cosmodokuBinary(P,cl,v,w)))return false;return true};
   const order=[],fixed=new Array(K).fill(false);let rounds=0,changed=true;
   while(changed&&rounds<200){changed=false;rounds++;
-    for(let p=0;p<K;p++)for(let q=0;q<K;q++){if(p===q)continue;const Dq=D[q],keep=D[p].filter(v=>Dq.some(w=>ok(p,v,q,w)));if(keep.length!==D[p].length){D[p]=keep;changed=true;if(!keep.length)return{solved:false,D,rounds,order}}}
+    for(let p=0;p<K;p++)for(let q=0;q<K;q++){if(p===q)continue;const Dq=D[q],keep=D[p].filter(v=>Dq.some(w=>ok(p,v,q,w)));if(keep.length!==D[p].length){D[p]=keep;changed=true;if(!keep.length)return{solved:false,dead:true,D,rounds,order,fixed:order.length}}}
     for(let line=0;line<N;line++)for(const ax of[0,1]){const at=v=>(ax?v%N:Math.floor(v/N))===line;let who=-1,cnt=0;for(let p=0;p<K;p++)if(D[p].some(at)){who=p;cnt++}
       if(cnt===1){const keep=D[who].filter(at);if(keep.length!==D[who].length){D[who]=keep;changed=true}}}
     for(let p=0;p<K;p++)if(D[p].length===1&&!fixed[p]){fixed[p]=true;order.push(p)}}
-  return{solved:D.every(d=>d.length===1),D,rounds,order}}
+  return{solved:D.every(d=>d.length===1),D,rounds,order,fixed:order.length}}
 
 /* Vollständige Suche mit Zurücksetzen: zählt Lösungen bis limit. Unabhängige Gegenprobe zur Logikprüfung. */
 function cosmodokuCount(P,clues,limit){limit=limit||2;const N=P.N,K=P.crew.length,D=[];for(let p=0;p<K;p++)D.push(P.free.slice());
@@ -5111,25 +5207,31 @@ function cosmodokuCount(P,clues,limit){limit=limit||2;const N=P.N,K=P.crew.lengt
     for(const v of D[best]){const r=Math.floor(v/N),c=v%N;if(rowU[r]||colU[c])continue;nodes++;A[best]=v;rowU[r]=colU[c]=true;if(fine())rec(depth+1);A[best]=-1;rowU[r]=colU[c]=false;if(sols.length>=limit)return}})(0);
   return{count:sols.length,nodes,sols}}
 
-/* Prüft ein Rätsel vollständig: eindeutig, ohne Raten lösbar, Täter eindeutig. solution ist das Feld je Name. */
+/* Nebel: Mit den ersten fog Hinweisen plus einem weiteren je gesetzter Person muss immer mindestens eine weitere Person ohne Raten feststehen.
+   Liefert true, wenn die Reihenfolge der Hinweise das garantiert. */
+function cosmodokuFogOk(P,clues,fog){const m=clues.length;if(fog<1||fog>m)return false;for(let k=0;fog+k<=m;k++){const L=cosmodokuLogic(P,clues.slice(0,fog+k));if(L.dead||L.fixed<Math.min(k+1,P.crew.length))return false;if(fog+k===m&&!L.solved)return false}return true}
+
+/* Prüft ein Rätsel vollständig: eindeutig, ohne Raten lösbar, Täter eindeutig, Nebel tragfähig. solution ist das Feld je Name. */
 function cosmodokuCheck(def){const P=cosmodokuPrep(def),C=cosmodokuCount(P,P.clues,2),L=cosmodokuLogic(P,P.clues);let solution=null,culprit=null;
   if(C.count===1){solution={};P.crew.forEach((id,k)=>solution[id]=C.sols[0][k]);const inMod=P.crew.filter(id=>P.modOf[solution[id]]===P.culpritMod);if(inMod.length===1)culprit=inMod[0]}
-  return{unique:C.count===1,logical:L.solved,rounds:L.rounds,nodes:C.nodes,order:L.order.map(k=>P.crew[k]),solution,culprit}}
+  return{unique:C.count===1,logical:L.solved,rounds:L.rounds,nodes:C.nodes,order:L.order.map(k=>P.crew[k]),solution,culprit,fogOk:def.fog?cosmodokuFogOk(P,P.clues,def.fog):true}}
 
 /* Hinweistext. nm formatiert einen Namen, zum Beispiel farbig. */
 function cosmodokuClueText(P,cl,nm){nm=nm||(x=>x);if(cl.t)return cl.t.replace(/\{(\w+)\}/g,(_,x)=>nm(x));const[p,q]=cl.a,M=x=>COSMODOKU_MODS[P.mods[x]];
   switch(cl.k){case'in':return`${nm(p)} war ${M(q).in}.`;case'notin':return`${nm(p)} war nicht ${M(q).in}.`;case'on':return`${nm(p)} ${COSMODOKU_OBJS[q].on}.`;
     case'next':return`${nm(p)} stand direkt neben ${COSMODOKU_OBJS[q].next}.`;case'same':return`${nm(p)} und ${nm(q)} waren im selben Modul.`;case'diff':return`${nm(p)} und ${nm(q)} waren in verschiedenen Modulen.`;
-    case'north':return`${nm(p)} war weiter nördlich als ${nm(q)}.`;case'west':return`${nm(p)} war weiter westlich als ${nm(q)}.`;case'diag':return`${nm(p)} stand schräg neben ${nm(q)}.`;case'alone':return`${nm(p)} war allein in einem Modul.`}return''}
+    case'north':return`${nm(p)} war weiter nördlich als ${nm(q)}.`;case'west':return`${nm(p)} war weiter westlich als ${nm(q)}.`;case'diag':return`${nm(p)} stand schräg neben ${nm(q)}.`;case'alone':return`${nm(p)} war allein in einem Modul.`;
+    case'shade':return`${nm(p)} war im Funkschatten.`;case'lit':return`${nm(p)} hatte Funkkontakt.`}return''}
 
 /* ---------- Generator ---------- */
-const COSMODOKU_WEIGHTS={leicht:{in:4,notin:1,on:3,next:3,same:1,diff:.5,north:1,west:1,diag:.5,alone:.5},
-  mittel:{in:2,notin:1.5,on:2,next:2.5,same:1.5,diff:1,north:2,west:2,diag:1,alone:1},
-  knifflig:{in:.7,notin:2,on:1,next:2,same:2,diff:2,north:3,west:3,diag:2,alone:1.5}};
+const COSMODOKU_WEIGHTS={leicht:{in:4,notin:1,on:3,next:3,same:1,diff:.5,north:1,west:1,diag:.5,alone:.5,shade:3,lit:2},
+  mittel:{in:2,notin:1.5,on:2,next:2.5,same:1.5,diff:1,north:2,west:2,diag:1,alone:1,shade:3,lit:2},
+  knifflig:{in:.7,notin:2,on:1,next:2,same:2,diff:2,north:3,west:3,diag:2,alone:1.5,shade:2.5,lit:2},
+  knapp:{in:.15,notin:.4,on:.3,next:.6,same:2.5,diff:2,north:3,west:3,diag:2.5,alone:1,shade:1,lit:1}};
 function cosmodokuShuffle(rng,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const cosmodokuPick=(rng,a)=>a[Math.floor(rng()*a.length)];
 /* Baut einen Grundriss mit versteckter Lösung. Liefert null, wenn der Versuch nichts taugt. */
-function cosmodokuFloorplan(N,rng){const perm=cosmodokuShuffle(rng,[...Array(N).keys()]),keep=new Set(perm.map((c,r)=>r*N+c)),out=new Set(),want=Math.round(N*N*(.08+rng()*.06)),
+function cosmodokuFloorplan(N,rng,goalKey){const G=COSMODOKU_GOALS[goalKey||'sauerstoff'],perm=cosmodokuShuffle(rng,[...Array(N).keys()]),keep=new Set(perm.map((c,r)=>r*N+c)),out=new Set(),want=Math.round(N*N*(.08+rng()*.06)),
     border=[],nbs=i=>{const r=Math.floor(i/N),c=i%N;return[[r+1,c],[r-1,c],[r,c+1],[r,c-1]].filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N).map(([a,b])=>a*N+b)};
   for(let i=0;i<N*N;i++){const r=Math.floor(i/N),c=i%N;if(!r||!c||r===N-1||c===N-1)border.push(i)}
   for(let g=0;out.size<want&&g<500;g++){const s=!out.size||rng()<.35?cosmodokuPick(rng,border):cosmodokuPick(rng,nbs(cosmodokuPick(rng,[...out]))),r=Math.floor(s/N),c=s%N;
@@ -5142,22 +5244,26 @@ function cosmodokuFloorplan(N,rng){const perm=cosmodokuShuffle(rng,[...Array(N).
     if(!grown)return null;if(left===0)break}
   if(hab.some(i=>reg[i]<0)||size.some(s=>s<2))return null;
   const cand=[];for(let q=0;q<k;q++){const cs=hab.filter(i=>reg[i]===q);if(cs.length>=3&&cs.filter(i=>keep.has(i)).length===1)cand.push(q)}if(!cand.length)return null;
-  const wq=cosmodokuPick(rng,cand),types=cosmodokuShuffle(rng,Object.keys(COSMODOKU_MODS).filter(t=>t!=='werkstatt')),L='ABCDEFGHIJKLMNOP',typeOf=[],mods={};let ti=0;
-  for(let q=0;q<k;q++){typeOf[q]=q===wq?'werkstatt':types[ti++];mods[L[q]]=typeOf[q]}
+  const wq=cosmodokuPick(rng,cand),types=cosmodokuShuffle(rng,Object.keys(COSMODOKU_MODS).filter(t=>t!==G.mod)),L='ABCDEFGHIJKLMNOP',typeOf=[],mods={};let ti=0;
+  for(let q=0;q<k;q++){typeOf[q]=q===wq?G.mod:types[ti++];mods[L[q]]=typeOf[q]}
   const map=[];for(let r=0;r<N;r++){let s='';for(let c=0;c<N;c++){const i=r*N+c;s+=out.has(i)?'#':L[reg[i]]}map.push(s)}
   const obj={};for(let q=0;q<k;q++){const cs=cosmodokuShuffle(rng,hab.filter(i=>reg[i]===q&&!keep.has(i)));let budget=Math.max(1,Math.round(cs.length*.45));
-    const put=t=>{const s=cs.shift();obj[Math.floor(s/N)+','+s%N]=t;budget--};if(typeOf[q]==='werkstatt')put('sauerstoff');
+    const put=t=>{const s=cs.shift();obj[Math.floor(s/N)+','+s%N]=t;budget--};if(q===wq)put(G.obj);
     for(const[t,mx]of COSMODOKU_MODS[typeOf[q]].objs){let n=Math.min(mx,Math.ceil(rng()*mx));while(n-->0&&budget>0&&cs.length)put(t)}}
   const target=cosmodokuShuffle(rng,perm.map((c,r)=>r*N+c));
-  return{def:{N,map,mods,obj,crew:COSMODOKU_CREW.slice(0,N).map(c=>c.id),culpritMod:L[wq]},target}}
-/* Alle Hinweise, die für die versteckte Lösung stimmen. Das Täter-Modul wird nie direkt verraten. */
-function cosmodokuCandidates(P,A){const K=P.crew.length,out=[],types=[...new Set(Object.values(P.obj))].filter(o=>o!=='sauerstoff'),feats=types.filter(o=>!COSMODOKU_OBJS[o].block);
+  return{def:{N,map,mods,obj,crew:COSMODOKU_CREW.slice(0,N).map(c=>c.id),culpritMod:L[wq]},target,hab}}
+/* Funkschatten: ein zusammenhängendes Gebiet über etwa ein Drittel der Basis, quer durch die Module */
+function cosmodokuShadeOf(N,hab,rng){const set=new Set(hab),want=Math.round(hab.length*.33),sh=new Set([cosmodokuPick(rng,hab)]);
+  for(let g=0;sh.size<want&&g<2000;g++){const v=cosmodokuPick(rng,[...sh]),r=Math.floor(v/N),c=v%N,w=cosmodokuPick(rng,[[r+1,c],[r-1,c],[r,c+1],[r,c-1]]);if(w[0]<0||w[1]<0||w[0]>=N||w[1]>=N)continue;const i=w[0]*N+w[1];if(set.has(i))sh.add(i)}
+  return[...sh].sort((a,b)=>a-b)}
+/* Alle Hinweise, die für die versteckte Lösung stimmen. Zielmodul und Zielobjekt werden nie direkt verraten. */
+function cosmodokuCandidates(P,A){const K=P.crew.length,out=[],gob=COSMODOKU_GOALS[P.goal||'sauerstoff'].obj,types=[...new Set(Object.values(P.obj))].filter(o=>o!==gob),feats=types.filter(o=>!COSMODOKU_OBJS[o].block);
   for(let p=0;p<K;p++){const id=P.crew[p];for(const m of Object.keys(P.mods)){if(m===P.culpritMod)continue;out.push({k:'in',a:[id,m]},{k:'notin',a:[id,m]})}
-    for(const f of feats)out.push({k:'on',a:[id,f]});for(const o of types)out.push({k:'next',a:[id,o]});out.push({k:'alone',a:[id]});
+    for(const f of feats)out.push({k:'on',a:[id,f]});for(const o of types)out.push({k:'next',a:[id,o]});out.push({k:'alone',a:[id]});if(P.shade)out.push({k:'shade',a:[id]},{k:'lit',a:[id]});
     for(let q=0;q<K;q++){if(q===p)continue;const jd=P.crew[q];out.push({k:'north',a:[id,jd]},{k:'west',a:[id,jd]});if(p<q)for(const k of['same','diff','diag'])out.push({k,a:[id,jd]})}}
   return out.filter(cl=>cosmodokuHolds(P,cl,A))}
 /* Wählt Hinweise, bis die Logikprüfung die Aufstellung ohne Raten findet, und streicht danach überflüssige */
-function cosmodokuPickClues(P,A,diff,rng){const W=COSMODOKU_WEIGHTS[diff]||COSMODOKU_WEIGHTS.mittel,N=P.N,cands=cosmodokuCandidates(P,A),clues=[];
+function cosmodokuPickClues(P,A,W,rng,sort){const N=P.N,cands=cosmodokuCandidates(P,A),clues=[];
   for(let it=0;it<60;it++){const L=cosmodokuLogic(P,clues);if(L.solved)break;const D=L.D;let best=null,bs=-1;
     for(const cl of cosmodokuShuffle(rng,cands.slice()).slice(0,70)){if(clues.includes(cl))continue;const p=P.pidx[cl.a[0]];let elim=0,tot=D[p].length;
       if(COSMODOKU_UNARY[cl.k])elim=D[p].filter(v=>!cosmodokuUnary(P,cl,v)).length;else if(cl.k==='alone')elim=.3*D[p].length;
@@ -5167,21 +5273,169 @@ function cosmodokuPickClues(P,A,diff,rng){const W=COSMODOKU_WEIGHTS[diff]||COSMO
     if(!best){const open=cands.filter(cl=>!clues.includes(cl)&&D[P.pidx[cl.a[0]]].length>1);if(!open.length)return null;best=cosmodokuPick(rng,open)}clues.push(best)}
   if(!cosmodokuLogic(P,clues).solved)return null;
   for(const cl of cosmodokuShuffle(rng,clues.slice())){const rest=clues.filter(x=>x!==cl);if(cosmodokuLogic(P,rest).solved)clues.splice(clues.indexOf(cl),1)}
-  return clues.sort((x,y)=>P.pidx[x.a[0]]-P.pidx[y.a[0]]||(x.k<y.k?-1:1))}
-/* Erzeugt ein Rätsel N×N (6 bis 10) in einer Schwierigkeit. Gleicher Startwert, gleiches Rätsel. */
-function cosmodokuGenerate(N,diff,seed){N=Math.max(6,Math.min(10,N|0));const rng=mulberry32(seed>>>0);
-  for(let a=0;a<200;a++){const L=cosmodokuFloorplan(N,rng);if(!L)continue;const P=cosmodokuPrep(L.def),clues=cosmodokuPickClues(P,L.target,diff,rng);if(!clues)continue;
-    return Object.assign(L.def,{clues,seed:seed>>>0,diff})}
+  return sort?clues.sort((x,y)=>P.pidx[x.a[0]]-P.pidx[y.a[0]]||(x.k<y.k?-1:1)):clues}
+/* Ordnet die Hinweise für den Nebel: immer den, der die meisten Personen festlegt. Liefert die kleinste tragfähige Zahl anfangs lesbarer Hinweise oder 0. */
+function cosmodokuFogOrder(P,clues){const rest=clues.slice(),ord=[];
+  while(rest.length){let best=0,bf=-1e9;rest.forEach((cl,i)=>{const L=cosmodokuLogic(P,ord.concat([cl]));const f=L.dead?-1e9:L.fixed-L.D.reduce((a,d)=>a+d.length,0)/1e4;if(f>bf){bf=f;best=i}});ord.push(rest.splice(best,1)[0])}
+  clues.splice(0,clues.length,...ord);const m=clues.length;for(let f=2;f<=Math.ceil(m*.6);f++)if(cosmodokuFogOk(P,clues,f))return f;return 0}
+/* Erzeugt ein Rätsel N×N (6 bis 10) in einer Schwierigkeit. Gleicher Startwert, gleiches Rätsel.
+   opt: goal (Zielschlüssel), theme (Ort), funk (Funkschatten), fog (Nebel), weights (eigene Gewichtung, etwa 'knapp'), rules (Sonderregeln der Oberfläche) */
+function cosmodokuGenerate(N,diff,seed,opt){N=Math.max(6,Math.min(10,N|0));opt=opt||{};const rng=mulberry32(seed>>>0),W=COSMODOKU_WEIGHTS[opt.weights||diff]||COSMODOKU_WEIGHTS.mittel;
+  for(let a=0;a<200;a++){const L=cosmodokuFloorplan(N,rng,opt.goal);if(!L)continue;
+    if(opt.goal&&opt.goal!=='sauerstoff')L.def.goal=opt.goal;if(opt.theme&&opt.theme!=='mars')L.def.theme=opt.theme;if(opt.funk)L.def.shade=cosmodokuShadeOf(N,L.hab,rng);
+    const P=cosmodokuPrep(L.def),clues=cosmodokuPickClues(P,L.target,W,rng,!opt.fog);if(!clues)continue;
+    if(opt.funk&&!clues.some(cl=>cl.k==='shade'||cl.k==='lit'))continue;
+    if(opt.fog){const f=cosmodokuFogOrder(P,clues);if(!f)continue;L.def.fog=f}
+    const def=Object.assign(L.def,{clues,seed:seed>>>0,diff});if(opt.rules)def.rules=opt.rules.slice();return def}
   return null}
 /* Prüft, ob eine gesetzte Aufstellung (Name → Feld) die Lösung ist */
 function cosmodokuSolved(def,placed){const C=cosmodokuCheck(def);return!!C.solution&&def.crew.every(id=>placed[id]===C.solution[id])}
 
-if(typeof module!=='undefined')module.exports={COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,cosmodokuPrep,cosmodokuHolds,cosmodokuLogic,cosmodokuCount,cosmodokuCheck,cosmodokuClueText,cosmodokuGenerate,cosmodokuSolved};
-/* ================= Cosmodoku: Bildschirm, Eingabe, Anmeldung beim Rahmen =================
+/* ---------- Wertung ---------- */
+/* Zielzeit in Sekunden: wächst mit Brettgröße, Zahl der Hinweise und Länge der Herleitung. Auf 5 Sekunden gerundet. */
+function cosmodokuPar(def){const L=cosmodokuLogic(cosmodokuPrep(def),def.clues);return Math.round((30+def.clues.length*15+def.N*def.N*1.2+L.rounds*10)/5)*5}
+/* Sterne: drei ohne Tipp und Fehlverdacht in der Zielzeit, zwei mit höchstens einem Tipp und einem Fehlverdacht in der doppelten Zielzeit, sonst einer */
+function cosmodokuStars(time,tips,wrong,par){if(!tips&&!wrong&&time<=par)return 3;if(tips<=1&&wrong<=1&&time<=par*2)return 2;return 1}
+
+/* ---------- Kalender, Tagesdienst, Sternbild der Woche ---------- */
+const cosmodokuDayNo=date=>{const[y,m,d]=date.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const cosmodokuDateOf=no=>new Date(no*864e5).toISOString().slice(0,10);
+/* Wochentag mit Montag = 0. Der 1.1.1970 war ein Donnerstag. */
+const cosmodokuWeekday=date=>(cosmodokuDayNo(date)+3)%7;
+const cosmodokuWeekStart=date=>cosmodokuDateOf(cosmodokuDayNo(date)-cosmodokuWeekday(date));
+/* Größe und Stufe des Falls des Tages, Montag bis Sonntag */
+const COSMODOKU_DAYPLAN=[[6,'leicht'],[7,'leicht'],[7,'mittel'],[8,'mittel'],[8,'knifflig'],[9,'mittel'],[10,'knifflig']];
+const COSMODOKU_SPECIAL=[
+  {id:'stille',name:'Funkstille',desc:'Prüfen und Tipp sind gesperrt. Erst die Beschuldigung zeigt, ob alles stimmt.'},
+  {id:'ohnex',name:'Ohne Notizen',desc:'Kreuze lassen sich heute nicht setzen.'},
+  {id:'knapp',name:'Knappe Meldung',desc:'Fast alle Hinweise handeln von zwei Personen.'},
+  {id:'nebel',name:'Nebel',desc:'Zu Beginn ist nur ein Teil der Hinweise lesbar. Jede gesetzte Person entschlüsselt einen weiteren.'}];
+const cosmodokuGoalOfDay=(date,salt)=>Object.keys(COSMODOKU_GOALS)[hashStr(salt+date)%4];
+/* Fall des Tages: für alle gleich, Größe nach Wochentag */
+function cosmodokuDaily(date){const[N,d]=COSMODOKU_DAYPLAN[cosmodokuWeekday(date)],def=cosmodokuGenerate(N,d,hashStr('cosmodoku-day-'+date),{goal:cosmodokuGoalOfDay(date,'g')});
+  return Object.assign(def,{key:'day-'+date,mode:'day',date,title:'Fall des Tages'})}
+/* Funkspruch: ein kleines Brett auf Zeit */
+function cosmodokuFunk(date){return Object.assign(cosmodokuGenerate(6,'mittel',hashStr('cosmodoku-funk-'+date),{goal:'sender'}),{key:'funk-'+date,mode:'funk',date,title:'Funkspruch'})}
+const cosmodokuSpecialOf=date=>COSMODOKU_SPECIAL[cosmodokuDayNo(date)%COSMODOKU_SPECIAL.length];
+/* Sonderregel des Tages: 7×7 mittel mit der Regel des Tages */
+function cosmodokuSpecial(date){const sp=cosmodokuSpecialOf(date),opt={goal:cosmodokuGoalOfDay(date,'r'),rules:[sp.id]};if(sp.id==='knapp')opt.weights='knapp';if(sp.id==='nebel')opt.fog=true;
+  return Object.assign(cosmodokuGenerate(7,'mittel',hashStr('cosmodoku-rule-'+date),opt),{key:'rule-'+date,mode:'rule',date,title:'Sonderregel: '+sp.name})}
+/* Serie: aktuelle Folge bis heute oder gestern und beste Folge aus einer Liste von Daten */
+function cosmodokuStreak(dates,today){const set=new Set(dates),nos=[...set].map(cosmodokuDayNo).sort((a,b)=>a-b);let best=0,run=0,prev=null;
+  for(const n of nos){run=prev!==null&&n===prev+1?run+1:1;best=Math.max(best,run);prev=n}
+  const t=cosmodokuDayNo(today);let cur=0,s=set.has(today)?t:set.has(cosmodokuDateOf(t-1))?t-1:null;if(s!==null)while(set.has(cosmodokuDateOf(s-cur)))cur++;return{cur,best}}
+/* Sternbilder der Woche: sieben Sterne, Linien zwischen ihnen und ein kurzer Text. Lage stilisiert auf einer Fläche von 100 × 80. */
+const COSMODOKU_SKY=[
+  {id:'wagen',name:'Großer Wagen',stars:[[8,46,'Alkaid'],[22,34,'Mizar'],[35,33,'Alioth'],[48,36,'Megrez'],[50,56,'Phecda'],[74,58,'Merak'],[74,32,'Dubhe']],lines:[[0,1],[1,2],[2,3],[3,6],[6,5],[5,4],[4,3]],
+   fact:'Der Große Wagen ist kein eigenes Sternbild. Seine sieben Sterne gehören zum Großen Bären. Verlängert man die hintere Kante des Wagenkastens von Merak über Dubhe etwa fünfmal, landet man beim Polarstern.'},
+  {id:'kwagen',name:'Kleiner Wagen',stars:[[10,18,'Polarstern'],[22,26,'Yildun'],[33,35,'Epsilon'],[44,44,'Zeta'],[50,62,'Eta'],[68,60,'Pherkad'],[64,42,'Kochab']],lines:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]],
+   fact:'Am Ende der Deichsel des Kleinen Wagens steht der Polarstern. Er steht fast genau über dem Nordpol der Erde und scheint deshalb die ganze Nacht an derselben Stelle zu bleiben.'},
+  {id:'orion',name:'Orion',stars:[[30,14,'Beteigeuze'],[66,18,'Bellatrix'],[41,42,'Alnitak'],[49,40,'Alnilam'],[57,38,'Mintaka'],[36,68,'Saiph'],[68,66,'Rigel']],lines:[[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6]],
+   fact:'Orion ist bei uns vor allem an Winterabenden zu sehen. Die drei Gürtelsterne stehen fast in einer Reihe. Beteigeuze leuchtet rötlich, Rigel bläulich weiß.'}];
+const cosmodokuSkyOf=weekStart=>COSMODOKU_SKY[Math.floor(cosmodokuDayNo(weekStart)/7)%COSMODOKU_SKY.length];
+
+/* ---------- Kampagne: Freischaltung ---------- */
+/* camp: {lv:{'<Auftrag>':{s:Sterne,t:Zeit}}}. Ein Ort öffnet, wenn im vorigen fünf Aufträge gelöst sind. Ein Auftrag öffnet nach dem vorigen. */
+const cosmodokuPlaceSolved=(places,pi,camp)=>places[pi].missions.filter(m=>camp.lv[m.id]).length;
+const cosmodokuPlaceOpen=(places,pi,camp)=>pi===0||(places[pi-1].missions.length>0&&cosmodokuPlaceSolved(places,pi-1,camp)>=Math.min(5,places[pi-1].missions.length));
+const cosmodokuMissionOpen=(places,pi,mi,camp)=>cosmodokuPlaceOpen(places,pi,camp)&&(mi===0||!!camp.lv[places[pi].missions[mi-1].id]);
+const cosmodokuCampStars=camp=>Object.values(camp.lv||{}).reduce((a,v)=>a+(v.s||0),0);
+
+/* ---------- Erfolge ----------
+   Jeder Erfolg prüft eine Zusammenfassung s der Spielstände und liefert [erreicht, nötig]. s wird in der Oberfläche aus dem Speicher gebaut:
+   solved, clean (ohne Tipp und Fehlverdacht), big (10×10 gelöst), days (Daten mit Fall des Tages), streakBest, funkBest (Sekunden), specials (Liste der Sonderregeln), allToday,
+   campStars, places (abgeschlossene Orte), perfectPlace, skies (vollständige Sternbilder) */
+const COSMODOKU_ACH=[
+  ['Einstieg',[['first','Erster Fall','Einen Fall lösen',s=>[s.solved,1]],['clean1','Saubere Arbeit','Einen Fall ohne Tipp und ohne Fehlverdacht lösen',s=>[s.clean,1]],['big','Volle Besatzung','Ein 10×10 lösen',s=>[s.big,1]],
+    ['solved25','Im Dienst','25 Fälle lösen',s=>[s.solved,25]],['solved100','Legende der Basis','100 Fälle lösen',s=>[s.solved,100]],['clean10','Keine Spuren verwischt','10 Fälle ohne Tipp und ohne Fehlverdacht',s=>[s.clean,10]]]],
+  ['Tagesdienst',[['day1','Erster Dienst','Einen Fall des Tages lösen',s=>[s.days.length,1]],['streak3','Drei Schichten','An 3 Tagen in Folge den Fall des Tages lösen',s=>[s.streakBest,3]],
+    ['streak7','Eine Woche Dienst','An 7 Tagen in Folge den Fall des Tages lösen',s=>[s.streakBest,7]],['days30','Stammcrew','An 30 verschiedenen Tagen den Fall des Tages lösen',s=>[s.days.length,30]],
+    ['funk60','Kurzer Draht','Den Funkspruch in höchstens 60 Sekunden lösen',s=>[s.funkBest&&s.funkBest<=60?1:0,1]],['specials','Für jede Lage gerüstet','Jede Sonderregel einmal schaffen',s=>[s.specials.length,COSMODOKU_SPECIAL.length]],
+    ['alltoday','Voller Dienstplan','Alle drei Tagesaufgaben an einem Tag',s=>[s.allToday,1]]]],
+  ['Kampagne',[['mars','Staub abgeschüttelt','Den Mars abschließen',s=>[s.places.includes('mars')?1:0,1]],['mond','Im Schatten des Kraters','Den Mond abschließen',s=>[s.places.includes('mond')?1:0,1]],
+    ['stars20','Sternenstaub','20 Sterne in der Kampagne',s=>[s.campStars,20]],['perfect','Makellose Mission','Einen Ort mit allen 18 Sternen',s=>[s.perfectPlace,1]]]],
+  ['Sternkarte',[['sky1','Erstes Sternbild','Ein Sternbild der Woche vollenden',s=>[s.skies,1]],['sky3','Kleine Himmelskunde','Drei Sternbilder vollenden',s=>[s.skies,3]]]]];
+const COSMODOKU_ACH_ALL=COSMODOKU_ACH.flatMap(g=>g[1]);
+/* Neu erreichte Erfolge: Liste der Kennungen, die s erfüllt und got noch nicht enthält */
+const cosmodokuAchNew=(s,got)=>COSMODOKU_ACH_ALL.filter(([id,,,fn])=>!got[id]&&(([a,b])=>a>=b)(fn(s))).map(a=>a[0]);
+
+if(typeof module!=='undefined')module.exports={COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
+  cosmodokuGoal,cosmodokuTheme,cosmodokuPrep,cosmodokuHolds,cosmodokuLogic,cosmodokuCount,cosmodokuFogOk,cosmodokuCheck,cosmodokuClueText,cosmodokuGenerate,cosmodokuSolved,cosmodokuPar,cosmodokuStars,
+  cosmodokuDayNo,cosmodokuDateOf,cosmodokuWeekday,cosmodokuWeekStart,cosmodokuDaily,cosmodokuFunk,cosmodokuSpecialOf,cosmodokuSpecial,cosmodokuStreak,cosmodokuSkyOf,
+  cosmodokuPlaceSolved,cosmodokuPlaceOpen,cosmodokuMissionOpen,cosmodokuCampStars,cosmodokuAchNew};
+/* ================= Cosmodoku: Orte und Aufträge der Kampagne „Die Reise der Ares“ =================
+   Diese Datei kennt keinen Browser. Jeder Auftrag trägt sein fertiges Rätsel (def), damit eine Änderung am Generator die Kampagne nicht still austauscht.
+   Die Rätsel wurden mit cosmodokuGenerate erzeugt, nach Täter und Größe ausgewählt und werden in tests/unit/cosmodoku-campaign.test.js geprüft.
+   Orte ohne Aufträge stehen schon auf der Karte und bekommen ihre Aufträge in einem späteren Update. */
+if(typeof module!=='undefined'&&typeof COSMODOKU_FALL1==='undefined')Object.assign(global,require('./core.js'));
+const COSMODOKU_PLACES=[
+  {id:"mars",name:"Mars",base:"Ares-Basis",rule:"Staubsturm",ruleText:"Während des Sturms war niemand draußen. Die rostroten Felder bleiben leer.",
+   intro:"Die Ares-Basis steht seit gut 200 Sol am Rand eines ausgetrockneten Flussbetts. Sechs Leute, ein Gewächshaus, eine Werkstatt und sehr viel roter Staub. Du sitzt in der Missionskontrolle und wertest die Sensordaten aus, wann immer auf der Basis etwas Seltsames passiert.",
+   outro:"Die Ares hebt ab. Unter ihr verschwindet der rote Staub, vor dem Fenster wächst der Mond. Dort wartet eine Kraterstation, deren Funk seit Wochen seltsame Löcher hat.",
+   missions:[
+    {id:'mars-1',title:COSMODOKU_FALL1.title,story:COSMODOKU_FALL1.story,epilog:COSMODOKU_FALL1.epilog,def:COSMODOKU_FALL1},
+    {id:"mars-2",title:"Kekse für den Rückflug",story:"Am Morgen nach dem Sturm fehlt im Lager ein halber Karton aus dem Notvorrat. Ausgerechnet die Schokoladenkekse. Die Sensoren haben wieder alle Positionen aufgezeichnet, nur ohne Namen.",
+     epilog:"Kepler wird rot. „Piloten-Ritual. Vor jedem Start ein Keks im Cockpit, sonst bringt es Unglück.“ Er hat die Kekse in einer Dose unter dem Pilotensitz gebunkert, genug für alle. Atlas erklärt das Ritual noch am selben Abend zur offiziellen Vorschrift.",
+     def:{N:6,map:["AAEE##","AAEEE#","BAEEBF","BBBBBF","DDDFFF","DCCCCF"],mods:{A:"gewaechshaus",B:"fitness",C:"lager",D:"kranken",E:"schleuse",F:"werkstatt"},obj:{"1,1":"beet","0,1":"beet","3,1":"laufband","5,3":"vorrat","4,1":"liege","0,3":"anzug","2,5":"werkbank"},crew:["Vega","Orion","Lyra","Atlas","Nova","Kepler"],culpritMod:"C",goal:"vorrat",clues:[{k:"in",a:["Vega","A"]},{k:"in",a:["Orion","F"]},{k:"next",a:["Lyra","anzug"]},{k:"in",a:["Atlas","B"]},{k:"next",a:["Atlas","werkbank"]},{k:"next",a:["Nova","werkbank"]}],diff:"leicht"}},
+    {id:"mars-3",title:"Die vertauschte Probe",story:"Vega hat drei Tage lang Gestein aus dem Flussbett gesammelt. Jetzt liegt im Probenschrank ein Glas mit falschem Etikett, und ihre beste Probe ist verschwunden. Wer war allein am Probenschrank?",
+     epilog:"Lyra holt die Probe aus ihrer Reinraumkammer. „In einem Riss waren winzige helle Flecken. Ich wollte sie mir ansehen, bevor du alles zu Pulver mahlst.“ Die Flecken sind nur Salz. Vega lacht trotzdem und schreibt Lyras Namen mit auf das Etikett.",
+     def:{N:6,map:["FFFFDD","BFFEED","BBBBEE","CCCAAE","CCCAAE","###AAE"],mods:{A:"kranken",B:"kantine",C:"labor",D:"lager",E:"fitness",F:"funkraum"},obj:{"5,4":"liege","2,3":"tisch","2,1":"sitz","3,0":"probe","4,2":"mikroskop","0,4":"kiste","3,5":"laufband","0,0":"funk","0,2":"sitz"},crew:["Vega","Orion","Lyra","Atlas","Nova","Kepler"],culpritMod:"C",goal:"probe",clues:[{k:"in",a:["Vega","A"]},{k:"next",a:["Vega","laufband"]},{k:"next",a:["Orion","laufband"]},{k:"north",a:["Orion","Lyra"]},{k:"next",a:["Atlas","sitz"]},{k:"next",a:["Atlas","funk"]},{k:"next",a:["Kepler","liege"]}],diff:"mittel"}},
+    {id:"mars-4",title:"Funkloch",story:"Mitten in der Nacht springt der Hauptsender auf eine Frequenz, die niemand kennt. Die Bodenstation verliert für zwanzig Minuten den Kontakt zur Basis. Am Morgen will es keiner gewesen sein.",
+     epilog:"Juno gibt es sofort zu. Sie hat das schwache Signal des Versorgungsschiffs gesucht, das in drei Tagen landen soll. „Ich wollte euch sagen, wann genau es kommt.“ Sie hat es gefunden. Die Landung ist sogar einen halben Tag früher als geplant.",
+     def:{N:7,map:["GGGGGBB","GGGGBBB","CCCCFBF","CCCAFFF","DDCAAA#","#DDDDE#","###DEE#"],mods:{A:"kranken",B:"funkraum",C:"kantine",D:"observatorium",E:"schleuse",F:"werkstatt",G:"lager"},obj:{"4,3":"liege","2,5":"sender","0,5":"funk","2,0":"tisch","2,2":"tisch","3,1":"sitz","5,1":"teleskop","5,2":"fenster","6,5":"anzug","2,4":"werkbank","1,0":"kiste","0,0":"kiste"},crew:["Vega","Orion","Lyra","Atlas","Nova","Kepler","Juno"],culpritMod:"B",goal:"sender",clues:[{k:"in",a:["Vega","G"]},{k:"north",a:["Vega","Juno"]},{k:"in",a:["Orion","E"]},{k:"north",a:["Orion","Lyra"]},{k:"in",a:["Lyra","E"]},{k:"west",a:["Atlas","Kepler"]},{k:"in",a:["Nova","C"]},{k:"next",a:["Nova","sitz"]},{k:"next",a:["Kepler","sitz"]},{k:"north",a:["Kepler","Nova"]}],diff:"leicht"}},
+    {id:"mars-5",title:"Das verschwundene Festessen",story:"Sol 250 rückt näher, und die Crew plant ein Fest. Doch als Orion das Lager öffnet, fehlen Reis, Gewürze und die letzte Dose Pfirsiche aus dem Notvorrat.",
+     epilog:"Atlas steht in der Kantine vor einem dampfenden Topf. „Es sollte eine Überraschung werden. Das Rezept meiner Großmutter, so gut es mit Marsgemüse eben geht.“ Das Fest beginnt einen Tag zu früh, und niemand beschwert sich.",
+     def:{N:7,map:["BBBDDDD","BBDDDDA","BBCCAAA","CCCCAA#","CGFFEEE","GGFFE#E","GFF###E"],mods:{A:"fitness",B:"kantine",C:"labor",D:"lager",E:"kommando",F:"observatorium",G:"werkstatt"},obj:{"2,6":"laufband","0,2":"tisch","2,1":"sitz","3,0":"mikroskop","2,2":"fenster","1,2":"vorrat","1,4":"kiste","1,3":"kiste","4,4":"konsole","5,4":"sitz","4,3":"teleskop","5,3":"fenster","4,1":"werkbank"},crew:["Vega","Orion","Lyra","Atlas","Nova","Kepler","Juno"],culpritMod:"D",goal:"vorrat",clues:[{k:"next",a:["Orion","sitz"]},{k:"north",a:["Orion","Juno"]},{k:"in",a:["Lyra","G"]},{k:"north",a:["Lyra","Nova"]},{k:"in",a:["Kepler","A"]},{k:"west",a:["Kepler","Vega"]},{k:"next",a:["Juno","laufband"]}],diff:"mittel"}},
+    {id:"mars-6",title:"Der letzte Sturm",story:"Morgen soll die Ares zum Mond aufbrechen. Ausgerechnet jetzt meldet die Sauerstoffanlage wieder einen Fehler, und bei Alarm darf laut Vorschrift niemand starten. Ein letzter Fall auf dem Mars.",
+     epilog:"Vega legt eine Handvoll funkelnder Kristalle auf den Tisch. „Ich habe gestern eine Höhle gefunden. Ich brauchte nur noch einen Tag.“ Atlas seufzt, verschiebt den Start und geht am nächsten Morgen selbst mit in die Höhle.",
+     def:{N:7,map:["F#F##BB","FFF#BBB","FFAABBB","DDAAAEE","DCAACEE","DCCCCEE","DDGG###"],mods:{A:"fitness",B:"quartiere",C:"werkstatt",D:"kranken",E:"observatorium",F:"lager",G:"funkraum"},obj:{"3,4":"laufband","1,5":"koje","1,6":"spind","5,2":"sauerstoff","5,4":"werkbank","6,1":"liege","4,6":"teleskop","3,6":"fenster","1,2":"kiste","0,0":"kiste","6,3":"funk"},crew:["Vega","Orion","Lyra","Atlas","Nova","Kepler","Juno"],culpritMod:"C",clues:[{k:"north",a:["Orion","Vega"]},{k:"west",a:["Orion","Atlas"]},{k:"next",a:["Lyra","kiste"]},{k:"west",a:["Lyra","Orion"]},{k:"next",a:["Nova","teleskop"]},{k:"next",a:["Kepler","koje"]},{k:"next",a:["Juno","laufband"]},{k:"west",a:["Juno","Vega"]}],diff:"knifflig"}}
+  ]},
+  {id:"mond",name:"Mond",base:"Kraterstation Selene",rule:"Funkschatten",ruleText:"Schraffierte Felder liegen im Schatten des Kraterwalls. Wer dort stand, hatte keinen Funkkontakt. Draußen ist Vakuum, die grauen Felder bleiben leer.",
+   intro:"Die Kraterstation Selene klebt am Rand eines tiefen Kraters. Ein Teil der Station liegt im Schatten des Kraterwalls, und dort reißt jeder Funkkontakt ab. Die Ares legt hier für einen Monat an. Schon in der ersten Nacht meldet die Station den ersten Zwischenfall.",
+   outro:"Mit dem Eis aus dem Krater füllt die Ares ihre Tanks. Nächstes Ziel ist die Station Hestia im Erdorbit, wo zwei Decks übereinander um die Erde kreisen.",
+   missions:[
+    {id:"mond-1",title:"Stille auf allen Kanälen",story:"Kaum ist die Ares an der Kraterstation angedockt, fällt der Hauptsender aus. Jemand hat ihn auf einen fremden Kanal gedreht. Die Station kennt den Funkschatten am Kraterwall genau. Wer dort stand, hatte keinen Kontakt.",
+     epilog:"Kepler hat den Sender auf das Programm eines Radiosenders auf der Erde gestellt. „Jeden Abend läuft dort ein Quiz. Heute ging es um den Mond!“ Die halbe Crew drängt sich um den Lautsprecher. Die richtige Antwort wissen sie alle, nur anrufen können sie nicht.",
+     def:{N:6,map:["CCCB#E","#CBB#E","CCFFAE","CFFAAD","FFFADD","FFFADD"],mods:{A:"schleuse",B:"labor",C:"fitness",D:"funkraum",E:"kommando",F:"kantine"},obj:{"3,4":"anzug","0,3":"mikroskop","2,0":"laufband","4,5":"sender","4,4":"funk","1,5":"konsole","5,0":"tisch","4,2":"sitz"},crew:["Vega","Orion","Lyra","Atlas","Nova","Kepler"],culpritMod:"D",goal:"sender",theme:"mond",shade:[0,1,2,3,7,8,9,14,15,21,27],clues:[{k:"shade",a:["Vega"]},{k:"in",a:["Orion","A"]},{k:"next",a:["Lyra","anzug"]},{k:"shade",a:["Lyra"]},{k:"next",a:["Atlas","tisch"]},{k:"in",a:["Nova","B"]}],diff:"leicht"}},
+    {id:"mond-2",title:"Erdbeeren auf dem Mond",story:"Im Notvorrat fehlen Mehl, Zucker und Butterpulver. Die Kraterstation rechnet jedes Gramm nach, und die Stationsleitung ist wenig begeistert.",
+     epilog:"Orion stellt einen etwas schiefen Kuchen auf den Tisch. Obendrauf liegen sieben winzige Erdbeeren, die ersten, die je auf dem Mond gereift sind. „Für ein Stück Kuchen war der Vorrat ein kleiner Preis.“ Die Stationsleitung nimmt zwei Stücke.",
+     def:{N:6,map:["ECBFFF","ECBFFF","ECBFA#","ECBAAA","ECBADD","###DDD"],mods:{A:"kommando",B:"labor",C:"observatorium",D:"lager",E:"gewaechshaus",F:"kranken"},obj:{"3,4":"konsole","3,5":"sitz","0,2":"mikroskop","1,2":"fenster","0,1":"teleskop","2,1":"fenster","5,3":"vorrat","4,4":"kiste","2,0":"beet","1,0":"beet","1,4":"liege"},crew:["Vega","Orion","Lyra","Atlas","Nova","Kepler"],culpritMod:"D",goal:"vorrat",theme:"mond",shade:[15,21,22,23,26,27,28,29,33,34,35],clues:[{k:"in",a:["Vega","B"]},{k:"shade",a:["Vega"]},{k:"shade",a:["Orion"]},{k:"west",a:["Orion","Kepler"]},{k:"same",a:["Lyra","Kepler"]},{k:"next",a:["Atlas","fenster"]},{k:"next",a:["Kepler","liege"]}],diff:"mittel"}},
+    {id:"mond-3",title:"Staub im Glas",story:"Im Probenschrank liegt Mondstaub aus zwölf Bohrungen, jede in einem eigenen Glas. Über Nacht haben zwei Gläser ihre Plätze getauscht. Die Messreihe der ganzen Woche ist in Gefahr.",
+     epilog:"Vega schaut auf ihre Schuhe. „Ich hatte die Etiketten selbst falsch geklebt und wollte das heimlich geraderücken.“ Dabei hat sie zwei Gläser verwechselt, die vorher richtig standen. Mit Hilfe der Sensordaten sortiert die Crew alles zurück.",
+     def:{N:7,map:["##AACGG","#AACCGG","#ACCEGG","AACCEGG","FDDDEEG","FFFDEEE","BBBBBBB"],mods:{A:"lager",B:"labor",C:"funkraum",D:"werkstatt",E:"observatorium",F:"kantine",G:"fitness"},obj:{"1,2":"kiste","0,3":"kiste","6,2":"probe","6,4":"mikroskop","6,0":"fenster","2,3":"funk","3,2":"sitz","4,1":"werkbank","5,5":"teleskop","5,6":"fenster","4,0":"tisch","2,5":"laufband"},crew:["Vega","Orion","Lyra","Atlas","Nova","Kepler","Juno"],culpritMod:"B",goal:"probe",theme:"mond",shade:[23,29,30,31,32,33,35,36,37,38,39,42,43,44,46],clues:[{k:"next",a:["Vega","fenster"]},{k:"next",a:["Orion","funk"]},{k:"next",a:["Lyra","sitz"]},{k:"in",a:["Atlas","C"]},{k:"next",a:["Nova","teleskop"]},{k:"shade",a:["Nova"]},{k:"shade",a:["Kepler"]},{k:"next",a:["Juno","tisch"]}],diff:"mittel"}},
+    {id:"mond-4",title:"Kalte Nacht",story:"In der Mondnacht wird es in der Station spürbar kühler, weil jemand an der Sauerstoffanlage gedreht hat. Ein Ventil ist halb geschlossen, die Lüftung läuft nur noch leise.",
+     epilog:"Juno hat das Ventil gedrosselt, weil der Lüfter direkt neben ihrer Koje heulte wie ein Sturm. „Ich habe seit drei Nächten nicht geschlafen.“ Sirius baut noch am selben Tag einen Schalldämpfer, und die Lüftung läuft wieder mit voller Kraft.",
+     def:{N:7,map:["BBB#CCC","BBB#ACC","##GAAAA","#GGFADD","GGGFFFD","EEFFFDD","EEEEDDD"],mods:{A:"fitness",B:"labor",C:"kranken",D:"quartiere",E:"werkstatt",F:"kantine",G:"funkraum"},obj:{"2,4":"laufband","0,0":"mikroskop","0,2":"fenster","0,5":"liege","6,4":"koje","6,5":"koje","6,6":"spind","5,1":"sauerstoff","6,2":"werkbank","5,3":"tisch","4,5":"sitz","3,2":"funk","4,0":"sitz"},crew:["Vega","Orion","Lyra","Atlas","Nova","Kepler","Juno"],culpritMod:"E",theme:"mond",shade:[4,5,6,11,12,13,17,18,19,20,24,25,29,30,31],clues:[{k:"next",a:["Vega","funk"]},{k:"next",a:["Orion","mikroskop"]},{k:"next",a:["Lyra","koje"]},{k:"next",a:["Lyra","sitz"]},{k:"lit",a:["Atlas"]},{k:"next",a:["Nova","sitz"]},{k:"shade",a:["Nova"]},{k:"next",a:["Juno","werkbank"]}],diff:"mittel"}},
+    {id:"mond-5",title:"Rauschen im Funkraum",story:"Der Hauptsender sendet plötzlich doppelt so stark wie erlaubt. Die Bodenstation warnt, dass das Signal die Antenne überlasten könnte. Acht Leute sind inzwischen an Bord, und alle waren irgendwo unterwegs.",
+     epilog:"Sirius hatte ein altes Relais repariert und wollte es gleich unter Last testen. „Es hat gehalten, oder?“ Juno bittet ihn trotzdem, beim nächsten Mal vorher Bescheid zu sagen. Am Ende tragen die beiden den Test gemeinsam ins Stationsbuch ein.",
+     def:{N:8,map:["#DDAA###","DDDAAAE#","CDDAAEE#","CDBBEEEE","CBBFFHH#","CBBFFHHH","CCGGFGHH","CCGGGGGH"],mods:{A:"kommando",B:"funkraum",C:"labor",D:"gewaechshaus",E:"kranken",F:"werkstatt",G:"schleuse",H:"kantine"},obj:{"2,4":"konsole","0,3":"sitz","5,2":"sender","3,3":"funk","6,0":"mikroskop","6,1":"fenster","0,2":"beet","3,5":"liege","4,4":"werkbank","6,3":"anzug","5,7":"tisch","4,6":"sitz"},crew:["Vega","Orion","Lyra","Atlas","Nova","Kepler","Juno","Sirius"],culpritMod:"B",goal:"sender",theme:"mond",shade:[1,2,3,4,8,9,10,11,12,16,17,24,32,33,40,41,48,49,50],clues:[{k:"next",a:["Orion","sitz"]},{k:"north",a:["Orion","Atlas"]},{k:"lit",a:["Lyra"]},{k:"north",a:["Lyra","Sirius"]},{k:"west",a:["Lyra","Sirius"]},{k:"in",a:["Atlas","A"]},{k:"shade",a:["Atlas"]},{k:"in",a:["Kepler","H"]},{k:"west",a:["Kepler","Nova"]},{k:"in",a:["Juno","H"]},{k:"west",a:["Juno","Kepler"]},{k:"north",a:["Sirius","Juno"]}],diff:"mittel"}},
+    {id:"mond-6",title:"Das Eis im Kraterschatten",story:"Aus dem tiefsten Teil des Kraters kam heute eine besondere Probe herauf. Jetzt ist sie aus dem Probenschrank verschwunden, und im Glas liegt gewöhnlicher Staub. Der letzte Fall auf dem Mond.",
+     epilog:"Nova bringt die Probe zurück, geschmolzen und gefiltert. „Es ist Wassereis. Ich musste prüfen, ob man es trinken kann.“ Man kann. Die Crew stößt mit dem ersten Tee aus Mondeis an, und die Ares macht sich bereit für den Erdorbit.",
+     def:{N:8,map:["AAHHHHDD","ACHHHDDD","#CGGHDD#","#CGGGFFF","#CGGGGFF","EEEBBFFF","#EEBBBBF","##EEBBBF"],mods:{A:"quartiere",B:"gewaechshaus",C:"labor",D:"schleuse",E:"lager",F:"observatorium",G:"kranken",H:"werkstatt"},obj:{"0,1":"koje","6,4":"beet","2,1":"probe","2,5":"anzug","6,1":"kiste","6,2":"kiste","5,6":"teleskop","5,5":"fenster","2,3":"liege","1,3":"werkbank"},crew:["Vega","Orion","Lyra","Atlas","Nova","Kepler","Juno","Sirius"],culpritMod:"C",goal:"probe",theme:"mond",shade:[20,27,28,29,35,36,37,38,39,42,43,44,45,46,51,52,54,62,63],clues:[{k:"north",a:["Vega","Sirius"]},{k:"shade",a:["Vega"]},{k:"north",a:["Orion","Atlas"]},{k:"west",a:["Orion","Lyra"]},{k:"next",a:["Lyra","koje"]},{k:"next",a:["Atlas","anzug"]},{k:"west",a:["Atlas","Kepler"]},{k:"notin",a:["Nova","E"]},{k:"west",a:["Nova","Lyra"]},{k:"lit",a:["Kepler"]},{k:"north",a:["Juno","Kepler"]},{k:"notin",a:["Juno","B"]},{k:"north",a:["Sirius","Juno"]}],diff:"knifflig"}}
+  ]},
+  {id:"orbit",name:"Erdorbit",base:"Station Hestia",rule:"Zwei Decks",ruleText:"Die Station hat zwei Decks. Auf jedem Deck steht eine Person pro Zeile und Spalte.",
+   intro:"Station Hestia kreist alle anderthalb Stunden einmal um die Erde. Zwei Decks liegen übereinander, verbunden durch einen engen Schacht.",
+   outro:"",
+   missions:[]},
+  {id:"guertel",name:"Asteroidengürtel",base:"Bergbauschiff Pallas",rule:"Komplizen",ruleText:"Diesmal waren zwei Personen am Tatort. Beide gehören dazu.",
+   intro:"Zwischen Mars und Jupiter schürft die Pallas nach Metall. Die Crew ist klein, die Schichten sind lang, und manchmal arbeiten zwei Leute zusammen an Dingen, die sie besser nicht tun sollten.",
+   outro:"",
+   missions:[]},
+  {id:"europa",name:"Europa",base:"Eisbohrstation Thera",rule:"Eisnebel",ruleText:"Zu Beginn ist nur ein Teil der Hinweise lesbar. Jede gesetzte Person entschlüsselt einen weiteren.",
+   intro:"Auf dem Jupitermond Europa bohrt die Station Thera durch dickes Eis. Wenn der Bohrer läuft, legt sich Eisnebel auf die Sensoren, und die Daten kommen nur stückweise an.",
+   outro:"",
+   missions:[]},
+  {id:"saturn",name:"Saturn",base:"Ringobservatorium",rule:"Volle Besatzung",ruleText:"In jeder Zeile und jeder Spalte standen zwei Personen, und niemand berührte einen anderen.",
+   intro:"Das Ringobservatorium schwebt über den Ringen des Saturn. Hier ist die Station voll besetzt, und die Ermittlung wird zur Meisterprüfung.",
+   outro:"",
+   missions:[]}
+];
+if(typeof module!=='undefined')module.exports={COSMODOKU_PLACES};
+/* ================= Cosmodoku: Spielfeld, Eingabe, Hinweise, Prüfen und Beschuldigen =================
    Regeln für diese Datei:
-   - Jeder Name auf oberster Ebene beginnt mit der Kennung cosmodoku.
-   - Kein Zugriff auf Funktionen anderer Spiele. Erlaubt ist nur, was der Rahmen bietet.
-   - Gespeichert wird über Shell.store('cosmodoku'): 'cur' ist das laufende Rätsel mit Stand, 'stats' die Zähler, 'sim' die letzte Wahl für Simulationen.
+   - Jeder Name auf oberster Ebene beginnt mit der Kennung cosmodoku. Kein Zugriff auf Funktionen anderer Spiele.
+   - Gespeichert wird über Shell.store('cosmodoku'): 'cur' ist das zuletzt gespielte Rätsel, 'sv.<Schlüssel>' der Stand je Rätsel.
+   Rätselschlüssel: 'mars-3' (Kampagne), 'day-JJJJ-MM-TT', 'funk-…', 'rule-…' (Tagesdienst), 'sim' (Simulation, das Rätsel selbst liegt in 'cur').
    Bedienung: Einmal tippen setzt oder entfernt ein ✕. Doppelt tippen setzt die gewählte Person oder nimmt sie wieder weg. */
 const cosmodokuSave=Shell.store('cosmodoku');
 const cosmodokuCrewBy={};COSMODOKU_CREW.forEach(c=>cosmodokuCrewBy[c.id]=c);
@@ -5205,54 +5459,77 @@ const cosmodokuArt={
   liege:`<path d="M3 15h18M5 15v4M19 15v4" ${cosmodokuSt}/><rect x="4" y="11" width="16" height="4" rx="1.5" fill="#fbd0dc" ${cosmodokuSt}/><path d="M12 4v5M9.5 6.5h5" stroke="#d9534f" stroke-width="2" stroke-linecap="round"/>`,
   teleskop:`<rect x="4" y="6" width="13" height="5" rx="2" transform="rotate(-20 10 8.5)" fill="#c9c2e8" ${cosmodokuSt}/><path d="M11 12l-4 8M11 12l4 8M11 12v8" ${cosmodokuSt}/>`,
   laufband:`<rect x="3" y="14" width="18" height="5" rx="2.5" fill="#cfe6b5" ${cosmodokuSt}/><path d="M17 14V6h2" ${cosmodokuSt} fill="none"/><circle cx="6.5" cy="16.5" r="1" fill="#24304a"/><circle cx="17.5" cy="16.5" r="1" fill="#24304a"/>`,
-  fels:`<path d="M4 18l3-6 4-2 3 3 3-1 3 6z" fill="#9e4c2d" stroke="#7a3820" stroke-width="1.2" stroke-linejoin="round"/>`};
+  vorrat:`<rect x="4" y="8" width="16" height="12" rx="2" fill="#ffd27a" ${cosmodokuSt}/><path d="M4 12h16" ${cosmodokuSt}/><path d="M9 4h6l1 4H8z" fill="#f29b6b" ${cosmodokuSt}/><circle cx="12" cy="16" r="1.6" fill="#24304a"/>`,
+  sender:`<path d="M12 11v9M8 20h8" ${cosmodokuSt}/><circle cx="12" cy="9" r="2.6" fill="#ff9aa8" ${cosmodokuSt}/><path d="M6.5 4.5a8 8 0 0 0 0 9M17.5 4.5a8 8 0 0 1 0 9M8.8 6.5a5 5 0 0 0 0 5M15.2 6.5a5 5 0 0 1 0 5" ${cosmodokuSt} fill="none"/>`,
+  probe:`<rect x="5" y="3" width="14" height="18" rx="2" fill="#d7ecff" ${cosmodokuSt}/><path d="M5 12h14" ${cosmodokuSt}/><rect x="8" y="6" width="3" height="4" rx="1" fill="#8fd18f" ${cosmodokuSt}/><rect x="13" y="6" width="3" height="4" rx="1" fill="#e9a3ff" ${cosmodokuSt}/><rect x="8" y="14" width="3" height="4" rx="1" fill="#ffc16e" ${cosmodokuSt}/>`,
+  fels:`<path d="M4 18l3-6 4-2 3 3 3-1 3 6z" fill="rgba(60,30,20,.45)" stroke="rgba(40,20,12,.5)" stroke-width="1.2" stroke-linejoin="round"/>`};
 const cosmodokuSvg=n=>`<svg viewBox="0 0 24 24">${cosmodokuArt[n]}</svg>`;
 const cosmodokuIc=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
-/* Laufendes Spiel: def ist das speicherbare Rätsel, P die Nachschlagetabellen, C die Prüfung mit Lösung, st der Stand */
+const cosmodokuNm=id=>`<span class="cosmodokuName" style="color:${cosmodokuCrewBy[id].col}">${id}</span>`;
+/* Laufendes Spiel: def ist das Rätsel mit Schlüssel und Modus, P die Nachschlagetabellen, C die Prüfung mit Lösung, st der Stand */
 let cosmodokuG=null,cosmodokuLast=null;
+const cosmodokuDefs={};
 
-/* ---------- Start, Speichern ---------- */
+/* ---------- Rätsel finden, starten, speichern ---------- */
+/* Liefert das Rätsel zu einem Schlüssel. Tagesrätsel und Kampagne entstehen neu, eine Simulation kommt aus 'cur'. */
+function cosmodokuDefOf(key){if(cosmodokuDefs[key])return cosmodokuDefs[key];let def=null;const m=key.match(/^(day|funk|rule)-(\d{4}-\d\d-\d\d)$/);
+  if(m)def=(m[1]==='day'?cosmodokuDaily:m[1]==='funk'?cosmodokuFunk:cosmodokuSpecial)(m[2]);
+  else if(key==='sim'){const c=cosmodokuSave.get('cur',null);def=c&&c.key==='sim'&&c.def?c.def:null}
+  else for(const p of COSMODOKU_PLACES){const mi=p.missions.findIndex(x=>x.id===key);if(mi>=0){const ms=p.missions[mi];def=Object.assign({},ms.def,{key,mode:'camp',place:p.id,mi,title:ms.title,story:ms.story,epilog:ms.epilog,theme:ms.def.theme||'mars'})}}
+  if(def&&key!=='sim')cosmodokuDefs[key]=def;return def}
 function cosmodokuNewState(def){return{place:{},marks:{},done:{},cur:0,sel:def.crew[0],time:0,tips:0,checks:0,wrong:0,won:false}}
-function cosmodokuStart(def,st){const P=cosmodokuPrep(def),C=cosmodokuCheck(def);
-  cosmodokuG={def,P,C,st:st||cosmodokuNewState(def),fb:{},glow:-1};if(!P.crew.includes(cosmodokuG.st.sel))cosmodokuG.st.sel=P.crew[0];
-  $('#cosmodokuTitle').textContent=def.id==='fall1'?'Fall 1 · '+def.title:def.title;cosmodokuStore();show('cosmodoku');
-  if(!st&&def.story)setTimeout(cosmodokuCaseSheet,250)}
-function cosmodokuStore(){if(cosmodokuG)cosmodokuSave.set('cur',{def:cosmodokuG.def,st:cosmodokuG.st})}
-function cosmodokuStats(){return Object.assign({solved:0,sims:0,fall1:0,best:{}},cosmodokuSave.get('stats',null)||{})}
-function cosmodokuSimStart(N,diff){loader(true,'Bordcomputer rechnet');setTimeout(()=>{const seed=(Math.random()*2**32)>>>0,def=cosmodokuGenerate(N,diff,seed);loader(false);
-  if(!def){toast('Das hat nicht geklappt. Bitte noch einmal versuchen.');return}
-  def.id='sim';def.title=`Simulation ${N}×${N} · ${cosmodokuDiffName[diff]}`;cosmodokuStart(def)},30)}
+/* Startet ein Rätsel. Ein gespeicherter Stand wird fortgesetzt, ein gelöstes Rätsel beginnt von vorn. */
+function cosmodokuOpen(key,def){def=def||cosmodokuDefOf(key);if(!def){toast('Dieses Rätsel ließ sich nicht laden.');return}
+  if(key==='sim')cosmodokuDefs.sim=def;let st=def.mode==='funk'?null:cosmodokuSave.get('sv.'+key,null);if(!st||st.won)st=cosmodokuNewState(def);
+  const P=cosmodokuPrep(def),C=cosmodokuCheck(def);cosmodokuG={key,def,P,C,st,fb:{},glow:-1,par:cosmodokuPar(def),rules:new Set(def.rules||[])};if(!P.crew.includes(st.sel))st.sel=P.crew[0];
+  cosmodokuSave.set('cur',key==='sim'?{key,def}:{key});cosmodokuStore();
+  $('#cosmodokuTitle').textContent=cosmodokuHeadline(def);$('#cosmodokuGoal').textContent=cosmodokuGoal(def).ask;show('cosmodoku');
+  if(cosmodokuG.rules.has('ohnex'))setTimeout(()=>toast('Heute ohne Notizen: Kreuze lassen sich nicht setzen.'),400);
+  if(cosmodokuG.rules.has('stille'))setTimeout(()=>toast('Funkstille: Prüfen und Tipp sind gesperrt.'),400)}
+function cosmodokuHeadline(def){if(def.mode==='camp'){const p=COSMODOKU_PLACES.find(x=>x.id===def.place);return`${p.name} ${def.mi+1} · ${def.title}`}
+  if(def.mode==='day')return'Fall des Tages · '+def.date.slice(8)+'.'+def.date.slice(5,7)+'.';if(def.mode==='sim')return`Simulation ${def.N}×${def.N} · ${cosmodokuDiffName[def.diff]}`;return def.title}
+function cosmodokuStore(){const g=cosmodokuG;if(!g||g.def.mode==='funk')return;cosmodokuSave.set('sv.'+g.key,g.st);
+  if(g.def.date){const l=cosmodokuSave.get('svDays',[]);if(!l.includes(g.key)){l.push(g.key);cosmodokuSave.set('svDays',l)}}}
+/* Verlassen: zur Karte bei Kampagnenaufträgen, sonst zur Startseite. Der Funkspruch endet beim Verlassen. */
+function cosmodokuLeave(){const g=cosmodokuG;if(!g){show('home');return}
+  if(g.def.mode==='funk'&&!g.st.won&&Object.keys(g.st.place).length){const s=openSheet(`<div class="sh-head"><h2>Funkspruch abbrechen?</h2></div><p>Der Funkspruch läuft auf Zeit und wird nicht gespeichert. Beim Verlassen ist diese Runde vorbei.</p><div class="btns"><button class="ghost" id="cosmodokuQuit">Verlassen</button><button class="primary" id="cosmodokuStay">Weiterspielen</button></div>`);
+    s.querySelector('#cosmodokuStay').onclick=closeSheet;s.querySelector('#cosmodokuQuit').onclick=()=>{closeSheet();cosmodokuG=null;show('home')};return}
+  cosmodokuStore();const camp=g.def.mode==='camp';cosmodokuG=null;show(camp?'cosmodokuMap':'home')}
 
 /* ---------- Brett ---------- */
-function cosmodokuLayout(){const g=cosmodokuG;if(!g)return;const N=g.P.N,s=$('#cosmodokuStage'),cs=Math.max(26,Math.min(78,Math.floor(Math.min((s.clientWidth-34)/N,(s.clientHeight-34)/N))));
+function cosmodokuLayout(){const g=cosmodokuG;if(!g)return;const N=g.P.N,s=$('#cosmodokuStage'),cs=Math.max(24,Math.min(78,Math.floor(Math.min((s.clientWidth-30)/N,(s.clientHeight-30)/N))));
   const r=$('#cosmodoku').style;r.setProperty('--cosmodoku-cs',cs+'px');r.setProperty('--cosmodoku-n',N);g.cs=cs;
   $('#cosmodokuColH').innerHTML=[...Array(N)].map((_,c)=>`<span>${cosmodokuCols[c]}</span>`).join('');$('#cosmodokuRowH').innerHTML=[...Array(N)].map((_,r)=>`<span>${r+1}</span>`).join('');
-  g.labels={};for(const m of Object.keys(g.P.mods)){let best=null;for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(g.def.map[y][x]!==m)continue;let run=0;while(x+run<N&&g.def.map[y][x+run]===m)run++;if(!best||run>best.run)best={i:y*N+x,run}}g.labels[best.i]={m,run:best.run}}}
+  g.labels={};for(const m of Object.keys(g.P.mods)){let best=null;for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(g.def.map[y][x]!==m)continue;let run=0;while(x+run<N&&g.def.map[y][x+run]===m)run++;if(!best||run>best.run)best={i:y*N+x,run}}if(best)g.labels[best.i]={m,run:best.run}}}
 const cosmodokuWho=i=>cosmodokuG.P.crew.find(id=>cosmodokuG.st.place[id]===i);
 const cosmodokuCell=i=>cosmodokuCols[i%cosmodokuG.P.N]+(Math.floor(i/cosmodokuG.P.N)+1);
 function cosmodokuClashes(){const g=cosmodokuG,N=g.P.N,bad=new Set(),ids=Object.keys(g.st.place);
   for(let a=0;a<ids.length;a++)for(let b=a+1;b<ids.length;b++){const x=g.st.place[ids[a]],y=g.st.place[ids[b]];if(Math.floor(x/N)===Math.floor(y/N)||x%N===y%N){bad.add(ids[a]);bad.add(ids[b])}}return bad}
-function cosmodokuDraw(){const g=cosmodokuG;if(!g)return;const{P,st}=g,N=P.N,bad=cosmodokuClashes(),edge='2.5px solid #10222c',thin='1px dashed rgba(16,34,44,.22)';let h='';
+function cosmodokuDraw(){const g=cosmodokuG;if(!g)return;const{P,st}=g,N=P.N,bad=cosmodokuClashes(),th=cosmodokuTheme(g.def),edge='2.5px solid #10222c',thin='1px dashed rgba(16,34,44,.22)';let h='';
   for(let i=0;i<N*N;i++){const y=Math.floor(i/N),x=i%N,m=P.map[y][x],out=m==='#',o=P.objAt[i],id=cosmodokuWho(i),cls=['cosmodokuCell'];let css='',in_='';
-    if(out)cls.push('cosmodokuOut');else css+=`background:${COSMODOKU_MODS[P.mods[m]].col};`;
+    if(out){cls.push('cosmodokuOut');css+=`background-color:${th.out};`}else css+=`background-color:${COSMODOKU_MODS[P.mods[m]].col};`;if(P.shadeOf[i])cls.push('cosmodokuShade');
     if(y<N-1){const m2=P.map[y+1][x];css+=`border-bottom:${m2!==m&&!(out&&m2==='#')?edge:thin};`}if(x<N-1){const m2=P.map[y][x+1];css+=`border-right:${m2!==m&&!(out&&m2==='#')?edge:thin};`}
     const L=g.labels[i];if(L)in_+=`<span class="cosmodokuLbl" style="max-width:${L.run*g.cs-6}px">${COSMODOKU_MODS[P.mods[L.m]].name}</span>`;
     if(o){in_+=cosmodokuSvg(o);if(!COSMODOKU_OBJS[o].block)cls.push('cosmodokuWalk')}else if(out&&(y*7+x*3)%4===0)in_+=cosmodokuSvg('fels');
     if(id){cls.push('cosmodokuHas');const f=g.fb[id]||(bad.has(id)?'cosmodokuClash':'');in_+=`<i class="cosmodokuTok ${f}" style="background:${cosmodokuCrewBy[id].col}">${id[0]}</i>`}
     else if(st.marks[i])in_+='<b class="cosmodokuX">✕</b>';
     if(g.glow===i)cls.push('cosmodokuGlow');
-    h+=`<div class="${cls.join(' ')}" style="${css}" data-i="${i}" aria-label="${cosmodokuCell(i)} ${out?'Marsoberfläche':COSMODOKU_MODS[P.mods[m]].name}${o?' '+COSMODOKU_OBJS[o].name:''}${id?' '+id:''}">${in_}</div>`}
-  $('#cosmodokuBoard').innerHTML=h}
+    h+=`<div class="${cls.join(' ')}" style="${css}" data-i="${i}" aria-label="${cosmodokuCell(i)} ${out?th.outName:COSMODOKU_MODS[P.mods[m]].name}${P.shadeOf[i]?' Funkschatten':''}${o?' '+COSMODOKU_OBJS[o].name:''}${id?' '+id:''}">${in_}</div>`}
+  $('#cosmodokuBoard').innerHTML=h;$('#cosmodokuProg').style.width=(Object.keys(st.place).length/N*100)+'%'}
 function cosmodokuTray(){const g=cosmodokuG,t=$('#cosmodokuTray');
   t.innerHTML=g.P.crew.map(id=>`<button data-id="${id}" class="${g.st.sel===id?'cosmodokuSel':''}"><i style="background:${cosmodokuCrewBy[id].col}">${id[0]}</i>${id}${g.st.place[id]!=null?` <small>${cosmodokuCell(g.st.place[id])}</small>`:''}</button>`).join('');
   const s=t.querySelector('.cosmodokuSel');if(s)s.scrollIntoView({block:'nearest',inline:'nearest'});
-  $('#cosmodokuHow').innerHTML=`Tippen: <b>✕</b> setzen oder entfernen · Doppeltippen: <b style="color:${cosmodokuCrewBy[g.st.sel].col}">${g.st.sel}</b> setzen`}
-const cosmodokuNm=id=>`<span class="cosmodokuName" style="color:${cosmodokuCrewBy[id].col}">${id}</span>`;
+  $('#cosmodokuHow').innerHTML=g.rules.has('ohnex')?`Doppeltippen: <b style="color:${cosmodokuCrewBy[g.st.sel].col}">${g.st.sel}</b> setzen · heute ohne Kreuze`:`Tippen: <b>✕</b> setzen oder entfernen · Doppeltippen: <b style="color:${cosmodokuCrewBy[g.st.sel].col}">${g.st.sel}</b> setzen`}
+/* Lesbare Hinweise: im Nebel die ersten fog plus einer je gesetzter Person */
+const cosmodokuVisible=()=>{const g=cosmodokuG;return g.def.fog?Math.min(g.P.clues.length,g.def.fog+Object.keys(g.st.place).length):g.P.clues.length};
 const cosmodokuText=cl=>cosmodokuClueText(cosmodokuG.P,cl,cosmodokuNm);
-function cosmodokuClues(){const g=cosmodokuG,n=g.P.clues.length,i=g.st.cur%n,list=g.P.clues.map((cl,k)=>`<li data-k="${k}" class="${g.st.done[k]?'cosmodokuDone':''}${k===i?' cosmodokuCur':''}"><span>${cosmodokuText(cl)}</span></li>`).join('');
-  $('#cosmodokuClue').className='glass'+(g.st.done[i]?' cosmodokuDone':'');$('#cosmodokuClue').innerHTML=`<em>${i+1}/${n}</em><span>${cosmodokuText(g.P.clues[i])}</span>`;
+const cosmodokuFogText='<span class="cosmodokuFog">Verschlüsselt. Setze eine weitere Person, um diesen Hinweis zu lesen.</span>';
+function cosmodokuClues(){const g=cosmodokuG,n=g.P.clues.length,vis=cosmodokuVisible(),i=((g.st.cur%n)+n)%n,line=(cl,k)=>k<vis?cosmodokuText(cl):cosmodokuFogText,
+    list=g.P.clues.map((cl,k)=>`<li data-k="${k}" class="${g.st.done[k]?'cosmodokuDone':''}${k===i?' cosmodokuCur':''}"><span>${line(cl,k)}</span></li>`).join('');
+  $('#cosmodokuClue').className='glass'+(g.st.done[i]?' cosmodokuDone':'');$('#cosmodokuClue').innerHTML=`<em>${i+1}/${n}</em><span>${line(g.P.clues[i],i)}</span>`;
   $('#cosmodokuSideList').innerHTML=list;const sl=$('#sheet #cosmodokuList');if(sl)sl.innerHTML=list;
-  $('#cosmodokuHints').querySelector('span').innerHTML=cosmodokuIc('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>')+`<em>${n}</em>`}
+  $('#cosmodokuHintsIc').innerHTML=cosmodokuIc('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>')+`<em>${g.def.fog?vis+'/'+n:n}</em>`;
+  for(const id of['#cosmodokuCheckB','#cosmodokuTip'])$(id).disabled=g.rules.has('stille')}
 function cosmodokuAll(){cosmodokuDraw();cosmodokuTray();cosmodokuClues();$('#cosmodokuTime').textContent=fmt(cosmodokuG.st.time)}
 
 /* ---------- Eingabe ---------- */
@@ -5261,106 +5538,280 @@ $('#cosmodokuBoard').addEventListener('click',e=>{const el=e.target.closest('[da
   cosmodokuLast={i,t:now,mark:!!g.st.marks[i],sel:g.st.sel};cosmodokuTap(i)});
 function cosmodokuTap(i){const g=cosmodokuG;g.fb={};g.glow=-1;const id=cosmodokuWho(i);
   if(id){g.st.sel=id;cosmodokuTray();cosmodokuDraw();return}
-  if(!g.P.walk[i])return;if(g.st.marks[i])delete g.st.marks[i];else g.st.marks[i]=true;sfx.tick();cosmodokuStore();cosmodokuDraw()}
+  if(!g.P.walk[i]||g.rules.has('ohnex'))return;if(g.st.marks[i])delete g.st.marks[i];else g.st.marks[i]=true;sfx.tick();cosmodokuStore();cosmodokuDraw()}
 function cosmodokuPlace(i){const g=cosmodokuG,P=g.P,o=P.objAt[i];
-  if(P.modOf[i]==='#'){cosmodokuShake(i);toast('Draußen tobt der Staubsturm. Dort war niemand.');cosmodokuDraw();return}
+  if(P.modOf[i]==='#'){cosmodokuShake(i);toast(cosmodokuTheme(g.def).outToast);cosmodokuDraw();return}
   if(o&&COSMODOKU_OBJS[o].block){cosmodokuShake(i);toast(`Auf ${COSMODOKU_OBJS[o].art} ${COSMODOKU_OBJS[o].name} kann niemand stehen.`);cosmodokuDraw();return}
-  const here=cosmodokuWho(i),sel=g.st.sel;let put=false;if(here===sel)delete g.st.place[sel];else{if(here)delete g.st.place[here];g.st.place[sel]=i;delete g.st.marks[i];sfx.pop();buzz(6);put=true}
-  cosmodokuStore();cosmodokuDraw();if(put)cosmodokuAnim(`#cosmodokuBoard [data-i="${i}"] .cosmodokuTok`,[{transform:'scale(.4)'},{transform:'scale(1)'}],{duration:200,easing:'ease-out'});cosmodokuTray();cosmodokuWinCheck()}
+  const before=cosmodokuVisible(),here=cosmodokuWho(i),sel=g.st.sel;let put=false;if(here===sel)delete g.st.place[sel];else{if(here)delete g.st.place[here];g.st.place[sel]=i;delete g.st.marks[i];sfx.pop();buzz(6);put=true}
+  if(put){const next=g.P.crew.find(id=>g.st.place[id]==null&&id!==sel);if(next)g.st.sel=next}
+  cosmodokuStore();cosmodokuDraw();cosmodokuTray();if(put)cosmodokuAnim(`#cosmodokuBoard [data-i="${i}"] .cosmodokuTok`,[{transform:'scale(.4)'},{transform:'scale(1)'}],{duration:200,easing:'ease-out'});
+  const after=cosmodokuVisible();if(after>before){g.st.cur=after-1;toast('Ein Hinweis wurde entschlüsselt.')}cosmodokuClues();cosmodokuWinCheck()}
 /* Kleine Bewegungen über Web Animations, weil der Stil keine eigenen Keyframes hat */
 function cosmodokuAnim(sel,frames,opt){if(reduce)return;requestAnimationFrame(()=>{const el=$(sel);if(el&&el.animate)el.animate(frames,opt)})}
 function cosmodokuShake(i){sfx.bad();cosmodokuAnim(`#cosmodokuBoard [data-i="${i}"]`,[{transform:'none'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'none'}],{duration:320})}
 $('#cosmodokuTray').onclick=e=>{const b=e.target.closest('[data-id]');if(!b||!cosmodokuG)return;cosmodokuG.st.sel=b.dataset.id;sfx.tick();cosmodokuStore();cosmodokuTray()};
 function cosmodokuStep(d){const g=cosmodokuG,n=g.P.clues.length;g.st.cur=((g.st.cur+d)%n+n)%n;cosmodokuStore();cosmodokuClues()}
 $('#cosmodokuPrev').onclick=()=>cosmodokuStep(-1);$('#cosmodokuNext').onclick=()=>cosmodokuStep(1);
-$('#cosmodokuClue').onclick=cosmodokuHintSheet;
+$('#cosmodokuClue').onclick=()=>cosmodokuHintSheet();
 {let x0=null;const c=$('#cosmodokuClue');c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
   c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40){e.preventDefault();cosmodokuStep(dx<0?1:-1)}})}
 /* Hinweis abhaken, in der Liste der Seitenleiste und im Blatt */
-function cosmodokuToggle(e){const li=e.target.closest('[data-k]');if(!li||!cosmodokuG)return;const k=+li.dataset.k,st=cosmodokuG.st;st.done[k]=!st.done[k];if(!st.done[k])delete st.done[k];st.cur=k;sfx.tick();cosmodokuStore();cosmodokuClues()}
+function cosmodokuToggle(e){const li=e.target.closest('[data-k]');if(!li||!cosmodokuG)return;const k=+li.dataset.k,st=cosmodokuG.st;if(k>=cosmodokuVisible())return;st.done[k]=!st.done[k];if(!st.done[k])delete st.done[k];st.cur=k;sfx.tick();cosmodokuStore();cosmodokuClues()}
 $('#cosmodokuSideList').onclick=cosmodokuToggle;
 
-/* ---------- Prüfen, Tipp, Sieg ---------- */
+/* ---------- Prüfen, Tipp, Beschuldigen ---------- */
 const cosmodokuRight=id=>cosmodokuG.C.solution&&cosmodokuG.st.place[id]===cosmodokuG.C.solution[id];
 function cosmodokuWinCheck(){const g=cosmodokuG,n=Object.keys(g.st.place).length;if(!g.C.solution||n!==g.P.crew.length)return;
-  if(g.P.crew.every(cosmodokuRight)){g.P.crew.forEach(id=>g.fb[id]='cosmodokuGood');cosmodokuDraw();sfx.win();setTimeout(cosmodokuAccuse,550)}
+  if(g.P.crew.every(cosmodokuRight)){if(!g.rules.has('stille'))g.P.crew.forEach(id=>g.fb[id]='cosmodokuGood');cosmodokuDraw();sfx.win();setTimeout(cosmodokuAccuse,550)}
+  else if(g.rules.has('stille')){if(!cosmodokuClashes().size)setTimeout(cosmodokuAccuse,450)}
   else if(!cosmodokuClashes().size)toast('Alle stehen. Passt alles zu den Hinweisen? Tippe auf Prüfen.')}
-$('#cosmodokuCheckB').onclick=()=>{const g=cosmodokuG;if(!g||g.st.won)return;const ids=Object.keys(g.st.place);if(!ids.length){toast('Noch niemand gesetzt. Doppeltippe ein Feld, um die gewählte Person zu setzen.');return}
+$('#cosmodokuCheckB').onclick=()=>{const g=cosmodokuG;if(!g||g.st.won)return;if(g.rules.has('stille')){toast('Funkstille: Prüfen ist heute gesperrt.');return}const ids=Object.keys(g.st.place);
+  if(!ids.length){toast('Noch niemand gesetzt. Doppeltippe ein Feld, um die gewählte Person zu setzen.');return}
   g.fb={};g.st.checks++;let ok=0;for(const id of ids){const r=cosmodokuRight(id);g.fb[id]=r?'cosmodokuGood':'cosmodokuBad';if(r)ok++}cosmodokuStore();cosmodokuDraw();
   const bad=ids.length-ok;if(bad)sfx.bad();else sfx.ok(4);toast(bad?`${ok} richtig, ${bad} noch nicht. Rot umrandet heißt falsch.`:`${ok} von ${g.P.crew.length} stehen richtig.`);
   if(!bad&&ids.length===g.P.crew.length)setTimeout(cosmodokuAccuse,550)};
-$('#cosmodokuTip').onclick=()=>{const g=cosmodokuG;if(!g||g.st.won||!g.C.solution)return;g.fb={};g.glow=-1;
+$('#cosmodokuTip').onclick=()=>{const g=cosmodokuG;if(!g||g.st.won||!g.C.solution)return;if(g.rules.has('stille')){toast('Funkstille: Tipps gibt es heute nicht.');return}g.fb={};g.glow=-1;
   const w=g.P.crew.find(id=>g.st.place[id]!=null&&!cosmodokuRight(id));if(w){g.fb[w]='cosmodokuBad';g.st.tips++;cosmodokuStore();cosmodokuDraw();toast(`${w} steht noch nicht an der richtigen Stelle.`);return}
   const id=g.C.order.find(x=>g.st.place[x]==null);if(!id){toast('Alles richtig gesetzt.');return}
-  g.st.tips++;g.glow=g.C.solution[id];g.st.sel=id;const k=g.P.clues.findIndex(cl=>cl.a.includes(id));if(k>=0)g.st.cur=k;cosmodokuStore();cosmodokuAll();
+  g.st.tips++;g.glow=g.C.solution[id];g.st.sel=id;const k=g.P.clues.findIndex((cl,j)=>j<cosmodokuVisible()&&cl.a.includes(id));if(k>=0)g.st.cur=k;cosmodokuStore();cosmodokuAll();
   cosmodokuAnim(`#cosmodokuBoard [data-i="${g.glow}"]`,[{filter:'brightness(1)'},{filter:'brightness(1.25)'},{filter:'brightness(1)'}],{duration:900,iterations:4});
   toast(`Tipp: ${id} stand auf ${cosmodokuCell(g.C.solution[id])}. Doppeltippe das leuchtende Feld.`,3200)};
-function cosmodokuAccuse(){const g=cosmodokuG;if(!g||g.st.won||!$('#cosmodoku').classList.contains('on'))return;
-  const s=openSheet(`<div class="sh-head"><h2>Wer war es?</h2></div><p>Alle stehen an ihrem Platz. Wer war allein mit der Sauerstoffanlage in der Werkstatt?</p>
-   <div id="cosmodokuAccuse">${g.P.crew.map(id=>`<button data-id="${id}"><i style="background:${cosmodokuCrewBy[id].col}">${id[0]}</i>${id}</button>`).join('')}</div><div id="cosmodokuVerdict"></div>`,true);
-  s.querySelector('#cosmodokuAccuse').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;
-    if(id!==g.C.culprit){g.st.wrong++;cosmodokuStore();sfx.bad();s.querySelector('#cosmodokuVerdict').innerHTML=`<p>${cosmodokuNm(id)} war zur Tatzeit ${COSMODOKU_MODS[g.P.mods[g.P.modOf[g.C.solution[id]]]].in}, also nicht bei der Sauerstoffanlage. Versuch es noch einmal.</p>`;return}
-    cosmodokuWon(s)}}
-function cosmodokuWon(s){const g=cosmodokuG,st=g.st,S=cosmodokuStats(),key=g.def.id==='fall1'?'fall1':g.P.N+'-'+g.def.diff,first=!st.won;
-  if(first){st.won=true;S.solved++;if(g.def.id==='fall1')S.fall1++;else S.sims++;if(!st.tips&&(!S.best[key]||st.time<S.best[key]))S.best[key]=st.time;cosmodokuSave.set('stats',S);cosmodokuStore()}
-  celebrate(COSMODOKU_CREW.map(c=>c.col),3,0);
-  const ep=g.def.epilog||`${g.C.culprit} war allein mit der Sauerstoffanlage und hat das Ventil gelockert. Der Bordcomputer trägt den Fall in dein Ermittlungslogbuch ein.`;
+function cosmodokuAccuse(){const g=cosmodokuG;if(!g||g.st.won||!$('#cosmodoku').classList.contains('on')||sheetOpen)return;
+  const s=openSheet(`<div class="sh-head"><h2>Wer war es?</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>${g.rules.has('stille')?'Alle stehen. Ob alles stimmt, zeigt erst deine Beschuldigung. ':''}${cosmodokuGoal(g.def).accuse}</p>
+   <div id="cosmodokuAccuse">${g.P.crew.map(id=>`<button data-id="${id}"><i style="background:${cosmodokuCrewBy[id].col}">${id[0]}</i>${id}</button>`).join('')}</div><div id="cosmodokuVerdict"></div>`);
+  s.querySelector('#cosmodokuAccuse').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id,placedOk=g.P.crew.every(cosmodokuRight);
+    if(!placedOk){g.st.wrong++;cosmodokuStore();sfx.bad();s.querySelector('#cosmodokuVerdict').innerHTML='<p>Die Aufstellung stimmt noch nicht. Schließe dieses Blatt und prüfe die Hinweise noch einmal.</p>';return}
+    if(id!==g.C.culprit){g.st.wrong++;cosmodokuStore();sfx.bad();b.disabled=true;s.querySelector('#cosmodokuVerdict').innerHTML=`<p>${cosmodokuNm(id)} war zur Tatzeit ${COSMODOKU_MODS[g.P.mods[g.P.modOf[g.C.solution[id]]]].in}. Versuch es noch einmal.</p>`;return}
+    g.st.won=true;cosmodokuStore();cosmodokuFinish(s)}}
+/* Gelöst: Wertung speichern, Feuerwerk, dann das Ergebnisblatt des Modus */
+function cosmodokuFinish(s){const g=cosmodokuG,res=cosmodokuRecord(g);celebrate(COSMODOKU_CREW.map(c=>c.col),3,0);
+  const mode=g.def.mode,ep=g.def.epilog||`${g.C.culprit} ${cosmodokuGoal(g.def).did}. Der Bordcomputer trägt den Fall in dein Logbuch ein.`;
+  if(mode==='camp'){cosmodokuCampWin(s,res,ep);return}if(mode==='day'||mode==='funk'||mode==='rule'){cosmodokuDayWin(s,res,ep);return}
   s.innerHTML=`<div class="sh-head"><h2>Fall gelöst</h2></div><p class="story">${ep}</p>
-   <div class="stats"><div><b>${fmt(st.time)}</b><span>Zeit</span></div><div><b>${st.tips}</b><span>Tipps</span></div><div><b>${st.wrong}</b><span>Fehlverdacht</span></div></div>
+   <div class="stats"><div><b>${fmt(g.st.time)}</b><span>Zeit</span></div><div><b>${g.st.tips}</b><span>Tipps</span></div><div><b>${g.st.wrong}</b><span>Fehlverdacht</span></div></div>
+   ${res.best?'<p style="text-align:center;color:var(--amber)">Neue Bestzeit für diese Größe und Stufe</p>':''}
    <div class="btns"><button class="ghost" id="cosmodokuHome">Startseite</button><button class="primary" id="cosmodokuMore">Neue Simulation</button></div>`;
-  s.querySelector('#cosmodokuHome').onclick=()=>{closeSheet();cosmodokuSave.del('cur');cosmodokuG=null;show('home')};
-  s.querySelector('#cosmodokuMore').onclick=()=>{closeSheet();cosmodokuSave.del('cur');cosmodokuSimSheet()}}
+  s.querySelector('#cosmodokuHome').onclick=()=>{closeSheet();cosmodokuG=null;show('home')};s.querySelector('#cosmodokuMore').onclick=()=>{closeSheet();cosmodokuG=null;show('home');cosmodokuSimSheet()}}
 
-/* ---------- Blätter ---------- */
+/* ---------- Blätter im Spiel ---------- */
 function cosmodokuHintSheet(){if(!cosmodokuG)return;const s=openSheet(`<div class="sh-head"><h2>Hinweise</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
   <ol id="cosmodokuList"></ol><p>Tippe einen Hinweis an, um ihn abzuhaken. Tippe daneben, um zum Spielfeld zurückzukehren.</p>`);s.querySelector('#cosmodokuList').onclick=cosmodokuToggle;cosmodokuClues()}
 $('#cosmodokuHints').onclick=cosmodokuHintSheet;
-function cosmodokuRulesHtml(){return`<ul class="rules"><li><i>1</i><span>In jeder Zeile und in jeder Spalte stand genau eine Person.</span></li>
-  <li><i>2</i><span>Niemand stand draußen auf den rostroten Feldern, dort tobt der Staubsturm. Auf sperrenden Objekten wie Konsole, Spind oder Pflanzbeet stand auch niemand. Kojen, Sitze, Sichtfenster und Anzugstation darf man betreten.</span></li>
-  <li><i>3</i><span>„Neben“ heißt waagrecht oder senkrecht angrenzend, „schräg neben“ diagonal. „Nördlich“ heißt weiter oben, „westlich“ weiter links.</span></li>
-  <li><i>4</i><span>Wähle unten eine Person. Einmal tippen setzt oder entfernt ein ✕, doppelt tippen setzt die Person oder nimmt sie wieder weg.</span></li>
-  <li><i>5</i><span>Über dem Brett blätterst du mit ‹ › durch die Hinweise. Ein Tipp auf den Hinweis zeigt alle auf einmal.</span></li></ul>`}
-function cosmodokuCaseSheet(){const g=cosmodokuG;if(!g)return;const C=g.C,P=g.P,mods=[...new Set(Object.values(P.mods))],objs=[...new Set(Object.values(P.obj))];
-  const s=openSheet(`<div class="sh-head"><h2>${g.def.id==='fall1'?'Fall 1':'Simulation'}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-  <p class="story">${g.def.story||`Trainingssimulation ${P.N}×${P.N}, Stufe ${cosmodokuDiffName[g.def.diff]}. Der Bordcomputer hat einen Sabotagefall in einer zufälligen Basis durchgespielt. ${P.crew.length} Crewmitglieder, gleiche Regeln wie im Ernstfall.`}</p>
-  <div id="cosmodokuGoalBox">Wer zur Tatzeit allein mit der Sauerstoffanlage in der Werkstatt war, hat sie sabotiert.</div>
-  <h3>Regeln</h3>${cosmodokuRulesHtml()}
-  <h3>Legende</h3><div id="cosmodokuLegend">${mods.map(t=>`<span><i style="background:${COSMODOKU_MODS[t].col}"></i>${COSMODOKU_MODS[t].name}</span>`).join('')}<span><i style="background:#c8673f"></i>Marsoberfläche</span>
-   ${objs.map(o=>`<span>${cosmodokuSvg(o)}${COSMODOKU_OBJS[o].name} <b style="color:${COSMODOKU_OBJS[o].block?'#ff8a80':'#7be0a8'}">${COSMODOKU_OBJS[o].block?'✕':'✓'}</b></span>`).join('')}</div>
-  <h3>Bordcomputer</h3><div id="cosmodokuComp"><u>${P.N}×${P.N}, ${P.crew.length} Personen, ${P.clues.length} Hinweise${g.def.seed!=null?', Startwert '+g.def.seed:''}</u><br>
+function cosmodokuRulesHtml(def){const th=cosmodokuTheme(def),R=new Set(def.rules||[]);let n=0;const li=t=>`<li><i>${++n}</i><span>${t}</span></li>`;
+  return`<ul class="rules">${li('In jeder Zeile und in jeder Spalte stand genau eine Person.')}${li(th.outRule+' Auf sperrenden Objekten (✕ in der Legende) stand auch niemand.')}
+  ${def.shade?li('Funkschatten: Schraffierte Felder liegen im Schatten des Kraterwalls. Wer dort stand, hatte keinen Funkkontakt.'):''}
+  ${li('„Neben“ heißt waagrecht oder senkrecht angrenzend, „schräg neben“ diagonal. „Nördlich“ heißt weiter oben, „westlich“ weiter links.')}
+  ${COSMODOKU_SPECIAL.filter(x=>R.has(x.id)).map(x=>li(`<b>${x.name}:</b> ${x.desc}`)).join('')}${def.fog&&!R.has('nebel')?li('<b>Nebel:</b> Jede gesetzte Person entschlüsselt einen weiteren Hinweis.'):''}</ul>`}
+function cosmodokuCaseSheet(){const g=cosmodokuG;if(!g)return;const C=g.C,P=g.P,def=g.def,mods=[...new Set(Object.values(P.mods))],objs=[...new Set(Object.values(P.obj))];
+  const story=def.story||(def.mode==='sim'?`Trainingssimulation ${P.N}×${P.N}, Stufe ${cosmodokuDiffName[def.diff]}. Der Bordcomputer hat einen Fall in einer zufälligen Basis durchgespielt.`:'Die Sensoren haben gespeichert, wo die Crew zur Tatzeit stand. Nur die Namen fehlen.');
+  const s=openSheet(`<div class="sh-head"><h2>${cosmodokuHeadline(def)}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+  <p class="story">${story}</p><div id="cosmodokuGoalBox">${cosmodokuGoal(def).rule}</div>
+  <h3>Regeln</h3>${cosmodokuRulesHtml(def)}
+  <h3>Legende</h3><div id="cosmodokuLegend">${mods.map(t=>`<span><i style="background:${COSMODOKU_MODS[t].col}"></i>${COSMODOKU_MODS[t].name}</span>`).join('')}<span><i style="background:${cosmodokuTheme(def).out}"></i>${cosmodokuTheme(def).outName}</span>
+   ${def.shade?'<span><i class="cosmodokuShadeKey"></i>Funkschatten</span>':''}${objs.map(o=>`<span>${cosmodokuSvg(o)}${COSMODOKU_OBJS[o].name} <b style="color:${COSMODOKU_OBJS[o].block?'#ff8a80':'#7be0a8'}">${COSMODOKU_OBJS[o].block?'✕':'✓'}</b></span>`).join('')}</div>
+  <h3>Bordcomputer<output>Zielzeit ${fmt(g.par)}</output></h3><div id="cosmodokuComp"><u>${P.N}×${P.N}, ${P.crew.length} Personen, ${P.clues.length} Hinweise</u><br>
    ${C.unique?'✓ Genau eine Lösung':'✕ Nicht eindeutig'} <u>(${C.nodes.toLocaleString('de-DE')} Suchschritte)</u><br>${C.logical?'✓ Ohne Raten lösbar':'✕ Braucht Raten'} <u>(${C.rounds} Logikrunden)</u><br>${C.culprit?'✓ Täter eindeutig':'✕ Täter nicht eindeutig'}</div>
-  <div class="btns"><button class="ghost" id="cosmodokuReset">Neu beginnen</button><button class="primary" id="cosmodokuGo">Weiter</button></div>`);
+  <div class="btns">${def.mode==='funk'?'':'<button class="ghost" id="cosmodokuReset">Neu beginnen</button>'}<button class="primary" id="cosmodokuGo">Weiter</button></div>`);
   s.querySelector('#cosmodokuGo').onclick=closeSheet;const r=s.querySelector('#cosmodokuReset');let armed=false;
-  r.onclick=()=>{if(!armed){armed=true;r.textContent='Wirklich?';return}closeSheet();g.st=cosmodokuNewState(g.def);g.fb={};g.glow=-1;cosmodokuStore();cosmodokuAll()}}
+  if(r)r.onclick=()=>{if(!armed){armed=true;r.textContent='Wirklich?';return}closeSheet();g.st=cosmodokuNewState(g.def);g.fb={};g.glow=-1;cosmodokuStore();cosmodokuAll()}}
 $('#cosmodokuCase').onclick=cosmodokuCaseSheet;
-function cosmodokuSimSheet(){const pick=Object.assign({N:8,d:'mittel'},cosmodokuSave.get('sim',{})),best=cosmodokuStats().best;
-  const s=openSheet(`<div class="sh-head"><h2>Simulation</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-  <p>Der Bordcomputer erzeugt einen neuen Sabotagefall. Jeder ist geprüft: genau eine Lösung, ohne Raten lösbar.</p>
-  <h3>Größe</h3><div class="seg" id="cosmodokuSegN">${[6,7,8,9,10].map(n=>`<button data-n="${n}">${n}×${n}</button>`).join('')}</div>
-  <h3>Schwierigkeit<output id="cosmodokuBest"></output></h3><div class="seg" id="cosmodokuSegD">${COSMODOKU_DIFFS.map(d=>`<button data-d="${d}">${cosmodokuDiffName[d]}</button>`).join('')}</div>
-  <button class="primary" id="cosmodokuGen">Simulation starten</button>`);
-  const sync=()=>{for(const b of s.querySelectorAll('#cosmodokuSegN button'))b.classList.toggle('sel',+b.dataset.n===pick.N);for(const b of s.querySelectorAll('#cosmodokuSegD button'))b.classList.toggle('sel',b.dataset.d===pick.d);
-    const t=best[pick.N+'-'+pick.d];s.querySelector('#cosmodokuBest').textContent=t?'Bestzeit '+fmt(t):''};sync();
-  s.querySelector('#cosmodokuSegN').onclick=e=>{const b=e.target.closest('[data-n]');if(b){pick.N=+b.dataset.n;sync()}};
-  s.querySelector('#cosmodokuSegD').onclick=e=>{const b=e.target.closest('[data-d]');if(b){pick.d=b.dataset.d;sync()}};
-  s.querySelector('#cosmodokuGen').onclick=()=>{cosmodokuSave.set('sim',pick);closeSheet();cosmodokuSimStart(pick.N,pick.d)}}
-function cosmodokuHelp(){openSheet(`<div class="sh-head"><h2>So geht Cosmodoku</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-  <p>Auf einer Marsbasis wurde die Sauerstoffanlage sabotiert. Die Sensoren wissen, wo die Crew stand, aber nicht, wer wo war. Finde mit den Hinweisen heraus, wer allein mit der Anlage in der Werkstatt war.</p>${cosmodokuRulesHtml()}
-  <p>Jedes Rätsel hat genau eine Lösung und lässt sich ohne Raten herleiten.</p>`)}
-
-/* ---------- Startseite ---------- */
-function cosmodokuHome(){const cur=cosmodokuSave.get('cur',null),S=cosmodokuStats(),run=cur&&cur.def&&!cur.st.won;
-  $('#cosmodokuPlayT').textContent=run?'Weiterspielen':S.fall1?'Fall 1 nochmal':'Fall 1';
-  $('#cosmodokuPlayInfo').textContent=run?`${cur.def.id==='fall1'?'Fall 1':cur.def.N+'×'+cur.def.N+' '+cosmodokuDiffName[cur.def.diff]}, ${Object.keys(cur.st.place).length} von ${cur.def.crew.length} gesetzt`:'Stille in der Ares-Basis';
-  $('#cosmodokuStat').textContent=S.solved?`${S.solved} ${S.solved===1?'Fall':'Fälle'} gelöst`:''}
-$('#cosmodokuPlay').onclick=()=>{const cur=cosmodokuSave.get('cur',null);if(cur&&cur.def&&!cur.st.won)cosmodokuStart(cur.def,cur.st);else cosmodokuStart(COSMODOKU_FALL1)};
-$('#cosmodokuSim').onclick=cosmodokuSimSheet;$('#cosmodokuRules').onclick=cosmodokuHelp;
-$('#cosmodokuBack').innerHTML=I.back;$('#cosmodokuBack').onclick=()=>{cosmodokuStore();cosmodokuG=null;show('home')};
+$('#cosmodokuBack').innerHTML=I.back;$('#cosmodokuBack').onclick=cosmodokuLeave;
 $('#cosmodokuCheckIc').innerHTML=cosmodokuIc('<path d="M5 12.5l4.5 4.5L19 7.5"/>');$('#cosmodokuTipIc').innerHTML=I.hint;
 $('#cosmodokuCaseIc').innerHTML=cosmodokuIc('<path d="M4 5.5A2 2 0 016 4h5v16H6a2 2 0 01-2-2zM20 5.5A2 2 0 0018 4h-5v16h5a2 2 0 002-2z"/>');
-/* Uhr: läuft nur, solange der Bildschirm sichtbar ist und kein Blatt offen ist */
+/* Uhr: läuft nur, solange das Spielfeld sichtbar ist und kein Blatt offen ist */
 setInterval(()=>{const g=cosmodokuG;if(!g||g.st.won||document.hidden||sheetOpen||!$('#cosmodoku').classList.contains('on'))return;g.st.time++;$('#cosmodokuTime').textContent=fmt(g.st.time);if(g.st.time%10===0)cosmodokuStore()},1000);
+/* ================= Cosmodoku: Kampagne „Die Reise der Ares“ =================
+   Karte des Sonnensystems als Pixel-Art auf einer kleinen Zeichenfläche, darüber Knöpfe für die Orte.
+   Ein Ort öffnet ein Blatt mit seinen Aufträgen, ein Auftrag eine Einsatzbesprechung. Fortschritt in Shell.store('cosmodoku') unter 'camp': {lv:{<Auftrag>:{s,t}}} */
+const cosmodokuCampGet=()=>Object.assign({lv:{}},cosmodokuSave.get('camp',{}));
+/* Lage der Orte auf der Karte in Prozent der Breite und Höhe, von unten nach oben: Himmelskörper x, y und darunter das Schild x, y */
+const COSMODOKU_MAPPOS={mars:[28,82,28,91],mond:[78,67,74,75],orbit:[36,53,38,63],guertel:[66,40,64,47],europa:[22,27,24,34],saturn:[36,8,36,16]};
+const cosmodokuPlaceDone=(pi,camp)=>{const p=COSMODOKU_PLACES[pi];return p.missions.length>0&&p.missions.every(m=>camp.lv[m.id])};
+/* Der Ort, an dem die Ares gerade steht: der letzte offene Ort */
+function cosmodokuCampCur(camp){let cur=0;COSMODOKU_PLACES.forEach((_,i)=>{if(cosmodokuPlaceOpen(COSMODOKU_PLACES,i,camp))cur=i});return cur}
 
+/* ---------- Pixel-Karte ---------- */
+function cosmodokuMapPaint(cv,W,H,camp){const c=cv.getContext('2d'),img=c.createImageData(W,H),D=img.data,rng=mulberry32(2033),hx=s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];
+  const put=(x,y,col,a)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H)return;const i=(y*W+x)*4,[r,g,b]=typeof col==='string'?hx(col):col,k=a==null?1:a;D[i]=D[i]*(1-k)+r*k;D[i+1]=D[i+1]*(1-k)+g*k;D[i+2]=D[i+2]*(1-k)+b*k;D[i+3]=255};
+  /* Hintergrund: tiefes Blau mit zwei Nebelschleiern, die Sonne glüht unten rechts */
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=y/H,n1=Math.exp(-((x-20)**2/900+(y-H*.35)**2/(H*H*.02))),n2=Math.exp(-((x-80)**2/700+(y-H*.65)**2/(H*H*.015))),
+      sun=Math.max(0,1-Math.hypot(x-W*1.02,y-H*1.03)/(W*.55));
+    const r=10+14*t+60*n1+20*n2+255*sun*sun,g=12+10*t+20*n1+44*n2+170*sun*sun,b=36+24*(1-t)+70*n1+60*n2+60*sun*sun,q=((x+y)&1)?3:0;put(x,y,[Math.min(255,r+q),Math.min(255,g+q),Math.min(255,b+q)])}
+  for(let i=0;i<W*H/38;i++){const x=rng()*W,y=rng()*H,b=rng();put(x,y,b>.9?'#ffe9b8':b>.6?'#c9d4ff':'#7f88b8',b>.6?1:.7)}
+  const P=id=>[COSMODOKU_MAPPOS[id][0]/100*W,COSMODOKU_MAPPOS[id][1]/100*H];
+  /* Route: gepunktet, golden bis zum aktuellen Ort */
+  const cur=cosmodokuCampCur(camp);for(let i=0;i<COSMODOKU_PLACES.length-1;i++){const[x0,y0]=P(COSMODOKU_PLACES[i].id),[x1,y1]=P(COSMODOKU_PLACES[i+1].id),n=Math.round(Math.hypot(x1-x0,y1-y0)/3.2),gold=i<cur;
+    for(let k=1;k<n;k++){const u=k/n,bx=x0+(x1-x0)*u+Math.sin(u*Math.PI)*6*(i%2?1:-1),by=y0+(y1-y0)*u;put(bx,by,gold?'#ffc857':'#8f9ccc',gold?1:.75)}}
+  /* Himmelskörper: Scheibe mit Licht von links oben, gerastert in zwei Stufen */
+  const ball=(cx,cy,r,lite,mid,dark,deco)=>{for(let y=Math.floor(cy-r-1);y<=cy+r+1;y++)for(let x=Math.floor(cx-r-1);x<=cx+r+1;x++){const dx=(x+.5-cx)/r,dy=(y+.5-cy)/r,d=dx*dx+dy*dy;if(d>1)continue;
+      const l=-dx*.6-dy*.6+Math.sqrt(1-d)*.6,col=deco&&deco(dx,dy)||(l>.55?lite:l>.05?mid:dark);put(x,y,(l>.05&&l<.12&&((x+y)&1))?lite:col)}};
+  {const[x,y]=P('mars');ball(x,y,8,'#f3a37a','#d0643b','#8a3420',(dx,dy)=>((dx+.3)**2+(dy+.2)**2<.05||(dx-.35)**2+(dy-.3)**2<.03)?'#9c4026':dy<-.85?'#f7efe8':null)}
+  {const[x,y]=P('orbit');ball(x+4,y+3,9,'#8fd0ff','#3b82c8','#1d3f78',(dx,dy)=>{const n=Math.sin(dx*7+1)*Math.cos(dy*6)+Math.sin(dx*3-dy*5);return n>.9?'#5fbf6a':n>.7?'#3f9a52':(Math.sin(dx*11+dy*3)>.93?'#ffffff':null)});
+    for(let a=0;a<64;a++){const t=a/64*Math.PI*2;put(x+4+Math.cos(t)*14,y+3+Math.sin(t)*4.5,'#d8e6ff',Math.sin(t)>0?1:.35)}put(x-9,y+1,'#ffffff');put(x-10,y+1,'#9fb4d8');put(x-8,y+1,'#9fb4d8')}
+  {const[x,y]=P('mond');ball(x,y,6,'#e9e9ee','#aeb0bb','#6c6f7c',(dx,dy)=>((dx-.2)**2+(dy+.1)**2<.06||(dx+.4)**2+(dy-.35)**2<.03)?'#8d8f99':null)}
+  {const[x,y]=P('guertel');for(let i=0;i<150;i++){const u=rng(),bx=u*W,by=y+Math.sin(u*9)*3+(rng()-.5)*7;put(bx,by,rng()>.5?'#a08a72':'#6f604f')}ball(x,y,3.5,'#c9b49a','#8f7a62','#5b4c3d')}
+  {const[x,y]=P('europa');ball(x+52,y-3,15,'#f4d9b0','#d6a678','#8f5f3c',(dx,dy)=>{const b=Math.sin(dy*9+dx*.6);return(dx+.25)**2/.03+(dy-.3)**2/.012<1?'#c8603a':b>.6?'#e9c49a':b<-.7?'#b98460':null});ball(x,y,3.5,'#f5f1e6','#cbbfa8','#8e826b',(dx,dy)=>Math.abs(dx*1.6+dy)<.12?'#a7714c':null)}
+  {const[x,y]=P('saturn');for(let a=0;a<120;a++){const t=a/120*Math.PI*2,rx=18,ry=4.5;if(Math.sin(t)<0)for(const k of[0,1.6])put(x+Math.cos(t)*(rx-k),y+Math.sin(t)*(ry-k*.3),'#d8c79a',.9)}
+    ball(x,y,8,'#f6e2a8','#d9b56a','#8e6c32',(dx,dy)=>Math.sin(dy*8)>.75?'#c79a52':null);for(let a=0;a<120;a++){const t=a/120*Math.PI*2,rx=18,ry=4.5;if(Math.sin(t)>=0)for(const k of[0,1.6])put(x+Math.cos(t)*(rx-k),y+Math.sin(t)*(ry-k*.3),'#efe0b5')}}
+  /* Die Ares: ein kleines Raumschiff neben dem aktuellen Ort */
+  {const[x,y]=P(COSMODOKU_PLACES[cur].id),S=['..w..','.www.','.wbw.','wwwww','r.r.r'],cols={w:'#f1f4ff',b:'#5cc8ff',r:'#ff8a5c'};S.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!=='.')put(x+12+i,y-12+j,cols[ch])}))}
+  c.putImageData(img,0,0)}
+function cosmodokuMapRender(){const camp=cosmodokuCampGet(),box=$('#cosmodokuSpace'),w=box.clientWidth;if(w<50)return;const h=Math.round(Math.max(560,Math.min(w*1.75,1100))),cv=$('#cosmodokuSpaceCv'),W=100,H=Math.round(W*h/w);
+  box.style.height=h+'px';cv.width=W;cv.height=H;cosmodokuMapPaint(cv,W,H,camp);const cur=cosmodokuCampCur(camp);
+  $('#cosmodokuMapStars').textContent='★ '+cosmodokuCampStars(camp)+' / '+COSMODOKU_PLACES.reduce((a,p)=>a+p.missions.length*3,0);
+  $('#cosmodokuNodes').innerHTML=COSMODOKU_PLACES.map((p,i)=>{const open=cosmodokuPlaceOpen(COSMODOKU_PLACES,i,camp),soon=!p.missions.length,done=cosmodokuPlaceDone(i,camp),
+      st=p.missions.reduce((a,m)=>a+((camp.lv[m.id]||{}).s||0),0),cls=!open?'cosmodokuLock':soon?'cosmodokuSoon':done?'cosmodokuDoneP':i===cur?'cosmodokuCurP':'',[,,x,y]=COSMODOKU_MAPPOS[p.id];
+    return`<button class="cosmodokuNode ${cls}" data-p="${i}" style="left:${x}%;top:${y}%"><i>${open?i+1:I.lock}</i><span><b>${p.name}</b><small>${!open?'verschlossen':soon?'bald':`★ ${st}/${p.missions.length*3}`}</small></span></button>`}).join('')}
+$('#cosmodokuNodes').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const i=+b.dataset.p,camp=cosmodokuCampGet();
+  if(!cosmodokuPlaceOpen(COSMODOKU_PLACES,i,camp)){sfx.bad();toast(`Noch verschlossen. Löse zuerst fünf Aufträge auf dem Ort davor: ${COSMODOKU_PLACES[i-1].name}.`,2600);return}sfx.tick();cosmodokuPlaceSheet(i)};
+$('#cosmodokuMapBack').innerHTML=I.back;$('#cosmodokuMapBack').onclick=()=>show('home');
+
+/* ---------- Ort und Aufträge ---------- */
+function cosmodokuPlaceSheet(pi){const p=COSMODOKU_PLACES[pi],camp=cosmodokuCampGet(),done=cosmodokuPlaceDone(pi,camp),st=p.missions.reduce((a,m)=>a+((camp.lv[m.id]||{}).s||0),0);
+  const tiles=p.missions.map((m,mi)=>{const r=camp.lv[m.id],open=cosmodokuMissionOpen(COSMODOKU_PLACES,pi,mi,camp),next=open&&!r;
+    return`<button class="lvb${open?'':' lock'}${next?' cur':''}" data-m="${m.id}"${open?'':' disabled'}><b>${mi+1}</b><span class="st">${r?starStr(r.s):open?'':I.lock}</span><small>${open?m.title:'verschlossen'}</small></button>`}).join('');
+  const s=openSheet(`<div class="sh-head"><h2>${pi+1}. ${p.name}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+   <p class="story">${done&&p.outro?p.outro:p.intro}</p><div id="cosmodokuRuleBox"><b>${p.base} · ${p.rule}</b><span>${p.ruleText}</span></div>
+   ${p.missions.length?`<h3>Aufträge<output>★ ${st} / ${p.missions.length*3}</output></h3><div id="cosmodokuMissions">${tiles}</div>`:
+     '<p>Die Funkverbindung zu diesem Ort wird noch aufgebaut. Seine Aufträge kommen mit einem der nächsten Updates.</p>'}`);
+  const box=s.querySelector('#cosmodokuMissions');if(box)box.onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled)cosmodokuBrief(b.dataset.m)}}
+/* Einsatzbesprechung vor einem Auftrag */
+function cosmodokuBrief(id){const def=cosmodokuDefOf(id),camp=cosmodokuCampGet(),r=camp.lv[id],sv=cosmodokuSave.get('sv.'+id,null),going=sv&&!sv.won&&Object.keys(sv.place).length>0,par=cosmodokuPar(def),p=COSMODOKU_PLACES.find(x=>x.id===def.place);
+  const s=openSheet(`<div class="sh-head"><h2>${def.title}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+   <p class="story">${def.story}</p><div id="cosmodokuGoalBox">${cosmodokuGoal(def).rule}</div>
+   <div class="stats"><div><b>${def.N}×${def.N}</b><span>${def.crew.length} Personen</span></div><div><b>${fmt(par)}</b><span>Zielzeit</span></div><div><b class="stars">${r?starStr(r.s):starStr(0)}</b><span>${r?'Bestwertung':'noch offen'}</span></div></div>
+   <p>${p.rule}: ${p.ruleText}</p><div class="btns"><button class="ghost" id="cosmodokuBriefBack">Zum Ort</button><button class="primary" id="cosmodokuBriefGo">${going?'Weiter ermitteln':'Ermittlung starten'}</button></div>`);
+  s.querySelector('#cosmodokuBriefBack').onclick=()=>cosmodokuPlaceSheet(COSMODOKU_PLACES.indexOf(p));s.querySelector('#cosmodokuBriefGo').onclick=()=>{closeSheet();cosmodokuOpen(id)}}
+/* Ergebnis eines Auftrags: Sterne, Epilog, Abschluss des Orts und der nächste Schritt */
+function cosmodokuCampWin(s,res,ep){const g=cosmodokuG,def=g.def,pi=COSMODOKU_PLACES.findIndex(x=>x.id===def.place),p=COSMODOKU_PLACES[pi],camp=cosmodokuCampGet(),
+    nextM=p.missions[def.mi+1],nextP=COSMODOKU_PLACES[pi+1],nextId=nextM?nextM.id:(res.opened&&nextP&&nextP.missions.length?nextP.missions[0].id:null);
+  s.innerHTML=`<div class="sh-head"><h2>${def.title}</h2></div><div class="stars">${starStr(res.stars)}</div><p class="story">${ep}</p>
+   <div class="stats"><div><b>${fmt(g.st.time)}</b><span>Zeit, Ziel ${fmt(g.par)}</span></div><div><b>${g.st.tips}</b><span>Tipps</span></div><div><b>${g.st.wrong}</b><span>Fehlverdacht</span></div></div>
+   ${res.stars<3?`<p style="text-align:center">Drei Sterne gibt es ohne Tipp und Fehlverdacht in ${fmt(g.par)}, zwei mit höchstens einem Tipp und einem Fehlverdacht in ${fmt(g.par*2)}.</p>`:''}
+   ${res.placeDone?`<p class="story">${p.outro}</p><div id="cosmodokuBadge"><i>${pi+1}</i><span><b>Missionsabzeichen ${p.name}</b><small>Ab jetzt in deinem Logbuch.</small></span></div>`:''}
+   ${res.opened&&nextP?`<p style="text-align:center;color:var(--amber)">Neuer Ort offen: ${nextP.name}</p>`:''}
+   <div class="btns"><button class="ghost" id="cosmodokuToMap">Zur Karte</button>${nextId&&!camp.lv[nextId]?'<button class="primary" id="cosmodokuNextM">Nächster Auftrag</button>':''}</div>`;
+  s.querySelector('#cosmodokuToMap').onclick=()=>{closeSheet();cosmodokuG=null;show('cosmodokuMap')};const nx=s.querySelector('#cosmodokuNextM');if(nx)nx.onclick=()=>{closeSheet();cosmodokuG=null;show('cosmodokuMap');cosmodokuBrief(nextId)}}
+/* ================= Cosmodoku: Auswertung, Logbuch und Erfolge =================
+   Jeder gelöste Fall läuft durch cosmodokuRecord. Gespeichert wird in Shell.store('cosmodoku'):
+   'stats' Zähler und Bestwerte, 'camp' Sterne der Kampagne, 'day' erledigte Tagesaufgaben je Datum, 'ach' Erfolge mit Datum. */
+function cosmodokuStats(){return Object.assign({solved:0,clean:0,big:0,sims:0,funkBest:0,specials:[],allToday:0,days:[],skies:[],best:{}},cosmodokuSave.get('stats',null)||{})}
+const cosmodokuDayGet=()=>cosmodokuSave.get('day',{});
+/* Wertet einen gelösten Fall aus und liefert, was das Ergebnisblatt zeigen soll */
+function cosmodokuRecord(g){const S=cosmodokuStats(),st=g.st,def=g.def,res={stars:cosmodokuStars(st.time,st.tips,st.wrong,g.par)},t0=today();
+  S.solved++;if(!st.tips&&!st.wrong)S.clean++;if(def.N===10)S.big=1;
+  if(def.mode==='sim'){S.sims++;const k=def.N+'-'+def.diff;if(!st.tips&&(!S.best[k]||st.time<S.best[k])){S.best[k]=st.time;res.best=true}}
+  if(def.mode==='camp'){const camp=cosmodokuCampGet(),pi=COSMODOKU_PLACES.findIndex(p=>p.id===def.place),old=camp.lv[g.key],wasDone=cosmodokuPlaceDone(pi,camp),nextOpen=pi+1<COSMODOKU_PLACES.length&&cosmodokuPlaceOpen(COSMODOKU_PLACES,pi+1,camp);
+    if(!old||res.stars>old.s||(res.stars===old.s&&st.time<old.t))camp.lv[g.key]={s:res.stars,t:st.time};cosmodokuSave.set('camp',camp);
+    res.first=!old;res.placeDone=!wasDone&&cosmodokuPlaceDone(pi,camp);res.opened=!nextOpen&&pi+1<COSMODOKU_PLACES.length&&cosmodokuPlaceOpen(COSMODOKU_PLACES,pi+1,camp)}
+  if(def.date){const D=cosmodokuDayGet(),e=D[def.date]||{};
+    if(def.mode==='day'){e.day=e.day&&e.day.t<=st.time?e.day:{t:st.time,s:res.stars};if(def.date===t0&&!S.days.includes(t0))S.days.push(t0);
+      const ws=cosmodokuWeekStart(def.date),lit=cosmodokuWeekLit(D,ws,def.date);if(lit.every(Boolean)&&!S.skies.some(x=>x.w===ws)){S.skies.push({w:ws,id:cosmodokuSkyOf(ws).id});res.sky=true}}
+    if(def.mode==='funk'){res.funkOld=e.funk||0;e.funk=e.funk?Math.min(e.funk,st.time):st.time;S.funkBest=S.funkBest?Math.min(S.funkBest,st.time):st.time}
+    if(def.mode==='rule'){e.rule=1;const sp=(def.rules||[])[0];if(sp&&!S.specials.includes(sp))S.specials.push(sp)}
+    D[def.date]=e;if(def.date===t0&&e.day&&e.funk&&e.rule)S.allToday=1;
+    const keep=cosmodokuDayNo(t0)-21;for(const k of Object.keys(D))if(cosmodokuDayNo(k)<keep)delete D[k];cosmodokuSave.set('day',D)}
+  cosmodokuSave.set('stats',S);setTimeout(cosmodokuAchCheck,2400);return res}
+/* Welche Tage einer Woche einen Stern tragen. extra zählt einen gerade gelösten Tag mit. */
+function cosmodokuWeekLit(D,ws,extra){return[...Array(7)].map((_,k)=>{const d=cosmodokuDateOf(cosmodokuDayNo(ws)+k);return d===extra||!!(D[d]&&D[d].day)})}
+/* Zusammenfassung für die Erfolge */
+function cosmodokuAchState(){const S=cosmodokuStats(),camp=cosmodokuCampGet(),sk=cosmodokuStreak(S.days,today());
+  return{solved:S.solved,clean:S.clean,big:S.big,days:S.days,streakBest:sk.best,streak:sk.cur,funkBest:S.funkBest,specials:S.specials,allToday:S.allToday,campStars:cosmodokuCampStars(camp),
+    places:COSMODOKU_PLACES.filter((_,i)=>cosmodokuPlaceDone(i,camp)).map(p=>p.id),perfectPlace:COSMODOKU_PLACES.some(p=>p.missions.length&&p.missions.every(m=>(camp.lv[m.id]||{}).s===3))?1:0,skies:S.skies.length}}
+function cosmodokuAchCheck(){const got=cosmodokuSave.get('ach',{}),fresh=cosmodokuAchNew(cosmodokuAchState(),got);if(!fresh.length)return;
+  for(const id of fresh)got[id]=today();cosmodokuSave.set('ach',got);
+  fresh.forEach((id,i)=>setTimeout(()=>{const a=COSMODOKU_ACH_ALL.find(x=>x[0]===id);toast('Erfolg freigeschaltet: '+a[1],2600);tone(784,.18,'triangle',.06);tone(1047,.3,'triangle',.06,.12)},i*2800))}
+/* Logbuch: Zahlen, Bestzeiten, Missionsabzeichen und Erfolge */
+function cosmodokuRecRender(){const s=cosmodokuAchState(),S=cosmodokuStats(),got=cosmodokuSave.get('ach',{}),camp=cosmodokuCampGet();
+  $('#cosmodokuRecCount').textContent=`${Object.keys(got).filter(k=>COSMODOKU_ACH_ALL.some(a=>a[0]===k)).length} / ${COSMODOKU_ACH_ALL.length}`;
+  $('#cosmodokuRecStats').innerHTML=[[s.solved,'Fälle gelöst'],[s.clean,'ohne Tipp und Fehlverdacht'],[`${s.streak} / ${s.streakBest}`,'Serie, aktuell und beste'],[s.funkBest?fmt(s.funkBest):'–','bester Funkspruch'],
+    ['★ '+s.campStars,'Kampagne'],[s.skies,'Sternbilder']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  const best=Object.entries(S.best).sort((a,b)=>parseInt(a[0])-parseInt(b[0])||COSMODOKU_DIFFS.indexOf(a[0].split('-')[1])-COSMODOKU_DIFFS.indexOf(b[0].split('-')[1]));
+  const badges=COSMODOKU_PLACES.map((p,i)=>`<span class="${cosmodokuPlaceDone(i,camp)?'cosmodokuGot':''}"><i>${i+1}</i>${p.name}</span>`).join('');
+  $('#cosmodokuRecBest').innerHTML=`<h3>Missionsabzeichen</h3><div id="cosmodokuBadges">${badges}</div>`+(best.length?`<h3>Bestzeiten der Simulationen</h3><div id="cosmodokuBestT">${best.map(([k,t])=>{const[n,d]=k.split('-');return`<span><b>${fmt(t)}</b>${n}×${n} ${cosmodokuDiffName[d]}</span>`}).join('')}</div>`:'');
+  $('#cosmodokuRecList').innerHTML=COSMODOKU_ACH.map(([grp,list])=>`<h3>${grp}</h3>`+list.map(([id,name,desc,fn])=>{const[a,b]=fn(s),ok=!!got[id];
+    return`<div class="glass cosmodokuAch${ok?' cosmodokuGot':''}"><i>${I.trophy}</i><div><b>${name}</b><span>${desc}${ok?', erreicht am '+got[id].split('-').reverse().join('.'):b>1?` (${Math.min(a,b)} von ${b})`:''}</span>${ok||b<=1?'':`<u><s style="width:${Math.min(100,a/b*100)}%"></s></u>`}</div></div>`}).join('')).join('')}
+$('#cosmodokuRecBack').innerHTML=I.back;$('#cosmodokuRecBack').onclick=()=>show('home');
+/* ================= Cosmodoku: Tagesdienst, Sternbild der Woche, Sternkarte und Simulation =================
+   Der Dienstplan hat drei Aufgaben, die um Mitternacht wechseln: Fall des Tages, Funkspruch und Sonderregel.
+   Jeder gelöste Fall des Tages lässt einen Stern im Sternbild der Woche leuchten. Verpasste Tage lassen sich bis Sonntag nachholen. */
+const cosmodokuWd=['Mo','Di','Mi','Do','Fr','Sa','So'];
+/* Zeichnet ein Sternbild: leuchtende Sterne mit Namen, Linien zwischen zwei leuchtenden Sternen, dunkle Sterne als Punkte */
+function cosmodokuSkyDraw(cv,sky,lit,names){const d=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||300,H=Math.round(W*.8);cv.style.height=H+'px';cv.width=W*d;cv.height=H*d;
+  const c=cv.getContext('2d'),X=x=>x/100*W,Y=y=>y/80*H,rng=mulberry32(hashStr(sky.id));c.setTransform(d,0,0,d,0,0);c.fillStyle='#0b1030';c.fillRect(0,0,W,H);
+  for(let i=0;i<60;i++){c.fillStyle=`rgba(200,210,255,${.15+rng()*.35})`;c.fillRect(rng()*W,rng()*H,1.2,1.2)}
+  c.lineWidth=1.6;for(const[a,b]of sky.lines){const on=lit[a]&&lit[b];c.strokeStyle=on?'rgba(255,214,120,.85)':'rgba(150,165,220,.18)';c.setLineDash(on?[]:[3,4]);c.beginPath();c.moveTo(X(sky.stars[a][0]),Y(sky.stars[a][1]));c.lineTo(X(sky.stars[b][0]),Y(sky.stars[b][1]));c.stroke()}
+  c.setLineDash([]);sky.stars.forEach(([x,y,n],k)=>{const on=lit[k];if(on){const gr=c.createRadialGradient(X(x),Y(y),0,X(x),Y(y),12);gr.addColorStop(0,'rgba(255,230,160,.9)');gr.addColorStop(1,'rgba(255,230,160,0)');c.fillStyle=gr;c.fillRect(X(x)-12,Y(y)-12,24,24)}
+    c.fillStyle=on?'#fff6d8':'rgba(170,180,220,.45)';c.beginPath();c.arc(X(x),Y(y),on?3.2:2,0,7);c.fill();
+    if(names&&on){c.font='600 10.5px Figtree,sans-serif';c.fillStyle='rgba(255,240,200,.85)';c.textAlign=x>70?'right':'left';c.fillText(n,X(x)+(x>70?-7:7),Y(y)-6)}})}
+/* Stand des heutigen Dienstplans */
+function cosmodokuTodayState(){const t=today(),e=cosmodokuDayGet()[t]||{};return{t,e,n:(e.day?1:0)+(e.funk?1:0)+(e.rule?1:0)}}
+function cosmodokuTodaySheet(){const{t,e,n}=cosmodokuTodayState(),D=cosmodokuDayGet(),sp=cosmodokuSpecialOf(t),[N,d]=COSMODOKU_DAYPLAN[cosmodokuWeekday(t)],ws=cosmodokuWeekStart(t),sky=cosmodokuSkyOf(ws),
+    lit=cosmodokuWeekLit(D,ws),ti=cosmodokuWeekday(t),sk=cosmodokuStreak(cosmodokuStats().days,t),row=(id,done,title,sub,right)=>`<button class="cosmodokuTask" id="${id}"><i class="${done?'cosmodokuGot':''}">✓</i><span><b>${title}</b><small>${sub}</small></span><em>${right}</em></button>`;
+  const s=openSheet(`<div class="sh-head"><h2>Dienstplan</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+   <p>${n===3?'Alle drei Aufgaben für heute sind erledigt. Um Mitternacht gibt es neue.':`${n} von 3 Aufgaben erledigt. Um Mitternacht gibt es neue.`}${sk.cur?` Deine Serie: ${sk.cur} ${sk.cur===1?'Tag':'Tage'}.`:''}</p>
+   <div id="cosmodokuTasks">${row('cosmodokuTDay',e.day,'Fall des Tages',`${N}×${N} ${cosmodokuDiffName[d]}, heute für alle gleich`,e.day?fmt(e.day.t):'Start')}
+   ${row('cosmodokuTFunk',e.funk,'Funkspruch','6×6 auf Zeit, die Uhr läuft sichtbar',e.funk?fmt(e.funk):'Start')}
+   ${row('cosmodokuTRule',e.rule,'Sonderregel: '+sp.name,sp.desc,e.rule?'gelöst':'Start')}</div>
+   <h3>Sternbild der Woche<output>${lit.filter(Boolean).length} von 7 Sternen</output></h3>
+   <canvas id="cosmodokuSkyCv"></canvas><div id="cosmodokuWeek">${cosmodokuWd.map((w,k)=>`<button data-k="${k}" class="${lit[k]?'cosmodokuGot':k===ti?'cosmodokuNow':''}"${k>ti?' disabled':''}>${w}</button>`).join('')}</div>
+   <p>Jeder gelöste Fall des Tages lässt einen Stern im ${sky.name} leuchten. Verpasste Tage holst du bis Sonntag nach.</p>`);
+  cosmodokuSkyDraw(s.querySelector('#cosmodokuSkyCv'),sky,lit,true);
+  const go=key=>{closeSheet();cosmodokuOpen(key)};s.querySelector('#cosmodokuTDay').onclick=()=>go('day-'+t);s.querySelector('#cosmodokuTFunk').onclick=()=>go('funk-'+t);s.querySelector('#cosmodokuTRule').onclick=()=>go('rule-'+t);
+  s.querySelector('#cosmodokuWeek').onclick=ev=>{const b=ev.target.closest('[data-k]');if(b&&!b.disabled)go('day-'+cosmodokuDateOf(cosmodokuDayNo(ws)+(+b.dataset.k)))}}
+/* Ergebnis im Tagesdienst */
+function cosmodokuDayWin(s,res,ep){const g=cosmodokuG,def=g.def,D=cosmodokuDayGet(),e=D[def.date]||{},ws=cosmodokuWeekStart(def.date),lit=cosmodokuWeekLit(D,ws),sky=cosmodokuSkyOf(ws),sk=cosmodokuStreak(cosmodokuStats().days,today());
+  const head=def.mode==='funk'?'Funkspruch entschlüsselt':def.mode==='rule'?'Sonderregel geschafft':'Fall des Tages gelöst';
+  s.innerHTML=`<div class="sh-head"><h2>${head}</h2></div>${def.mode==='funk'?`<div id="cosmodokuBig">${fmt(g.st.time)}</div><p style="text-align:center">Deine beste Zeit heute: ${fmt(e.funk||g.st.time)}. Deine beste überhaupt: ${fmt(cosmodokuStats().funkBest||g.st.time)}.</p>`:`<p class="story">${ep}</p>
+   <div class="stats"><div><b>${fmt(g.st.time)}</b><span>Zeit</span></div><div><b>${g.st.tips}</b><span>Tipps</span></div><div><b>${g.st.wrong}</b><span>Fehlverdacht</span></div></div>`}
+   ${def.mode==='day'?`<canvas id="cosmodokuSkyCv"></canvas><p style="text-align:center">${res.sky?`Das Sternbild ${sky.name} ist vollständig und steht jetzt in deiner Sternkarte.`:`${lit.filter(Boolean).length} von 7 Sternen im ${sky.name} leuchten.`}${sk.cur>1?` Serie: ${sk.cur} Tage.`:''}</p>`:''}
+   <div class="btns"><button class="ghost" id="cosmodokuHome">Startseite</button><button class="primary" id="cosmodokuPlan">${def.mode==='funk'?'Noch einmal':'Zum Dienstplan'}</button></div>`;
+  if(def.mode==='day')cosmodokuSkyDraw(s.querySelector('#cosmodokuSkyCv'),sky,lit,true);
+  s.querySelector('#cosmodokuHome').onclick=()=>{closeSheet();cosmodokuG=null;show('home')};
+  s.querySelector('#cosmodokuPlan').onclick=()=>{closeSheet();const k=g.key;cosmodokuG=null;show('home');if(def.mode==='funk')cosmodokuOpen(k);else cosmodokuTodaySheet()}}
+/* Sternkarte: das Sternbild dieser Woche und alle vollendeten */
+function cosmodokuSkySheet(){const S=cosmodokuStats(),t=today(),ws=cosmodokuWeekStart(t),cur=cosmodokuSkyOf(ws),lit=cosmodokuWeekLit(cosmodokuDayGet(),ws),seen=new Set(S.skies.map(x=>x.id));
+  const s=openSheet(`<div class="sh-head"><h2>Sternkarte</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+   <p>${S.skies.length?`Du hast ${S.skies.length} ${S.skies.length===1?'Sternbild':'Sternbilder'} vollendet.`:'Noch ist kein Sternbild vollständig.'} Diese Woche leuchten ${lit.filter(Boolean).length} von 7 Sternen im ${cur.name}.</p>
+   <div id="cosmodokuSkies">${COSMODOKU_SKY.map(k=>`<div class="glass${seen.has(k.id)?' cosmodokuGot':''}"><canvas data-s="${k.id}"></canvas><b>${k.name}</b><small>${seen.has(k.id)?k.fact:k.id===cur.id?'Dieses Sternbild leuchtet diese Woche auf. Löse jeden Tag den Fall des Tages.':'Noch nicht entdeckt. Es kommt in einer der nächsten Wochen.'}</small></div>`).join('')}</div>`);
+  s.querySelectorAll('[data-s]').forEach(cv=>{const k=COSMODOKU_SKY.find(x=>x.id===cv.dataset.s);cosmodokuSkyDraw(cv,k,seen.has(k.id)?k.stars.map(()=>true):k.id===cur.id?lit:k.stars.map(()=>false),seen.has(k.id))})}
+/* Simulation: Größe und Stufe wählen, der Bordcomputer erzeugt ein geprüftes Rätsel */
+function cosmodokuSimSheet(){const pick=Object.assign({N:8,d:'mittel'},cosmodokuSave.get('sim',{})),best=cosmodokuStats().best;
+  const s=openSheet(`<div class="sh-head"><h2>Simulation</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+  <p>Der Bordcomputer erzeugt einen neuen Fall in einer zufälligen Basis. Jeder ist geprüft: genau eine Lösung, ohne Raten lösbar.</p>
+  <h3>Größe</h3><div class="seg" id="cosmodokuSegN">${[6,7,8,9,10].map(n=>`<button data-n="${n}">${n}×${n}</button>`).join('')}</div>
+  <h3>Schwierigkeit<output id="cosmodokuBestOut"></output></h3><div class="seg" id="cosmodokuSegD">${COSMODOKU_DIFFS.map(d=>`<button data-d="${d}">${cosmodokuDiffName[d]}</button>`).join('')}</div>
+  <button class="primary" id="cosmodokuGen">Simulation starten</button>`);
+  const sync=()=>{for(const b of s.querySelectorAll('#cosmodokuSegN button'))b.classList.toggle('sel',+b.dataset.n===pick.N);for(const b of s.querySelectorAll('#cosmodokuSegD button'))b.classList.toggle('sel',b.dataset.d===pick.d);
+    const t=best[pick.N+'-'+pick.d];s.querySelector('#cosmodokuBestOut').textContent=t?'Bestzeit '+fmt(t):''};sync();
+  s.querySelector('#cosmodokuSegN').onclick=e=>{const b=e.target.closest('[data-n]');if(b){pick.N=+b.dataset.n;sync()}};
+  s.querySelector('#cosmodokuSegD').onclick=e=>{const b=e.target.closest('[data-d]');if(b){pick.d=b.dataset.d;sync()}};
+  s.querySelector('#cosmodokuGen').onclick=()=>{cosmodokuSave.set('sim',pick);cosmodokuSave.del('sv.sim');closeSheet();loader(true,'Bordcomputer rechnet');
+    setTimeout(()=>{const def=cosmodokuGenerate(pick.N,pick.d,(Math.random()*2**32)>>>0);loader(false);if(!def){toast('Das hat nicht geklappt. Bitte noch einmal versuchen.');return}
+      cosmodokuOpen('sim',Object.assign(def,{key:'sim',mode:'sim'}))},30)}}
+/* ================= Cosmodoku: Startseite, Schriftzug, Vorschau, Spielregeln und Anmeldung beim Rahmen ================= */
+/* Menü auffrischen: Weiterspielen, Sterne der Kampagne, Stand des Dienstplans, Zahl der Sternbilder */
+function cosmodokuHome(){const cur=cosmodokuSave.get('cur',null),sv=cur&&cur.key?cosmodokuSave.get('sv.'+cur.key,null):null,run=!!(sv&&!sv.won&&Object.keys(sv.place).length&&!/^funk-/.test(cur.key)&&(cur.key!=='sim'||cur.def)),camp=cosmodokuCampGet(),S=cosmodokuStats(),{n}=cosmodokuTodayState();
+  $('#cosmodokuCont').hidden=!run;$('#cosmodokuCamp').classList.toggle('go',!run);
+  if(run){const def=cosmodokuDefOf(cur.key);$('#cosmodokuContInfo').textContent=def?`${cosmodokuHeadline(def)}, ${Object.keys(sv.place).length} von ${def.crew.length} gesetzt`:''}
+  const st=cosmodokuCampStars(camp);$('#cosmodokuCampTag').hidden=!st;$('#cosmodokuCampTag').textContent='★ '+st;
+  $('#cosmodokuTodayTag').textContent=n===3?'Fertig':n+'/3';$('#cosmodokuTodayTag').classList.toggle('done',n===3);
+  $('#cosmodokuSkyTag').hidden=!S.skies.length;$('#cosmodokuSkyTag').textContent=S.skies.length}
+$('#cosmodokuCont').onclick=()=>{const cur=cosmodokuSave.get('cur',null);if(cur&&cur.key)cosmodokuOpen(cur.key,cur.key==='sim'?cur.def:null)};
+/* Beim ersten Besuch der Kampagne beginnt die Reise mit der Geschichte des Mars */
+$('#cosmodokuCamp').onclick=()=>{show('cosmodokuMap');const camp=cosmodokuCampGet();if(!Object.keys(camp.lv).length&&!cosmodokuSave.get('seenCamp',0)){cosmodokuSave.set('seenCamp',1);setTimeout(()=>cosmodokuPlaceSheet(0),350)}};
+$('#cosmodokuToday').onclick=cosmodokuTodaySheet;$('#cosmodokuSim').onclick=cosmodokuSimSheet;$('#cosmodokuSky').onclick=cosmodokuSkySheet;
+
+function cosmodokuHelp(){openSheet(`<div class="sh-head"><h2>So geht Cosmodoku</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+  <p>Auf einer Basis im All ist etwas passiert. Die Sensoren wissen, wo die Crew zur Tatzeit stand, aber nicht, wer wo war. Finde mit den Hinweisen heraus, wer allein am Tatort war.</p>
+  <ul class="rules"><li><i>1</i><span>In jeder Zeile und in jeder Spalte stand genau eine Person.</span></li>
+  <li><i>2</i><span>Draußen stand niemand, und auf sperrenden Objekten wie Konsole, Spind oder Pflanzbeet auch nicht. Kojen, Sitze, Sichtfenster und Anzugstation darf man betreten.</span></li>
+  <li><i>3</i><span>„Neben“ heißt waagrecht oder senkrecht angrenzend, „schräg neben“ diagonal. „Nördlich“ heißt weiter oben, „westlich“ weiter links.</span></li>
+  <li><i>4</i><span>Wähle unten eine Person. Einmal tippen setzt oder entfernt ein ✕, doppelt tippen setzt die Person oder nimmt sie wieder weg.</span></li>
+  <li><i>5</i><span>Über dem Brett blätterst du mit ‹ › durch die Hinweise. Ein Tipp auf den Hinweis zeigt alle auf einmal.</span></li>
+  <li><i>6</i><span>Stehen alle richtig, beschuldigst du die Person, die allein am Tatort war.</span></li></ul>
+  <h3>Spielarten</h3><p><b>Kampagne:</b> Die Reise der Ares führt von Ort zu Ort, jeder mit eigener Regel und eigenen Geschichten. <b>Heute:</b> drei Aufgaben, die um Mitternacht wechseln, und ein Sternbild pro Woche. <b>Simulation:</b> neue Fälle von 6×6 bis 10×10.</p>
+  <p>Jedes Rätsel hat genau eine Lösung und lässt sich ohne Raten herleiten. Das prüft der Bordcomputer vor jedem Fall.</p>`)}
 /* Schriftzug: Name in Pixelbuchstaben mit kleinem Mars davor */
 function cosmodokuLogo(anim,run){const cv=$('#logo'),W=HOME.col,H=Math.round(W*5/28),d=Math.min(3,devicePixelRatio||1);cv.style.width=W+'px';cv.style.height=H+'px';cv.width=W*d;cv.height=H*d;
   const c=cv.getContext('2d'),t0=performance.now(),fs=Math.round(H*.62),r=H*.3;
@@ -5370,9 +5821,10 @@ function cosmodokuLogo(anim,run){const cv=$('#logo'),W=HOME.col,H=Math.round(W*5
     c.globalAlpha=e;c.fillStyle=gr;c.beginPath();c.arc(cx,cy+(1-e)*8,r,0,7);c.fill();c.fillStyle='rgba(150,60,30,.6)';c.beginPath();c.arc(cx-r*.3,cy-r*.2,r*.22,0,7);c.arc(cx+r*.35,cy+r*.35,r*.16,0,7);c.fill();
     c.fillStyle='#2a0f3a';c.fillText('COSMODOKU',x0+2,cy+3);const tg=c.createLinearGradient(x0,0,x0+tw,0);tg.addColorStop(0,'#ffdc80');tg.addColorStop(1,'#ff8a5c');c.fillStyle=tg;c.fillText('COSMODOKU',x0,cy);c.globalAlpha=1;
     if(k<1)requestAnimationFrame(f)})(t0)}
-/* Vorschau: der Grundriss von Fall 1, die Crew taucht nacheinander auf, darüber funkeln Sterne */
+/* Vorschau: der Grundriss von Fall 1, die Crew taucht nacheinander auf, darüber funkeln Sterne. Die Prüfung von Fall 1 wird nur einmal gerechnet. */
+let cosmodokuHeroC=null;
 function cosmodokuHero(){const run=++heroRun,cv=$('#hero'),c=cv.getContext('2d'),w=HOME.col,h=HOME.hh,d=Math.min(3,devicePixelRatio||1);cv.width=w*d;cv.height=h*d;
-  const F=COSMODOKU_FALL1,P=cosmodokuPrep(F),C=cosmodokuCheck(F),N=6,s=Math.floor(Math.min(w,h)*.8/N),x0=(w-N*s)/2,y0=(h-N*s)/2,stars=[...Array(40)].map(()=>[Math.random()*w,Math.random()*h,Math.random()*6]),t0=performance.now();
+  const F=COSMODOKU_FALL1,P=cosmodokuPrep(F),C=cosmodokuHeroC||(cosmodokuHeroC=cosmodokuCheck(F)),N=6,s=Math.floor(Math.min(w,h)*.8/N),x0=(w-N*s)/2,y0=(h-N*s)/2,stars=[...Array(40)].map(()=>[Math.random()*w,Math.random()*h,Math.random()*6]),t0=performance.now();
   (function f(now){if(run!==heroRun||!$('#home').classList.contains('on'))return;const t=(now-t0)/1000;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
     for(const[x,y,p]of stars){c.fillStyle=`rgba(255,255,255,${.2+.5*Math.abs(Math.sin(t*.8+p))})`;c.fillRect(x,y,1.6,1.6)}
     for(let i=0;i<N*N;i++){const y=Math.floor(i/N),x=i%N,m=F.map[y][x];c.fillStyle=m==='#'?'#c8673f':COSMODOKU_MODS[F.mods[m]].col;c.fillRect(x0+x*s,y0+y*s,s,s);
@@ -5383,14 +5835,19 @@ function cosmodokuHero(){const run=++heroRun,cv=$('#hero'),c=cv.getContext('2d')
     C.order.forEach((id,k)=>{const age=cyc-.6-k*.7;if(age<0||cyc>8)return;const v=C.solution[id],cx=x0+(v%N+.5)*s,cy=y0+(Math.floor(v/N)+.5)*s,sc=Math.min(1,age*4);
       c.fillStyle=cosmodokuCrewBy[id].col;c.beginPath();c.arc(cx,cy,s*.38*sc,0,7);c.fill();c.fillStyle='#fff';c.font=`700 ${Math.round(s*.36*sc)}px Figtree,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(id[0],cx,cy+1)});
     if(!reduce)requestAnimationFrame(f)})(t0)}
+/* Alte Stände des Tagesdienstes aufräumen, damit der Speicher nicht wächst. Die Schlüssel stehen in 'svDays'. */
+function cosmodokuTidy(){const keep=cosmodokuDayNo(today())-14,list=cosmodokuSave.get('svDays',[]),rest=list.filter(k=>{const d=k.slice(-10);if(cosmodokuDayNo(d)>=keep)return true;cosmodokuSave.del('sv.'+k);return false});if(rest.length!==list.length)cosmodokuSave.set('svDays',rest)}
 
-Shell.register({id:'cosmodoku',name:'Cosmodoku',tagline:'Logikrätsel zwischen den Sternen',logo:cosmodokuLogo,hero:cosmodokuHero,help:cosmodokuHelp,onHome:cosmodokuHome,
-  /* Bildschirm gewechselt: Brett an die Größe anpassen */
-  onShow(id){if(id==='cosmodoku'&&cosmodokuG)requestAnimationFrame(()=>{cosmodokuLayout();cosmodokuAll()})},
-  onResize(){if(cosmodokuG&&$('#cosmodoku').classList.contains('on')){cosmodokuLayout();cosmodokuDraw()}},
+Shell.register({id:'cosmodoku',name:'Cosmodoku',tagline:'Logikrätsel zwischen den Sternen',logo:cosmodokuLogo,hero:cosmodokuHero,help:cosmodokuHelp,records(){show('cosmodokuRec')},onHome:cosmodokuHome,scrollScreens:['cosmodokuMap','cosmodokuRec'],
+  init(){cosmodokuTidy()},
+  /* Bildschirm gewechselt: Brett an die Größe anpassen, Karte und Logbuch zeichnen */
+  onShow(id){if(id==='cosmodoku'&&cosmodokuG)requestAnimationFrame(()=>{cosmodokuLayout();cosmodokuAll()});if(id==='cosmodokuMap')requestAnimationFrame(cosmodokuMapRender);if(id==='cosmodokuRec')cosmodokuRecRender()},
+  onResize(){if(cosmodokuG&&$('#cosmodoku').classList.contains('on')){cosmodokuLayout();cosmodokuDraw()}if($('#cosmodokuMap').classList.contains('on'))cosmodokuMapRender()},
+  onWake(){if($('#cosmodokuMap').classList.contains('on'))cosmodokuMapRender()},
   onHide(){cosmodokuStore()},
-  /* Zurück-Taste des Geräts im laufenden Spiel */
-  onBack(){if(!$('#cosmodoku').classList.contains('on'))return false;cosmodokuStore();cosmodokuG=null;show('home');return true}});
+  /* Zurück-Taste des Geräts: aus dem Spiel zur Karte oder Startseite, aus Karte und Logbuch zur Startseite */
+  onBack(){if($('#cosmodoku').classList.contains('on')){if(cosmodokuG&&cosmodokuG.def.mode==='funk'&&!cosmodokuG.st.won&&Object.keys(cosmodokuG.st.place).length)navPush();cosmodokuLeave();return true}
+    if($('#cosmodokuMap').classList.contains('on')||$('#cosmodokuRec').classList.contains('on')){show('home');return true}return false}});
 /* ---------- Start der App: Spiele anmelden lassen, Startseite zeichnen, auf Größe und Pausen reagieren ---------- */
 Shell.init();drawLogo(true);let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{Shell.each('onResize');if($('#home').classList.contains('on')){drawLogo(false);heroStart()}},200)});
 /* Nach einer Pause wirft Android gezeichnete Flächen weg: beim Zurückkehren alles neu zeichnen */

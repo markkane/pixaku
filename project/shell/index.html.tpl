@@ -72,7 +72,12 @@
 %%INCLUDE games/ninja/js/shop.js%%
 %%INCLUDE games/ninja/js/ach.js%%
 %%INCLUDE games/cosmodoku/core.js%%
+%%INCLUDE games/cosmodoku/missions.js%%
 %%INCLUDE games/cosmodoku/js/game.js%%
+%%INCLUDE games/cosmodoku/js/camp.js%%
+%%INCLUDE games/cosmodoku/js/records.js%%
+%%INCLUDE games/cosmodoku/js/today.js%%
+%%INCLUDE games/cosmodoku/js/home.js%%
 %%INCLUDE shell/js/boot.js%%
 </script>
 </body>
