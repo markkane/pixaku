@@ -149,7 +149,7 @@ function ninjaParts(k,r){
   if(k==='planks')return{k,kicks:Array.from({length:4},(_,j)=>(j%2?1:-1)*(.8+r()*.6))};
   if(k==='sling')return{k,d:4.6+r()*.8};
   if(k==='mikado')return{k,p0:2.3+r()*.2,ps:[0,2.2+r()*.2,2.2+r()*.2,2.2+r()*.2],land:2.4};
-  if(k==='flybar')return{k,ds:Array.from({length:3+Math.floor(r()*2)},()=>2+r()*.45),land:2.9};
+  if(k==='flybar')return{k,ds:Array.from({length:3+Math.floor(r()*2)},()=>2+r()*.45),land:2.1};
   if(k==='stamp')return{k,ys:[3.7,3.4,3.1],ds:[2.3+r()*.3,2.3+r()*.3],land:2.1};
   if(k==='drip'){const plates=Array.from({length:3},(_,j)=>{const segs=[],y0=3.4+(r()-.5)*.3;let y=0;const n=2+Math.floor(r()*2);for(let q=0;q<n;q++){segs.push([.45+r()*.25,0]);const dy=y>0?-.35:r()<.5?.35:0;if(dy){segs.push([0,dy]);y+=dy}}segs.push([.35,0]);return{y:y0,segs,gap:.55+r()*.15}});return{k,plates,land:1}}
   if(k==='glasses')return{k,n:4+Math.floor(r()*2),land:.9};
@@ -425,7 +425,7 @@ function ninjaTick0(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+
   if(S.mode==='fly'){/* Stangenflug: schwingen, nach oben wischen springt mit der Stange, zu wilder Schwung lässt sie von der Auflage rutschen */
     const b=C.bars[S.bar],L=b.L,last=S.fk>=b.sup.length-1;
     if(!S.ff){[S.fbx,S.fby]=b.sup[S.fk];
-      if(last&&(inp.tap||inp.dn)){ninjaLetGo(S,L*S.om*Math.cos(S.th),L*S.om*Math.sin(S.th),'release');return}
+      if(last&&inp.up){ninjaLetGo(S,L*S.om*Math.cos(S.th),L*S.om*Math.sin(S.th),'release');return}
       if(inp.up&&!last){S.ff=true;S.fvx=1.1*L*S.om*Math.cos(S.th)+.8;S.fvy=4.6+.4*L*S.om*Math.sin(S.th);S.ev.push('launch')}
       else{S.om+=(-(N.G/L)*Math.sin(S.th)+N.PUMP*.55*(inp.down?inp.ix:0)*Math.cos(S.th)-N.DAMP*S.om)*h;S.th+=S.om*h;
         if(Math.abs(S.th)>1.1&&!S.fw){S.fw=1;S.ev.push('wobble')}if(Math.abs(S.th)<.9)S.fw=0;
@@ -588,7 +588,7 @@ function ninjaBot(S){const N=NINJA,C=S.C,D=S.D,m=S.bot||(S.bot={down:false,safe:
   if(S.mode==='tpole'){I.tap=S.t-S.ptT>=.17;return I}
   if(S.mode==='lgrip'){I.down=true;I.up=S.ldk>=0&&!S.ljolt&&S.t>=S.ldT+N.LG_DROP-.004;return I}
   if(S.mode==='fly'){const b=C.bars[S.bar],last=S.fk>=b.sup.length-1;I.down=true;if(S.ff)return I;
-    if(last){I.ix=Math.abs(S.th)<.45?(S.om>=0?1:-1):0;if(S.om>.3){const T=ninjaClone(S);ninjaTick(T,{tap:true});const o=ninjaSimAir(T,300);if(ninjaGood(S,o,null))I.tap=true}return I}
+    if(last){I.ix=Math.abs(S.th)<.45?(S.om>=0?1:-1):0;if(S.om>.3){const T=ninjaClone(S);ninjaTick(T,{up:true,down:true,ix:0});const o=ninjaSimAir(T,300);if(ninjaGood(S,o,null))I.up=true}return I}
     if(S.om>.2){const T=ninjaClone(S);ninjaTick(T,{down:true,up:true});for(let q=0;q<200&&T.mode==='fly'&&T.ff;q++)ninjaTick(T,{down:true});if(T.mode==='fly'&&T.fk===S.fk+1){I.up=true;return I}}
     I.ix=Math.abs(S.th)<.5?(S.om>=0?1:-1):0;return I}
   if(S.mode==='drip'){const b=C.bars[S.bar],len=p=>ninjaPathLen(b.plates[p]),aEnd=S.das>=len(S.dap)-.05,bEnd=S.dbs>=len(S.dbp)-.05;

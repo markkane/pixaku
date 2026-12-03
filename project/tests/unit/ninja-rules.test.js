@@ -169,3 +169,6 @@ test('ninja: Rettung setzt an die letzte sichere Haltung im Hindernis zurück, m
   for(let i=0;i<120*8&&!N.ninjaDanger(S)&&S.mode==='fly';i++)N.ninjaTick(S,{down:true,ix:S.om>=0?1:-1});assert.ok(N.ninjaDanger(S),'Gefahr erkannt');
   const T=N.ninjaClone(S);N.ninjaRescue(S);assert.strictEqual(S.mode,'fly');assert.strictEqual(S.fk,fk,'gleiche Auflage');assert.ok(Math.abs(S.th)<.7);
   N.ninjaRescueFail(T);assert.strictEqual(T.mode,'air')});
+test('ninja: an der letzten Auflage des Stangenflugs lässt Antippen (Beginn einer Wischbewegung) nicht los, erst Wischen nach oben',()=>{const C=course('flybar');const S=N.ninjaNew(1,{course:C});S.freeze=0;
+  for(let i=0;i<120*40&&!(S.mode==='fly'&&!S.ff&&S.fk>=S.C.bars[S.bar].sup.length-1);i++)N.ninjaTick(S,N.ninjaBot(S));assert.strictEqual(S.mode,'fly');
+  N.ninjaTick(S,{tap:true,down:true,ix:1});assert.strictEqual(S.mode,'fly','Tippen hält');N.ninjaTick(S,{up:true,down:true,ix:0});assert.strictEqual(S.mode,'air','Wischen nach oben lässt los')});
