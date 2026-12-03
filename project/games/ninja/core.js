@@ -149,7 +149,7 @@ function ninjaParts(k,r){
   if(k==='planks')return{k,kicks:Array.from({length:4},(_,j)=>(j%2?1:-1)*(.8+r()*.6))};
   if(k==='sling')return{k,d:4.6+r()*.8};
   if(k==='mikado')return{k,p0:2.3+r()*.2,ps:[0,2.2+r()*.2,2.2+r()*.2,2.2+r()*.2],land:2.4};
-  if(k==='flybar')return{k,ds:Array.from({length:2+Math.floor(r()*2)},()=>1.8+r()*.5),land:1.6};
+  if(k==='flybar')return{k,ds:Array.from({length:3+Math.floor(r()*2)},()=>2.1+r()*.6),land:2.9};
   if(k==='stamp')return{k,ys:[3.7,3.4,3.1],ds:[2.3+r()*.3,2.3+r()*.3],land:2.1};
   if(k==='drip'){const plates=Array.from({length:3},(_,j)=>{const segs=[],y0=3.4+(r()-.5)*.3;let y=0;const n=2+Math.floor(r()*2);for(let q=0;q<n;q++){segs.push([.45+r()*.25,0]);const dy=y>0?-.35:r()<.5?.35:0;if(dy){segs.push([0,dy]);y+=dy}}segs.push([.35,0]);return{y:y0,segs,gap:.55+r()*.15}});return{k,plates,land:1}}
   if(k==='glasses')return{k,n:4+Math.floor(r()*2),land:.9};
@@ -422,7 +422,7 @@ function ninjaTick(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=
         if(Math.abs(S.th)>N.FLY_SLIP){S.ev.push('slipbar');ninjaLetGo(S,L*S.om*Math.cos(S.th),L*S.om*Math.sin(S.th),'drop');return}}}
     if(S.ff){const y0=S.fby;S.fbx+=S.fvx*h;S.fvy-=N.G*h;S.fby+=S.fvy*h;S.om+=(-(N.G/L)*Math.sin(S.th)-2*S.om)*h;S.th+=S.om*h;const q=b.sup[S.fk+1];
       if(q&&S.fvy<0&&y0>=q[1]&&S.fby<=q[1]&&Math.abs(S.fbx-q[0])<=.3+D.land){S.fk++;S.ff=false;S.om=S.fvx/L*.35;S.ev.push('catch');if(Math.abs(S.fbx-q[0])<.12){S.perfect++;S.zf++;S.ev.push('flow')}}
-      else if(q&&S.fby<q[1]-.5){ninjaLetGo(S,S.fvx,S.fvy,'miss');return}}
+      else if(q&&(S.fby<q[1]-.5||(S.fbx>q[0]+.7&&S.fby<q[1]+.4))){/* Auflage verfehlt: die Stange schlägt an, der Ninja fällt senkrecht ins Wasser */ninjaLetGo(S,0,Math.min(0,S.fvy),'miss');return}}
     S.x=S.fbx+L*Math.sin(S.th);S.y=S.fby-L*Math.cos(S.th)-(N.REACH-N.ARM);return}
   if(S.mode==='drip'){/* Tropfsteine: nach rechts ziehen schiebt den vorderen Griff, nach links ziehen holt den hinteren nach, tippen steckt am Plattenende um */
     const b=C.bars[S.bar],st0=S.st,len=p=>ninjaPathLen(b.plates[p]),pt=(p,s)=>ninjaDripPt(b,p,s),dist=(a,c)=>Math.hypot(a[0]-c[0],a[1]-c[1]);
