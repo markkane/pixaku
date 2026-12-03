@@ -164,7 +164,7 @@ const NINJA_ALL=['steps','stairs','chaos','beam','roll','tramp','bars','rope','r
 const NINJA_FAM={steps:'jump',stairs:'jump',qsteps:'jump',beam:'bal',roll:'bal',planks:'bal',log:'swing',trapeze:'swing'};
 const NINJA_HANG=['bars','rope','rings','ladder','ledges','surf','drums','monkey','wheels','bag','trapeze','curve','maze','window','sling','mikado','flybar','stamp','drip','glasses','ladx'];
 const NINJA_SPEC={n:[5,6],hard:'last',pool:NINJA_ALL,first:['steps','stairs','chaos','domino','qsteps','tpole','lgrip','qsteps','tpole'],split:.4,end:{k:['wall','wall','wall','kamin','ropeend'],h:[4.25,4.6,4.6,5]}};
-/* Einfache Hindernisse gibt es nur als Einstieg, die schwersten nur am Ende des Tagesparcours oder im Turnier ab Finale Stufe 2.
+/* Einfache Hindernisse gibt es nur als Einstieg, die schwersten nur am Ende des Tagesparcours oder im Turnier ab Stage 2.
    spec.hard: 'any' überall, 'last' nur als letztes Hindernis vor dem Ziel, sonst gar nicht. spec.ex: im Turnier schon gelaufene Hindernisse. */
 const NINJA_EASY=['steps','qsteps','stairs','tpole','lgrip'],NINJA_HARD=['flybar','stamp','drip','glasses','mikado','trapeze','sling'];
 /* Verschärfte Fassung für Hindernisse, die im Turnier schon in einer früheren Runde vorkamen */
@@ -200,10 +200,10 @@ function ninjaPractice(k,seed){const C=k==='wall'?ninjaBuild([{k:'wall',run:11,h
 const NINJA_TOUR=[
   {id:'vor',name:'Vorrunde',n:[7,7],pool:['steps','stairs','chaos','beam','tramp','bars','rope','rings','curve','bag','domino','planks'],first:['steps','stairs','qsteps','tpole','lgrip','qsteps','tpole','lgrip'],end:{k:'wall',h:[4.25]},lim:2.6},
   {id:'halb',name:'Halbfinale',n:[8,8],pool:NINJA_ALL.filter(k=>k!=='ladder'&&k!=='ledges'),first:['chaos','domino','roll','beam'],split:1,end:{k:['wall','kamin'],h:[4.6]},lim:2.4},
-  {id:'f1',name:'Finale Stufe 1',n:[7,7],pool:NINJA_ALL,first:['chaos','domino','roll','log'],split:1,mid:.7,end:{k:['kamin','ropeend'],blocks:true},lim:2.2},
-  {id:'f2',name:'Finale Stufe 2',n:[5,5],hard:'any',pool:['ladder','drums','wheels','monkey','bag','ledges','rings','curve','mikado','sling','flybar','stamp','window','maze','trapeze','bars','rope'],first:['ladder'],end:{k:'goal'},lim:2.1},
-  {id:'f3',name:'Finale Stufe 3',n:[5,5],hard:'any',pool:['ledges','wheels','drums','monkey','trapeze','rings','bars','rope','maze','window','mikado','drip','glasses','stamp','flybar','sling','curve','bag'],first:['ledges','maze','drip','window'],end:{k:'goal'},lim:2},
-  {id:'top',name:'Der Drachenturm',n:[0,0],pool:['ledges','rings','bars','wheels'],end:{k:'tower'},lim:1.9,limS:25}];
+  {id:'f1',name:'Stage 1',n:[7,7],pool:NINJA_ALL,first:['chaos','domino','roll','log'],split:1,mid:.7,end:{k:['kamin','ropeend'],blocks:true},lim:2.2},
+  {id:'f2',name:'Stage 2',n:[5,5],hard:'any',pool:['ladder','drums','wheels','monkey','bag','ledges','rings','curve','mikado','sling','flybar','stamp','window','maze','trapeze','bars','rope'],first:['ladder'],end:{k:'goal'},lim:2.1},
+  {id:'f3',name:'Stage 3',n:[5,5],hard:'any',pool:['ledges','wheels','drums','monkey','trapeze','rings','bars','rope','maze','window','mikado','drip','glasses','stamp','flybar','sling','curve','bag'],first:['ledges','maze','drip','window'],end:{k:'goal'},lim:2},
+  {id:'top',name:'Der Drachenturm',n:[0,0],pool:['ledges','rings','bars','wheels'],end:{k:'tower'},lim:1.9,limS:20}];
 /* Turnier-Staffeln wechseln jeden Montag. Staffel 1 begann am Montag, 30. November 2026. */
 function ninjaSeason(date){const[y,m,d]=date.split('-').map(Number);return Math.max(1,Math.floor((Date.UTC(y,m-1,d)-Date.UTC(2026,10,30))/6048e5)+1)}
 /* Der Drachenturm wechselt mit der Staffel zwischen langer Himmelsleiter und Himmelsseil. Wer den Turm schon einmal bezwungen hat, bekommt beides hintereinander. */
@@ -212,8 +212,9 @@ const NINJA_TMEMO={};
 function ninjaTourCourse(season,i,won){const mk=season+'-'+i+(won?'w':'');if(NINJA_TMEMO[mk])return NINJA_TMEMO[mk];let st=NINJA_TOUR[i];if(st.end&&st.end.k==='tower')st=Object.assign({},st,{end:{k:ninjaTowerKind(season,won)}});
   const ex=[];for(let j=0;j<i&&NINJA_TOUR[i].n[1]>0;j++)ex.push(...(ninjaTourCourse(season,j,won).kinds||[]));if(ex.length)st=Object.assign({},st,{ex});
   const C=NINJA_TMEMO[mk]=ninjaGen(hashStr('ninja-tour-'+season+'-'+st.id+(won?'-w':'')),st);C.id='t'+season+st.id;C.name=st.name;C.stage=i;return C}
-/* Der Drachenturm hat ein festes Zeitlimit von 25 Sekunden auf Normal, alle anderen Runden richten sich nach dem Testläufer */
-function ninjaLimit(C,diff){const st=NINJA_TOUR[C.stage];if(!st)return 0;if(st.limS){const tk=C.zones[C.zones.length-1].type,base=tk==='combo'?32:tk==='rtower'?28:st.limS;return Math.ceil(base*NINJA.DIFF[diff].lim)}return Math.ceil(ninjaRef(C)*st.lim*NINJA.DIFF[diff].lim)}
+/* Der Drachenturm hat ein festes Zeitlimit (Leiter 20, Seil 20, beides 24 Sekunden), alle anderen Runden richten sich nach dem Testläufer */
+function ninjaLimit(C,diff){const st=NINJA_TOUR[C.stage];if(!st)return 0;/* Drachenturm: fast unmöglich, nur mit nahezu perfektem Rhythmus und weiten Würfen. Profi wird hier nicht knapper als Normal. */
+  if(st.limS){const tk=C.zones[C.zones.length-1].type,base=tk==='combo'?24:tk==='rtower'?20:st.limS;return Math.ceil(base*Math.max(1,NINJA.DIFF[diff].lim))}return Math.ceil(ninjaRef(C)*st.lim*NINJA.DIFF[diff].lim)}
 function ninjaZoneI(C,x){for(let i=0;i<C.zones.length;i++)if(x>=C.zones[i].x0&&x<C.zones[i].x1)return i;return x<0?0:C.zones.length-1}
 function ninjaZone(C,x){return C.zones[ninjaZoneI(C,x)]}
 function ninjaNew(seed,o){o=o||{};const C=o.course||ninjaTrain(),r=mulberry32(seed>>>0),diff=o.diff===undefined?1:o.diff;

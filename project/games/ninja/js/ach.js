@@ -39,8 +39,8 @@ const NINJA_ACH=[
   ['Turnier','',[
     ['t1','Weiter!','Die Vorrunde überstehen',s=>[s.tourBest+1,1]],
     ['t2','Im Finale','Das Halbfinale überstehen',s=>[s.tourBest+1,2]],
-    ['t4','Fast oben','Finale Stufe 2 überstehen',s=>[s.tourBest+1,4]],
-    ['t5','Vor dem Turm','Finale Stufe 3 überstehen',s=>[s.tourBest+1,5]],
+    ['t4','Fast oben','Stage 2 überstehen',s=>[s.tourBest+1,4]],
+    ['t5','Vor dem Turm','Stage 3 überstehen',s=>[s.tourBest+1,5]],
     ['win','Ninja Gewinner','Den Drachenturm bezwingen',s=>[s.wins,1]],
     ['wfull','Unverwundbar','Das Turnier ohne verlorenes Leben gewinnen',s=>[s.winsFull,1]],
     ['w3','Serienmeister','3 Turniersiege',s=>[s.wins,3]],
