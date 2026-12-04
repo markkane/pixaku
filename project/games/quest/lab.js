@@ -3,19 +3,19 @@ const LTH=[
  {id:'wald',ball:'#ff3f9c',name:'Dunkler Wald',amb:.1,sun:.1,sunC:'#7f95ff',bg:['#03060f','#071614'],floor:['#3f7059','#376650'],ground:'#0b1a16',wall:'#1f4a35',wh:.5,jit:.3,ws:'tree',paint:'#ffb03a',props:['stumpf','busch','stein','pilz','pilz','augen'],lamp:'laterne',fx:1},
  {id:'feld',ball:'#2fb4ff',name:'Kornfelder',amb:.52,sun:1.3,sunC:'#fff0c8',bg:['#6cc6ff','#ffe6a0'],floor:['#ecd98f','#e2cd80'],ground:'#b08a34',wall:'#e0ad2c',wh:.55,jit:.35,ws:'wheat',paint:'#ff4f8b',props:['scheuche','heu','heu','kuerbis','stein','kraehe','busch'],guard:'flieger',gname:'Die Krähe'},
  {id:'hof',ball:'#ff4f8b',name:'Bauernhof',amb:.42,sun:.95,sunC:'#ffe2b8',bg:['#4a3426','#1c120c'],floor:['#dcae74','#d2a268'],ground:'#3a2a20',wall:'#c9b48e',wh:.9,jit:0,ws:'box',paint:'#35b8ff',props:['fass','kiste','sack'],
-  rooms:[{n:'Küche',f:['#f2ecd9','#bfd3d6'],p:['herd','tisch','fass','sack']},{n:'Stube',f:['#dcae74','#d2a268'],p:['sessel','regal','tisch','katze','pflanze']},{n:'Kammer',f:['#b98458','#ad7a50'],p:['bett','regal','pflanze','kiste']},{n:'Stall',f:['#ead27c','#dfc66e'],p:['heu','huhn','kiste','fass','huhn']}]},
+  rooms:[{n:'Küche',f:['#f2ecd9','#bfd3d6'],p:['herd','tisch','fass','sack']},{n:'Stube',f:['#dcae74','#d2a268'],p:['sessel','regal','tisch','katze','pflanze']},{n:'Kammer',f:['#b9d1a6','#adc69a'],p:['bett','regal','pflanze','kiste']},{n:'Stall',f:['#ead27c','#dfc66e'],p:['heu','huhn','kiste','fass','huhn']}]},
  {id:'stadt',ball:'#ff4f8b',name:'Stadt',amb:.3,sun:.5,sunC:'#ffb088',bg:['#2a2152','#ff9566'],floor:['#a3a2b0','#9695a4'],ground:'#454158',wall:'#d8b08a',wh:1.3,jit:.35,ws:'house',paint:'#ffd84d',props:['stand','fass','kiste','katze','stand','pflanze'],lamp:'laterne'},
  {id:'hafen',ball:'#ff4f8b',name:'Hafen',amb:.16,sun:.2,sunC:'#8fb4ff',bg:['#050a1c','#0c2a3a'],floor:['#a8845c','#9c7850'],ground:'#0c2634',wall:'#5c4030',wh:.6,jit:.25,ws:'box',spitz:0,paint:'#4fe3ff',props:['kiste','fass','sack','boot','moewe','kiste','netz'],lamp:'laterne',fx:0},
  {id:'burghof',ball:'#7a5cff',name:'Burghof',amb:.48,sun:1.2,sunC:'#fff4dc',bg:['#8fbde8','#dcebc4'],floor:['#bdb8a8','#b0ab9a'],ground:'#6c8a4c',wall:'#8d8d99',wh:1.1,jit:.04,ws:'box',zinnen:1,paint:'#ff6a3d',props:['wache','fass','heu','kiste','banner','wache','busch'],guard:'flieger',gname:'Der Falke'},
  {id:'schloss',ball:'#ff4f8b',name:'Schloss',amb:.11,sun:.07,sunC:'#8ea6ff',bg:['#07060f','#15101f'],floor:['#8c8a96','#817f8b'],ground:'#17151f',wall:'#6a6a7a',wh:1,jit:.03,ws:'box',zinnen:1,paint:'#ffc233',props:['saeule','ruestung','fass'],lamp:'fackel',guard:'geist',gname:'Das Gespenst',
-  rooms:[{n:'Thronsaal',f:['#9a2f3e','#872636'],p:['saeule','thron','ruestung','banner']},{n:'Bibliothek',f:['#9c6a40','#8f5f38'],p:['regal','regal','tisch','kerze']},{n:'Küche',f:['#b9b6ae','#8d9aa0'],p:['herd','fass','tisch','sack']},{n:'Waffenkammer',f:['#7e7c88','#72707c'],p:['ruestung','kiste','fass','ruestung']}]},
+  rooms:[{n:'Thronsaal',f:['#9a2f3e','#872636'],p:['saeule','thron','ruestung','banner']},{n:'Bibliothek',f:['#4f9a76','#45896a'],p:['regal','regal','tisch','kerze']},{n:'Küche',f:['#b9b6ae','#8d9aa0'],p:['herd','fass','tisch','sack']},{n:'Waffenkammer',f:['#7e7c88','#72707c'],p:['ruestung','kiste','fass','ruestung']}]},
  {id:'eis',ball:'#ff6a3d',name:'Eisfelder',amb:.6,sun:1.15,sunC:'#eaf5ff',bg:['#a9dcff','#f4fbff'],floor:['#dcf2ff','#c8e8fb'],ground:'#8fc4e4',wall:'#9fd8f5',wh:.7,jit:.6,ws:'ice',paint:'#b06bff',props:['eisblock','schneemann','tanne','kristall','fels','tanne']},
  {id:'berge',ball:'#ff4f8b',name:'Berge',amb:.28,sun:.6,sunC:'#ffc49a',bg:['#35285c','#f09c6c'],floor:['#b9a792','#ad9b86'],ground:'#544a42',wall:'#7b7068',wh:.9,jit:.5,ws:'rock',paint:'#3ff0c4',props:['tanne','fels','kristall','stumpf','tanne','fels'],lamp:'feuer'},
  {id:'mine',ball:'#ff4f8b',name:'Alte Mine',amb:.09,sun:.05,sunC:'#9ab0ff',bg:['#050406','#15100c'],floor:['#8a7868','#7e6c5e'],ground:'#120e0c',wall:'#5a4c44',wh:.9,jit:.5,ws:'rock',paint:'#ffd23a',props:['lore','kristall','fass','kiste','stein','balken','kristall'],lamp:'laterne',fx:0},
  {id:'sumpf',ball:'#ff7a2a',name:'Nebelsumpf',amb:.17,sun:.2,sunC:'#a8ffc8',bg:['#06120e','#1c3a2a'],floor:['#6f8a52','#647e4a'],ground:'#0f2018',wall:'#1f4a35',wh:.5,jit:.3,ws:'tree',paint:'#c58aff',props:['pilz','frosch','stumpf','busch','augen','seerose','pilz'],lamp:'irrlicht',fx:1},
  {id:'schlacht',ball:'#4fe3ff',name:'Schlachtfeld',amb:.14,sun:.22,sunC:'#ff6a4a',bg:['#12060a','#5a1812'],floor:['#75604e','#6a5644'],ground:'#241814',wall:'#5c4232',wh:.95,jit:.3,ws:'box',spitz:1,paint:'#ff4f8b',props:['zelt','banner','kiste','fass','ruestung','zelt'],lamp:'feuer',fx:2,guard:'flieger',gname:'Der Geier'},
  {id:'turm',ball:'#ff4f8b',name:'Zaubererturm',amb:.14,sun:.1,sunC:'#b08aff',bg:['#070318','#260c44'],floor:['#5a4a8c','#50417f'],ground:'#120a26',wall:'#4a3a7a',wh:1.05,jit:.03,ws:'box',zinnen:1,paint:'#6dffb0',props:['kristall','saeule','kerze'],lamp:'kristall',fx:1,guard:'geist',gname:'Das Gespenst',
-  rooms:[{n:'Labor',f:['#3e6a78','#365f6c'],p:['kristall','regal','kerze','fass']},{n:'Saal',f:['#6a3f8c','#5e367e'],p:['saeule','thron','banner','kristall']},{n:'Bibliothek',f:['#7a5a48','#6e5040'],p:['regal','regal','tisch','kerze']},{n:'Kammer',f:['#5a4a8c','#50417f'],p:['bett','kiste','kerze','pflanze']}]}];
+  rooms:[{n:'Labor',f:['#3e6a78','#365f6c'],p:['kristall','regal','kerze','fass']},{n:'Saal',f:['#6a3f8c','#5e367e'],p:['saeule','thron','banner','kristall']},{n:'Bibliothek',f:['#4a74c0','#4168b0'],p:['regal','regal','tisch','kerze']},{n:'Kammer',f:['#5a4a8c','#50417f'],p:['bett','kiste','kerze','pflanze']}]}];
 const LSTORY=[
  ['Verhext','Der Zauberer Morvan hat Prinzessin Pia in eine Kugel verwandelt und tief in den Dunklen Wald geworfen. Sein Bann hat eine Schwäche: Jeder Fleck, den Pia berührt, beginnt zu leuchten, und wo alles leuchtet, verliert Morvan seine Macht. Roll los, Pia.'],
  ['Raus ins Helle','Der Wald liegt hinter dir. Vor dir wogen goldene Kornfelder, Vogelscheuchen halten Wache, und irgendwo dahinter raucht der Schornstein eines Bauernhofs.'],
@@ -55,6 +55,7 @@ function labStart(n,seed,pre){
     $('#lName').textContent=pre?pre.name:rnd?'Zufallslevel':'Level '+n;$('#lTip').hidden=!(pre&&pre.tut!==undefined);if(pre&&pre.tut!==undefined){$('#lTip').textContent=LTUT[pre.tut];setTimeout(()=>{if(LB&&LB.L===L&&!LB.moves){labHint();LB.hints=0}},1600)}$('#lab').style.background=`linear-gradient(${LB.th.bg[0]},${LB.th.bg[1]})`;
     const go=()=>{if(LB&&LB.L===L){labScene();labResize()}};
     if(LAB.fail||Shell3D.failed){LAB.fail=true;go()}else Shell3D.load().then(()=>{try{lab3Init()}catch(e){LAB.fail=true}go()}).catch(()=>{LAB.fail=true;go()});
+    if(!pre&&(L.W>12||L.H>18)&&!store.get('lzoom')){store.set('lzoom',1);setTimeout(()=>{if(LB&&LB.L===L)toast('Tipp: Zieh zwei Finger zusammen oder tipp auf die Karte oben rechts, dann siehst du das ganze Level.',4200)},1800)}
     labLoop()},40)}
 function labReset(){const L=LB.L;LB.painted=new Uint8Array(LB.N);LB.left=0;for(let i=0;i<LB.N;i++)if(L.grid[i]===1)LB.left++;LB.total=LB.left;LB.painted[L.start]=1;LB.left--;
   LB.pos=L.start;LB.mask=0;LB.got=0;LB.fz=L.locks.map(()=>0);LB.doorK=L.locks.map(()=>0);LB.dopen=L.locks.map(()=>false);LB.gp=[];LB.gt0=performance.now();LB.safe=0;LB.moves=0;LB.t0=0;LB.roll=null;LB.queue=[];LB.dead=0;LB.burn=false;LB.won=false;LB.hints=0;LB.fall=0;LB.tp=1;LB.mini=true;
@@ -63,8 +64,11 @@ function labRestart(){if(!LB)return;const d=LB.deaths,lo=LB.lost;labReset();LB.d
 function labOpenDoor(k){if(LB.dopen[k])return;LB.dopen[k]=true;const L=LB.L;tone(392,.12,'triangle',.06);tone(523,.14,'triangle',.06,.08);tone(784,.2,'triangle',.06,.16);labSpark(L.locks[k].d,LKC[k%LKC.length],18,4);labInv()}
 function labInv(){const e=$('#lInv');if(!e||!LB)return;const L=LB.L;let h='';L.locks.forEach((lk,k)=>{if(!lk.bomb&&((LB.got|LB.mask)>>k&1)&&!LB.dopen[k])h+=`<i style="--c:${LKC[k%LKC.length]}"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4.500" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11.500 11.500 L20 20 M16 16 l3 -3 M18.500 18.500 l2.500 -2.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></i>`});
   if(LB.shield)h+=`<i style="--c:#6ad8ff"><svg viewBox="0 0 24 24"><path d="M12 3 L20 6 V12 Q20 18 12 21 Q4 18 4 12 V6 Z" fill="currentColor"/><path d="M12 7 V17 M8 11 H16" stroke="#06222c" stroke-width="2.400" stroke-linecap="round"/></svg></i>`;if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h;e.hidden=!h}}
+/* Zoomstufe der Übersicht: 1 ist die normale Nähe, höchstens so weit, dass das ganze Level zu sehen ist */
+const labZmax=()=>{const V=LAB.view;if(!LB||!V||!V.eW)return 1;return Math.min(3.4,Math.max(1,LB.L.W/V.eW,LB.L.H/V.eH)*1.06)};
+function labZoom(t){if(!LB)return;const Z=LB.zoom||(LB.zoom={z:1,t:1});Z.t=Math.max(1,Math.min(labZmax(),t))}
 function labMove(d){
-  if(!LB||LB.won||LB.dead||sheetOpen)return;if(LB.roll){if(LB.queue.length<4)LB.queue.push(d);return}
+  if(!LB||LB.won||LB.dead||sheetOpen)return;if(LB.zoom&&LB.zoom.t>1)labZoom(1);if(LB.roll){if(LB.queue.length<4)LB.queue.push(d);return}
   const L=LB.L,s=labSlide(L,LB.pos,d,LB.mask,true);if(!s.cells.length){LB.nudge={d,t:performance.now()};tone(105,.07,'square',.025);return}
   if(!LB.t0)LB.t0=performance.now();LB.moves++;$('#lArrow').classList.remove('on');
   const steps=s.cells.length;LB.bump=null;LB.roll={plan:labRollPlan(L,LB.pos,s.cells),t:0,arr:0,d,dead:s.dead,end:s.end,dr:{}};
@@ -180,13 +184,20 @@ function labHelp(){const s0=openSheet(`<div class="sh-head"><h2>So geht Pias Que
  <li><i>7</i><span>Jedes Level ist geprüft: Festfahren kannst du dich nicht, es gibt von jeder Stelle aus einen Weg zum Ziel.</span></li></ul>${labSpeedRow()}<div class="btns"><button class="ghost" id="lhTut">Übungslevel spielen</button></div>`);labSpeedBind(s0);s0.querySelector('#lhTut').onclick=()=>{closeSheet();labTut(0)}}
 
 /* ---------- Eingabe ---------- */
-{const el=$('#lab');let p0=null;LAB.down={x:200,t:0};
-  el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;p0={x:e.clientX,y:e.clientY,id:e.pointerId};LAB.down={x:e.clientX,t:Date.now()}});
-  el.addEventListener('pointermove',e=>{if(!p0||e.pointerId!==p0.id)return;const dx=e.clientX-p0.x,dy=e.clientY-p0.y,need=p0.last===undefined?22:30;if(Math.hypot(dx,dy)<need)return;
+{const el=$('#lab'),pts=new Map();let p0=null,pinch=null;LAB.down={x:200,t:0};
+  /* Übersicht: Zwei Finger zusammenziehen zoomt heraus, solange die Finger liegen. Ein Tipp auf die Minikarte, das Mausrad oder die Taste Z zoomen ebenfalls heraus, der nächste Zug holt die Kamera zurück. */
+  const dist=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(e.target.id==='lMini'){if(LB)labZoom(LB.zoom&&LB.zoom.t>1.01?1:9);return}
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size>=2){p0=null;if(!pinch&&LB)pinch={d0:dist(),z0:LB.zoom?LB.zoom.t:1};return}if(pinch)return;
+    p0={x:e.clientX,y:e.clientY,id:e.pointerId};LAB.down={x:e.clientX,t:Date.now()}});
+  el.addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(q){q.x=e.clientX;q.y=e.clientY}if(pinch){if(pts.size>=2)labZoom(pinch.z0*pinch.d0/dist());return}
+    if(!p0||e.pointerId!==p0.id)return;const dx=e.clientX-p0.x,dy=e.clientY-p0.y,need=p0.last===undefined?22:30;if(Math.hypot(dx,dy)<need)return;
     /* Der Finger bleibt unten: Jede neue Richtung im selben Wisch zählt als nächster Zug und wird vorgemerkt */
     const d=Math.abs(dx)>Math.abs(dy)?(dx>0?0:1):(dy>0?2:3);LAB.swipe=Date.now();p0.x=e.clientX;p0.y=e.clientY;if(d===p0.last)return;p0.last=d;labMove(d)});
-  const up=()=>{p0=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
-  addEventListener('keydown',e=>{if(!LB||!el.classList.contains('on')||sheetOpen)return;const d={ArrowRight:0,d:0,ArrowLeft:1,a:1,ArrowDown:2,s:2,ArrowUp:3,w:3}[e.key];if(d!==undefined){e.preventDefault();labMove(d)}else if(e.key==='r')labRestart()});
+  const up=e=>{pts.delete(e.pointerId);if(pinch&&pts.size<2){pinch=null;labZoom(1)}p0=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{if(!LB)return;e.preventDefault();labZoom((LB.zoom?LB.zoom.t:1)*(e.deltaY>0?1.18:1/1.18))},{passive:false});
+  addEventListener('keyup',e=>{if(LB&&(e.key==='z'||e.key==='Z'))labZoom(1)});
+  addEventListener('keydown',e=>{if(!LB||!el.classList.contains('on')||sheetOpen)return;const d={ArrowRight:0,d:0,ArrowLeft:1,a:1,ArrowDown:2,s:2,ArrowUp:3,w:3}[e.key];if(d!==undefined){e.preventDefault();labMove(d)}else if(e.key==='r')labRestart();else if(e.key==='z'||e.key==='Z')labZoom(9)});
   $('#lBack').innerHTML=I.back;$('#lBack').onclick=labQuit;$('#lcBack').innerHTML=I.back;$('#lcBack').onclick=()=>show('home');
   $('#ltRe').innerHTML=LIC.re+'Neustart';$('#ltHint').innerHTML=LIC.hint+'Tipp';$('#ltLv').innerHTML=LIC.lv+'Reise';$('#ltHelp').innerHTML=svg('<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700"/><path d="M12 17v.01"/>')+'Regeln';
   $('#ltRe').onclick=()=>{if(LB&&!LB.won)labRestart()};$('#ltHint').onclick=labHint;$('#ltLv').onclick=()=>{LB=null;show('home');show('lcamp')};addEventListener('resize',()=>{if($('#lcamp').classList.contains('on'))labCamp()});$('#ltHelp').onclick=labHelp}
@@ -289,7 +300,7 @@ function labScene(){
   if(!LAB.ready||LAB.fail||!LB)return;const T=THREE,G=LAB.geo,L=LB.L,th=LB.th,{W,H}=L,N=W*H,g=L.grid,S=LAB.scene,rng=mulberry32(hashStr('deko'+LB.seed)),X=x=>x-(W-1)/2,Z=y=>y-(H-1)/2,dark=th.amb<.25,dusk=th.amb<.4;
   while(S.children.length)S.remove(S.children[0]);for(const m of LAB.mats.values())m.dispose();LAB.mats.clear();for(const o of LAB.disp)o.dispose();LAB.disp=[];LAB.anim=[];LAB.pops=[];LAB.lamps=[];LAB.parts=[];LAB.X=X;LAB.Z=Z;
   S.fog=dark?new T.Fog(new T.Color(th.bg[1]),20,60):null;
-  S.add(new T.HemisphereLight(lc(dark?th.sunC:'#ffffff'),lc(th.ground),th.amb));
+  LAB.hemi=new T.HemisphereLight(lc(dark?th.sunC:'#ffffff'),lc(th.ground),th.amb);S.add(LAB.hemi);
   const sun=new T.DirectionalLight(lc(th.sunC),th.sun);sun.castShadow=true;const sc=sun.shadow.camera;sc.left=-10;sc.right=10;sc.top=12;sc.bottom=-12;sc.near=1;sc.far=34;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0008;sun.shadow.normalBias=.03;S.add(sun);S.add(sun.target);LAB.sun=sun;
   const dm=new T.Object3D(),put=(mesh,i,x,y,z,sx,sy,sz,ry)=>{dm.position.set(x,y,z);dm.scale.set(sx,sy,sz);dm.rotation.set(0,ry||0,0);dm.updateMatrix();mesh.setMatrixAt(i,dm.matrix)},
     inst=(geo,mat,n,sh)=>{const m=new T.InstancedMesh(G[geo],mat,Math.max(1,n));m.count=n;m.castShadow=sh!==false;m.receiveShadow=true;m.frustumCulled=false;S.add(m);return m},tint=(hex,j)=>{const c=lc(hex);c.offsetHSL((rng()-.5)*.03,0,(rng()-.5)*j);return c};
@@ -451,9 +462,16 @@ function lab3Frame(now,dt){
   LAB.gd.forEach((o,i)=>{const q=LB.gp[i];if(!q)return;o.position.set(X(q.x),labGuardY(i,q)+Math.sin(t*3+i)*.07,Z(q.y));o.children[0].rotation.y=Math.atan2(q.dx,q.dy);LAB.gs[i].position.set(X(q.x),.118,Z(q.y))});
   const el=LB.t0?(now-LB.t0)/1000:0,k=Math.max(0,1-el/LB.starT);if(LAB.shs)LAB.shs.forEach((g,i)=>{const s=LB.shields[i];g.visible=!!s&&!s.got;g.rotation.y=t*1.6;g.position.y=.55+Math.sin(t*2.2+i)*.06});if(LAB.bub){LAB.bub.visible=!!LB.shield&&!LB.dead;if(LAB.bub.visible){LAB.bub.position.copy(LAB.bg.position);LAB.bub.position.y+=LAB.ball.position.y;LAB.bub.scale.setScalar((LAB.ball.scale.x||1)*(1.38+.05*Math.sin(t*5)))}}LAB.stars.forEach((m,i)=>{const s=LB.stars[i];m.visible=!s.got&&!s.gone;m.rotation.y=t*2+i;m.position.y=.5+Math.sin(t*2.6+i)*.06;const f=.55+.45*k,bl=k<.25?(.75+.25*Math.sin(t*14)):1;m.scale.set(.3*f*bl,.42*f*bl,.3*f*bl)});
   /* Kamera folgt der Kugel, Sonne und Lampenlichter wandern mit */
-  const mx=Math.max(0,(L.W-V.eW)/2),mz=Math.max(0,(L.H-V.eH)/2),gx=Math.max(-mx,Math.min(mx,X(LB.bx))),gz=Math.max(-mz,Math.min(mz,Z(LB.by))),kk=1-Math.exp(-dt*4);V.tx+=(gx-V.tx)*kk;V.tz+=(gz-V.tz)*kk;
+  /* Beim Rollen schaut die Kamera ein Stück voraus zum Ziel des Zugs, beim Zoomen rückt sie weiter weg */
+  const Zm=LB.zoom||(LB.zoom={z:1,t:1});Zm.z+=(Zm.t-Zm.z)*(1-Math.exp(-dt*7));const zz=Zm.z;let fx=LB.bx,fy=LB.by;
+  if(LB.roll&&LB.roll.end>=0){const ex=LB.roll.end%W,ey=(LB.roll.end/W)|0;if(Math.abs(ex-fx)<.01||Math.abs(ey-fy)<.01){fx+=(ex-fx)*.5;fy+=(ey-fy)*.5}}
+  const mx=Math.max(0,(L.W-V.eW*zz)/2),mz=Math.max(0,(L.H-V.eH*zz)/2),gx=Math.max(-mx,Math.min(mx,X(fx))),gz=Math.max(-mz,Math.min(mz,Z(fy))),kk=1-Math.exp(-dt*4);V.tx+=(gx-V.tx)*kk;V.tz+=(gz-V.tz)*kk;
+  if(LAB.scene.fog){LAB.scene.fog.near=V.d*zz*1.02;LAB.scene.fog.far=V.d*zz*1.75}
+  /* In der Übersicht reichen die Lampen nicht bis an den Rand, darum wird es etwas heller */
+  if(LAB.hemi)LAB.hemi.intensity=LB.th.amb*(1+(zz-1)*(LB.th.amb<.25?1.6:.4));
+  if(Math.abs(zz-(LAB.shz||1))>.03){LAB.shz=zz;const sc=LAB.sun.shadow.camera;sc.left=-10*zz;sc.right=10*zz;sc.top=12*zz;sc.bottom=-12*zz;sc.far=34+20*(zz-1);sc.updateProjectionMatrix()}
   let sx=0,sy=0;if(LB.shake){const u=(now-LB.shake)/450;if(u<1){sx=Math.sin(now*.09)*.16*(1-u);sy=Math.cos(now*.11)*.12*(1-u)}else LB.shake=0}
-  cam.position.set(V.tx+sx,V.d*Math.cos(V.a)+sy,V.tz+V.d*Math.sin(V.a)+.25);cam.lookAt(V.tx+sx,0,V.tz+.25);
+  cam.position.set(V.tx+sx,V.d*zz*Math.cos(V.a)+sy,V.tz+V.d*zz*Math.sin(V.a)+.25);cam.lookAt(V.tx+sx,0,V.tz+.25);
   LAB.sun.position.set(V.tx-L.W*.3-2,11,V.tz-4);LAB.sun.target.position.set(V.tx,0,V.tz);LAB.sun.target.updateMatrixWorld();
   if(LAB.pool.length){if(now-LAB.lt>180){LAB.lt=now;for(const q of LAB.lamps)q.d=Math.hypot(q.x-V.tx,q.z-V.tz-1);LAB.near=LAB.lamps.slice().sort((p,q)=>p.d-q.d).slice(0,4)}
     LAB.pool.forEach((l,i)=>{const q=LAB.near&&LAB.near[i];if(!q){l.intensity=0;return}l.position.set(q.x,q.y,q.z);l.color.copy(q.col);l.intensity=(3.2+.4*Math.sin(t*9+q.ph)+.2*Math.sin(t*23+q.ph*2))*Math.max(0,Math.min(1,(12-q.d)/3))})}

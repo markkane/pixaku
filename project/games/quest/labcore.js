@@ -5,6 +5,14 @@ if(typeof module!=='undefined'&&typeof mulberry32==='undefined'){const C=require
 const LDIR=[[1,0],[-1,0],[0,1],[0,-1]];
 const labNearXY=(W,a,b)=>Math.abs(a%W-b%W)<=1&&Math.abs(((a/W)|0)-((b/W)|0))<=1;
 const labNear=(L,k,i)=>labNearXY(L.W,L.locks[k].k,i);
+/* Aufräumen: Ein Haufen aus LDECL oder mehr zusammenhängenden Gegenständen wird Wand, ebenso jeder Gegenstand ohne begehbares Nachbarfeld.
+   Für die Kugel sind Gegenstand und Wand dasselbe Hindernis, an den Zügen ändert sich also nichts. Die Wand wird nur dort gezeichnet, wo Boden angrenzt, dahinter bleibt es dunkel. */
+const LDECL=5;
+function labDeclutter(L){const{W,H}=L,N=W*H,g=L.grid,seen=new Uint8Array(N),open=v=>v===1||v===3||v===4,
+    lone=c=>{const x=c%W,y=(c/W)|0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const p=x+a,q=y+b;if(p>=0&&q>=0&&p<W&&q<H&&open(g[q*W+p]))return false}return true};
+  for(let i=0;i<N;i++){if(g[i]!==2||seen[i])continue;const comp=[i];seen[i]=1;
+    for(let h=0;h<comp.length;h++){const c=comp[h],x=c%W;for(const n of [x>0?c-1:-1,x<W-1?c+1:-1,c-W,c+W])if(n>=0&&n<N&&!seen[n]&&g[n]===2){seen[n]=1;comp.push(n)}}
+    if(comp.length>=LDECL)for(const c of comp)g[c]=0;else for(const c of comp.filter(lone))g[c]=0}}
 /* Bombe und gesprengte Wand: höchstens ein Feld Abstand dazwischen */
 const labBombNear=(W,a,b)=>Math.abs(a%W-b%W)<=2&&Math.abs(((a/W)|0)-((b/W)|0))<=2;
 function labSlide(L,pos,d,mask,raw){
@@ -242,6 +250,7 @@ function labGenSpec(sp,seedStr,depth){
     if(!L.grid.some(g=>g===4))L.shields=[];
     /* Ein Prellbock, den das Level nach allen Umbauten nicht mehr braucht, verschwindet wieder */
     if(!(sp.w===3&&sp.j===0))for(let i=0;i<N;i++)if(L.bmp[i]){const o=L.bmp[i];L.bmp[i]=0;const r=labCheck(L);if(!r.ok||r.un.length)L.bmp[i]=o}
+    labDeclutter(L);
     /* Wachen: kurze gerade Laufwege auf freien Feldern, fern vom Start */
     if(sp.guards){const used=new Uint8Array(N),stop=new Uint8Array(N),sq=[L.start],fm=(1<<L.locks.length)-1;stop[L.start]=1;
       /* Laufwege nur über Felder, auf denen die Kugel nie zum Stehen kommt */
@@ -286,4 +295,4 @@ const labKoenigProps=(L,p)=>[1*L.W+p[0]+1,7*L.W+p[1]+1];
 function labGenPick(sp,seed){let best=null,bq=-1;const want=sp.locks.length;for(let k=0;k<sp.cand+(want?(sp.big?2:8):0);k++){if(k>=sp.cand&&bq>=want)break;const L=labGenSpec(sp,seed+(k?'c'+k:''));let q=0;for(let i=0;i<L.locks.length;i++)if(labGate(L,i))q++;q-=L.locks.length-q;
     if(!best||q>bq||(q===bq&&(sp.df===0?L.diff.score<best.diff.score:L.diff.score>best.diff.score))){best=L;bq=q}}return best}
 const labGen=(n,seed)=>labGenPick(labSpec(n),seed===undefined?'n'+n:seed);
-if(typeof module!=='undefined')module.exports={labGate,labBombNear,labAscii,LBOSS,labKoenigProps,LG_K,labGuardPos,labRollPlan,labHit,labThreat,LDIR,labSlide,labCheck,labGreedy,labGen,labGenSpec,labGenPick,labSpec,labNextPath,labNear,labDiff};
+if(typeof module!=='undefined')module.exports={labGate,labBombNear,labDeclutter,LDECL,labAscii,LBOSS,labKoenigProps,LG_K,labGuardPos,labRollPlan,labHit,labThreat,LDIR,labSlide,labCheck,labGreedy,labGen,labGenSpec,labGenPick,labSpec,labNextPath,labNear,labDiff};
