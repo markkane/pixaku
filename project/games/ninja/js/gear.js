@@ -2,6 +2,7 @@
    Trommeln, Räder, Sprossenleitern, Boxsack, Kletterseil, Trapez, Netz und Kurvenrutschen.
    Liefert true, wenn der Griff hier gezeichnet wurde. */
 function ninjaGear(c,u,X,Y,S,t,b,k,near,ring,wy){const N=NINJA,T=Y(N.TRUSS),on=S.bar===k,line=(x0,y0,x1,y1,col,w)=>{c.strokeStyle=col;c.lineWidth=u*w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()};
+  if(b.kind==='rlog'||b.kind==='whirl'){ninjaSpinDraw(c,u,X,Y,S,t,b,k,near,ring,wy);return true}
   if(b.kind==='drum'){const x=X(b.x),y=Y(b.y),R=b.R*u,a=on&&S.mode==='drum'?S.dp:S.lastBar===k||S.x>b.x+1?Math.PI:0;line(x,T,x,y,'#39406a',.08);
     const g=c.createRadialGradient(x-R*.3,y-R*.3,R*.1,x,y,R);g.addColorStop(0,'#5a8cff');g.addColorStop(1,'#26449e');c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,7);c.fill();
     c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=u*.05;c.beginPath();c.arc(x,y,R*.62,0,7);c.stroke();
@@ -93,6 +94,7 @@ function ninjaGearPose(S,t){const N=NINJA;if(S.mode==='qs'){/* an der schrägen 
   const hangAt=(hd,lean,kn)=>{const sh=[hd[0]-.03,hd[1]-.5],hip=[sh[0]-.05+lean*.3,sh[1]-.62],head=[sh[0]-.05,sh[1]+.2];return{hl:hd,hr:hd,sh,head,hip,fl:[hip[0]+.2+kn*.35,hip[1]-.85+kn*.45],fr:[hip[0]+.1+kn*.3,hip[1]-.85+kn*.4]}};
   if(S.mode==='tpole'){const a=S.pa,dir=[Math.sin(a),Math.cos(a)],pt=h=>[b.x+h*dir[0],h*dir[1]],nx=[dir[1]*.18,-dir[0]*.18],hd=pt(S.tph),sh=pt(S.tph-.45),hip=pt(S.tph-1.05),f1=pt(S.tph-1.5),f2=pt(S.tph-1.3);
     return{hl:hd,hr:pt(S.tph-.2),sh:[sh[0]-nx[0],sh[1]-nx[1]],head:[sh[0]-nx[0]*1.4+dir[0]*.22,sh[1]-nx[1]*1.4+dir[1]*.22],hip:[hip[0]-nx[0],hip[1]-nx[1]],fl:f1,fr:[f2[0]+nx[0]*.5,f2[1]+nx[1]*.5]}}
+  if(S.mode==='rlog'||S.mode==='whirl')return ninjaSpinPose(S,b);
   if(S.mode==='lgrip'){const x=S.x+.05,y=S.y+N.REACH-.15,w=Math.sin(S.t*14)*.03;return{hl:[x-.12,y-.1],hr:[x+.12,y-.25],sh:[x-.22,y-.45],head:[x-.3,y-.22],hip:[x-.22,y-1.05],fl:[x+.05,y-1.5+w],fr:[x-.05,y-1.7]}}
   if(S.mode==='fly'){const L=b.L,hd=[S.fbx,S.fby],a=S.th,sh=[hd[0]+Math.sin(a)*.5,hd[1]-Math.cos(a)*.5],hip=[sh[0]+Math.sin(a)*.62,sh[1]-Math.cos(a)*.62],k2=S.ff?.5:Math.max(-.4,Math.min(.4,-S.om*.08));
     return{hl:[hd[0]-.12,hd[1]],hr:[hd[0]+.12,hd[1]],sh,head:[sh[0]-Math.sin(a)*.05,sh[1]+.22],hip,fl:[hip[0]+Math.sin(a+k2)*.9,hip[1]-Math.cos(a+k2)*.9],fr:[hip[0]+Math.sin(a+k2*1.3)*.92+.06,hip[1]-Math.cos(a+k2*1.3)*.92]}}
@@ -119,3 +121,24 @@ function ninjaGearPose(S,t){const N=NINJA;if(S.mode==='qs'){/* an der schrägen 
   if(S.mode==='crope'){const hd=[b.x,S.ch],sh=[b.x-.08,S.ch-.5],hip=[b.x-.12,S.ch-1.12],ph=Math.sin(S.ch*7)*.1;
     return{hl:[b.x,S.ch+ph],hr:[b.x,S.ch-.2-ph],sh,head:[sh[0]-.08,sh[1]+.2],hip,fl:[b.x+.05,hip[1]-.7],fr:[b.x-.25,hip[1]-.85]}}
   return null}
+/* Wirbelhindernisse: Schiene mit Stützen und Anschlag, darauf der Rollstamm (Stirnseite mit Jahresringen) oder das Wirbelrad mit vier Griffen */
+function ninjaSpinNow(S,b,k){const on=S.bar===k&&S.mode===b.kind,past=!on&&S.x>b.x1-.5&&S.lastBar===k;const s=on?S.rws:past?b.x1-b.x0:0,[x,y]=ninjaSpinC(b,s);return{x,y,a:on?S.rwa:past?(b.x1-b.x0)/b.R:0,on}}
+function ninjaSpinDraw(c,u,X,Y,S,t,b,k,near,ring,wy){const p=b.path,R=b.R,e=p[p.length-1];
+  /* Stützen bis ins Wasser, dann die Schiene, auf der die Achse läuft */
+  c.fillStyle='#39406a';for(let x=p[0][0];x<=e[0]+.01;x+=Math.max(2.2,(e[0]-p[0][0])/4)){const[,yy]=ninjaSpinC(b,x-b.x0);c.fillRect(X(x)-u*.07,Y(yy),u*.14,Math.max(0,wy-Y(yy)))}
+  c.lineCap='round';c.strokeStyle='#232a4a';c.lineWidth=u*.2;c.beginPath();p.forEach((q,j)=>j?c.lineTo(X(q[0]),Y(q[1])):c.moveTo(X(q[0]),Y(q[1])));c.stroke();
+  c.strokeStyle='#c9d3e0';c.lineWidth=u*.08;c.beginPath();p.forEach((q,j)=>j?c.lineTo(X(q[0]),Y(q[1]+.04)):c.moveTo(X(q[0]),Y(q[1]+.04)));c.stroke();c.lineCap='butt';
+  /* Anschlag am Ende */c.fillStyle='#ff2a4a';c.fillRect(X(e[0]+R*.55),Y(e[1]+.55),u*.26,u*.9);c.fillStyle='rgba(255,255,255,.3)';c.fillRect(X(e[0]+R*.55),Y(e[1]+.55),u*.26,u*.1);
+  const g=ninjaSpinNow(S,b,k),cx=X(g.x),cy=Y(g.y),r=R*u;c.save();c.translate(cx,cy);c.rotate(g.a);
+  if(b.kind==='rlog'){const gr=c.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);gr.addColorStop(0,'#d9a066');gr.addColorStop(1,'#8a5a3c');c.fillStyle=gr;c.beginPath();c.arc(0,0,r,0,7);c.fill();
+    c.strokeStyle='#5c3a22';c.lineWidth=u*.06;c.beginPath();c.arc(0,0,r,0,7);c.stroke();c.strokeStyle='rgba(92,58,34,.55)';c.lineWidth=u*.025;for(const q of[.3,.55,.78]){c.beginPath();c.arc(r*.04,-r*.03,r*q,0,7);c.stroke()}
+    c.strokeStyle='#ffc857';c.lineWidth=u*.07;c.beginPath();c.moveTo(0,-r*.2);c.lineTo(0,-r*.95);c.stroke();c.fillStyle='#39406a';c.beginPath();c.arc(0,0,u*.08,0,7);c.fill()}
+  else{c.strokeStyle='#ff7a2a';c.lineWidth=u*.13;c.beginPath();c.arc(0,0,r,0,7);c.stroke();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=u*.03;c.beginPath();c.arc(0,0,r*.93,0,7);c.stroke();
+    for(let j=0;j<4;j++){const q=j*Math.PI/2+Math.PI/4;c.strokeStyle='#ffb07a';c.lineWidth=u*.05;c.beginPath();c.moveTo(0,0);c.lineTo(Math.sin(q)*r,-Math.cos(q)*r);c.stroke()}
+    for(const q of[-.55,.55,Math.PI-.5,Math.PI+.5]){c.fillStyle='#ffc857';c.beginPath();c.arc(Math.sin(q)*r*.9,-Math.cos(q)*r*.9,u*.08,0,7);c.fill()}
+    c.fillStyle='#39406a';c.beginPath();c.arc(0,0,u*.13,0,7);c.fill()}
+  c.restore();if(near===k){const[gx,gy]=ninjaSpinGrip(b);ring(X(gx),Y(gy),k)}}
+/* Haltung: am Stamm um ihn herumgeschlungen, im Rad als X mit Händen und Füßen in den Griffen. Dreht sich mit dem Gerät. */
+function ninjaSpinPose(S,b){const[cx,cy]=ninjaSpinC(b,S.rws),P=(a,r)=>[cx+Math.sin(a)*r,cy+Math.cos(a)*r],a=S.rwa,R=b.R;
+  if(b.kind==='rlog'){const B=a+.95;return{sh:P(B,.66),head:P(B-.36,.74),hip:P(B+.98,.66),hl:P(a-.08,R+.05),hr:P(a+.12,R+.05),fl:P(B+2.25,.52),fr:P(B+2.05,.56)}}
+  return{head:P(a,.72),sh:P(a,.47),hip:P(a+Math.PI,.15),hl:P(a-.55,R*.9),hr:P(a+.55,R*.9),fl:P(a+Math.PI-.5,R*.9),fr:P(a+Math.PI+.5,R*.9)}}
