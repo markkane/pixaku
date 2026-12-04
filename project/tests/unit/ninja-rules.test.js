@@ -172,3 +172,25 @@ test('ninja: Rettung setzt an die letzte sichere Haltung im Hindernis zurück, m
 test('ninja: an der letzten Auflage des Stangenflugs lässt Antippen (Beginn einer Wischbewegung) nicht los, erst Wischen nach oben',()=>{const C=course('flybar');const S=N.ninjaNew(1,{course:C});S.freeze=0;
   for(let i=0;i<120*40&&!(S.mode==='fly'&&!S.ff&&S.fk>=S.C.bars[S.bar].sup.length-1);i++)N.ninjaTick(S,N.ninjaBot(S));assert.strictEqual(S.mode,'fly');
   N.ninjaTick(S,{tap:true,down:true,ix:1});assert.strictEqual(S.mode,'fly','Tippen hält');N.ninjaTick(S,{up:true,down:true,ix:0});assert.strictEqual(S.mode,'air','Wischen nach oben lässt los')});
+test('ninja: Fähigkeiten machen jede Toleranz großzügiger, Stufe 0 mit voller Form ändert nichts, Stufe 10 ist etwa eine Stufe leichter',()=>{const B=N.NINJA.DIFF[1],E=N.NINJA.DIFF[0];
+  assert.deepStrictEqual(N.ninjaEffD(B,N.ninjaSkZero(),1),B);const T=N.ninjaEffD(B,{kraft:10,ausd:10,bal:10,gesch:10,fokus:10},1);
+  for(const k of['grab','jolt','tipT','lad','net','chim','gtol','wallTol','tramp','save','land','coyote','buf','mk'])assert.ok(T[k]>B[k],k);for(const k of['str','beamK','wob','ball'])assert.ok(T[k]<B[k],k);
+  for(const k of['str','wob','lad','gtol','save'])assert.ok(Math.abs(T[k]-E[k])/Math.abs(E[k]-B[k])<.6,'nahe Leicht: '+k);
+  assert.strictEqual(N.ninjaSkCost(0),30);let sum=0;for(let l=0;l<N.NINJA_SK_MAX;l++)sum+=N.ninjaSkCost(l);assert.ok(sum>1000&&sum<2000,'eine Fähigkeit ganz ausbauen kostet '+sum)});
+test('ninja: Form sinkt beim Hangeln, nicht beim Laufen, und schwache Form macht die Hindernisse schwerer',()=>{const B=N.NINJA.DIFF[1];
+  assert.strictEqual(N.ninjaFormPen(.5),0);assert.strictEqual(N.ninjaFormPen(1),0);assert.strictEqual(N.ninjaFormPen(0),1);const W=N.ninjaEffD(B,{},.1);assert.ok(W.str>B.str*1.3&&W.gtol<B.gtol*.85&&W.wob>B.wob);
+  const C=course('ledges');const S=N.ninjaNew(1,{course:C});N.ninjaSkApply(S,{},null);S.freeze=0;const f0=S.fm;for(let i=0;i<60;i++)N.ninjaTick(S,idle);assert.strictEqual(S.fm,f0,'Laufen kostet nichts');
+  for(let i=0;i<120*20&&S.mode!=='ledge';i++)N.ninjaTick(S,N.ninjaBot(S));const f1=S.fm;for(let i=0;i<120;i++)N.ninjaTick(S,N.ninjaBot(S));assert.ok(f1-S.fm>1.5,'eine Sekunde an der Leiste kostet Form');
+  const L=N.ninjaNew(1,{course:C});N.ninjaSkApply(L,{},10);L.freeze=0;for(let i=0;i<120*20&&L.mode!=='ledge';i++)N.ninjaTick(L,N.ninjaBot(L));assert.ok(L.D.str>S.D.str,'wenig Form, schnellerer Kraftverlust')});
+test('ninja: im Turnier bleibt der Ninja vor jedem weiteren Hindernis stehen und verschnauft, bis getippt wird; die Zeit läuft dabei',()=>{const C=N.ninjaBuild([N.ninjaParts('bars',R2.mulberry32(3)),N.ninjaParts('ledges',R2.mulberry32(3)),{k:'goal'}]);
+  const S=N.ninjaNew(1,{course:C});N.ninjaSkApply(S,{},50);S.freeze=0;const ev=[];for(let i=0;i<120*30&&!S.rest;i++){N.ninjaTick(S,N.ninjaBot(S));ev.push(...S.ev);S.ev.length=0}
+  assert.ok(S.rest&&ev.includes('rest'));assert.strictEqual(S.zi,1);const x=S.x,t=S.t,f=S.fm;for(let i=0;i<240;i++)N.ninjaTick(S,idle);assert.strictEqual(S.x,x);assert.ok(S.t>t+1.9);assert.ok(Math.abs(S.fm-f-2*N.ninjaPauseRate({}))<.1,'erholt sich');
+  N.ninjaTick(S,{tap:true,down:false,ix:0});assert.ok(!S.rest);for(let i=0;i<60;i++)N.ninjaTick(S,idle);assert.ok(!S.rest&&S.x>x,'läuft weiter und hält nicht nochmal');
+  const D=N.ninjaNew(1,{course:C});D.freeze=0;run(D,N.ninjaBot);assert.ok(D.done&&D.fm===undefined,'außerhalb des Turniers keine Pause')});
+test('ninja: Turnier-Form: durchpowern geht in Vorrunde und Halbfinale, im Finale wird es eng; Verschnaufen hält die Form auf Kosten von Zeit',()=>{
+  const tour=(rest,lvl)=>{let form=null,t=0,low=1;const sk={kraft:lvl,ausd:lvl,bal:lvl,gesch:lvl,fokus:lvl},f=[];for(let i=0;i<6;i++){const C=N.ninjaTourCourse(1,i,false),S=N.ninjaNew(7,{course:C,diff:1});N.ninjaSkApply(S,sk,form);S.botRest=rest;
+    for(let n=0;!S.done&&n<120*300;n++){N.ninjaTick(S,N.ninjaBot(S));S.ev.length=0}assert.ok(S.done);t+=S.t;f.push(S.fm/S.fmx);form=Math.min(S.fmx,S.fm+N.ninjaRoundRegen(S.sk))}return{t,f}};
+  const a=tour(0,0),b=tour(.7,0),c=tour(0,10);assert.ok(a.f[1]>.6,'Halbfinale noch gut in Form');assert.ok(a.f[4]<.25,'Stage 3 ohne Pausen fast leer: '+a.f[4]);
+  assert.ok(Math.min(...b.f.slice(0,5))>=.45,'mit Pausen stabil');assert.ok(b.t-a.t>8&&b.t-a.t<60,'Pausen kosten Zeit: '+(b.t-a.t));assert.ok(c.f[4]>a.f[4]+.3,'ausgebaute Ausdauer hält länger')});
+test('ninja: Erfahrungspunkte nur fürs Turnier, Wiederholungen bringen ein Drittel',()=>{assert.strictEqual(N.ninjaXpRound(0,0,true),20);assert.strictEqual(N.ninjaXpRound(5,0,true),100);assert.strictEqual(N.ninjaXpRound(5,0,false),33);
+  assert.strictEqual(N.ninjaXpRound(1,50,true),30+20);assert.strictEqual(N.ninjaXpOut(4),12);const season=N.NINJA_XP.stage.reduce((a,b)=>a+b,0);assert.ok(season>=250&&season<=400)});

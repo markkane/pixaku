@@ -280,7 +280,7 @@ function ninjaWallPt(w,s){const A=w.r*Math.PI/2;if(s<A){const a=Math.max(0,s)/w.
 function ninjaFall(S,why){S.falls++;S.why=why;S.ev.push('fall');const z=ninjaZone(S.C,S.x);ninjaRespawn(S,z)}
 /* Wer an einem Hindernis scheitert, verliert den Flow und die perfekten Absprünge, die er dort gesammelt hat */
 function ninjaDropFlow(S){if(S.zf>0){S.lostF=S.zf;S.ev.push('flowlost')}S.perfect-=S.zf||0;S.nails-=S.zn||0;S.zf=0;S.zn=0}
-function ninjaRespawn(S,z){ninjaDropFlow(S);Object.assign(S,{x:z.cp,y:0,vx:NINJA.RUN,vy:0,mode:'run',freeze:.7,bar:-1,lean:0,lv:0,onBeam:false,lastBar:-1,offT:-9,offP:null,lastTap:-9,big:false,
+function ninjaRespawn(S,z){ninjaDropFlow(S);if(S.fm!==undefined)S.restZ=-1;Object.assign(S,{x:z.cp,y:0,vx:NINJA.RUN,vy:0,mode:'run',freeze:.7,bar:-1,lean:0,lv:0,onBeam:false,lastBar:-1,offT:-9,offP:null,lastTap:-9,big:false,
   tipP:null,ballP:null,lf:false,lc:0,lby:0,noLad:false,stG:-1,st:1,tap1:-9,kickT:-1,kq:0,plankP:null,logOff:-1,sfs:','});if(z.type==='split')S.alt=null}
 function ninjaJump(S,y){S.nearK=-1;S.gTap=-9;S.mode='air';S.offP=null;S.vy=NINJA.JUMP;if(y!==undefined)S.y=y;S.offT=-9;S.lastTap=-9;S.ev.push('jump')}
 function ninjaLetGo(S,vx,vy,ev){S.nearK=-1;S.gTap=-9;S.mode='air';S.vx=vx;S.vy=vy;S.offT=-9;S.offP=null;S.lastBar=S.bar;S.lastRel=S.t;S.bar=-1;S.ev.push(ev)}
@@ -316,14 +316,65 @@ function ninjaTransfer(S,f){const k=ninjaBarInReach(S,f);if(k<0)return false;con
 /* Ein fester Zeitschritt */
 /* Rettung im Hindernis: das Spiel merkt sich regelmäßig eine sichere Haltung (fest im Griff oder sicher auf dem Boden).
    Gelingt die Rettung, geht es von der vorletzten sicheren Haltung im selben Hindernis weiter, nur mit etwas Zeitverlust. */
-const NINJA_NOSNAP=new Set(['C','D','ev','t','falls','perfect','nails','zf','zn','snapA','snapB','snapT','done','fin','why','acc','ate','lastTap','gTap','megaWin','bot','limit','lastUp']);
+const NINJA_NOSNAP=new Set(['C','D','fm','fmx','fq','sk','D0','ev','t','falls','perfect','nails','zf','zn','snapA','snapB','snapT','done','fin','why','acc','ate','lastTap','gTap','megaWin','bot','limit','lastUp']);
 function ninjaSafeNow(S){if(S.freeze>0||ninjaDanger(S))return false;const m=S.mode;
   if(!NINJA_GRIP.includes(m))return false;if(S.st!==undefined&&S.st<.35)return false;
   if((m==='fly'&&S.ff)||(m==='ladder'&&S.lf)||m==='sling'||m==='tpole'||m==='lgrip')return false;
   if(['hang','fly','monkey','trap','pole','log'].includes(m)&&Math.abs(S.th||0)>.6)return false;
   if(m==='hang'&&S.C.bars[S.bar].kind==='stamp'&&!S.sjolt)return false;return true}
 function ninjaKeepSafe(S){if(S.done||S.t-(S.snapT||-9)<.35||!ninjaSafeNow(S))return;const o={};for(const k in S)if(!NINJA_NOSNAP.has(k))o[k]=S[k];S.snapB=S.snapA;S.snapA=o;S.snapT=S.t}
-function ninjaTick(S,inp){ninjaTick0(S,inp);ninjaKeepSafe(S)}
+function ninjaTick(S,inp){if(S.rest){ninjaRestTick(S,inp);return}ninjaTick0(S,inp);ninjaKeepSafe(S);if(S.fm!==undefined)ninjaFormTick(S)}
+/* ---------- Form und Fähigkeiten ----------
+   Fähigkeiten (0 bis 10) verschieben die Toleranzen der gewählten Stufe; Stufe 10 entspricht etwa einer Schwierigkeitsstufe leichter.
+   Die Form ist die Gesamtkraft des Ninjas im Turnier. Hangeln und Klettern zehren an ihr, Laufen nicht. Fällt sie unter die Hälfte,
+   leert sich der Kraftbalken an den Hindernissen schneller, Balance wird wackliger und Zeitfenster werden enger. Erholung gibt es
+   nur beim Verschnaufen vor einem Hindernis (die Zeit läuft weiter) und ein festes Stück zwischen zwei Runden. */
+const NINJA_SKILLS=[
+  {id:'kraft',name:'Kraft',info:'Der Kraftbalken an Leisten, Seilen und Leitern leert sich langsamer, du greifst sicherer zu.'},
+  {id:'ausd',name:'Ausdauer',info:'Mehr Form im Turnier, und sie sinkt langsamer.'},
+  {id:'bal',name:'Gleichgewicht',info:'Balken, Walzen, Bälle und Surfbrett wackeln weniger.'},
+  {id:'gesch',name:'Geschick',info:'Größere Zeitfenster beim Springen, Landen, Fangen und Klettern.'},
+  {id:'fokus',name:'Fokus',info:'Längere Zeitlupe bei der Rettung, schnellere Erholung beim Verschnaufen und zwischen den Runden.'}];
+const NINJA_SK_MAX=10;
+const NINJA_FORM={MAX:100,K:1.7,HEAVY:1.6,GRIP:1,LOG:.5,PAUSE:3,ROUND:12,LOW:.5,
+  HEAVYM:['ladder','ledge','crope','monkey','net','chim','drip','glass','climb','wall','drum']};
+/* Was eine Fähigkeitsstufe kostet: 30 Erfahrungspunkte für die erste, jede weitere 25 mehr */
+function ninjaSkCost(l){return 30+25*l}
+function ninjaSkZero(){const o={};for(const k of NINJA_SKILLS)o[k.id]=0;return o}
+function ninjaNinjaLevel(sk){return NINJA_SKILLS.reduce((a,k)=>a+((sk&&sk[k.id])||0),0)}
+/* Wie stark eine Form f (0 bis 1) schadet: über der Hälfte gar nicht, darunter immer mehr bis 1 bei leerer Form */
+function ninjaFormPen(f){return f>=NINJA_FORM.LOW?0:Math.pow((NINJA_FORM.LOW-Math.max(0,f))/NINJA_FORM.LOW,1.5)}
+/* Wirksame Stufe aus Grundstufe, Fähigkeiten und Form */
+function ninjaEffD(base,sk,f){sk=sk||{};const L=k=>Math.max(0,Math.min(NINJA_SK_MAX,sk[k]||0)),kr=L('kraft'),ba=L('bal'),ge=L('gesch'),fo=L('fokus'),p=ninjaFormPen(f===undefined?1:f);
+  const D=Object.assign({},base),easy=(k,m)=>{D[k]=base[k]*m};
+  D.str=base.str*(1-.03*kr)*(1+.6*p);easy('grab',(1+.012*kr)*(1-.05*p));easy('jolt',(1+.04*kr)*(1-.3*p));
+  for(const k of['beamK','wob','ball'])D[k]=base[k]*(1-.03*ba)*(1+.25*p);easy('tipT',(1+.04*ba)*(1-.3*p));
+  D.land=Math.max(0,base.land+.015*ge-.05*p);D.coyote=base.coyote+.004*ge;D.buf=base.buf+.004*ge;D.mk=Math.max(0,base.mk+.012*ge-.03*p);
+  for(const k of['lad','net','chim','gtol','wallTol','tramp'])easy(k,(1+.03*ge)*(1-.3*p));
+  easy('save',1+.04*fo);return D}
+function ninjaFormMax(sk){return NINJA_FORM.MAX*(1+.05*((sk&&sk.ausd)||0))}
+/* Verbrauch pro Sekunde in einem Modus */
+function ninjaFormRate(S){const F=NINJA_FORM,m=S.mode;if(S.rest||S.freeze>0||S.done)return 0;
+  const w=F.HEAVYM.includes(m)?F.HEAVY:NINJA_GRIP.includes(m)||m==='trap'||m==='pole'?F.GRIP:m==='log'?F.LOG:0;
+  return w*F.K*(S.D0?S.D0.str:1)*(1-.03*((S.sk&&S.sk.ausd)||0))}
+function ninjaPauseRate(sk){return NINJA_FORM.PAUSE*(1+.06*((sk&&sk.fokus)||0))}
+function ninjaRoundRegen(sk){return NINJA_FORM.ROUND*(1+.05*((sk&&sk.fokus)||0))}
+/* Fähigkeiten setzen (alle Modi außer Vorführung). Mit form (Zahl oder null für volle Form) läuft zusätzlich die Turnier-Form. */
+function ninjaSkApply(S,sk,form){S.sk=Object.assign(ninjaSkZero(),sk||{});S.D0=S.D0||S.D;
+  if(form!==undefined){S.fmx=ninjaFormMax(S.sk);S.fm=form===null?S.fmx:Math.max(0,Math.min(S.fmx,form));S.restZ=0}
+  S.fq=-1;ninjaFormD(S)}
+function ninjaFormD(S){const f=S.fm===undefined?1:S.fm/S.fmx,q=Math.round(f*50);if(q===S.fq)return;S.fq=q;S.D=ninjaEffD(S.D0,S.sk,q/50)}
+function ninjaFormTick(S){const r=ninjaFormRate(S);if(r){const f0=S.fm/S.fmx;S.fm=Math.max(0,S.fm-r*NINJA.H);const f=S.fm/S.fmx;
+    if(f0>=.5&&f<.5)S.ev.push('formlow');if(f0>=.2&&f<.2)S.ev.push('formcrit')}ninjaFormD(S);
+  /* Verschnaufen: am Rücksetzpunkt eines neuen Hindernisses bleibt der Ninja stehen, bis getippt wird */
+  if(S.mode==='run'&&!S.done&&S.zi>0&&S.zi!==S.restZ&&S.freeze<=0){const z=S.C.zones[S.zi];
+    if(S.x>=z.cp){S.restZ=S.zi;const p=ninjaGround(S.C,S.x,S.y,S);if(S.x<z.cp+3&&p&&Math.abs(S.y-p.y)<.05&&!p.domino&&!p.board&&!p.qs&&!p.tramp&&!p.beam&&!p.roll&&!p.ball){S.rest=true;S.restT=0;S.vx=0;S.ev.push('rest')}}}}
+function ninjaRestTick(S,inp){const h=NINJA.H;S.t+=h;S.restT+=h;S.fm=Math.min(S.fmx,S.fm+ninjaPauseRate(S.sk)*h);ninjaFormD(S);
+  if((inp.tap||inp.up)&&S.restT>.15){S.rest=false;S.vx=NINJA.RUN;S.lastTap=-9;S.ev.push('go')}}
+/* Erfahrungspunkte gibt es nur im Turnier: für jede geschaffte Runde (beim ersten Mal in der Staffel voll, danach ein Drittel), für Flows und für geschaffte Hindernisse in der Runde, in der man ausscheidet */
+const NINJA_XP={stage:[20,30,40,55,70,100],flow:2,flowMax:10,zone:3,again:1/3};
+function ninjaXpRound(stage,flows,first){const X=NINJA_XP;return Math.round(X.stage[stage]*(first?1:X.again))+X.flow*Math.min(X.flowMax,flows||0)}
+function ninjaXpOut(zones){return NINJA_XP.zone*Math.max(0,zones||0)}
 function ninjaTick0(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+=h;if(S.freeze>0){S.freeze-=h;return}
   const zi=ninjaZoneI(C,S.x),z=C.zones[zi];if(zi!==S.zi){if(zi>S.zi){S.zf=0;S.zn=0}S.zi=zi;S.zone=z.type;S.ev.push('zone')}
   if(S.mode==='run'){const p=ninjaGround(C,S.x,S.y,S);
@@ -554,6 +605,7 @@ function ninjaGood(S,o,p){if(o.grab!==undefined)return o.grab!==S.bar;if(!o.land
 function ninjaTryJump(S,p,skip){const T=ninjaClone(S);for(let i=0;i<skip;i++)ninjaTick(T,{down:false,tap:false,ix:0});if(T.mode!=='run')return null;ninjaTick(T,{down:false,tap:true,ix:0});const o=ninjaSimAir(T,360);return ninjaGood(S,o,p)?o:null}
 function ninjaBot(S){const N=NINJA,C=S.C,D=S.D,m=S.bot||(S.bot={down:false,safe:null,dbl:0}),I={down:false,tap:false,ix:0};
   if(S.freeze>0||S.done)return I;
+  if(S.rest){I.tap=S.fm>=S.fmx*(S.botRest===undefined?.6:S.botRest)||S.restT>6;return I}
   if(S.mode!=='ledge')m.dbl=0;
   if(S.mode==='pick'){const pk=S.botPick||{split:S.seed&1?'a':'b',wall:'mega'},z=C.zones[S.zi],first=z.type==='split'?pk.split==='a':pk.wall==='mega';if(first)I.up=true;else I.dn=true;return I}
   if(S.mode==='run'){const p=ninjaGround(C,S.x,S.y,S);if(!p)return I;
@@ -635,5 +687,5 @@ const NINJA_SHOP=[
   {id:'flossen',slot:'shoes',name:'Schwimmflossen',price:60},{id:'leucht',slot:'shoes',name:'Leuchtschuhe',price:100},{id:'raketen',slot:'shoes',name:'Raketenschuhe',price:400},
   {id:'schwert',slot:'extra',name:'Schwert',price:150},{id:'cape',slot:'extra',name:'Umhang',price:250},{id:'glitzer',slot:'extra',name:'Glitzer',price:500},
   {id:'gold',slot:'skin',name:'Goldener Ninja',price:900,value:'#ffd34d'}];
-if(typeof module!=='undefined')module.exports={ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaTourCourse,ninjaLimit,
+if(typeof module!=='undefined')module.exports={NINJA_SKILLS,NINJA_SK_MAX,NINJA_FORM,NINJA_XP,ninjaSkCost,ninjaSkZero,ninjaNinjaLevel,ninjaFormPen,ninjaEffD,ninjaFormMax,ninjaFormRate,ninjaPauseRate,ninjaRoundRegen,ninjaSkApply,ninjaXpRound,ninjaXpOut,ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaTourCourse,ninjaLimit,
   ninjaZone,ninjaZoneI,ninjaNew,ninjaDanger,ninjaRescue,ninjaOn,ninjaWallH,ninjaLogTh,ninjaClone,ninjaSimAir,ninjaPathPt,ninjaPathLen,ninjaLedgeLen,ninjaRail,ninjaSway,ninjaRungX,ninjaVel,ninjaGrab,ninjaWobble,ninjaRoll,ninjaTip,ninjaSurf,ninjaGround,ninjaHands,ninjaGrabPt,ninjaBarInReach,ninjaWallPt,ninjaTick,ninjaStep,ninjaBot,ninjaSolve,ninjaRef,ninjaMedal};

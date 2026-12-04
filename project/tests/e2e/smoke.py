@@ -61,6 +61,7 @@ async def main():
         await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaCourse');await wait(1500);check('Ninja: Trainingsparcours startet',await ev("ninjaS.C.id==='train'"));await pg.click('#ninjaBack');await wait(300)
         await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="ladder"]');await wait(1200);check('Ninja: Hindernistraining Himmelsleiter startet',await ev("ninjaS.C.zones[0].type==='ladder'&&!!ninjaS.C.goal"));await pg.click('#ninjaBack');await wait(300)
         await pg.click('#ninjaTourBtn');await wait(400);await pg.click('#ninjaTourGo');await wait(3600);check('Ninja: Turnier startet mit Zeitlimit und drei Leben',await ev("ninjaKind==='tour'&&ninjaS.limit>20&&ninjaTour.lives===3"))
+        check('Ninja: Turnier hat Form, Verschnaufen vor dem nächsten Hindernis, Weiterlaufen per Tippen',await ev("(()=>{const S=ninjaS;if(S.fm===undefined)return false;const T=ninjaClone(S);T.freeze=0;T.botRest=0.95;for(let i=0;i<120*60&&!T.rest&&!T.done;i++){ninjaTick(T,ninjaBot(T));T.ev.length=0}if(!T.rest)return false;for(let i=0;i<30;i++)ninjaTick(T,{down:false,tap:false,ix:0});const x=T.x;ninjaTick(T,{tap:true,down:false,ix:0});ninjaTick(T,{down:false,tap:false,ix:0});return !T.rest&&T.x>x})()"))
         await ev("ninjaRes.used=true")
         for _ in range(40):
             await wait(200)
@@ -71,6 +72,8 @@ async def main():
             await wait(300)
             if await ev("sheetOpen"):break
         check('Ninja: Ohne Leben zeigt das Turnier Ausgeschieden',await ev("sheetOpen&&$('#sheet').textContent.includes('Ausgeschieden')"));await ev("closeSheet()");await pg.click('#ninjaBack');await wait(300)
+        await ev("ninjaSave.set('xp',{xp:100,all:100,sk:{}});refreshHome()");await wait(300);await pg.click('#ninjaSkillBtn');await wait(400);await pg.click('#ninjaSk [data-sk="kraft"]');await wait(400)
+        check('Ninja: Fähigkeit verbessern kostet Erfahrung und wirkt im Spiel',await ev("ninjaXp().sk.kraft===1&&ninjaXp().xp===70&&$('#sheet').textContent.includes('Stufe 1 von 10')"));await ev("closeSheet()");await wait(300)
         await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="wall"]');await wait(3600)
         for _ in range(40):
             await wait(100)
