@@ -173,8 +173,8 @@ test('ninja: an der letzten Auflage des Stangenflugs lässt Antippen (Beginn ein
   for(let i=0;i<120*40&&!(S.mode==='fly'&&!S.ff&&S.fk>=S.C.bars[S.bar].sup.length-1);i++)N.ninjaTick(S,N.ninjaBot(S));assert.strictEqual(S.mode,'fly');
   N.ninjaTick(S,{tap:true,down:true,ix:1});assert.strictEqual(S.mode,'fly','Tippen hält');N.ninjaTick(S,{up:true,down:true,ix:0});assert.strictEqual(S.mode,'air','Wischen nach oben lässt los')});
 test('ninja: Fähigkeiten machen jede Toleranz großzügiger, Stufe 0 mit voller Form ändert nichts, Stufe 10 ist etwa eine Stufe leichter',()=>{const B=N.NINJA.DIFF[1],E=N.NINJA.DIFF[0];
-  assert.deepStrictEqual(N.ninjaEffD(B,N.ninjaSkZero(),1),B);const T=N.ninjaEffD(B,{kraft:10,ausd:10,bal:10,gesch:10,fokus:10},1);
-  for(const k of['grab','jolt','tipT','lad','net','chim','gtol','wallTol','tramp','save','land','coyote','buf','mk'])assert.ok(T[k]>B[k],k);for(const k of['str','beamK','wob','ball'])assert.ok(T[k]<B[k],k);
+  assert.deepStrictEqual(N.ninjaEffD(B,N.ninjaSkZero(),1),Object.assign({spin:1},B));const T=N.ninjaEffD(B,{kraft:10,ausd:10,bal:10,gesch:10,fokus:10},1);
+  for(const k of['spin','grab','jolt','tipT','lad','net','chim','gtol','wallTol','tramp','save','land','coyote','buf','mk'])assert.ok(T[k]>(B[k]===undefined?1:B[k]),k);for(const k of['str','beamK','wob','ball'])assert.ok(T[k]<B[k],k);
   for(const k of['str','wob','lad','gtol','save'])assert.ok(Math.abs(T[k]-E[k])/Math.abs(E[k]-B[k])<.6,'nahe Leicht: '+k);
   assert.strictEqual(N.ninjaSkCost(0),30);let sum=0;for(let l=0;l<N.NINJA_SK_MAX;l++)sum+=N.ninjaSkCost(l);assert.ok(sum>1000&&sum<2000,'eine Fähigkeit ganz ausbauen kostet '+sum)});
 test('ninja: Form sinkt beim Hangeln, nicht beim Laufen, und schwache Form macht die Hindernisse schwerer',()=>{const B=N.NINJA.DIFF[1];
@@ -194,3 +194,23 @@ test('ninja: Turnier-Form: durchpowern geht in Vorrunde und Halbfinale, im Final
   assert.ok(Math.min(...b.f.slice(0,5))>=.45,'mit Pausen stabil');assert.ok(b.t-a.t>8&&b.t-a.t<60,'Pausen kosten Zeit: '+(b.t-a.t));assert.ok(c.f[4]>a.f[4]+.3,'ausgebaute Ausdauer hält länger')});
 test('ninja: Erfahrungspunkte nur fürs Turnier, Wiederholungen bringen ein Drittel',()=>{assert.strictEqual(N.ninjaXpRound(0,0,true),20);assert.strictEqual(N.ninjaXpRound(5,0,true),100);assert.strictEqual(N.ninjaXpRound(5,0,false),33);
   assert.strictEqual(N.ninjaXpRound(1,50,true),30+20);assert.strictEqual(N.ninjaXpOut(4),12);const season=N.NINJA_XP.stage.reduce((a,b)=>a+b,0);assert.ok(season>=250&&season<=400)});
+/* Wirbelhindernisse: Rollstamm und Wirbelrad */
+const spinOn=(k,diff=1,seed=3)=>{const C=N.ninjaBuild([N.ninjaParts(k,R2.mulberry32(seed)),{k:'goal'}]),S=N.ninjaNew(1,{course:C,diff});S.freeze=0;for(let i=0;i<120*20&&S.mode!==k;i++)N.ninjaTick(S,N.ninjaBot(S));assert.strictEqual(S.mode,k);return S};
+const spinRun=(S,pol,max=12)=>{const ev=[];for(let i=0;i<120*max&&!S.falls&&!S.done;i++){N.ninjaTick(S,pol(S));ev.push(...S.ev);S.ev.length=0;if(S.mode==='run'&&S.x>S.C.bars.find(b=>b.kind===S.zone)?.x1)break}return ev};
+test('ninja: Rollstamm und Wirbelrad: Testläufer schafft beide auf jeder Stufe, beide gehören zu den schwersten Hindernissen',()=>{for(const k of['rlog','whirl']){assert.ok(N.NINJA_HARD.includes(k)&&N.NINJA_ALL.includes(k)&&N.NINJA_KINDS[k]);
+  for(const diff of[0,1,2])for(const s of[1,2,3,4]){const C=N.ninjaPractice(k,s);assert.ok(N.ninjaSolve(C,diff)>0,k+' Stufe '+diff+' Start '+s)}}});
+test('ninja: Wirbelhindernisse: ohne Gegenkreisen, zu langsam oder in die falsche Richtung wirft die Fliehkraft ab, zu schnell rutscht man aus den Griffen, beides endet im Wasser',()=>{for(const k of['rlog','whirl']){
+  for(const[f,want]of[[0,'flung'],[.4,'flung'],[-1,'flung'],[2.2,'spinslip']]){const S=spinOn(k);const ev=spinRun(S,T=>({down:true,spin:f*(T.rwq||3.5)}));assert.ok(ev.includes(want),k+' Faktor '+f+': '+ev.join());assert.strictEqual(S.falls,1,k+' Faktor '+f)}
+  const S=spinOn(k);spinRun(S,T=>T.mode!==k?{down:false}:{down:true,spin:T.rwq,up:T.rwe>=0});assert.strictEqual(S.falls,0,k+' im Takt gekreist');assert.ok(S.x>S.C.bars.find(b=>b.kind===k).x1)}});
+test('ninja: Wirbelhindernisse: Absprung nur kurz vor oder kurz nach dem Anschlag, zu früh oder zu spät ist Wasser, Wischen mitten auf der Schiene zählt nicht',()=>{for(const k of['rlog','whirl']){const G=N.NINJA_SPIN,B=S=>S.C.bars[S.bar];
+  const keep=T=>({down:true,spin:T.rwe<0?T.rwq*(1+1.2*T.rwl):0});
+  {const S=spinOn(k);for(let i=0;i<60;i++)N.ninjaTick(S,keep(S));N.ninjaTick(S,{down:true,up:true,spin:S.rwq});assert.strictEqual(S.mode,k,'mitten auf der Schiene')}
+  {const S=spinOn(k),b=B(S);while(b.x1-b.x0-S.rws>G.ZONE-.05)N.ninjaTick(S,keep(S));const ev=spinRun(S,T=>T.mode===k?{down:true,up:true,spin:T.rwq}:{down:false});assert.ok(ev.includes('early'));assert.strictEqual(S.falls,1,'zu früh')}
+  {const S=spinOn(k);const ev=spinRun(S,keep);assert.ok(ev.includes('thud')&&ev.includes('spinlate'));assert.strictEqual(S.falls,1,'zu spät')}
+  {const S=spinOn(k);let t0=-1;const ev=spinRun(S,T=>{if(T.mode!==k)return{down:false};if(T.rwe>=0&&t0<0)t0=T.t;return Object.assign(keep(T),{up:T.rwe>=0&&T.t-T.rwe>=.05})});assert.ok(ev.includes('thud'));assert.strictEqual(S.falls,0,'im Fenster');assert.strictEqual(S.mode,'run')}
+  {const S=spinOn(k);const ev=spinRun(S,T=>T.mode!==k?{down:false}:Object.assign(keep(T),{up:T.rwe>=0}));assert.ok(ev.includes('nail'),'genau beim Anschlag ist perfekt');assert.strictEqual(S.falls,0)}}});
+test('ninja: Wirbelhindernisse: Gefahr kommt früh genug für die Rettung, Rettung beginnt das Hindernis neu, misslungene Rettung lässt fallen, keine sichere Haltung beim Rollen',()=>{for(const k of['rlog','whirl']){
+  const S=spinOn(k);let td=-1,safe=false;for(let i=0;i<120*5&&S.mode===k;i++){if(td<0&&N.ninjaDanger(S))td=S.t;if(N.ninjaSafeNow(S))safe=true;N.ninjaTick(S,{down:true,spin:0})}assert.ok(td>0,'Gefahr erkannt');assert.ok(S.t-td>=.15,'Vorlauf '+(S.t-td));assert.ok(!safe);
+  const T=spinOn(k);while(!N.ninjaDanger(T))N.ninjaTick(T,{down:true,spin:0});const U=N.ninjaClone(T);N.ninjaRescue(T);assert.strictEqual(T.mode,'run');assert.strictEqual(T.falls,0);assert.strictEqual(T.x,T.C.zones[0].cp);
+  N.ninjaRescueFail(U);assert.strictEqual(U.mode,'air');for(let i=0;i<240&&!U.falls;i++)N.ninjaTick(U,{down:false});assert.strictEqual(U.falls,1)}});
+test('ninja: Kreistempo wird bei mehreren Rechenschritten pro Bild weitergegeben',()=>{const S=spinOn('rlog');const q=S.rwq;N.ninjaStep(S,{down:true,spin:q,ix:0},.05);assert.ok(Math.abs(S.rwl)<.05,String(S.rwl))});
