@@ -230,6 +230,9 @@ function lab3Init(){if(LAB.ready)return;const T=THREE,cv=$('#lgl'),r=new T.WebGL
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();LAB.fail=true;labResize()});LAB.ready=true}
 function labMat(hex,o){const k=hex+(o?JSON.stringify(o):'');let m=LAB.mats.get(k);if(!m){const p=Object.assign({color:lc(hex)},o||{});if(p.emissive)p.emissive=lc(p.emissive);m=new THREE.MeshLambertMaterial(p);LAB.mats.set(k,m)}return m}
 function labHalo(col,size,op){const m=new THREE.SpriteMaterial({map:LAB.glowTex,color:new THREE.Color(col),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:op===undefined?.8:op,fog:false});LAB.disp.push(m);const s=new THREE.Sprite(m);s.scale.setScalar(size);return s}
+/* Flughöhe einer Wache: voll hoch, solange sie über einem hohen Feld schwebt, und in einer weichen Kurve hinab, sobald sie es verlässt */
+function labGuardY(i,q){const L=LB.L,W=L.W,a=L.guards[i][0],hi=LAB.ghi&&LAB.ghi[i],p=Math.abs(q.x-a%W)+Math.abs(q.y-((a/W)|0));if(!hi)return LAB.gy;let w=0;
+  for(let k=0;k<hi.length;k++)if(hi[k]){const d=Math.abs(p-k),u=d<=.55?1:d>=1.2?0:(1.2-d)/.65,s=u*u*(3-2*u);if(s>w)w=s}return LAB.glo+(LAB.gy-LAB.glo)*w}
 function labProp(type,rng,th){const T=THREE,G=LAB.geo,g=new T.Group(),dark=th.amb<.25,P=(geo,hex,sx,sy,sz,x,y,z,o)=>{const m=new T.Mesh(G[geo],labMat(hex,o));m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m},pick=a=>a[(rng()*a.length)|0],
     eyes=(par,x,y,z,s)=>{for(const k of[-1,1]){const e=P('sph','#ffffff',s,s,s*.6,x+k*s*.75,y,z);par.add(e);const p=P('sph','#15151a',s*.5,s*.5,s*.4,x+k*s*.75,y,z+s*.22);par.add(p)}},lit=(col,y,sz)=>{g.userData.lamp={col,y};const h=labHalo(col,sz||1.7,dark?.75:.3);h.position.y=y;g.add(h);LAB.anim.push({o:h,k:'halo',ph:rng()*6,s:sz||1.7})};
   switch(type){
@@ -361,6 +364,8 @@ function labScene(){
     d.position.set(X(dx),0,Z(dy));if(front(lk.d))d.scale.y=.56;S.add(d);return o});
   /* Wachen mit markiertem Laufweg */
   LAB.gy=th.ws==='tree'?1.05:th.ws==='rock'?.75:th.ws==='house'?1.0:Math.min(.9,th.wh)-.1;LAB.gs=[];
+  /* Über Mauern und Gegenständen fliegen Wachen hoch, über Bodenfeldern und Wasser sinken sie tief, damit man sieht, welche Reihe sie bewachen */
+  LAB.glo=th.guard==='geist'?0:-.3;LAB.ghi=L.guards.map(cells=>cells.map(c=>g[c]===1||g[c]===3?0:1));
   LAB.gd=L.guards.map(cells=>{const o=labProp(th.guard||'flieger',rng,th);S.add(o);const gm=LAB.gmat||(LAB.gmat=new T.MeshBasicMaterial({color:new T.Color('#ff3a4a'),transparent:true,opacity:.5,depthWrite:false,fog:false}));
     for(const c of cells)if(g[c]===1){const m=new T.Mesh(G.pl,gm);m.scale.set(.34,1,.34);m.rotation.y=Math.PI/4;m.position.set(wx(c),.108,wz(c));S.add(m)}
     const sh=new T.Mesh(G.cyl,LAB.gsm||(LAB.gsm=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.38,depthWrite:false,fog:false})));sh.scale.set(.62,.01,.62);S.add(sh);LAB.gs.push(sh);
@@ -443,7 +448,7 @@ function lab3Frame(now,dt){
   LAB.crown.position.set(x+ox,y+rad*sc*(.8*ey-(1-ey)),z+oz-rad*sc*.3);LAB.crown.scale.setScalar(sc*.78);LAB.crown.rotation.set(Math.sin(t*2.1)*.08,t*.8,Math.cos(t*1.7)*.08);LAB.crown.visible=LB.fall<.3;b.visible=LAB.crown.visible||LB.fall<1;if(now<LB.safe){const bl=Math.sin(now/60)>0;b.visible=bl;LAB.crown.visible=bl}
   LAB.lk.forEach((o,k)=>{const open=LB.mask>>k&1;if(o.bomb){o.door.visible=!open;const B=o.bomb,fz=LB.fz[k];B.g.visible=!open&&!(LB.burn&&LB.dead);if(fz){const u=1-Math.max(0,(fz-now)/3200),p=.5+.5*Math.sin(now/1000*(8+u*30));B.body.scale.setScalar(.5+u*.16+p*.05);B.body.material.emissiveIntensity=p*(.6+u);B.sp.scale.setScalar(.7+p*.9)}else{B.body.scale.setScalar(.5);B.body.material.emissiveIntensity=0;B.sp.scale.setScalar(.5+.2*Math.sin(t*9))}}
     else{o.door.position.y=-LB.doorK[k];o.door.visible=LB.doorK[k]<1;o.key.visible=!((LB.got|LB.mask)>>k&1);o.key.rotation.y=t*1.6+k;o.key.position.y=.6+Math.sin(t*2.2+k)*.06}});
-  LAB.gd.forEach((o,i)=>{const q=LB.gp[i];if(!q)return;o.position.set(X(q.x),LAB.gy+Math.sin(t*3+i)*.07,Z(q.y));o.children[0].rotation.y=Math.atan2(q.dx,q.dy);LAB.gs[i].position.set(X(q.x),.118,Z(q.y))});
+  LAB.gd.forEach((o,i)=>{const q=LB.gp[i];if(!q)return;o.position.set(X(q.x),labGuardY(i,q)+Math.sin(t*3+i)*.07,Z(q.y));o.children[0].rotation.y=Math.atan2(q.dx,q.dy);LAB.gs[i].position.set(X(q.x),.118,Z(q.y))});
   const el=LB.t0?(now-LB.t0)/1000:0,k=Math.max(0,1-el/LB.starT);if(LAB.shs)LAB.shs.forEach((g,i)=>{const s=LB.shields[i];g.visible=!!s&&!s.got;g.rotation.y=t*1.6;g.position.y=.55+Math.sin(t*2.2+i)*.06});if(LAB.bub){LAB.bub.visible=!!LB.shield&&!LB.dead;if(LAB.bub.visible){LAB.bub.position.copy(LAB.bg.position);LAB.bub.position.y+=LAB.ball.position.y;LAB.bub.scale.setScalar((LAB.ball.scale.x||1)*(1.38+.05*Math.sin(t*5)))}}LAB.stars.forEach((m,i)=>{const s=LB.stars[i];m.visible=!s.got&&!s.gone;m.rotation.y=t*2+i;m.position.y=.5+Math.sin(t*2.6+i)*.06;const f=.55+.45*k,bl=k<.25?(.75+.25*Math.sin(t*14)):1;m.scale.set(.3*f*bl,.42*f*bl,.3*f*bl)});
   /* Kamera folgt der Kugel, Sonne und Lampenlichter wandern mit */
   const mx=Math.max(0,(L.W-V.eW)/2),mz=Math.max(0,(L.H-V.eH)/2),gx=Math.max(-mx,Math.min(mx,X(LB.bx))),gz=Math.max(-mz,Math.min(mz,Z(LB.by))),kk=1-Math.exp(-dt*4);V.tx+=(gx-V.tx)*kk;V.tz+=(gz-V.tz)*kk;

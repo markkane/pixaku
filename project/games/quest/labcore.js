@@ -5,11 +5,13 @@ if(typeof module!=='undefined'&&typeof mulberry32==='undefined'){const C=require
 const LDIR=[[1,0],[-1,0],[0,1],[0,-1]];
 const labNearXY=(W,a,b)=>Math.abs(a%W-b%W)<=1&&Math.abs(((a/W)|0)-((b/W)|0))<=1;
 const labNear=(L,k,i)=>labNearXY(L.W,L.locks[k].k,i);
+/* Bombe und gesprengte Wand: höchstens ein Feld Abstand dazwischen */
+const labBombNear=(W,a,b)=>Math.abs(a%W-b%W)<=2&&Math.abs(((a/W)|0)-((b/W)|0))<=2;
 function labSlide(L,pos,d,mask,raw){
-  const W=L.W,H=L.H,g=L.grid,cells=[],lim=W*H*2;let x=pos%W,y=(pos/W)|0,dx=LDIR[d][0],dy=LDIR[d][1],dead=false,bad=false,hit=-1,keys=0;
-  for(;;){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)break;const i=ny*W+nx,c=g[i];if(c!==1&&c!==4)break;const dr=L.doorAt[i];if(dr>=0&&!(mask>>dr&1))break;
+  const W=L.W,H=L.H,g=L.grid,cells=[],lim=W*H*2;let x=pos%W,y=(pos/W)|0,dx=LDIR[d][0],dy=LDIR[d][1],dead=false,bad=false,hit=-1,keys=0,dep=false;
+  for(;;){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)break;const i=ny*W+nx,c=g[i];if(c!==1&&c!==4)break;const dr=L.doorAt[i];if(dr>=0){dep=true;if(!(mask>>dr&1))break}
     x=nx;y=ny;cells.push(i);if(c===4){dead=true;break}if(cells.length>lim){bad=true;break}
-    const ky=L.keyAt[i];if(ky>=0&&!(mask>>ky&1)){keys|=1<<ky;if(L.locks[ky].bomb)hit=ky}
+    const ky=L.keyAt[i];if(ky>=0)dep=true;if(ky>=0&&!(mask>>ky&1)){keys|=1<<ky;if(L.locks[ky].bomb)hit=ky}
     const a=L.arr[i];if(a>=0){dx=LDIR[a][0];dy=LDIR[a][1]}
     const bm=L.bmp[i];if(bm){const t=dx;if(bm===1){dx=-dy;dy=-t}else{dx=dy;dy=t}}
     const p=L.port[i];if(p>=0){x=p%W;y=(p/W)|0;cells.push(p)}}
@@ -17,9 +19,11 @@ function labSlide(L,pos,d,mask,raw){
   /* Bombe: der Zug gilt nur, wenn man danach mit einem weiteren Zug aus dem Sprengkreis kommt */
   if(hit>=0&&!raw&&!dead&&!bad&&labNear(L,hit,end)){trap=true;for(let k=0;k<4;k++){const s=labSlide(L,end,k,mask,true);if(!s.dead&&!s.bad&&s.cells.length&&!labNear(L,hit,s.end)){trap=false;break}}}
   /* Wachen und Krähen: Ein Zug über ihren Laufweg gilt nur, wenn es ein Zeitfenster gibt, in dem man unberührt durchkommt */
-  if(!raw&&!trap&&!dead&&L.guards.length){let touch=false;for(const c of cells)if(L.gAt[c]>=0){touch=true;break}
-    if(touch){const key=(pos*4+d)*8+mask;let ok=L.gc.get(key);if(ok===undefined){ok=labDodge(L,pos,cells,end);L.gc.set(key,ok)}if(!ok)trap=true}}
-  return{end,cells,dead,bad,trap,keys};
+  /* Der Speicher merkt sich das Ergebnis je Zug und berührten Laufwegen, so bleibt er gültig, wenn weitere Wachen dazukommen */
+  if(!raw&&!trap&&!dead&&L.guards.length){let touch='';for(const c of cells){const k=L.gAt[c];if(k>=0)touch+=k+':'+L.guards[k][0]+':'+L.guards[k].length+','}
+    if(touch){const key=(pos*4+d)*8+mask+'|'+touch;let ok=L.gc.get(key);if(ok===undefined){ok=labDodge(L,pos,cells,end);L.gc.set(key,ok)}if(!ok)trap=true}}
+  /* dep: Der Zug hängt von den geöffneten Schlössern ab, weil er an ein Tor oder einen Schlüssel kommt */
+  return{end,cells,dead,bad,trap,keys,dep};
 }
 /* Zeitablauf wie im Spiel: Die Kugel braucht je Zug höchstens 0,82 s, ein Wächter 0,64 s je Feld */
 const LG_STEP=.64,LG_OFF=1.37,LG_K=[1.25,1/1.2,.625]; /* Zeitfaktor je Rollgeschwindigkeit: langsam, normal, schnell */
@@ -36,7 +40,8 @@ function labRollPlan(L,pos,cells,kk){const K=kk||labK,W=L.W,pts=[pos].concat(cel
       if(tt<end+.18*K){const u=(tt-end)/(.18*K),[x,y]=xy(u<.5?sg.lg[sg.m]:segs[k+1].lg[0]);return{x,y,sc:Math.abs(1-2*u),arr:sg.lg[sg.m]}}}};
   return{pts,T:t,soft,state,ball(tt){const s=state(Math.min(tt,t));return[s.x,s.y]}}}
 /* Trifft die Kugel auf diesem Zug einen Wächter, wenn sie zur Zeit t0 losrollt? r = Abstand, ab dem es als Treffer zählt */
-function labHit(L,plan,t0,r,ks){for(let t=0;t<=plan.T+.02;t+=.025){const[bx,by]=plan.ball(Math.min(t,plan.T));for(const k of ks){const[gx,gy]=labGuardPos(L,k,t0+t);if(Math.abs(gx-bx)<r&&Math.abs(gy-by)<r)return true}}return false}
+function labHit(L,plan,t0,r,ks){if(!plan.tr){plan.tr=[];for(let t=0;t<=plan.T+.02;t+=.025)plan.tr.push(t,...plan.ball(Math.min(t,plan.T)))}const tr=plan.tr;
+  for(let i=0;i<tr.length;i+=3){const t=tr[i],bx=tr[i+1],by=tr[i+2];for(const k of ks){const[gx,gy]=labGuardPos(L,k,t0+t);if(Math.abs(gx-bx)<r&&Math.abs(gy-by)<r)return true}}return false}
 /* Ausweichbar heißt: Der Zug endet nicht auf einem Laufweg, und es gibt ein Startfenster von mindestens 0,4 s, großzügiger gerechnet als im Spiel */
 function labDodge(L,pos,cells,end){if(L.gAt[end]>=0)return false;const ks=[];for(const c of cells){const k=L.gAt[c];if(k>=0&&!ks.includes(k))ks.push(k)}
   const plan=labRollPlan(L,pos,cells,LG_K[0]),S=192,dt=15.36/S,ok=new Uint8Array(S);let any=false;for(let s=0;s<S;s++){ok[s]=labHit(L,plan,s*dt,.66,ks)?0:1;if(ok[s])any=true}if(!any)return false;
@@ -47,14 +52,21 @@ function labGate(L,id){const W=L.W,N=W*L.H,lk=L.locks[id],seen=new Uint8Array(N)
   while(q.length){const p=q.pop(),nb=[p-1,p+1,p-W,p+W];if(L.port[p]>=0)nb.push(L.port[p]);for(const c of nb)if(c>=0&&c<N&&!seen[c]&&c!==lk.d&&L.grid[c]===1){seen[c]=1;q.push(c)}}
   let beh=0,tot=0;for(let i=0;i<N;i++)if(L.grid[i]===1&&i!==lk.d){tot++;if(!seen[i])beh++}return !!seen[lk.k]&&beh>=Math.max(4,tot*.12)}
 function labCheck(L){
-  const W=L.W,N=W*L.H,full=(1<<L.locks.length)-1,M=full+1,seen=new Uint8Array(N*M),q=[L.start*M],rev=new Map(),no=st=>({ok:false,un:[],stuck:st||[]});seen[q[0]]=1;
-  for(let h=0;h<q.length;h++){const s0=q[h],p=(s0/M)|0,m=s0%M;for(let d=0;d<4;d++){const s=labSlide(L,p,d,m);if(s.bad)return no();if(s.dead||s.trap||!s.cells.length)continue;
-      const t=s.end*M+(m|s.keys);let l=rev.get(t);if(!l)rev.set(t,l=[]);l.push(s0);if(!seen[t]){seen[t]=1;q.push(t)}}}
-  const goal=L.start*M+full;if(!seen[goal])return no();
-  const ok=new Uint8Array(N*M),b=[goal];ok[goal]=1;while(b.length){const t=b.pop(),l=rev.get(t);if(l)for(const a of l)if(!ok[a]){ok[a]=1;b.push(a)}}
-  const st=[];for(const s of q)if(!ok[s])st.push((s/M)|0);if(st.length)return no(st);
+  /* Zustände (Feld, Schlösser) vorwärts erkunden, Kanten in festen Feldern statt in Listen, das hält große Level schnell */
+  const W=L.W,N=W*L.H,full=(1<<L.locks.length)-1,M=full+1,S=N*M,idx=new Int32Array(S).fill(-1),q=[L.start*M],ef=[],no=st=>({ok:false,un:[],stuck:st||[]});idx[q[0]]=0;
+  const sc=new Array(N*4),slide=(p,d,m)=>{let s=sc[p*4+d];if(!s){s=labSlide(L,p,d,m);if(!s.dep)sc[p*4+d]=s}return s};
+  for(let h=0;h<q.length;h++){const s0=q[h],p=(s0/M)|0,m=s0%M;for(let d=0;d<4;d++){const s=slide(p,d,m);if(s.bad)return no();if(s.dead||s.trap||!s.cells.length){ef.push(-1);continue}
+      const t=s.end*M+(m|s.keys);if(idx[t]<0){idx[t]=q.length;q.push(t)}ef.push(idx[t])}}
+  /* Ist das Ziel gar nicht erreichbar, liegt es meist an einem Tor: Dann gelten die Haltepunkte rund um Tore und Schlüssel als Sackgassen, damit labSettle dort Haltepunkte schafft */
+  const goal=L.start*M+full;if(idx[goal]<0){if(!L.locks.length)return no();const st=[],near=p=>L.locks.some(lk=>Math.abs(p%W-lk.d%W)<=3&&Math.abs(((p/W)|0)-((lk.d/W)|0))<=3||Math.abs(p%W-lk.k%W)<=3&&Math.abs(((p/W)|0)-((lk.k/W)|0))<=3);
+    for(const s of q){const p=(s/M)|0;if(near(p))st.push(p)}return no(st)}
+  /* Rückwärts vom Ziel: Welche Zustände führen zurück zum Start mit allen Schlössern offen? */
+  const Q=q.length,deg=new Int32Array(Q+1);for(const t of ef)if(t>=0)deg[t+1]++;for(let i=0;i<Q;i++)deg[i+1]+=deg[i];
+  const pos=deg.slice(0,Q),src=new Int32Array(deg[Q]);for(let e=0;e<ef.length;e++){const t=ef[e];if(t>=0)src[pos[t]++]=e>>2}
+  const ok=new Uint8Array(Q),b=[idx[goal]];ok[b[0]]=1;while(b.length){const t=b.pop();for(let e=deg[t];e<deg[t+1];e++){const a=src[e];if(!ok[a]){ok[a]=1;b.push(a)}}}
+  const st=[];for(let i=0;i<Q;i++)if(!ok[i])st.push((q[i]/M)|0);if(st.length)return no(st);
   const cover=new Uint8Array(N),sn=new Uint8Array(N),qq=[L.start];sn[L.start]=cover[L.start]=1;
-  while(qq.length){const p=qq.pop();for(let d=0;d<4;d++){const s=labSlide(L,p,d,full);if(s.bad)return no();if(s.dead||s.trap||!s.cells.length)continue;for(const c of s.cells)cover[c]=1;if(!sn[s.end]){sn[s.end]=1;qq.push(s.end)}}}
+  while(qq.length){const p=qq.pop();for(let d=0;d<4;d++){const s=slide(p,d,full);if(s.bad)return no();if(s.dead||s.trap||!s.cells.length)continue;for(const c of s.cells)cover[c]=1;if(!sn[s.end]){sn[s.end]=1;qq.push(s.end)}}}
   const un=[];for(let i=0;i<N;i++)if(L.grid[i]===1&&!cover[i])un.push(i);return{ok:true,un,cover};
 }
 /* Ein Schlund zählt nur, wenn eine Rollbahn von einem erreichbaren Haltepunkt aus hineinführt */
@@ -67,18 +79,22 @@ function labDiff(L){
   let sc=0,hard=0;for(let i=0;i<N;i++)if(L.grid[i]===1&&i!==L.start){if(cnt[i]<=1&&md[i]>=3){sc+=md[i]-1;hard++}else if(cnt[i]<=2&&md[i]>=4)sc+=(md[i]-2)*.4}
   return{score:sc,hard};
 }
-function labSettle(L){ /* Sackgassen und unerreichbare Felder nach und nach mit Gegenständen entschärfen: jeder Gegenstand schafft neue Haltepunkte */
+function labSettle(L,most){ /* Sackgassen und unerreichbare Felder nach und nach mit Gegenständen entschärfen: jeder Gegenstand schafft neue Haltepunkte */
   const free=i=>L.keyAt[i]<0&&L.doorAt[i]<0&&i!==L.start&&L.port[i]<0&&L.arr[i]<0&&!L.bmp[i]&&!(L.keep&&L.keep[i]);
-  for(let k=0;k<150;k++){const r=labCheck(L);
+  /* In großen Leveln werden mehrere Stellen je Runde repariert, sonst dauert das Nacharbeiten zu lange */
+  const bat=L.W*L.H>300;
+  for(let k=0,lim=most||Math.round(150*Math.max(1,L.W*L.H/260));k<lim;k++){const r=labCheck(L);
     if(!r.ok){if(!r.stuck.length)return false;let c=r.stuck.filter(free);
-      if(!c.length||L.rnd()<.4){const o=r.stuck[Math.floor(L.rnd()*r.stuck.length)],W=L.W;c=[];for(let b=-3;b<4;b++)for(let a=-3;a<4;a++){const x=o%W+a,y=((o/W)|0)+b,i=y*W+x;if(x>0&&y>0&&x<W-1&&y<L.H-1&&L.grid[i]===1&&free(i))c.push(i)}}
-      if(!c.length)return false;L.grid[c[Math.floor(L.rnd()*c.length)]]=2;continue}
-    if(!r.un.length)return true;const W=L.W,fr=r.un.filter(i=>r.cover[i+1]||r.cover[i-1]||r.cover[i+W]||r.cover[i-W]);let c=fr.filter(free);
-    if(!fr.length){const isUn=new Uint8Array(L.W*L.H);for(const i of r.un)isUn[i]=1;const p=[];for(let i=W;i<L.W*L.H-W;i++)if(L.grid[i]===2&&(isUn[i+1]||isUn[i-1]||isUn[i+W]||isUn[i-W])&&(r.cover[i+1]||r.cover[i-1]||r.cover[i+W]||r.cover[i-W]))p.push(i);
-      if(!p.length)return false;L.grid[p[Math.floor(L.rnd()*p.length)]]=1;continue}
+      if(!c.length||L.rnd()<.4){const o=r.stuck[Math.floor(L.rnd()*r.stuck.length)],W=L.W;c=[];for(let rr=3;rr<8&&!c.length;rr+=2)for(let b=-rr;b<=rr;b++)for(let a=-rr;a<=rr;a++){const x=o%W+a,y=((o/W)|0)+b,i=y*W+x;if(x>0&&y>0&&x<W-1&&y<L.H-1&&L.grid[i]===1&&free(i))c.push(i)}}
+      if(!c.length)return false;for(let m=bat?Math.max(1,Math.ceil(new Set(r.stuck).size*.08)):1;m>0&&c.length;m--)L.grid[c.splice(Math.floor(L.rnd()*c.length),1)[0]]=2;continue}
+    if(!r.un.length)return true;
+    /* Lässt sich ein unerreichbarer Fleck nicht anbinden, wird er zugeschüttet: in Zimmern mit Gegenständen, sonst mit Fels. Keine Rollbahn führt über ihn, also ändert das an den Zügen nichts. */
+    const fill=()=>{let n=0;for(const i of r.un)if(free(i)||(L.keep&&L.keep[i]&&L.keyAt[i]<0&&L.doorAt[i]<0&&L.port[i]<0)){L.grid[i]=L.room?2:0;n++}return n};const W=L.W,fr=r.un.filter(i=>r.cover[i+1]||r.cover[i-1]||r.cover[i+W]||r.cover[i-W]);let c=fr.filter(free);
+    if(!fr.length){const isUn=new Uint8Array(L.W*L.H);for(const i of r.un)isUn[i]=1;const p=[];for(let i=W;i<L.W*L.H-W;i++)if(L.grid[i]===2&&!(L.keep&&L.keep[i])&&(isUn[i+1]||isUn[i-1]||isUn[i+W]||isUn[i-W])&&(r.cover[i+1]||r.cover[i-1]||r.cover[i+W]||r.cover[i-W]))p.push(i);
+      if(!p.length){if(fill())continue;return false}for(let m=bat?Math.max(1,Math.ceil(p.length*.15)):1;m>0&&p.length;m--)L.grid[p.splice(Math.floor(L.rnd()*p.length),1)[0]]=1;continue}
     if(!c.length||L.rnd()<.25){for(const o of fr)for(let b=-2;b<3;b++)for(let a=-2;a<3;a++){const x=o%W+a,y=((o/W)|0)+b,i=y*W+x;if(x>0&&y>0&&x<W-1&&y<L.H-1&&L.grid[i]===1&&free(i))c.push(i)}}
-    if(!c.length)return false;
-    for(let m=Math.max(1,Math.ceil(fr.length*.12));m>0&&c.length;m--)L.grid[c.splice(Math.floor(L.rnd()*c.length),1)[0]]=2}
+    if(!c.length){if(fill())continue;return false}
+    for(let m=Math.max(1,Math.ceil(fr.length*(bat?.2:.12)));m>0&&c.length;m--)L.grid[c.splice(Math.floor(L.rnd()*c.length),1)[0]]=2}
   return false;
 }
 /* Ein kurzer Lösungsweg: immer der nächste Zug, der neue Felder berührt */
@@ -106,13 +122,17 @@ const LW_N=15,LW_C=13,
   /* Zutaten je Welt: p Portale, k höchste Zahl an Schlössern, b Bomben (1 gemischt, 2 nur Bomben), a Eisrinnen, g Wachen, rm Zimmer, wa Wasser, h Schlünde */
   LW_F=[{},{g:1},{p:1,rm:1},{p:1,m:.7},{p:1,k:1,wa:.15,m:.4},{p:1,k:1,g:1,m:.4},{p:1,k:3,b:1,g:1,rm:1},{p:1,k:1,b:1,a:1.7},{p:1,k:1,b:1,a:1},{p:1,k:2,b:2,a:.5},{p:1,k:1,a:.9,wa:.15,h:1.3},{p:1,k:1,b:1,a:1,g:1},{p:1,k:3,b:1,a:1,g:1,rm:1}],
   /* Verlauf einer Welt: Größe und Schwierigkeit wechseln sich ab und steigern sich gegenseitig */
-  LW_U=[.1,.4,.5,.15,.8,.55,.2,.9,.6,.25,.95,.65,1,.5,1],LW_D=[0,0,1,2,0,1,2,1,2,3,1,2,2,3,2];
+  LW_U=[.1,.4,.5,.15,.8,.55,.2,.9,.6,.25,.95,.65,1,.5,1],LW_D=[0,0,1,2,0,1,2,1,2,3,1,2,2,3,2],
+  /* Wachstum gegenüber den Grundmaßen in LW_SIZE: Breite und Höhe der gewöhnlichen Level */
+  LW_GROW=1.45;
 function labSpec(n,world){
   const k=Math.floor((n-1)/LW_N),end=k>=LW_C,w=world!==undefined?world:end?[8,9,10,11,12,6,4][k%7]:k,j=(n-1)%LW_N,F=LW_F[w],u=LW_U[j],df=LW_D[j],S=LW_SIZE[w],W=Math.round(S[0]+(S[2]-S[0])*u),H=Math.round(S[1]+(S[3]-S[1])*u),a=W*H/100,rm=!!F.rm,locks=[];
   if(F.k){const nl=Math.min(F.k,a>2.3?3:a>1.2?2:1);for(let i=0;i<nl;i++)locks.push(F.b===2||(F.b&&(i+j)%2===0)?'bomb':'key')}
-  const ar=!rm&&[4,7,10,12,14].includes(j);
-  return{W:ar?Math.min(23,Math.round(W*1.4)):W,H:ar?Math.round(H*1.3):H,w,j,df,areas:ar?Math.min(4,2+(u>.85?1:0)+(w>=6?1:0)):0,bridge:[3,4,5,7,8,9,10].includes(w),style:rm?'rooms':ar?'areas':'cave',holes:w===0&&j<5?0:w===0&&j===5?1:Math.round(a*(.9+df*.35)*(w<1?.8:1.05)*(F.h||1)),holeSafe:w===0&&j===5,ports:F.p?Math.min(4,1+Math.floor(a/1.6)):0,locks,
-    arr:F.a?Math.round(a*F.a):0,bmp:F.m?Math.max(1,Math.round(a*F.m)):w>=8?Math.round(a*.5):0,stars:w===0&&j<10?0:Math.min(5,1+Math.floor(a/1.2)),water:rm?0:F.wa||.06,guards:F.g&&j>=({1:5,5:2}[w]||0)?Math.min(4,1+Math.floor(a/1.4)):0,cand:[3,1,rm?3:6,rm?4:10][df]};
+  /* Vier große Level je Welt mit doppelter Breite und Höhe der Grundmaße, zwei Inselwelten aus Arealen mit Brücken, alle übrigen Level mit etwa doppelt so viel Fläche wie früher.
+     Die Zutaten wachsen mit der Spielfläche: A ist die Fläche in Hundert Feldern. */
+  const big=[4,7,10,12,14].includes(j),ar=!rm&&!big&&(j===5||j===11),fW=big?2:ar?1.4*LW_GROW:LW_GROW,fH=big?2:ar?1.3*LW_GROW:LW_GROW,A=a*(big?4:LW_GROW*LW_GROW),cap=big?6:4;
+  return{W:Math.round(W*fW),H:Math.round(H*fH),w,j,df,big,areas:ar?Math.min(6,Math.round((2+(u>.6?1:0)+(w>=6?1:0))*1.6)):0,bridge:[3,4,5,7,8,9,10].includes(w),style:big?'cave':ar?'areas':rm?'rooms':'cave',holes:w===0&&j<5?0:w===0&&j===5?1:Math.round(A*(.9+df*.35)*(w<1?.8:1.05)*(F.h||1)),holeSafe:w===0&&j===5,ports:F.p?Math.min(cap,1+Math.floor(A/1.6)):0,locks,
+    arr:F.a?Math.round(A*F.a):0,bmp:F.m?Math.max(1,Math.round(A*F.m)):w>=8?Math.round(A*.5):0,stars:w===0&&j<10?0:Math.min(cap+1,1+Math.floor(A/1.2)),water:rm?0:F.wa||.06,guards:F.g&&j>=({1:5,5:2}[w]||0)?Math.min(cap,1+Math.floor(A/1.4)):0,cand:big?1:[3,1,rm?3:5,rm?3:6][df]};
 }
 function labGenSpec(sp,seedStr,depth){
   const rng=mulberry32(hashStr('lab3'+seedStr)),ri=k=>Math.floor(rng()*k),rm=sp.style==='rooms';let W=sp.W,H=sp.H,N=W*H,area=(W-2)*(H-2),bridge=null,first=null;
@@ -158,7 +178,13 @@ function labGenSpec(sp,seedStr,depth){
       for(let r=1;r<cen.length;r++){let[x,y]=cen[r-1];const[tx,ty]=cen[r],hf=rng()<.5;
         const hx=()=>{while(x!==tx){g[y*W+x]=1;x+=x<tx?1:-1}},vy=()=>{while(y!==ty){g[y*W+x]=1;y+=y<ty?1:-1}};
         if(hf){hx();vy()}else{vy();hx()}g[y*W+x]=1}
-      for(let i=0;i<N;i++)if(g[i]===1&&rng()<.07)g[i]=2}
+      for(let i=0;i<N;i++)if(g[i]===1&&rng()<.07)g[i]=2;
+      /* Große Höhlen mit Schlössern bekommen quer verlaufende Felswände mit genau einer Lücke, so entstehen Abschnitte und echte Engstellen für die Tore */
+      if(sp.big&&sp.locks.length){const nl=sp.locks.length;for(let w=0;w<nl;w++){const ln=Math.max(3,Math.min(H-4,Math.round(H*(w+1)/(nl+1)+(rng()-.5)*2))),row=[];
+        for(let x=2;x<W-2;x++)if(g[(ln-1)*W+x]===1&&g[(ln+1)*W+x]===1)row.push(x);const gx=row.length?row[ri(row.length)]:2+ri(W-4);
+        for(let x=1;x<W-1;x++)g[ln*W+x]=0;for(const i of [(ln-1)*W+gx,ln*W+gx,(ln+1)*W+gx]){g[i]=1;keep[i]=1}
+        /* Wer an der Wand entlangrollt, hält an einem Gegenstand genau vor der Lücke: oben von der einen, unten von der anderen Seite */
+        const o=rng()<.5?1:-1;for(const i of [(ln-1)*W+gx-o,(ln+1)*W+gx+o])if(i%W>0&&i%W<W-1){g[i]=2;keep[i]=1}}}}
     const fl=[];for(let i=0;i<N;i++)if(g[i]===1&&(!first||(i%W>=first.x&&i%W<first.x+first.w&&((i/W)|0)>=first.y&&((i/W)|0)<first.y+first.h)))fl.push(i);if(fl.length<6)continue;
     const L={W,H,grid:g,start:fl[ri(fl.length)],locks:[],doorAt:new Int8Array(N).fill(-1),keyAt:new Int8Array(N).fill(-1),port:new Int32Array(N).fill(-1),arr:new Int8Array(N).fill(-1),bmp:new Int8Array(N),ports:[],stars:[],guards:[],gAt:new Int8Array(N).fill(-1),gc:new Map(),room:rm?room:null,rooms:rm?rooms:null,spec:sp,rnd:rng,keep,bridge};
     const roomsOk=()=>{if(!rm)return true;for(const r of rooms){let c=0;for(let b=r.y;b<r.y+r.h;b++)for(let a=r.x;a<r.x+r.w;a++)if(L.grid[b*W+a]===1)c++;if(c<r.w*r.h*.4)return false}return true};
@@ -166,22 +192,34 @@ function labGenSpec(sp,seedStr,depth){
     const fN=count(g,1);if(fN<area*(rm?.34:first?.3:.36)*lax)continue;
     let sol=labGreedy(L);if(!sol||sol.length<Math.max(4,fN*.24*lax))continue;
     const floors=()=>{const o=[];for(let i=0;i<N;i++)if(L.grid[i]===1&&i!==L.start&&L.keyAt[i]<0&&L.doorAt[i]<0&&L.port[i]<0&&L.arr[i]<0&&!L.bmp[i])o.push(i);return o};
-    const trial=(apply,valid)=>{const bg=L.grid.slice(),bp=L.port.slice(),ba=L.arr.slice(),bm0=L.bmp.slice(),bd=L.doorAt.slice(),bk=L.keyAt.slice(),bn=L.locks.length,bl=L.ports.length;apply();
-      if(labSettle(L)&&count(L.grid,1)>=fN*.75&&valid()&&roomsOk())return true;L.grid.set(bg);L.port.set(bp);L.arr.set(ba);L.bmp.set(bm0);L.doorAt.set(bd);L.keyAt.set(bk);L.locks.length=bn;L.ports.length=bl;return false};
+    /* pre: schnelle Vorprüfung vor dem teuren Nacharbeiten mit labSettle */
+    const trial=(apply,valid,pre,most)=>{const bg=L.grid.slice(),bp=L.port.slice(),ba=L.arr.slice(),bm0=L.bmp.slice(),bd=L.doorAt.slice(),bk=L.keyAt.slice(),bn=L.locks.length,bl=L.ports.length;apply();
+      if((!pre||pre())&&labSettle(L,most||60)&&count(L.grid,1)>=fN*.75&&valid()&&roomsOk())return true;L.grid.set(bg);L.port.set(bp);L.arr.set(ba);L.bmp.set(bm0);L.doorAt.set(bd);L.keyAt.set(bk);L.locks.length=bn;L.ports.length=bl;return false};
     for(let t=0,made=0;t<sp.holes*5&&made<sp.holes;t++){const c=[],fr=i=>L.grid[i]===1||L.grid[i]===4;for(let i=W+1;i<N-W-1;i++){const x=i%W;if(x<1||x>W-2)continue;if(sp.holeSafe?L.grid[i]===0&&!fr(i-1)&&!fr(i+1)&&!fr(i-W)&&!fr(i+W)&&(fr(i-W-1)||fr(i-W+1)||fr(i+W-1)||fr(i+W+1)||L.grid[i-1]===2||L.grid[i+1]===2):(L.grid[i]===1||L.grid[i]===2)&&i!==L.start&&!keep[i])c.push(i)}if(!c.length)break;const i=c[ri(c.length)];if(trial(()=>{L.grid[i]=4},()=>L.grid[i]===4&&labThreat(L,i)===!sp.holeSafe))made++}
-    for(let t=0,made=0;t<sp.ports*7&&made<sp.ports;t++){const f=floors();if(f.length<8)break;const a=f[ri(f.length)],b=f[ri(f.length)];
-      if(a===b||Math.abs(a%W-b%W)+Math.abs(((a/W)|0)-((b/W)|0))<5)continue;if(trial(()=>{L.port[a]=b;L.port[b]=a;L.ports.push([a,b])},()=>L.grid[a]===1&&L.grid[b]===1))made++}
     for(let t=0,made=0;t<sp.arr*6&&made<sp.arr;t++){const f=floors();if(f.length<8)break;const a=f[ri(f.length)],d=ri(4),nb=a+LDIR[d][0]+LDIR[d][1]*W;if(L.grid[nb]!==1)continue;
       if(trial(()=>{L.arr[a]=d},()=>L.grid[a]===1))made++}
-    for(const kind of sp.locks)for(let t=0,n0=L.locks.length;t<90&&L.locks.length===n0;t++){const f=floors();if(f.length<8)break;const fb=bridge&&t<28?f.filter(i=>bridge[i]):[],d=fb.length?fb[ri(fb.length)]:f[ri(f.length)],k=f[ri(f.length)],x=d%W,y=(d/W)|0,bl=i=>L.grid[i]!==1&&L.grid[i]!==4;
-      if(d===k||x<1||y<1||x>W-2||y>H-2||labNearXY(W,d,k)||L.locks.some(q=>labNearXY(W,q.d,d)||labNearXY(W,q.k,k)))continue;const hor=bl(d-W)&&bl(d+W)&&!bl(d-1)&&!bl(d+1),ver=bl(d-1)&&bl(d+1)&&!bl(d-W)&&!bl(d+W);if(!hor&&!ver)continue;
-      trial(()=>{const id=L.locks.length;L.locks.push({d,k,bomb:kind==='bomb'});L.doorAt[d]=id;L.keyAt[k]=id},()=>L.grid[d]===1&&L.grid[k]===1&&labGate(L,L.locks.length-1))}
+    /* Eine Bombe liegt direkt an der Wand, die sie sprengt, höchstens ein freies Feld davor. Ein Schlüssel liegt dagegen nie direkt neben seinem Tor. */
+    const bombAt=(d,f,t)=>{const c=f.filter(i=>i!==d&&labBombNear(W,d,i)&&(t>=30||labNearXY(W,d,i)));return c.length?c[ri(c.length)]:-1};
+    /* Torplätze: Engstellen im Gang, die beim Schließen wirklich einen Bereich absperren. Schlüssel und Bombe liegen auf der Seite des Starts. */
+    const side=d=>{const seen=new Uint8Array(N),q=[L.start];seen[L.start]=1;while(q.length){const p=q.pop(),nb=[p-1,p+1,p-W,p+W];if(L.port[p]>=0)nb.push(L.port[p]);for(const c of nb)if(c>=0&&c<N&&!seen[c]&&c!==d&&L.grid[c]===1){seen[c]=1;q.push(c)}}
+      let beh=0,tot=0;for(let i=0;i<N;i++)if(L.grid[i]===1&&i!==d){tot++;if(!seen[i])beh++}return beh>=Math.max(4,tot*.12)?seen:null};
+    for(const kind of sp.locks){const bl=i=>L.grid[i]!==1&&L.grid[i]!==4,narrow=i=>{const x=i%W,y=(i/W)|0;return x>0&&y>0&&x<W-1&&y<H-1&&((bl(i-W)&&bl(i+W)&&!bl(i-1)&&!bl(i+1))||(bl(i-1)&&bl(i+1)&&!bl(i-W)&&!bl(i+W)))};
+      for(let t=0,n0=L.locks.length;t<90&&L.locks.length===n0;t++){const f=floors();if(f.length<8)break;const fd=f.filter(narrow);if(!fd.length)break;const fb=bridge&&t<28?fd.filter(i=>bridge[i]):[],d=fb.length?fb[ri(fb.length)]:fd[ri(fd.length)];
+        if(L.locks.some(q=>labNearXY(W,q.d,d)))continue;const sd=side(d);if(!sd)continue;const fs=f.filter(i=>sd[i]),k=kind==='bomb'?bombAt(d,fs,t):fs.length?fs[ri(fs.length)]:-1;
+        if(k<0||d===k||(kind!=='bomb'&&labNearXY(W,d,k))||L.locks.some(q=>labNearXY(W,q.k,k)))continue;
+        trial(()=>{const id=L.locks.length;L.locks.push({d,k,bomb:kind==='bomb'});L.doorAt[d]=id;L.keyAt[k]=id},()=>L.grid[d]===1&&L.grid[k]===1&&labGate(L,L.locks.length-1),()=>labGate(L,L.locks.length-1))}}
     /* Fehlt noch ein Schloss, weil es keine Engstelle gibt, wird eine gebaut: eine Mauer quer durch das Level mit dem Tor als einzigem Durchgang */
     for(let li=L.locks.length;li<sp.locks.length;li++){const kind=sp.locks[li];for(let t=0,n0=L.locks.length;t<50&&L.locks.length===n0;t++){const hz=ri(2)===0,ln=2+ri((hz?H:W)-4),at=k=>hz?ln*W+k:k*W+ln,len=hz?W:H,st=hz?W:1,cells=[];let bad=false;
         for(let k=1;k<len-1;k++){const i=at(k),g=L.grid[i];if(g===1||g===2||g===4){if(i===L.start||(keep&&keep[i])||L.port[i]>=0||L.arr[i]>=0||L.keyAt[i]>=0||L.doorAt[i]>=0||L.bmp[i]){bad=true;break}cells.push(i)}}
-        if(bad||cells.length<2)continue;const cand=cells.filter(i=>L.grid[i]===1&&L.grid[i-st]===1&&L.grid[i+st]===1);if(!cand.length)continue;const d=cand[ri(cand.length)],f=floors().filter(i=>!cells.includes(i));if(f.length<6)continue;const k=f[ri(f.length)];
-        if(labNearXY(W,d,k)||L.locks.some(q=>labNearXY(W,q.d,d)||labNearXY(W,q.k,k)))continue;
-        trial(()=>{for(const i of cells)if(i!==d)L.grid[i]=0;const id=L.locks.length;L.locks.push({d,k,bomb:kind==='bomb'});L.doorAt[d]=id;L.keyAt[k]=id},()=>L.grid[d]===1&&L.grid[k]===1&&labGate(L,L.locks.length-1))}}
+        if(bad||cells.length<2)continue;const cand=cells.filter(i=>L.grid[i]===1&&L.grid[i-st]===1&&L.grid[i+st]===1);if(!cand.length)continue;const d=cand[ri(cand.length)],f0=floors().filter(i=>!cells.includes(i));if(f0.length<6)continue;
+        const sv=cells.map(i=>L.grid[i]);for(const i of cells)if(i!==d)L.grid[i]=0;const sd=side(d);cells.forEach((i,n)=>L.grid[i]=sv[n]);if(!sd)continue;const f=f0.filter(i=>sd[i]),k=kind==='bomb'?bombAt(d,f,t+30):f.length?f[ri(f.length)]:-1;
+        if(k<0||(kind!=='bomb'&&labNearXY(W,d,k))||L.locks.some(q=>labNearXY(W,q.d,d)||labNearXY(W,q.k,k)))continue;
+        const sl=hz?1:W,post=[d-st+(ri(2)?sl:-sl),d+st+(ri(2)?sl:-sl)].filter(i=>L.grid[i]===1&&i!==k&&i!==L.start&&L.port[i]<0&&L.arr[i]<0&&L.keyAt[i]<0&&L.doorAt[i]<0&&!L.bmp[i]);
+        /* Zwei Gegenstände schräg vor und hinter dem Tor geben Haltepunkte, von denen aus man genau durch die Öffnung rollt */
+        trial(()=>{for(const i of cells)if(i!==d)L.grid[i]=0;for(const i of post)L.grid[i]=2;const id=L.locks.length;L.locks.push({d,k,bomb:kind==='bomb'});L.doorAt[d]=id;L.keyAt[k]=id},()=>L.grid[d]===1&&L.grid[k]===1&&labGate(L,L.locks.length-1),()=>labGate(L,L.locks.length-1),200)}}
+    /* Portale erst nach den Schlössern, und nur dort, wo sie kein Tor umgehen */
+    for(let t=0,made=0;t<sp.ports*7&&made<sp.ports;t++){const f=floors();if(f.length<8)break;const a=f[ri(f.length)],b=f[ri(f.length)];
+      if(a===b||Math.abs(a%W-b%W)+Math.abs(((a/W)|0)-((b/W)|0))<5)continue;if(trial(()=>{L.port[a]=b;L.port[b]=a;L.ports.push([a,b])},()=>L.grid[a]===1&&L.grid[b]===1&&L.locks.every((_,i)=>labGate(L,i))))made++}
     /* Prellböcke nur dort, wo sie gebraucht werden: Ein Gegenstand, ohne den das Level unlösbar wäre, wird entfernt und durch einen Prellbock ersetzt, der es wieder lösbar macht.
        Der Prellbock steht nie in einem engen Gang, und nach der Kurve geht es in beide Richtungen mindestens zwei Felder weiter. */
     if(sp.bmp){const fl=i=>L.grid[i]===1,okC=r=>r.ok&&!r.un.length,free2=(i,d)=>fl(i+LDIR[d][0]+LDIR[d][1]*W)&&fl(i+2*(LDIR[d][0]+LDIR[d][1]*W));
@@ -202,6 +240,8 @@ function labGenSpec(sp,seedStr,depth){
     /* Schlünde, die nach allen Umbauten auf keiner Rollbahn mehr liegen, werden zu Gegenständen */
     if(!sp.holeSafe)for(let i=0;i<N;i++)if(L.grid[i]===4&&!labThreat(L,i)){L.grid[i]=2;const r=labCheck(L);if(!r.ok||r.un.length)L.grid[i]=4}
     if(!L.grid.some(g=>g===4))L.shields=[];
+    /* Ein Prellbock, den das Level nach allen Umbauten nicht mehr braucht, verschwindet wieder */
+    if(!(sp.w===3&&sp.j===0))for(let i=0;i<N;i++)if(L.bmp[i]){const o=L.bmp[i];L.bmp[i]=0;const r=labCheck(L);if(!r.ok||r.un.length)L.bmp[i]=o}
     /* Wachen: kurze gerade Laufwege auf freien Feldern, fern vom Start */
     if(sp.guards){const used=new Uint8Array(N),stop=new Uint8Array(N),sq=[L.start],fm=(1<<L.locks.length)-1;stop[L.start]=1;
       /* Laufwege nur über Felder, auf denen die Kugel nie zum Stehen kommt */
@@ -213,7 +253,7 @@ function labGenSpec(sp,seedStr,depth){
           if(L.grid[i]===1){if(stop[i]||L.port[i]>=0||L.arr[i]>=0||L.bmp[i]||L.keyAt[i]>=0||L.doorAt[i]>=0||Math.abs(x-sx)+Math.abs(y-sy)<3)ok=false;fl++}cells.push(i)}
         if(!ok||fl<1||fl>len-1)continue;
         /* nur behalten, wenn das Level auch mit dieser Bahn lösbar und ohne Sackgasse bleibt */
-        const id=L.guards.length;L.guards.push(cells);cells.forEach(c=>L.gAt[c]=id);L.gc.clear();const r=labCheck(L);if(!r.ok||r.un.length){L.guards.pop();cells.forEach(c=>L.gAt[c]=-1);L.gc.clear();continue}cells.forEach(c=>used[c]=1)}}
+        const id=L.guards.length;L.guards.push(cells);cells.forEach(c=>L.gAt[c]=id);const r=labCheck(L);if(!r.ok||r.un.length){L.guards.pop();cells.forEach(c=>L.gAt[c]=-1);continue}cells.forEach(c=>used[c]=1)}}
     sol=labGreedy(L);if(!sol)continue;L.sol=sol;L.par=sol.length;L.floor=count(L.grid,1);L.diff=labDiff(L);return L;
   }
   if((depth|0)<2)return labGenSpec(sp,seedStr+'~',(depth|0)+1);
@@ -243,7 +283,7 @@ const LBOSS={schrat:{rows:['###########','#S....o...#','#.........#','#.........
 const labKoenigProps=(L,p)=>[1*L.W+p[0]+1,7*L.W+p[1]+1];
 /* Mehrere Entwürfe bauen und den passenden wählen: den zahmsten für leichte Level, den kniffligsten für schwere */
 /* Unter den Entwürfen gewinnt zuerst der, in dem die meisten Tore wirklich etwas versperren, danach entscheidet die Schwierigkeit. Fehlen Tore, werden bis zu acht weitere Entwürfe gebaut. */
-function labGenPick(sp,seed){let best=null,bq=-1;const want=sp.locks.length;for(let k=0;k<sp.cand+(want?8:0);k++){if(k>=sp.cand&&bq>=want)break;const L=labGenSpec(sp,seed+(k?'c'+k:''));let q=0;for(let i=0;i<L.locks.length;i++)if(labGate(L,i))q++;q-=L.locks.length-q;
+function labGenPick(sp,seed){let best=null,bq=-1;const want=sp.locks.length;for(let k=0;k<sp.cand+(want?(sp.big?2:8):0);k++){if(k>=sp.cand&&bq>=want)break;const L=labGenSpec(sp,seed+(k?'c'+k:''));let q=0;for(let i=0;i<L.locks.length;i++)if(labGate(L,i))q++;q-=L.locks.length-q;
     if(!best||q>bq||(q===bq&&(sp.df===0?L.diff.score<best.diff.score:L.diff.score>best.diff.score))){best=L;bq=q}}return best}
 const labGen=(n,seed)=>labGenPick(labSpec(n),seed===undefined?'n'+n:seed);
-if(typeof module!=='undefined')module.exports={labGate,labAscii,LBOSS,labKoenigProps,LG_K,labGuardPos,labRollPlan,labHit,labThreat,LDIR,labSlide,labCheck,labGreedy,labGen,labGenSpec,labGenPick,labSpec,labNextPath,labNear,labDiff};
+if(typeof module!=='undefined')module.exports={labGate,labBombNear,labAscii,LBOSS,labKoenigProps,LG_K,labGuardPos,labRollPlan,labHit,labThreat,LDIR,labSlide,labCheck,labGreedy,labGen,labGenSpec,labGenPick,labSpec,labNextPath,labNear,labDiff};
