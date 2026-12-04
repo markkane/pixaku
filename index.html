@@ -528,6 +528,8 @@ html.k3 #ninjaHint{border-radius:0}
 #ninjaSk .ninjaSkBar i.on{background:#ffc857}
 #ninjaSk small{font-size:12.5px;opacity:.8;line-height:1.35}
 #ninjaSk button{justify-self:end;padding:6px 14px;font-size:14px}
+#ninjaEd .ninjaSkLink{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;margin:0 0 8px;border-radius:12px;background:rgba(255,200,87,.12);border:1px solid rgba(255,200,87,.45);color:inherit;text-align:left;font:inherit}
+#ninjaEd .ninjaSkLink small{font-size:12.5px;opacity:.8}
 /* Stil von Cosmodoku. Jede Regel beginnt mit #cosmodoku, damit sie nur den eigenen Bildschirm und die eigenen Blätter trifft. */
 #cosmodoku{height:100dvh;flex-direction:column;gap:8px;padding:calc(10px + var(--sat)) 10px calc(10px + var(--sab));overflow:hidden}
 #cosmodoku.on{display:flex}
@@ -702,8 +704,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
       <button class="gbtn go" id="ninjaPlay">Parcours des Tages</button>
       <div class="duo"><button class="gbtn" id="ninjaTourBtn">Turnier</button><button class="gbtn" id="ninjaTrain">Training</button></div>
       <div class="duo"><button class="gbtn" id="ninjaRnd">Zufall</button><button class="gbtn" id="ninjaShopBtn">Shop</button></div>
-      <div class="duo"><button class="gbtn" id="ninjaLookBtn">Mein Ninja</button><button class="gbtn" id="ninjaRules">So geht's</button></div>
-      <button class="gbtn" id="ninjaSkillBtn" style="grid-column:1/-1">Fähigkeiten</button>
+      <div class="duo"><button class="gbtn" id="ninjaLookBtn">Mein Ninja<i class="tag info" id="ninjaSkTag" hidden>Stufe ↑</i></button><button class="gbtn" id="ninjaRules">So geht's</button></div>
       <p id="ninjaBest" style="grid-column:1/-1;margin:0;text-align:center;font:600 13px var(--body);opacity:.8"></p>
     </div>
     <div class="gmenu" data-game="cosmodoku">
@@ -808,7 +809,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='04.12.2026 15:34 · 92922';
+window.PX_VER='04.12.2026 15:48 · 10789';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -2086,13 +2087,22 @@ function refreshHome(){$('#bAch').innerHTML=I.trophy;$('#bSet').innerHTML=I.gear
 /* Die drei Knöpfe oben rechts gehören dem Rahmen und rufen das gewählte Spiel */
 $('#bSet').onclick=openSettings;$('#bHelp').onclick=()=>{if(Shell.game.help)Shell.game.help()};$('#bAch').onclick=()=>{if(Shell.game.records)Shell.game.records()};
 const HOME={col:340,hh:340};
+/* Alle Spiele bekommen dieselbe Menühöhe: die des längsten Menüs (höchstens vier Knopfreihen). So stehen Schriftzug, Vorschau, Knicklinien
+   und der erste Knopf bei jedem Spiel an derselben Stelle. Kürzere Menüs dürfen ihre Reihen etwas strecken, der Rest bleibt unten frei. */
+function homeMenuFix(z3){const ms=[...z3.querySelectorAll('.gmenu')],on=ms.find(m=>m.classList.contains('on'));if(!on)return;z3.style.height='';z3.style.flexShrink='0';
+  z3.querySelectorAll('[data-grow]').forEach(e=>{e.style.minHeight='';delete e.dataset.grow});
+  let mx=0;for(const m of ms){ms.forEach(q=>q.classList.toggle('on',q===m));mx=Math.max(mx,z3.offsetHeight)}ms.forEach(q=>q.classList.toggle('on',q===on));
+  const nat=z3.offsetHeight,rows=[...on.children].filter(e=>e.offsetHeight>40&&!e.classList.contains('quad')),add=rows.length?Math.min(16,(mx-nat)/rows.length):0;
+  if(add>0)rows.forEach(e=>{e.style.minHeight=(e.offsetHeight+add)+'px';e.dataset.grow=1});
+  const cs=getComputedStyle(z3),pad=cs.boxSizing==='content-box'?parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom):0;z3.style.height=(mx-pad)+'px'}
 function layoutHome(){const hm=$('.hm');if(!hm.clientWidth)return;const k3=document.documentElement.classList.contains('k3'),cs=getComputedStyle(hm),zs=getComputedStyle($('.z2')),
     zx=k3?parseFloat(zs.paddingLeft)*2:0,zy=k3?parseFloat(zs.paddingTop)*2:0,iw=hm.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-zx,ih=hm.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),z1=$('.z1'),z3=$('.z3'),lg=$('#logo'),cv=$('#hero');
   hm.style.transform='';HOME.col=Math.floor(Math.min(iw,440));hm.style.setProperty('--colw',HOME.col+'px');lg.style.width=HOME.col+'px';lg.style.height=HOME.col*5/28+'px';
+  homeMenuFix(z3);
   const rest=ih-z1.offsetHeight-z3.offsetHeight-zy-(k3?0:16),put=h=>{HOME.hh=Math.floor(Math.max(110,Math.min(HOME.col,h)));cv.style.width=HOME.col+'px';cv.style.height=HOME.hh+'px';hm.style.setProperty('--heroh',HOME.hh+'px');
     hm.style.setProperty('--hi',$('.z2').offsetHeight+'px');hm.style.setProperty('--hm',z3.offsetHeight+'px')};
   HOME.px=zx/2;put(rest);
-  if(k3){const pt=parseFloat(cs.paddingTop),pb=parseFloat(cs.paddingBottom),gaps=()=>{const a=$('#bSet').getBoundingClientRect().top-pt,b=innerHeight-pb-[...z3.querySelectorAll('.gbtn')].filter(e=>e.offsetParent).pop().getBoundingClientRect().bottom-(SKIN==='arc'&&getComputedStyle(z3,'::after').content!=='none'?26:0);return[a,b]};
+  if(k3){const pt=parseFloat(cs.paddingTop),pb=parseFloat(cs.paddingBottom),gaps=()=>{const a=$('#bSet').getBoundingClientRect().top-pt,b=innerHeight-pb-z3.getBoundingClientRect().bottom+parseFloat(getComputedStyle(z3).paddingBottom);return[a,b]};
     let[a,b]=gaps();if(a+b>10){put(HOME.hh+(a+b)*.85);[a,b]=gaps()}
     hm.style.transform=`translateY(${Math.round((b-a)/2)}px)`}
   if(!k3)return;const sv=$('#strip'),W=innerWidth,H=innerHeight,r2=$('.z2').getBoundingClientRect(),r3=z3.getBoundingClientRect(),cx=(r2.left+r2.right)/2,c=HOME.col/2+HOME.px+6,y1=r2.top,y2=r3.top,yB=H+70,yT=-70,
@@ -4905,9 +4915,9 @@ function ninjaLogo(anim,run){const cv=$('#logo'),W=HOME.col,H=Math.round(W*5/28)
 function ninjaHero(){const run=++heroRun,cv=$('#hero'),c=cv.getContext('2d'),w=HOME.col,h=HOME.hh,d=Math.min(3,devicePixelRatio||1);cv.width=w*d;cv.height=h*d;const C=ninjaToday();let S=ninjaNew(7,{course:C}),cam=S.x-3,cy=0,last=performance.now(),acc=0,hold=0;
   (function f(now){if(run!==heroRun||!$('#home').classList.contains('on'))return;const dt=Math.min(.05,(now-last)/1000);last=now;acc+=dt;while(acc>=NINJA.H){acc-=NINJA.H;ninjaTick(S,ninjaBot(S))}S.ev.length=0;if(S.done&&(hold+=dt)>1.6){S=ninjaNew(7,{course:C});hold=0;cam=S.x-3}
     cam+=(S.x-3-cam)*Math.min(1,dt*6);cy+=(Math.max(0,S.y-2)-cy)*Math.min(1,dt*4);c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);c.save();c.beginPath();c.rect(0,0,w,h);c.clip();ninjaDraw(c,w,h,S,cam,now/1000,[],false,cy);c.restore();if(!reduce)requestAnimationFrame(f)})(last)}
-function ninjaHome(){const db=ninjaSave.get('bday',0),dd=db&&db.date===today()?db.t:0,C=ninjaToday(),ts=ninjaTourSave();const xk=ninjaXp();$('#ninjaSkillBtn').textContent='Fähigkeiten · Ninja-Stufe '+ninjaNinjaLevel(xk.sk)+(ninjaXpFree()?' · verbessern!':'');
+function ninjaHome(){const db=ninjaSave.get('bday',0),dd=db&&db.date===today()?db.t:0,C=ninjaToday(),ts=ninjaTourSave();$('#ninjaSkTag').hidden=!ninjaXpFree();
   $('#ninjaBest').textContent=[`Heute ${C.zones.length} Hindernisse`,dd?'Bestzeit heute '+ninjaT(dd)+' s':'',ts.wins?ts.wins+'× Turniersieg':'',ninjaCoins()+' Münzen',NINJA.DIFF[ninjaDiff()].name].filter(Boolean).join(' · ')}
-$('#ninjaPlay').onclick=()=>ninjaStart('day');$('#ninjaTourBtn').onclick=ninjaTourSheet;$('#ninjaSkillBtn').onclick=ninjaSkillSheet;$('#ninjaTrain').onclick=ninjaTrainSheet;$('#ninjaRnd').onclick=()=>ninjaStart('rnd');$('#ninjaLookBtn').onclick=ninjaEditor;$('#ninjaShopBtn').onclick=ninjaShop;$('#ninjaRules').onclick=ninjaHelp;
+$('#ninjaPlay').onclick=()=>ninjaStart('day');$('#ninjaTourBtn').onclick=ninjaTourSheet;$('#ninjaTrain').onclick=ninjaTrainSheet;$('#ninjaRnd').onclick=()=>ninjaStart('rnd');$('#ninjaLookBtn').onclick=ninjaEditor;$('#ninjaShopBtn').onclick=ninjaShop;$('#ninjaRules').onclick=ninjaHelp;
 $('#ninjaBack').innerHTML=I.back;$('#ninjaBack').onclick=()=>{ninjaStop();show('home')};
 Shell.register({id:'ninja',name:'Ninja Gewinner 2033',tagline:'Trainiere für den Parcours',logo:ninjaLogo,hero:ninjaHero,help:ninjaHelp,records:ninjaRecords,onHome:ninjaHome,
   onShow(id){if(id!=='ninja')ninjaStop()},
@@ -5269,10 +5279,11 @@ function ninjaEditor(){let L=ninjaLook(),raf=0;const own=NINJA_SHOP.filter(i=>ni
     sw=(key,cols)=>`<div class="ninjaSw" data-c="${key}">${cols.map(col=>`<button data-v="${col}" style="background:${col}" aria-label="Farbe"></button>`).join('')}</div>`,
     row=(key,label)=>`<div class="ninjaEdRow"><b>${label}</b><div class="ninjaChips" data-p="${key}">${opts(key).map(([v,n])=>`<button data-v="${v}">${n}</button>`).join('')}</div>${sw(key+'C',NINJA_COLS)}</div>`;
   const skins=NINJA_SKIN.concat(own.filter(i=>i.slot==='skin').map(i=>i.value));
-  const s=openSheet(`<div class="sh-head"><h2>Mein Ninja</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><div id="ninjaEd"><canvas id="ninjaEdCv"></canvas>
+  const s=openSheet(`<div class="sh-head"><h2>Mein Ninja</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><div id="ninjaEd"><button class="ninjaSkLink" id="ninjaEdSk"><b>Fähigkeiten · Ninja-Stufe ${ninjaNinjaLevel(ninjaXp().sk)}</b><small>${ninjaXp().xp} Erfahrung${ninjaXpFree()?' · jetzt verbessern!':''}</small></button><canvas id="ninjaEdCv"></canvas>
     <div class="ninjaEdRow"><b>Haut</b>${sw('skin',skins)}</div>${row('hair','Haare')}${row('head','Auf dem Kopf')}${row('top','Oberteil')}${row('pants','Hose')}${row('shoes','Schuhe')}${own.some(i=>i.slot==='extra')?row('extra','Extras'):''}</div>
     <div class="btns"><button class="ghost" id="ninjaEdShop">Shop · ${ninjaCoins()} ${ninjaCoin}</button><button class="ghost" id="ninjaEdRnd">Zufall</button><button class="primary" id="ninjaEdOk">Fertig</button></div>`);
   const sync=()=>{s.querySelectorAll('[data-p]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',L[g.dataset.p]===b.dataset.v)));s.querySelectorAll('[data-c]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',L[g.dataset.c]===b.dataset.v)));ninjaSave.set('look',L)};
+  s.querySelector('#ninjaEdSk').onclick=()=>{cancelAnimationFrame(raf);closeSheet();setTimeout(ninjaSkillSheet,60)};
   s.querySelector('#ninjaEd').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const g=b.parentElement;L[g.dataset.p||g.dataset.c]=b.dataset.v;sfx.tick();sync()};
   s.querySelector('#ninjaEdRnd').onclick=()=>{const p=a=>a[Math.floor(Math.random()*a.length)];for(const k in NINJA_PARTS){L[k]=p(opts(k))[0];L[k+'C']=p(NINJA_COLS)}L.skin=p(skins.filter(c=>c!=='#7dffb0'&&c!=='#58e6ff'));sfx.pop();sync()};
   s.querySelector('#ninjaEdOk').onclick=()=>{cancelAnimationFrame(raf);closeSheet();refreshHome()};s.querySelector('#ninjaEdShop').onclick=()=>{cancelAnimationFrame(raf);closeSheet();setTimeout(ninjaShop,60)};sync();

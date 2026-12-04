@@ -40,6 +40,12 @@ async def main():
             if await ev("!!Shell.game.help"):
                 await pg.click('#bHelp');await wait(400);check('Spiel %s: Spielregeln öffnen sich'%gid,await ev("sheetOpen"));await ev("closeSheet()");await wait(400)
             await ev("openSettings()");await wait(400);check('Spiel %s: Einstellungen öffnen sich mit Ton und Look'%gid,await ev("sheetOpen&&!!$('#oSound')&&!!$('#oSkin')"));await ev("closeSheet()");await wait(400)
+        geo=[]
+        for gid in await ev("Shell.games.map(g=>g.id)"):
+            await ev("Shell.select('%s',true)"%gid);await wait(500)
+            geo.append(await ev("(()=>{const r=s=>{const b=$(s).getBoundingClientRect();return Math.round(b.top)+'/'+Math.round(b.height)};const f=[...$('#strip').querySelectorAll('line.fold')].map(l=>Math.round(+l.getAttribute('y1'))).join(',');const g=[...document.querySelectorAll('.gmenu.on .gbtn')].find(e=>e.offsetParent);return [r('#logo'),r('#hero'),r('.z3'),f,Math.round(g.getBoundingClientRect().top)].join(' ')})()"))
+        import re as _re;_n=[[int(x) for x in _re.findall(r'-?\d+',g)] for g in geo];check('Alle Spiele: Schriftzug, Vorschau, Knicklinien, Menü und erster Knopf stehen gleich',all(len(v)==len(_n[0]) and max(abs(x-y) for x,y in zip(v,_n[0]))<=1 for v in _n),geo)
+        check('Alle Spiele: höchstens vier Knopfreihen im Menü',await ev("[...document.querySelectorAll('.gmenu')].every(m=>[...m.children].filter(e=>e.matches('.gbtn,.duo,.quad')).length<=4)"))
         await ev("Shell.select('pixaku',true)");await wait(400)
         check('Logo ist gezeichnet',await ev("$('#logo').width>50"))
         check('Ziffernschrift ist geladen',await ev("document.fonts.check('700 20px PixNum')"))
@@ -72,7 +78,7 @@ async def main():
             await wait(300)
             if await ev("sheetOpen"):break
         check('Ninja: Ohne Leben zeigt das Turnier Ausgeschieden',await ev("sheetOpen&&$('#sheet').textContent.includes('Ausgeschieden')"));await ev("closeSheet()");await pg.click('#ninjaBack');await wait(300)
-        await ev("ninjaSave.set('xp',{xp:100,all:100,sk:{}});refreshHome()");await wait(300);await pg.click('#ninjaSkillBtn');await wait(400);await pg.click('#ninjaSk [data-sk="kraft"]');await wait(400)
+        await ev("ninjaSave.set('xp',{xp:100,all:100,sk:{}});refreshHome()");await wait(300);await pg.click('#ninjaLookBtn');await wait(400);await pg.click('#ninjaEdSk');await wait(400);await pg.click('#ninjaSk [data-sk="kraft"]');await wait(400)
         check('Ninja: Fähigkeit verbessern kostet Erfahrung und wirkt im Spiel',await ev("ninjaXp().sk.kraft===1&&ninjaXp().xp===70&&$('#sheet').textContent.includes('Stufe 1 von 10')"));await ev("closeSheet()");await wait(300)
         await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="wall"]');await wait(3600)
         for _ in range(40):

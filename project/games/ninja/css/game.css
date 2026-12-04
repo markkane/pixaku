@@ -96,3 +96,5 @@ html.k3 #ninjaHint{border-radius:0}
 #ninjaSk .ninjaSkBar i.on{background:#ffc857}
 #ninjaSk small{font-size:12.5px;opacity:.8;line-height:1.35}
 #ninjaSk button{justify-self:end;padding:6px 14px;font-size:14px}
+#ninjaEd .ninjaSkLink{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;margin:0 0 8px;border-radius:12px;background:rgba(255,200,87,.12);border:1px solid rgba(255,200,87,.45);color:inherit;text-align:left;font:inherit}
+#ninjaEd .ninjaSkLink small{font-size:12.5px;opacity:.8}
