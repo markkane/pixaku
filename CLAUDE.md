@@ -16,6 +16,7 @@ Das Repository enthält ein Spielepaket als Web-App. Im Wurzelverzeichnis liegt 
 8. **Vor Umbauten am Stil** den Bildvergleich nutzen: erst `python3 tests/visual/shots.py merken`, nach der Änderung `python3 tests/visual/shots.py pruefen`.
 9. **Ändert sich der Levelgenerator absichtlich,** wird der festgehaltene Stand mit `UPDATE_GOLDEN=1 npm test` erneuert und die Änderung im Commit begründet.
 10. **`node_modules` und `dist` werden nie eingecheckt.**
+11. **Mehrere Chats arbeiten gleichzeitig an diesem Repository.** Vor jeder neuen Aufgabe zuerst den neuesten Stand holen (`git pull` bzw. `git fetch` und vorspulen) und erst darauf aufbauen, denn andere Chats können inzwischen etwas geändert haben. Vor dem Push noch einmal holen und die eigenen Commits darauf setzen (`git rebase`). Konflikte in den gebauten Dateien im Wurzelverzeichnis (`index.html`, `sw.js`, `project/pixaku-webapp.zip`) löst man, indem man den fremden Stand nimmt und danach mit `npm run release` neu baut. Fremde Änderungen an anderen Spielen werden nicht angefasst.
 
 Die Regeln 1 bis 6 prüft `tests/unit/architecture.test.js` bei jedem Testlauf automatisch.
 

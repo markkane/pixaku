@@ -363,13 +363,24 @@ html.k3:not(.arc) #bCamp:not(.go){--ht:#e2d2ff;--bc:#a78bfa;--bd:#5b3fb0;--gl:rg
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
 .gi{padding:10px;display:flex;flex-direction:column;gap:8px;text-align:left}
 .gi canvas{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;background:rgba(4,14,20,.5)}
+.galSeg{grid-column:1/-1}
+.gi{position:relative}
+.galCheck{display:none;position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(4,14,20,.55)}
+.picking .galCheck{display:block} #galWall.folded{overflow:hidden;--galM:clamp(8px,2.5vw,18px);margin:0 calc(-1*var(--galM));padding:0 var(--galM)} .gi.sel .galCheck{background:#ff5a6e;border-color:#fff}
+.gi.sel .galCheck::after{content:"";position:absolute;left:8px;top:3px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.picking .gi:not(.sel){opacity:.75} .gi.sel{outline:3px solid #ff5a6e;outline-offset:-3px}
+.galBar{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));box-sizing:border-box;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;z-index:5}
+.galBar span{font-weight:700;white-space:nowrap} .galBar button{flex:0 1 auto;padding:0 18px}
 .gi b{font:700 15px var(--display)} .gi span{font-size:12px;color:var(--muted)}
 .empty{padding:28px;text-align:center;color:var(--muted)}
 html.k3 #go{position:sticky}
 html.k3 .tb.act{box-shadow:inset 0 0 0 1px rgba(255,200,87,.6)}
 html.k3 .mo.sel canvas,html.k3 .pal.sel i{box-shadow:0 0 0 2px rgba(255,200,87,.35),0 0 14px rgba(255,200,87,.4)}
 html.arc #bDaily{--bc:#ff5d8f;--bd:#8c1f45}html.arc #bArcade{--bc:#ffc857;--bd:#96661a}html.arc #bUpload{--bc:#4fe3c1;--bd:#157a63}html.arc #bGal{--bc:#5cc8ff;--bd:#1c6a96}
-html.k3 .gal{transform:perspective(1100px) rotateX(5deg);transform-origin:50% 0}
+html.k3 #galGrid{transform:perspective(1100px) translateZ(var(--galZ,0px)) rotateX(5deg);transform-origin:50% 0;transform-style:preserve-3d;pointer-events:none}
+html.k3 #galGrid .gi{pointer-events:auto}
+html.k3 #galGrid .galSeg{transform-style:preserve-3d;transform-origin:50% 0;padding-top:12px;border-top:1px solid rgba(140,230,250,.35);background:linear-gradient(180deg,rgba(140,230,250,.08),transparent 40px)}
+html.k3 #galGrid .galDn{transform:rotateX(-10deg)} html.k3 #galGrid .galUp{transform:rotateX(10deg)}
 html.k3:not(.arc) #bDaily{--ht:#ffa3bd;--bc:#ff5d8f;--bd:#9c2550;--gl:rgba(255,93,143,.42)}
 html.k3:not(.arc) #bArcade{--ht:#ffe7a6;--bc:#ffc857;--bd:#a37418;--gl:rgba(255,200,87,.42)}
 html.k3:not(.arc) #bUpload{--ht:#b0f7e6;--bc:#4fe3c1;--bd:#1b8a70;--gl:rgba(79,227,193,.42)}
@@ -750,8 +761,9 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 </div></div></section>
 
 <section id="gallery" class="screen"><div class="scroll"><div class="wrap">
-  <header class="top"><div class="row"><button class="ib" id="galBack" aria-label="Zurück"></button><h1 style="font:700 28px var(--display)">Galerie</h1></div></header>
-  <div class="gal" id="galGrid"></div>
+  <header class="top"><div class="row"><button class="ib" id="galBack" aria-label="Zurück"></button><h1 style="font:700 28px var(--display)">Galerie</h1></div><button class="ghost" id="galEdit" hidden>Aufräumen</button></header>
+  <div id="galWall"><div class="gal" id="galGrid"></div></div>
+  <div class="glass galBar" id="galBar" hidden><span id="galCount"></span><button class="primary" id="galDel">Löschen</button></div>
 </div></div></section>
 
 <section id="camp" class="screen"><div class="scroll"><div class="wrap">
@@ -809,7 +821,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='04.12.2026 15:48 · 10789';
+window.PX_VER='05.12.2026 15:18 · 64f0f';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -2071,10 +2083,28 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()})
 
 /* ---------- Galerie ---------- */
 const galImg=g=>({W:g.W,H:g.H,colors:g.colors,cells:dec(g.data)});
-function renderGallery(){const g=store.get('gal',[]),grid=$('#galGrid');grid.innerHTML='';
+/* Die Wand faltet sich wie ein Leporello: alle drei Reihen ein Knick, der abwechselnd nach vorn und nach hinten kippt.
+   So wird die Wand nach unten nicht immer breiter, auch wenn viele Bilder hängen. */
+let galPick=null;
+function renderGallery(){const g=store.get('gal',[]),grid=$('#galGrid');grid.innerHTML='';$('#galEdit').hidden=!g.length;if(!g.length)galPick=null;galBar();
   if(!g.length){grid.innerHTML='<div class="glass empty" style="grid-column:1/-1">Noch hängt hier nichts. Dein erstes fertiges Bild landet automatisch an dieser Wand.</div>';return}
-  g.forEach(it=>{const b=document.createElement('div');b.setAttribute('role','button');b.tabIndex=0;b.className='glass gi';const cv=document.createElement('canvas');cv.className='px';paintImg(cv,galImg(it));
-    b.append(cv);b.insertAdjacentHTML('beforeend',`<b>${it.name}</b><span>${it.W} × ${it.H}, ${fmt(it.time)}</span>`);b.onclick=()=>openWork(it);grid.append(b)})}
+  const cols=Math.max(1,Math.floor((grid.clientWidth+14)/154)),per=cols*3;let host=grid,up=false;
+  g.forEach((it,i)=>{if(i&&i%per===0){const seg=document.createElement('div');seg.className='gal galSeg '+(up?'galUp':'galDn');host.append(seg);host=seg;up=!up}
+    const b=document.createElement('div');b.setAttribute('role','button');b.tabIndex=0;b.className='glass gi'+(galPick&&galPick.has(it.id)?' sel':'');b.dataset.id=it.id;const cv=document.createElement('canvas');cv.className='px';paintImg(cv,galImg(it));
+    b.append(cv);b.insertAdjacentHTML('beforeend',`<b>${it.name}</b><span>${it.W} × ${it.H}, ${fmt(it.time)}</span><i class="galCheck"></i>`);
+    b.onclick=()=>{if(!galPick)return openWork(it);galPick.has(it.id)?galPick.delete(it.id):galPick.add(it.id);b.classList.toggle('sel');sfx.tick();galBar()};host.append(b)});
+  /* Die Wand um die halbe Knicktiefe nach hinten schieben, damit sie vorn wie hinten gleich weit aus der Ebene ragt */
+  const tile=grid.querySelector('.gi');grid.style.setProperty('--galZ',g.length>per&&tile?-((tile.offsetHeight+14)*3*Math.sin(Math.PI/36)/2).toFixed(1)+'px':'0px');
+  grid.classList.toggle('picking',!!galPick);galFit()}
+/* Die gefaltete Wand ragt optisch etwas über ihren Platz hinaus; die Hülle bekommt genau die sichtbare Höhe, damit unten kein leerer Bildlauf entsteht */
+function galFit(){const w=$('#galWall'),t=[...w.querySelectorAll('.gi')];w.style.height='';w.classList.toggle('folded',!!w.querySelector('.galSeg'));if(!w.classList.contains('folded'))return;const top=w.getBoundingClientRect().top,bot=Math.max(...t.map(e=>e.getBoundingClientRect().bottom));w.style.height=Math.ceil(bot-top+18+(galPick?90:0))+'px'}
+/* Aufräumen: mehrere Bilder antippen und auf einmal löschen */
+function galBar(){const bar=$('#galBar'),n=galPick?galPick.size:0;bar.hidden=!galPick;$('#galEdit').textContent=galPick?'Fertig':'Aufräumen';if(!galPick)return;
+  const del=$('#galDel');del.disabled=!n;del.dataset.armed='';del.textContent=n?(n===1?'1 Bild löschen':n+' Bilder löschen'):'Bilder antippen';$('#galCount').textContent=n?n+' ausgewählt':'Was soll weg?'}
+$('#galEdit').onclick=()=>{galPick=galPick?null:new Set();renderGallery()};
+$('#galDel').onclick=e=>{const b=e.currentTarget;if(!galPick||!galPick.size)return;if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Wirklich löschen?';return}
+  const n=galPick.size;store.set('gal',store.get('gal',[]).filter(x=>!galPick.has(x.id)));galPick=null;renderGallery();toast(n===1?'Bild gelöscht':n+' Bilder gelöscht')};
+let galRz=0;addEventListener('resize',()=>{clearTimeout(galRz);galRz=setTimeout(()=>{if($('#gallery').classList.contains('on'))renderGallery()},200)});
 function openWork(it){const img=galImg(it),d=DIFFS.find(x=>x.id===it.diff);
   const s=openSheet(`<div class="sh-head"><h2>${it.name}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><canvas class="px art" id="wArt"></canvas>
   <div class="stats"><div><b>${it.W} × ${it.H}</b><span>Felder</span></div><div><b>${fmt(it.time)}</b><span>Zeit</span></div><div><b>${d?d.name:''}</b><span>${it.date}</span></div></div>
