@@ -688,9 +688,12 @@ html.k3 #cosmodokuFrame,html.k3 #cosmodokuBoard,html.k3 #cosmodokuClue,html.k3 #
 #sheet #cosmodokuWeek button.cosmodokuNow{border-color:var(--amber)}#sheet #cosmodokuWeek button:disabled{opacity:.35}
 #sheet #cosmodokuBig{font:700 54px var(--display);text-align:center;color:var(--amber)}
 #sheet #cosmodokuSkies{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-#sheet #cosmodokuSkies>div{padding:10px;border-radius:16px;display:flex;flex-direction:column;gap:4px}
+#sheet #cosmodokuSkies>button{padding:10px;border-radius:16px;display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line)}
+#sheet #cosmodokuSkies>button.cosmodokuNow{border-color:var(--amber)}
 #sheet #cosmodokuSkies canvas{width:100%;border-radius:12px}#sheet #cosmodokuSkies small{color:var(--muted);font-size:13px}
-#sheet #cosmodokuSkies>div:not(.cosmodokuGot) b{color:var(--muted)}
+#sheet #cosmodokuSkies>button:not(.cosmodokuGot) b{color:var(--muted)}
+#sheet #cosmodokuSee{padding:10px 12px;border-radius:14px;background:rgba(4,14,20,.4);border:1px solid var(--line);font-size:14px}
+#sheet #cosmodokuNames{color:var(--muted);font-size:12.5px}
 /* Logbuch */
 #cosmodokuRec h3{font:700 14px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:6px 0 2px}
 #cosmodokuRecStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
@@ -850,7 +853,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='05.12.2026 22:06 · 3240c';
+window.PX_VER='05.12.2026 23:33 · ea748';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -5942,15 +5945,67 @@ function cosmodokuSpecial(date){const sp=cosmodokuSpecialOf(date),opt={goal:cosm
 function cosmodokuStreak(dates,today){const set=new Set(dates),nos=[...set].map(cosmodokuDayNo).sort((a,b)=>a-b);let best=0,run=0,prev=null;
   for(const n of nos){run=prev!==null&&n===prev+1?run+1:1;best=Math.max(best,run);prev=n}
   const t=cosmodokuDayNo(today);let cur=0,s=set.has(today)?t:set.has(cosmodokuDateOf(t-1))?t-1:null;if(s!==null)while(set.has(cosmodokuDateOf(s-cur)))cur++;return{cur,best}}
-/* Sternbilder der Woche: sieben Sterne, Linien zwischen ihnen und ein kurzer Text. Lage stilisiert auf einer Fläche von 100 × 80. */
+/* Sternbilder der Woche: sieben Sterne, Linien zwischen ihnen und Texte. Lage stilisiert auf einer Fläche von 100 × 80, Norden oben, Osten links. Ein vierter Eintrag legt fest, wo der Name steht (siehe cosmodokuLabel).
+   months: Monate, in denen das Sternbild bei uns am Abend gut zu sehen ist. see: So findest du es. myth: Sage. fact: Wissen.
+   obj: ein Nebel oder Sternhaufen, der nach Vollendung als Nebelfleck erscheint. Quellen der Angaben: die deutschen Wikipedia-Artikel der Sternbilder. */
 const COSMODOKU_SKY=[
-  {id:'wagen',name:'Großer Wagen',stars:[[8,46,'Alkaid'],[22,34,'Mizar'],[35,33,'Alioth'],[48,36,'Megrez'],[50,56,'Phecda'],[74,58,'Merak'],[74,32,'Dubhe']],lines:[[0,1],[1,2],[2,3],[3,6],[6,5],[5,4],[4,3]],
-   fact:'Der Große Wagen ist kein eigenes Sternbild. Seine sieben Sterne gehören zum Großen Bären. Verlängert man die hintere Kante des Wagenkastens von Merak über Dubhe etwa fünfmal, landet man beim Polarstern.'},
-  {id:'kwagen',name:'Kleiner Wagen',stars:[[10,18,'Polarstern'],[22,26,'Yildun'],[33,35,'Epsilon'],[44,44,'Zeta'],[50,62,'Eta'],[68,60,'Pherkad'],[64,42,'Kochab']],lines:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]],
-   fact:'Am Ende der Deichsel des Kleinen Wagens steht der Polarstern. Er steht fast genau über dem Nordpol der Erde und scheint deshalb die ganze Nacht an derselben Stelle zu bleiben.'},
-  {id:'orion',name:'Orion',stars:[[30,14,'Beteigeuze'],[66,18,'Bellatrix'],[41,42,'Alnitak'],[49,40,'Alnilam'],[57,38,'Mintaka'],[36,68,'Saiph'],[68,66,'Rigel']],lines:[[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6]],
-   fact:'Orion ist bei uns vor allem an Winterabenden zu sehen. Die drei Gürtelsterne stehen fast in einer Reihe. Beteigeuze leuchtet rötlich, Rigel bläulich weiß.'}];
-const cosmodokuSkyOf=weekStart=>COSMODOKU_SKY[Math.floor(cosmodokuDayNo(weekStart)/7)%COSMODOKU_SKY.length];
+  {id:'wagen',name:'Großer Wagen',months:[1,2,3,4,5,6,7,8,9,10,11,12],stars:[[8,46,'Alkaid'],[22,34,'Mizar','T'],[35,33,'Alioth','T'],[48,36,'Megrez','B'],[50,56,'Phekda','B'],[74,58,'Merak','B'],[74,32,'Dubhe','T']],lines:[[0,1],[1,2],[2,3],[3,6],[6,5],[5,4],[4,3]],
+   see:'Der Wagen geht bei uns nie unter und steht in jeder klaren Nacht am Nordhimmel. Wer neben Mizar das schwache Sternchen Alkor erkennt, hat gute Augen.',
+   myth:'Eine griechische Sage erzählt von der Nymphe Kallisto, die in eine Bärin verwandelt wurde. Zeus setzte sie später mit ihrem Sohn Arkas als Großen und Kleinen Bären an den Himmel.',
+   fact:'Der Große Wagen ist kein eigenes Sternbild, seine sieben Sterne gehören zum Großen Bären. Verlängert man die hintere Kante von Merak über Dubhe etwa fünfmal, landet man beim Polarstern. Dubhe und Alkaid ziehen fast in die Gegenrichtung der anderen fünf Sterne, darum wird der Wagen in einigen Jahrtausenden merklich anders aussehen.'},
+  {id:'kwagen',name:'Kleiner Wagen',months:[1,2,3,4,5,6,7,8,9,10,11,12],stars:[[10,18,'Polarstern'],[22,26,'Yildun'],[33,35,'Epsilon'],[44,44,'Zeta'],[50,62,'Eta'],[68,60,'Pherkad'],[64,42,'Kochab']],lines:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]],
+   see:'Suche zuerst den Großen Wagen und verlängere seine hintere Kante. Der Stern, auf den du dann triffst, ist der Polarstern am Ende der Deichsel.',
+   myth:'Der Kleine Bär ist nach der Sage Arkas, der Sohn der Kallisto. Mutter und Sohn kreisen seither gemeinsam um den Himmelspol.',
+   fact:'Der Polarstern steht fast genau über dem Nordpol der Erde. Eine Linie von ihm hinunter zum Horizont zeigt ziemlich genau nach Norden. Weil die Erdachse langsam taumelt, wechselt der Polarstern im Lauf der Jahrtausende: Um 2800 vor Christus war es Thuban, im Jahr 4000 wird es Errai sein.'},
+  {id:'kassiopeia',name:'Kassiopeia',months:[1,2,3,4,5,6,7,8,9,10,11,12],stars:[[10,26,'Epsilon'],[30,50,'Ruchbah'],[48,28,'Gamma'],[58,40,'Eta'],[66,54,'Schedir'],[86,30,'Caph'],[84,62,'Rho']],lines:[[0,1],[1,2],[2,4],[4,5]],
+   see:'Kassiopeia steht auf der anderen Seite des Polarsterns, dem Großen Wagen gegenüber. Ihre fünf hellen Sterne bilden ein W oder ein M, die Spitze in der Mitte zeigt zum Polarstern.',
+   myth:'Königin Kassiopeia hielt sich für schöner als die Meeresnymphen. Zur Strafe schickte Poseidon ein Ungeheuer, und erst der Held Perseus rettete ihre Tochter Andromeda.',
+   fact:'1572 beobachtete Tycho Brahe in der Kassiopeia einen neuen, hellen Stern, eine Supernova. Gamma ändert seine Helligkeit unregelmäßig. Rho ist ein gelblicher Hyperriese mit etwa 740-fachem Sonnendurchmesser.'},
+  {id:'orion',name:'Orion',months:[12,1,2,3],stars:[[30,14,'Beteigeuze'],[66,18,'Bellatrix'],[41,42,'Alnitak','L'],[49,40,'Alnilam','B'],[57,38,'Mintaka'],[36,68,'Saiph'],[68,66,'Rigel']],lines:[[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6]],obj:[48,54,'Orionnebel'],
+   see:'Orion steht an Winterabenden im Süden. Zuerst fallen die drei Gürtelsterne auf, die fast in einer Reihe stehen.',
+   myth:'Orion war in der griechischen Sage ein riesiger Jäger. In einer Fassung schickte Hera einen Skorpion, der ihn tötete, und Zeus versetzte beide an den Himmel.',
+   fact:'Unter dem Gürtel schimmert der Orionnebel, eine Gaswolke rund 1400 Lichtjahre entfernt, in der neue Sterne entstehen. Beteigeuze ist ein roter Überriese mit etwa 630-fachem Sonnendurchmesser und wird irgendwann als Supernova explodieren.'},
+  {id:'stier',name:'Stier',months:[11,12,1,2,3],stars:[[46,50,'Aldebaran','B'],[20,10,'Elnath'],[18,46,'Tien Kuan'],[60,52,'Gamma','R'],[52,40,'Delta'],[44,30,'Epsilon'],[84,18,'Plejaden']],lines:[[3,4],[4,5],[5,1],[3,0],[0,2]],
+   see:'Folge den Gürtelsternen des Orion nach rechts oben. Du triffst auf den rötlichen Aldebaran und etwas weiter auf das kleine Sternenknäuel der Plejaden.',
+   myth:'Zeus verwandelte sich in einen Stier, um die Königstochter Europa zu entführen, und trug sie über das Meer bis nach Kreta.',
+   fact:'Aldebaran ist ein Roter Riese, etwa 65 Lichtjahre entfernt. Er steht nur zufällig vor dem Sternhaufen der Hyaden, der rund 150 Lichtjahre weit weg ist. Die Plejaden heißen auch Siebengestirn. Im Stier liegt außerdem der Krebsnebel, der Rest einer Sternexplosion aus dem Jahr 1054.'},
+  {id:'zwillinge',name:'Zwillinge',months:[12,1,2,3,4],stars:[[12,12,'Castor'],[46,22,'Mebsuta'],[76,30,'Tejat'],[22,30,'Pollux'],[44,44,'Wasat'],[58,52,'Mekbuda'],[72,64,'Alhena']],lines:[[0,1],[1,2],[0,3],[3,4],[4,5],[5,6]],
+   see:'Links oberhalb des Orion stehen zwei helle Sterne nah beieinander. Das sind Castor und Pollux, die Köpfe der Zwillinge.',
+   myth:'Kastor war sterblich, sein Zwillingsbruder Polydeukes unsterblich. Als Kastor starb, teilte Polydeukes seine Unsterblichkeit mit ihm, und seitdem wechseln die beiden zwischen Unterwelt und Olymp.',
+   fact:'Pollux ist ein orangefarbener Riesenstern, etwa 34 Lichtjahre entfernt. Castor sieht aus wie ein einzelner Stern, besteht aber aus sechs Sonnen. 1930 wurde in den Zwillingen der Zwergplanet Pluto entdeckt.'},
+  {id:'hund',name:'Großer Hund',months:[1,2,3],stars:[[44,20,'Sirius'],[32,8,'Gamma'],[66,24,'Murzim'],[36,50,'Wezen'],[48,66,'Adhara'],[14,62,'Aludra'],[64,74,'Furud']],lines:[[0,1],[0,2],[0,3],[3,4],[3,5],[4,6]],obj:[46,34,'M41'],
+   see:'Verlängere die Gürtelsterne des Orion nach links unten. So kommst du zu Sirius, dem hellsten Stern am ganzen Nachthimmel. Der Große Hund steht bei uns tief über dem Südhorizont.',
+   myth:'Die Griechen sahen in ihm einen schnellen Jagdhund, der dem Jäger Orion folgt. Die alten Ägypter verbanden das Sternbild mit der Göttin Isis.',
+   fact:'Sirius ist nur 8,7 Lichtjahre entfernt. Ein kleiner Weißer Zwerg umkreist ihn in 50 Jahren einmal. In Ägypten kündigte sein Aufgang am Morgen die Nilschwemme an, und die Hundstage im Sommer sind nach ihm benannt.'},
+  {id:'loewe',name:'Löwe',months:[3,4,5],stars:[[66,60,'Regulus'],[58,30,'Algieba','L'],[62,14,'Zeta','L'],[78,10,'Rasalas','R'],[86,24,'Algenubi','B'],[32,34,'Delta','T'],[8,50,'Denebola']],lines:[[0,1],[1,2],[2,3],[3,4],[1,5],[5,6],[6,0]],
+   see:'Im Frühling steht der Löwe abends hoch im Süden. Sein Kopf ist eine Sichel aus Sternen, unten an der Sichel leuchtet Regulus.',
+   myth:'Herakles musste den Nemeischen Löwen besiegen, dessen Fell keine Waffe durchdrang. Er bezwang ihn mit bloßen Händen und trug das Fell danach als Mantel.',
+   fact:'Regulus steht fast genau auf der Bahn, auf der Sonne, Mond und Planeten über den Himmel ziehen. Deshalb schiebt sich der Mond regelmäßig vor ihn. Regulus ist etwa 78 Lichtjahre entfernt und besteht aus drei Sternen.'},
+  {id:'leier',name:'Leier',months:[6,7,8,9,10],stars:[[34,14,'Wega','L'],[50,8,'Epsilon'],[46,26,'Zeta'],[62,40,'Delta'],[60,72,'Gamma','R'],[38,60,'Sheliak'],[80,20,'Eta']],lines:[[0,1],[0,2],[1,2],[2,3],[3,4],[4,5],[5,2]],obj:[48,66,'Ringnebel','B'],
+   see:'Im Sommer steht Wega abends fast über deinem Kopf. Daneben bilden vier schwächere Sterne ein kleines Parallelogramm, die Saiten der Leier.',
+   myth:'Mit dieser Leier spielte der Sänger Orpheus so schön, dass er den Herrscher der Unterwelt erweichte. Nach seinem Tod kam das Instrument an den Himmel.',
+   fact:'Wega ist etwa 25 Lichtjahre entfernt und war 1850 der erste Stern, von dem es ein Foto gab. Epsilon ist ein doppelter Doppelstern. Zwischen Sheliak und Gamma liegt der Ringnebel, die leuchtende Hülle eines sterbenden Sterns.'},
+  {id:'schwan',name:'Schwan',months:[7,8,9,10],stars:[[18,14,'Deneb'],[40,36,'Sadr'],[58,52,'Eta'],[80,70,'Albireo'],[58,18,'Delta'],[24,56,'Gienah'],[12,72,'Zeta']],lines:[[0,1],[1,2],[2,3],[4,1],[1,5],[5,6]],
+   see:'Deneb bildet zusammen mit Wega und Altair das Sommerdreieck. Von Deneb aus fliegt der Schwan mit langem Hals die Milchstraße entlang, darum heißt er auch Kreuz des Nordens.',
+   myth:'Eine Sage erzählt von Kyknos, der um seinen Freund Phaethon trauerte und als Schwan an den Himmel kam. Andere sehen in ihm Zeus, der sich in einen Schwan verwandelt hatte.',
+   fact:'Albireo am Kopf des Schwans zeigt im Fernrohr einen orangen und einen blauen Stern. Beim schwachen Stern 61 Cygni gelang Friedrich Wilhelm Bessel 1838 die erste genaue Entfernungsmessung zu einem Stern. Das Weltraumteleskop Kepler fand im Schwan viele Planeten um fremde Sterne.'},
+  {id:'skorpion',name:'Skorpion',months:[6,7],stars:[[86,14,'Akrab'],[84,32,'Delta','B'],[64,34,'Antares','B'],[50,46,'Epsilon','L'],[40,68,'Zeta','R'],[22,72,'Theta','L'],[14,56,'Shaula']],lines:[[0,2],[1,2],[2,3],[3,4],[4,5],[5,6]],
+   see:'Im Sommer kriecht der Skorpion bei uns knapp über den Südhorizont. Sein rötliches Herz ist Antares, den Schwanz sieht man von Deutschland aus oft nur teilweise.',
+   myth:'Nach der Sage tötete ein Skorpion den Jäger Orion. Beide stehen am Himmel so weit auseinander, dass Orion untergeht, wenn der Skorpion aufgeht.',
+   fact:'Antares ist ein Überriese mit etwa 700-fachem Sonnendurchmesser. Stünde er anstelle der Sonne, reichte er über die Marsbahn hinaus. Sein Name bedeutet ungefähr Gegenmars, weil er ähnlich rot leuchtet wie der Planet.'},
+  {id:'pegasus',name:'Pegasus',months:[9,10,11],stars:[[22,20,'Sirrah'],[58,16,'Scheat'],[58,46,'Markab','R'],[24,50,'Algenib'],[70,60,'Zeta','B'],[84,62,'Theta','T'],[94,46,'Enif']],lines:[[0,1],[1,2],[2,3],[3,0],[2,4],[4,5],[5,6]],
+   see:'Im Herbst steht abends hoch im Süden ein großes Viereck aus vier Sternen, das Herbstviereck. Es ist der Körper des geflügelten Pferdes.',
+   myth:'Das geflügelte Pferd Pegasos entsprang der Medusa, als Perseus sie besiegt hatte. Heute trägt es nach der Sage die Blitze des Zeus.',
+   fact:'Die vierte Ecke des Vierecks, Sirrah, gehört offiziell schon zur Andromeda. Beim Stern 51 Pegasi wurde 1995 zum ersten Mal ein Planet um einen sonnenähnlichen Stern entdeckt. Er hat etwa die halbe Masse des Jupiter.'}];
+/* Sternbild einer Woche: Ab der ersten Januarwoche 2026 kommt jede Woche ein Sternbild, das in diesem Monat abends zu sehen ist.
+   Gewählt wird das am längsten nicht gezeigte, nie dasselbe wie in der Woche davor. Sternbilder, die das ganze Jahr zu sehen sind, warten etwas länger. */
+const COSMODOKU_SKY_MON=cosmodokuDayNo('2026-01-05'),cosmodokuSkyPlan=[];
+function cosmodokuSkyOf(weekStart){const L=COSMODOKU_SKY.length,i=Math.floor((cosmodokuDayNo(weekStart)-COSMODOKU_SKY_MON)/7);
+  if(i<0)return COSMODOKU_SKY[((i%L)+L)%L];
+  while(cosmodokuSkyPlan.length<=i){const k=cosmodokuSkyPlan.length,m=+cosmodokuDateOf(COSMODOKU_SKY_MON+7*k+3).slice(5,7),prev=cosmodokuSkyPlan[k-1];
+    const last=x=>{let j=k-1;while(j>=0&&cosmodokuSkyPlan[j]!==x.id)j--;return j+(x.months.length===12?5:0)};
+    let best=null;for(const s of COSMODOKU_SKY)if(s.months.includes(m)&&s.id!==prev&&(best===null||last(s)<last(best)))best=s;cosmodokuSkyPlan.push(best.id)}
+  return COSMODOKU_SKY.find(s=>s.id===cosmodokuSkyPlan[i])}
 
 /* ---------- Kampagne: Freischaltung ---------- */
 /* camp: {lv:{'<Auftrag>':{s:Sterne,t:Zeit}}}. Ein Ort öffnet, wenn im vorigen fünf Aufträge gelöst sind. Ein Auftrag öffnet nach dem vorigen. */
@@ -5974,7 +6029,7 @@ const COSMODOKU_ACH=[
     ['orbit','Zwei Decks, ein Blick','Den Erdorbit abschließen',s=>[s.places.includes('orbit')?1:0,1]],['guertel','Komplizen gestellt','Den Asteroidengürtel abschließen',s=>[s.places.includes('guertel')?1:0,1]],
     ['europa','Durch den Eisnebel','Europa abschließen',s=>[s.places.includes('europa')?1:0,1]],['saturn','Ankunft am Ring','Den Saturn abschließen',s=>[s.places.includes('saturn')?1:0,1]],
     ['stars20','Sternenstaub','20 Sterne in der Kampagne',s=>[s.campStars,20]],['perfect','Makellose Mission','Einen Ort mit allen 18 Sternen',s=>[s.perfectPlace,1]]]],
-  ['Sternkarte',[['sky1','Erstes Sternbild','Ein Sternbild der Woche vollenden',s=>[s.skies,1]],['sky3','Kleine Himmelskunde','Drei Sternbilder vollenden',s=>[s.skies,3]]]]];
+  ['Sternkarte',[['sky1','Erstes Sternbild','Ein Sternbild der Woche vollenden',s=>[s.skies,1]],['sky3','Kleine Himmelskunde','Drei Sternbilder vollenden',s=>[s.skies,3]],['sky6','Halber Himmel','Sechs verschiedene Sternbilder vollenden',s=>[s.skyKinds||0,6]],['skyall','Sternkundig','Alle zwölf Sternbilder vollenden',s=>[s.skyKinds||0,12]]]]];
 const COSMODOKU_ACH_ALL=COSMODOKU_ACH.flatMap(g=>g[1]);
 /* Neu erreichte Erfolge: Liste der Kennungen, die s erfüllt und got noch nicht enthält */
 const cosmodokuAchNew=(s,got)=>COSMODOKU_ACH_ALL.filter(([id,,,fn])=>!got[id]&&(([a,b])=>a>=b)(fn(s))).map(a=>a[0]);
@@ -6431,7 +6486,7 @@ function cosmodokuWeekLit(D,ws,extra){return[...Array(7)].map((_,k)=>{const d=co
 /* Zusammenfassung für die Erfolge */
 function cosmodokuAchState(){const S=cosmodokuStats(),camp=cosmodokuCampGet(),sk=cosmodokuStreak(S.days,today());
   return{solved:S.solved,clean:S.clean,big:S.big,days:S.days,streakBest:sk.best,streak:sk.cur,funkBest:S.funkBest,specials:S.specials,allToday:S.allToday,campStars:cosmodokuCampStars(camp),
-    places:COSMODOKU_PLACES.filter((_,i)=>cosmodokuPlaceDone(i,camp)).map(p=>p.id),perfectPlace:COSMODOKU_PLACES.some(p=>p.missions.length&&p.missions.every(m=>(camp.lv[m.id]||{}).s===3))?1:0,skies:S.skies.length}}
+    places:COSMODOKU_PLACES.filter((_,i)=>cosmodokuPlaceDone(i,camp)).map(p=>p.id),perfectPlace:COSMODOKU_PLACES.some(p=>p.missions.length&&p.missions.every(m=>(camp.lv[m.id]||{}).s===3))?1:0,skies:S.skies.length,skyKinds:new Set(S.skies.map(x=>x.id)).size}}
 function cosmodokuAchCheck(){const got=cosmodokuSave.get('ach',{}),fresh=cosmodokuAchNew(cosmodokuAchState(),got);if(!fresh.length)return;
   for(const id of fresh)got[id]=today();cosmodokuSave.set('ach',got);
   fresh.forEach((id,i)=>setTimeout(()=>{const a=COSMODOKU_ACH_ALL.find(x=>x[0]===id);toast('Erfolg freigeschaltet: '+a[1],2600);tone(784,.18,'triangle',.06);tone(1047,.3,'triangle',.06,.12)},i*2800))}
@@ -6457,7 +6512,14 @@ function cosmodokuSkyDraw(cv,sky,lit,names){const d=Math.min(2,devicePixelRatio|
   c.lineWidth=1.6;for(const[a,b]of sky.lines){const on=lit[a]&&lit[b];c.strokeStyle=on?'rgba(255,214,120,.85)':'rgba(150,165,220,.18)';c.setLineDash(on?[]:[3,4]);c.beginPath();c.moveTo(X(sky.stars[a][0]),Y(sky.stars[a][1]));c.lineTo(X(sky.stars[b][0]),Y(sky.stars[b][1]));c.stroke()}
   c.setLineDash([]);sky.stars.forEach(([x,y,n],k)=>{const on=lit[k];if(on){const gr=c.createRadialGradient(X(x),Y(y),0,X(x),Y(y),12);gr.addColorStop(0,'rgba(255,230,160,.9)');gr.addColorStop(1,'rgba(255,230,160,0)');c.fillStyle=gr;c.fillRect(X(x)-12,Y(y)-12,24,24)}
     c.fillStyle=on?'#fff6d8':'rgba(170,180,220,.45)';c.beginPath();c.arc(X(x),Y(y),on?3.2:2,0,7);c.fill();
-    if(names&&on){c.font='600 10.5px Figtree,sans-serif';c.fillStyle='rgba(255,240,200,.85)';c.textAlign=x>70?'right':'left';c.fillText(n,X(x)+(x>70?-7:7),Y(y)-6)}})}
+    if(names&&on){c.font='600 10.5px Figtree,sans-serif';c.fillStyle='rgba(255,240,200,.85)';cosmodokuLabel(c,X(x),Y(y),n,sky.stars[k][3]||(x>70?'l':'r'))}});
+  if(sky.obj&&lit.every(Boolean)){const[x,y,n]=sky.obj,gr=c.createRadialGradient(X(x),Y(y),0,X(x),Y(y),9);gr.addColorStop(0,'rgba(170,200,255,.55)');gr.addColorStop(1,'rgba(170,200,255,0)');c.fillStyle=gr;c.fillRect(X(x)-9,Y(y)-9,18,18);
+    if(names){c.font='italic 600 9.5px Figtree,sans-serif';c.fillStyle='rgba(190,210,255,.8)';cosmodokuLabel(c,X(x),Y(y),n,sky.obj[3]||'R')}}}
+/* Beschriftung neben einem Punkt: l und r schräg oben, L und R auf gleicher Höhe, T darüber, B darunter */
+function cosmodokuLabel(c,x,y,n,d){const o={l:[-7,-6,'right'],r:[7,-6,'left'],L:[-8,4,'right'],R:[8,4,'left'],T:[0,-9,'center'],B:[0,16,'center']}[d]||[7,-6,'left'];c.textAlign=o[2];c.fillText(n,x+o[0],y+o[1])}
+/* Monate als Text, etwa Dezember bis März */
+const cosmodokuMonth=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function cosmodokuMonths(ms){if(ms.length===12)return'das ganze Jahr';const a=cosmodokuMonth[ms[0]-1],b=cosmodokuMonth[ms[ms.length-1]-1];return ms.length===1?a:ms.length===2?a+' und '+b:a+' bis '+b}
 /* Stand des heutigen Dienstplans */
 function cosmodokuTodayState(){const t=today(),e=cosmodokuDayGet()[t]||{};return{t,e,n:(e.day?1:0)+(e.funk?1:0)+(e.rule?1:0)}}
 function cosmodokuTodaySheet(){const{t,e,n}=cosmodokuTodayState(),D=cosmodokuDayGet(),sp=cosmodokuSpecialOf(t),[N,d]=COSMODOKU_DAYPLAN[cosmodokuWeekday(t)],ws=cosmodokuWeekStart(t),sky=cosmodokuSkyOf(ws),
@@ -6469,7 +6531,8 @@ function cosmodokuTodaySheet(){const{t,e,n}=cosmodokuTodayState(),D=cosmodokuDay
    ${row('cosmodokuTRule',e.rule,'Sonderregel: '+sp.name,sp.desc,e.rule?'gelöst':'Start')}</div>
    <h3>Sternbild der Woche<output>${lit.filter(Boolean).length} von 7 Sternen</output></h3>
    <canvas id="cosmodokuSkyCv"></canvas><div id="cosmodokuWeek">${cosmodokuWd.map((w,k)=>`<button data-k="${k}" class="${lit[k]?'cosmodokuGot':k===ti?'cosmodokuNow':''}"${k>ti?' disabled':''}>${w}</button>`).join('')}</div>
-   <p>Jeder gelöste Fall des Tages lässt einen Stern im ${sky.name} leuchten. Verpasste Tage holst du bis Sonntag nach.</p>`);
+   <p>Jeder gelöste Fall des Tages lässt einen Stern im ${sky.name} leuchten. Verpasste Tage holst du bis Sonntag nach.</p>
+   <p id="cosmodokuSee"><b>Heute Abend am Himmel:</b> ${sky.see}</p>`);
   cosmodokuSkyDraw(s.querySelector('#cosmodokuSkyCv'),sky,lit,true);
   const go=key=>{closeSheet();cosmodokuOpen(key)};s.querySelector('#cosmodokuTDay').onclick=()=>go('day-'+t);s.querySelector('#cosmodokuTFunk').onclick=()=>go('funk-'+t);s.querySelector('#cosmodokuTRule').onclick=()=>go('rule-'+t);
   s.querySelector('#cosmodokuWeek').onclick=ev=>{const b=ev.target.closest('[data-k]');if(b&&!b.disabled)go('day-'+cosmodokuDateOf(cosmodokuDayNo(ws)+(+b.dataset.k)))}}
@@ -6478,17 +6541,25 @@ function cosmodokuDayWin(s,res,ep){const g=cosmodokuG,def=g.def,D=cosmodokuDayGe
   const head=def.mode==='funk'?'Funkspruch entschlüsselt':def.mode==='rule'?'Sonderregel geschafft':'Fall des Tages gelöst';
   s.innerHTML=`<div class="sh-head"><h2>${head}</h2></div>${def.mode==='funk'?`<div id="cosmodokuBig">${fmt(g.st.time)}</div><p style="text-align:center">Deine beste Zeit heute: ${fmt(e.funk||g.st.time)}. Deine beste überhaupt: ${fmt(cosmodokuStats().funkBest||g.st.time)}.</p>`:`<p class="story">${ep}</p>
    <div class="stats"><div><b>${fmt(g.st.time)}</b><span>Zeit</span></div><div><b>${g.st.tips}</b><span>Tipps</span></div><div><b>${g.st.wrong}</b><span>Fehlverdacht</span></div></div>`}
-   ${def.mode==='day'?`<canvas id="cosmodokuSkyCv"></canvas><p style="text-align:center">${res.sky?`Das Sternbild ${sky.name} ist vollständig und steht jetzt in deiner Sternkarte.`:`${lit.filter(Boolean).length} von 7 Sternen im ${sky.name} leuchten.`}${sk.cur>1?` Serie: ${sk.cur} Tage.`:''}</p>`:''}
+   ${def.mode==='day'?`<canvas id="cosmodokuSkyCv"></canvas><p style="text-align:center">${res.sky?`Das Sternbild ${sky.name} ist vollständig und steht jetzt in deiner Sternkarte.`:`${sky.stars[cosmodokuWeekday(def.date)][2]} leuchtet jetzt. ${lit.filter(Boolean).length} von 7 Sternen im ${sky.name} sind an.`}${sk.cur>1?` Serie: ${sk.cur} Tage.`:''}</p>`:''}
    <div class="btns"><button class="ghost" id="cosmodokuHome">Startseite</button><button class="primary" id="cosmodokuPlan">${def.mode==='funk'?'Noch einmal':'Zum Dienstplan'}</button></div>`;
   if(def.mode==='day')cosmodokuSkyDraw(s.querySelector('#cosmodokuSkyCv'),sky,lit,true);
   s.querySelector('#cosmodokuHome').onclick=()=>{closeSheet();cosmodokuG=null;show('home')};
   s.querySelector('#cosmodokuPlan').onclick=()=>{closeSheet();const k=g.key;cosmodokuG=null;show('home');if(def.mode==='funk')cosmodokuOpen(k);else cosmodokuTodaySheet()}}
-/* Sternkarte: das Sternbild dieser Woche und alle vollendeten */
-function cosmodokuSkySheet(){const S=cosmodokuStats(),t=today(),ws=cosmodokuWeekStart(t),cur=cosmodokuSkyOf(ws),lit=cosmodokuWeekLit(cosmodokuDayGet(),ws),seen=new Set(S.skies.map(x=>x.id));
+/* Sternkarte: das Sternbild dieser Woche und alle vollendeten. Ein Tipp auf eine Karte öffnet das Sternbild mit Sage und Wissen. */
+function cosmodokuSkyNow(){const S=cosmodokuStats(),ws=cosmodokuWeekStart(today());return{S,cur:cosmodokuSkyOf(ws),lit:cosmodokuWeekLit(cosmodokuDayGet(),ws),seen:new Set(S.skies.map(x=>x.id))}}
+function cosmodokuSkySheet(){const{S,cur,lit,seen}=cosmodokuSkyNow(),kinds=seen.size;
   const s=openSheet(`<div class="sh-head"><h2>Sternkarte</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-   <p>${S.skies.length?`Du hast ${S.skies.length} ${S.skies.length===1?'Sternbild':'Sternbilder'} vollendet.`:'Noch ist kein Sternbild vollständig.'} Diese Woche leuchten ${lit.filter(Boolean).length} von 7 Sternen im ${cur.name}.</p>
-   <div id="cosmodokuSkies">${COSMODOKU_SKY.map(k=>`<div class="glass${seen.has(k.id)?' cosmodokuGot':''}"><canvas data-s="${k.id}"></canvas><b>${k.name}</b><small>${seen.has(k.id)?k.fact:k.id===cur.id?'Dieses Sternbild leuchtet diese Woche auf. Löse jeden Tag den Fall des Tages.':'Noch nicht entdeckt. Es kommt in einer der nächsten Wochen.'}</small></div>`).join('')}</div>`);
-  s.querySelectorAll('[data-s]').forEach(cv=>{const k=COSMODOKU_SKY.find(x=>x.id===cv.dataset.s);cosmodokuSkyDraw(cv,k,seen.has(k.id)?k.stars.map(()=>true):k.id===cur.id?lit:k.stars.map(()=>false),seen.has(k.id))})}
+   <p>${kinds?`Du hast ${kinds} von ${COSMODOKU_SKY.length} Sternbildern entdeckt.`:'Noch ist kein Sternbild vollständig.'} Diese Woche leuchten ${lit.filter(Boolean).length} von 7 Sternen im ${cur.name}. Die Sternbilder wechseln mit den Jahreszeiten, so wie am echten Abendhimmel.</p>
+   <div id="cosmodokuSkies">${COSMODOKU_SKY.map(k=>`<button class="glass${seen.has(k.id)?' cosmodokuGot':''}${k.id===cur.id?' cosmodokuNow':''}" data-s="${k.id}"><canvas></canvas><b>${k.name}</b><small>${k.id===cur.id?'Sternbild dieser Woche':seen.has(k.id)?'Entdeckt':'Abends: '+cosmodokuMonths(k.months)}</small></button>`).join('')}</div>`);
+  s.querySelectorAll('[data-s]').forEach(b=>{const k=COSMODOKU_SKY.find(x=>x.id===b.dataset.s);cosmodokuSkyDraw(b.querySelector('canvas'),k,seen.has(k.id)?k.stars.map(()=>true):k.id===cur.id?lit:k.stars.map(()=>false),false);b.onclick=()=>cosmodokuSkyInfo(k.id)})}
+function cosmodokuSkyInfo(id){const{cur,lit,seen}=cosmodokuSkyNow(),k=COSMODOKU_SKY.find(x=>x.id===id),got=seen.has(id),on=got?k.stars.map(()=>true):id===cur.id?lit:k.stars.map(()=>false);
+  const s=openSheet(`<div class="sh-head"><button class="ib" id="cosmodokuSkyBack" aria-label="Zurück">${I.back}</button><h2>${k.name}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+   <canvas id="cosmodokuSkyCv"></canvas>
+   <p id="cosmodokuSee"><b>Abends zu sehen:</b> ${cosmodokuMonths(k.months)}. ${k.see}</p>
+   ${got?`<h3>Die Sage</h3><p>${k.myth}</p><h3>Gut zu wissen</h3><p>${k.fact}</p><p id="cosmodokuNames">${k.stars.map(x=>x[2]).join(' · ')}${k.obj?' · '+k.obj[2]:''}</p>`
+     :`<p>${id===cur.id?'Dieses Sternbild leuchtet diese Woche auf. Wenn alle sieben Sterne leuchten, erfährst du hier seine Sage und was die Sternforschung darüber weiß.':'Dieses Sternbild kommt in einer Woche, in der es auch am echten Abendhimmel steht. Vollende es, dann erfährst du hier seine Sage und was die Sternforschung darüber weiß.'}</p>`}`);
+  cosmodokuSkyDraw(s.querySelector('#cosmodokuSkyCv'),k,on,true);s.querySelector('#cosmodokuSkyBack').onclick=cosmodokuSkySheet}
 /* Simulation: Größe und Stufe wählen, der Bordcomputer erzeugt ein geprüftes Rätsel */
 function cosmodokuSimSheet(){const pick=Object.assign({N:8,d:'mittel'},cosmodokuSave.get('sim',{})),best=cosmodokuStats().best;
   const s=openSheet(`<div class="sh-head"><h2>Simulation</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>

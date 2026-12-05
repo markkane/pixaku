@@ -286,15 +286,67 @@ function cosmodokuSpecial(date){const sp=cosmodokuSpecialOf(date),opt={goal:cosm
 function cosmodokuStreak(dates,today){const set=new Set(dates),nos=[...set].map(cosmodokuDayNo).sort((a,b)=>a-b);let best=0,run=0,prev=null;
   for(const n of nos){run=prev!==null&&n===prev+1?run+1:1;best=Math.max(best,run);prev=n}
   const t=cosmodokuDayNo(today);let cur=0,s=set.has(today)?t:set.has(cosmodokuDateOf(t-1))?t-1:null;if(s!==null)while(set.has(cosmodokuDateOf(s-cur)))cur++;return{cur,best}}
-/* Sternbilder der Woche: sieben Sterne, Linien zwischen ihnen und ein kurzer Text. Lage stilisiert auf einer Fläche von 100 × 80. */
+/* Sternbilder der Woche: sieben Sterne, Linien zwischen ihnen und Texte. Lage stilisiert auf einer Fläche von 100 × 80, Norden oben, Osten links. Ein vierter Eintrag legt fest, wo der Name steht (siehe cosmodokuLabel).
+   months: Monate, in denen das Sternbild bei uns am Abend gut zu sehen ist. see: So findest du es. myth: Sage. fact: Wissen.
+   obj: ein Nebel oder Sternhaufen, der nach Vollendung als Nebelfleck erscheint. Quellen der Angaben: die deutschen Wikipedia-Artikel der Sternbilder. */
 const COSMODOKU_SKY=[
-  {id:'wagen',name:'Großer Wagen',stars:[[8,46,'Alkaid'],[22,34,'Mizar'],[35,33,'Alioth'],[48,36,'Megrez'],[50,56,'Phecda'],[74,58,'Merak'],[74,32,'Dubhe']],lines:[[0,1],[1,2],[2,3],[3,6],[6,5],[5,4],[4,3]],
-   fact:'Der Große Wagen ist kein eigenes Sternbild. Seine sieben Sterne gehören zum Großen Bären. Verlängert man die hintere Kante des Wagenkastens von Merak über Dubhe etwa fünfmal, landet man beim Polarstern.'},
-  {id:'kwagen',name:'Kleiner Wagen',stars:[[10,18,'Polarstern'],[22,26,'Yildun'],[33,35,'Epsilon'],[44,44,'Zeta'],[50,62,'Eta'],[68,60,'Pherkad'],[64,42,'Kochab']],lines:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]],
-   fact:'Am Ende der Deichsel des Kleinen Wagens steht der Polarstern. Er steht fast genau über dem Nordpol der Erde und scheint deshalb die ganze Nacht an derselben Stelle zu bleiben.'},
-  {id:'orion',name:'Orion',stars:[[30,14,'Beteigeuze'],[66,18,'Bellatrix'],[41,42,'Alnitak'],[49,40,'Alnilam'],[57,38,'Mintaka'],[36,68,'Saiph'],[68,66,'Rigel']],lines:[[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6]],
-   fact:'Orion ist bei uns vor allem an Winterabenden zu sehen. Die drei Gürtelsterne stehen fast in einer Reihe. Beteigeuze leuchtet rötlich, Rigel bläulich weiß.'}];
-const cosmodokuSkyOf=weekStart=>COSMODOKU_SKY[Math.floor(cosmodokuDayNo(weekStart)/7)%COSMODOKU_SKY.length];
+  {id:'wagen',name:'Großer Wagen',months:[1,2,3,4,5,6,7,8,9,10,11,12],stars:[[8,46,'Alkaid'],[22,34,'Mizar','T'],[35,33,'Alioth','T'],[48,36,'Megrez','B'],[50,56,'Phekda','B'],[74,58,'Merak','B'],[74,32,'Dubhe','T']],lines:[[0,1],[1,2],[2,3],[3,6],[6,5],[5,4],[4,3]],
+   see:'Der Wagen geht bei uns nie unter und steht in jeder klaren Nacht am Nordhimmel. Wer neben Mizar das schwache Sternchen Alkor erkennt, hat gute Augen.',
+   myth:'Eine griechische Sage erzählt von der Nymphe Kallisto, die in eine Bärin verwandelt wurde. Zeus setzte sie später mit ihrem Sohn Arkas als Großen und Kleinen Bären an den Himmel.',
+   fact:'Der Große Wagen ist kein eigenes Sternbild, seine sieben Sterne gehören zum Großen Bären. Verlängert man die hintere Kante von Merak über Dubhe etwa fünfmal, landet man beim Polarstern. Dubhe und Alkaid ziehen fast in die Gegenrichtung der anderen fünf Sterne, darum wird der Wagen in einigen Jahrtausenden merklich anders aussehen.'},
+  {id:'kwagen',name:'Kleiner Wagen',months:[1,2,3,4,5,6,7,8,9,10,11,12],stars:[[10,18,'Polarstern'],[22,26,'Yildun'],[33,35,'Epsilon'],[44,44,'Zeta'],[50,62,'Eta'],[68,60,'Pherkad'],[64,42,'Kochab']],lines:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]],
+   see:'Suche zuerst den Großen Wagen und verlängere seine hintere Kante. Der Stern, auf den du dann triffst, ist der Polarstern am Ende der Deichsel.',
+   myth:'Der Kleine Bär ist nach der Sage Arkas, der Sohn der Kallisto. Mutter und Sohn kreisen seither gemeinsam um den Himmelspol.',
+   fact:'Der Polarstern steht fast genau über dem Nordpol der Erde. Eine Linie von ihm hinunter zum Horizont zeigt ziemlich genau nach Norden. Weil die Erdachse langsam taumelt, wechselt der Polarstern im Lauf der Jahrtausende: Um 2800 vor Christus war es Thuban, im Jahr 4000 wird es Errai sein.'},
+  {id:'kassiopeia',name:'Kassiopeia',months:[1,2,3,4,5,6,7,8,9,10,11,12],stars:[[10,26,'Epsilon'],[30,50,'Ruchbah'],[48,28,'Gamma'],[58,40,'Eta'],[66,54,'Schedir'],[86,30,'Caph'],[84,62,'Rho']],lines:[[0,1],[1,2],[2,4],[4,5]],
+   see:'Kassiopeia steht auf der anderen Seite des Polarsterns, dem Großen Wagen gegenüber. Ihre fünf hellen Sterne bilden ein W oder ein M, die Spitze in der Mitte zeigt zum Polarstern.',
+   myth:'Königin Kassiopeia hielt sich für schöner als die Meeresnymphen. Zur Strafe schickte Poseidon ein Ungeheuer, und erst der Held Perseus rettete ihre Tochter Andromeda.',
+   fact:'1572 beobachtete Tycho Brahe in der Kassiopeia einen neuen, hellen Stern, eine Supernova. Gamma ändert seine Helligkeit unregelmäßig. Rho ist ein gelblicher Hyperriese mit etwa 740-fachem Sonnendurchmesser.'},
+  {id:'orion',name:'Orion',months:[12,1,2,3],stars:[[30,14,'Beteigeuze'],[66,18,'Bellatrix'],[41,42,'Alnitak','L'],[49,40,'Alnilam','B'],[57,38,'Mintaka'],[36,68,'Saiph'],[68,66,'Rigel']],lines:[[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6]],obj:[48,54,'Orionnebel'],
+   see:'Orion steht an Winterabenden im Süden. Zuerst fallen die drei Gürtelsterne auf, die fast in einer Reihe stehen.',
+   myth:'Orion war in der griechischen Sage ein riesiger Jäger. In einer Fassung schickte Hera einen Skorpion, der ihn tötete, und Zeus versetzte beide an den Himmel.',
+   fact:'Unter dem Gürtel schimmert der Orionnebel, eine Gaswolke rund 1400 Lichtjahre entfernt, in der neue Sterne entstehen. Beteigeuze ist ein roter Überriese mit etwa 630-fachem Sonnendurchmesser und wird irgendwann als Supernova explodieren.'},
+  {id:'stier',name:'Stier',months:[11,12,1,2,3],stars:[[46,50,'Aldebaran','B'],[20,10,'Elnath'],[18,46,'Tien Kuan'],[60,52,'Gamma','R'],[52,40,'Delta'],[44,30,'Epsilon'],[84,18,'Plejaden']],lines:[[3,4],[4,5],[5,1],[3,0],[0,2]],
+   see:'Folge den Gürtelsternen des Orion nach rechts oben. Du triffst auf den rötlichen Aldebaran und etwas weiter auf das kleine Sternenknäuel der Plejaden.',
+   myth:'Zeus verwandelte sich in einen Stier, um die Königstochter Europa zu entführen, und trug sie über das Meer bis nach Kreta.',
+   fact:'Aldebaran ist ein Roter Riese, etwa 65 Lichtjahre entfernt. Er steht nur zufällig vor dem Sternhaufen der Hyaden, der rund 150 Lichtjahre weit weg ist. Die Plejaden heißen auch Siebengestirn. Im Stier liegt außerdem der Krebsnebel, der Rest einer Sternexplosion aus dem Jahr 1054.'},
+  {id:'zwillinge',name:'Zwillinge',months:[12,1,2,3,4],stars:[[12,12,'Castor'],[46,22,'Mebsuta'],[76,30,'Tejat'],[22,30,'Pollux'],[44,44,'Wasat'],[58,52,'Mekbuda'],[72,64,'Alhena']],lines:[[0,1],[1,2],[0,3],[3,4],[4,5],[5,6]],
+   see:'Links oberhalb des Orion stehen zwei helle Sterne nah beieinander. Das sind Castor und Pollux, die Köpfe der Zwillinge.',
+   myth:'Kastor war sterblich, sein Zwillingsbruder Polydeukes unsterblich. Als Kastor starb, teilte Polydeukes seine Unsterblichkeit mit ihm, und seitdem wechseln die beiden zwischen Unterwelt und Olymp.',
+   fact:'Pollux ist ein orangefarbener Riesenstern, etwa 34 Lichtjahre entfernt. Castor sieht aus wie ein einzelner Stern, besteht aber aus sechs Sonnen. 1930 wurde in den Zwillingen der Zwergplanet Pluto entdeckt.'},
+  {id:'hund',name:'Großer Hund',months:[1,2,3],stars:[[44,20,'Sirius'],[32,8,'Gamma'],[66,24,'Murzim'],[36,50,'Wezen'],[48,66,'Adhara'],[14,62,'Aludra'],[64,74,'Furud']],lines:[[0,1],[0,2],[0,3],[3,4],[3,5],[4,6]],obj:[46,34,'M41'],
+   see:'Verlängere die Gürtelsterne des Orion nach links unten. So kommst du zu Sirius, dem hellsten Stern am ganzen Nachthimmel. Der Große Hund steht bei uns tief über dem Südhorizont.',
+   myth:'Die Griechen sahen in ihm einen schnellen Jagdhund, der dem Jäger Orion folgt. Die alten Ägypter verbanden das Sternbild mit der Göttin Isis.',
+   fact:'Sirius ist nur 8,7 Lichtjahre entfernt. Ein kleiner Weißer Zwerg umkreist ihn in 50 Jahren einmal. In Ägypten kündigte sein Aufgang am Morgen die Nilschwemme an, und die Hundstage im Sommer sind nach ihm benannt.'},
+  {id:'loewe',name:'Löwe',months:[3,4,5],stars:[[66,60,'Regulus'],[58,30,'Algieba','L'],[62,14,'Zeta','L'],[78,10,'Rasalas','R'],[86,24,'Algenubi','B'],[32,34,'Delta','T'],[8,50,'Denebola']],lines:[[0,1],[1,2],[2,3],[3,4],[1,5],[5,6],[6,0]],
+   see:'Im Frühling steht der Löwe abends hoch im Süden. Sein Kopf ist eine Sichel aus Sternen, unten an der Sichel leuchtet Regulus.',
+   myth:'Herakles musste den Nemeischen Löwen besiegen, dessen Fell keine Waffe durchdrang. Er bezwang ihn mit bloßen Händen und trug das Fell danach als Mantel.',
+   fact:'Regulus steht fast genau auf der Bahn, auf der Sonne, Mond und Planeten über den Himmel ziehen. Deshalb schiebt sich der Mond regelmäßig vor ihn. Regulus ist etwa 78 Lichtjahre entfernt und besteht aus drei Sternen.'},
+  {id:'leier',name:'Leier',months:[6,7,8,9,10],stars:[[34,14,'Wega','L'],[50,8,'Epsilon'],[46,26,'Zeta'],[62,40,'Delta'],[60,72,'Gamma','R'],[38,60,'Sheliak'],[80,20,'Eta']],lines:[[0,1],[0,2],[1,2],[2,3],[3,4],[4,5],[5,2]],obj:[48,66,'Ringnebel','B'],
+   see:'Im Sommer steht Wega abends fast über deinem Kopf. Daneben bilden vier schwächere Sterne ein kleines Parallelogramm, die Saiten der Leier.',
+   myth:'Mit dieser Leier spielte der Sänger Orpheus so schön, dass er den Herrscher der Unterwelt erweichte. Nach seinem Tod kam das Instrument an den Himmel.',
+   fact:'Wega ist etwa 25 Lichtjahre entfernt und war 1850 der erste Stern, von dem es ein Foto gab. Epsilon ist ein doppelter Doppelstern. Zwischen Sheliak und Gamma liegt der Ringnebel, die leuchtende Hülle eines sterbenden Sterns.'},
+  {id:'schwan',name:'Schwan',months:[7,8,9,10],stars:[[18,14,'Deneb'],[40,36,'Sadr'],[58,52,'Eta'],[80,70,'Albireo'],[58,18,'Delta'],[24,56,'Gienah'],[12,72,'Zeta']],lines:[[0,1],[1,2],[2,3],[4,1],[1,5],[5,6]],
+   see:'Deneb bildet zusammen mit Wega und Altair das Sommerdreieck. Von Deneb aus fliegt der Schwan mit langem Hals die Milchstraße entlang, darum heißt er auch Kreuz des Nordens.',
+   myth:'Eine Sage erzählt von Kyknos, der um seinen Freund Phaethon trauerte und als Schwan an den Himmel kam. Andere sehen in ihm Zeus, der sich in einen Schwan verwandelt hatte.',
+   fact:'Albireo am Kopf des Schwans zeigt im Fernrohr einen orangen und einen blauen Stern. Beim schwachen Stern 61 Cygni gelang Friedrich Wilhelm Bessel 1838 die erste genaue Entfernungsmessung zu einem Stern. Das Weltraumteleskop Kepler fand im Schwan viele Planeten um fremde Sterne.'},
+  {id:'skorpion',name:'Skorpion',months:[6,7],stars:[[86,14,'Akrab'],[84,32,'Delta','B'],[64,34,'Antares','B'],[50,46,'Epsilon','L'],[40,68,'Zeta','R'],[22,72,'Theta','L'],[14,56,'Shaula']],lines:[[0,2],[1,2],[2,3],[3,4],[4,5],[5,6]],
+   see:'Im Sommer kriecht der Skorpion bei uns knapp über den Südhorizont. Sein rötliches Herz ist Antares, den Schwanz sieht man von Deutschland aus oft nur teilweise.',
+   myth:'Nach der Sage tötete ein Skorpion den Jäger Orion. Beide stehen am Himmel so weit auseinander, dass Orion untergeht, wenn der Skorpion aufgeht.',
+   fact:'Antares ist ein Überriese mit etwa 700-fachem Sonnendurchmesser. Stünde er anstelle der Sonne, reichte er über die Marsbahn hinaus. Sein Name bedeutet ungefähr Gegenmars, weil er ähnlich rot leuchtet wie der Planet.'},
+  {id:'pegasus',name:'Pegasus',months:[9,10,11],stars:[[22,20,'Sirrah'],[58,16,'Scheat'],[58,46,'Markab','R'],[24,50,'Algenib'],[70,60,'Zeta','B'],[84,62,'Theta','T'],[94,46,'Enif']],lines:[[0,1],[1,2],[2,3],[3,0],[2,4],[4,5],[5,6]],
+   see:'Im Herbst steht abends hoch im Süden ein großes Viereck aus vier Sternen, das Herbstviereck. Es ist der Körper des geflügelten Pferdes.',
+   myth:'Das geflügelte Pferd Pegasos entsprang der Medusa, als Perseus sie besiegt hatte. Heute trägt es nach der Sage die Blitze des Zeus.',
+   fact:'Die vierte Ecke des Vierecks, Sirrah, gehört offiziell schon zur Andromeda. Beim Stern 51 Pegasi wurde 1995 zum ersten Mal ein Planet um einen sonnenähnlichen Stern entdeckt. Er hat etwa die halbe Masse des Jupiter.'}];
+/* Sternbild einer Woche: Ab der ersten Januarwoche 2026 kommt jede Woche ein Sternbild, das in diesem Monat abends zu sehen ist.
+   Gewählt wird das am längsten nicht gezeigte, nie dasselbe wie in der Woche davor. Sternbilder, die das ganze Jahr zu sehen sind, warten etwas länger. */
+const COSMODOKU_SKY_MON=cosmodokuDayNo('2026-01-05'),cosmodokuSkyPlan=[];
+function cosmodokuSkyOf(weekStart){const L=COSMODOKU_SKY.length,i=Math.floor((cosmodokuDayNo(weekStart)-COSMODOKU_SKY_MON)/7);
+  if(i<0)return COSMODOKU_SKY[((i%L)+L)%L];
+  while(cosmodokuSkyPlan.length<=i){const k=cosmodokuSkyPlan.length,m=+cosmodokuDateOf(COSMODOKU_SKY_MON+7*k+3).slice(5,7),prev=cosmodokuSkyPlan[k-1];
+    const last=x=>{let j=k-1;while(j>=0&&cosmodokuSkyPlan[j]!==x.id)j--;return j+(x.months.length===12?5:0)};
+    let best=null;for(const s of COSMODOKU_SKY)if(s.months.includes(m)&&s.id!==prev&&(best===null||last(s)<last(best)))best=s;cosmodokuSkyPlan.push(best.id)}
+  return COSMODOKU_SKY.find(s=>s.id===cosmodokuSkyPlan[i])}
 
 /* ---------- Kampagne: Freischaltung ---------- */
 /* camp: {lv:{'<Auftrag>':{s:Sterne,t:Zeit}}}. Ein Ort öffnet, wenn im vorigen fünf Aufträge gelöst sind. Ein Auftrag öffnet nach dem vorigen. */
@@ -318,7 +370,7 @@ const COSMODOKU_ACH=[
     ['orbit','Zwei Decks, ein Blick','Den Erdorbit abschließen',s=>[s.places.includes('orbit')?1:0,1]],['guertel','Komplizen gestellt','Den Asteroidengürtel abschließen',s=>[s.places.includes('guertel')?1:0,1]],
     ['europa','Durch den Eisnebel','Europa abschließen',s=>[s.places.includes('europa')?1:0,1]],['saturn','Ankunft am Ring','Den Saturn abschließen',s=>[s.places.includes('saturn')?1:0,1]],
     ['stars20','Sternenstaub','20 Sterne in der Kampagne',s=>[s.campStars,20]],['perfect','Makellose Mission','Einen Ort mit allen 18 Sternen',s=>[s.perfectPlace,1]]]],
-  ['Sternkarte',[['sky1','Erstes Sternbild','Ein Sternbild der Woche vollenden',s=>[s.skies,1]],['sky3','Kleine Himmelskunde','Drei Sternbilder vollenden',s=>[s.skies,3]]]]];
+  ['Sternkarte',[['sky1','Erstes Sternbild','Ein Sternbild der Woche vollenden',s=>[s.skies,1]],['sky3','Kleine Himmelskunde','Drei Sternbilder vollenden',s=>[s.skies,3]],['sky6','Halber Himmel','Sechs verschiedene Sternbilder vollenden',s=>[s.skyKinds||0,6]],['skyall','Sternkundig','Alle zwölf Sternbilder vollenden',s=>[s.skyKinds||0,12]]]]];
 const COSMODOKU_ACH_ALL=COSMODOKU_ACH.flatMap(g=>g[1]);
 /* Neu erreichte Erfolge: Liste der Kennungen, die s erfüllt und got noch nicht enthält */
 const cosmodokuAchNew=(s,got)=>COSMODOKU_ACH_ALL.filter(([id,,,fn])=>!got[id]&&(([a,b])=>a>=b)(fn(s))).map(a=>a[0]);

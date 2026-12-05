@@ -23,7 +23,7 @@ function cosmodokuWeekLit(D,ws,extra){return[...Array(7)].map((_,k)=>{const d=co
 /* Zusammenfassung für die Erfolge */
 function cosmodokuAchState(){const S=cosmodokuStats(),camp=cosmodokuCampGet(),sk=cosmodokuStreak(S.days,today());
   return{solved:S.solved,clean:S.clean,big:S.big,days:S.days,streakBest:sk.best,streak:sk.cur,funkBest:S.funkBest,specials:S.specials,allToday:S.allToday,campStars:cosmodokuCampStars(camp),
-    places:COSMODOKU_PLACES.filter((_,i)=>cosmodokuPlaceDone(i,camp)).map(p=>p.id),perfectPlace:COSMODOKU_PLACES.some(p=>p.missions.length&&p.missions.every(m=>(camp.lv[m.id]||{}).s===3))?1:0,skies:S.skies.length}}
+    places:COSMODOKU_PLACES.filter((_,i)=>cosmodokuPlaceDone(i,camp)).map(p=>p.id),perfectPlace:COSMODOKU_PLACES.some(p=>p.missions.length&&p.missions.every(m=>(camp.lv[m.id]||{}).s===3))?1:0,skies:S.skies.length,skyKinds:new Set(S.skies.map(x=>x.id)).size}}
 function cosmodokuAchCheck(){const got=cosmodokuSave.get('ach',{}),fresh=cosmodokuAchNew(cosmodokuAchState(),got);if(!fresh.length)return;
   for(const id of fresh)got[id]=today();cosmodokuSave.set('ach',got);
   fresh.forEach((id,i)=>setTimeout(()=>{const a=COSMODOKU_ACH_ALL.find(x=>x[0]===id);toast('Erfolg freigeschaltet: '+a[1],2600);tone(784,.18,'triangle',.06);tone(1047,.3,'triangle',.06,.12)},i*2800))}

@@ -43,10 +43,16 @@ test('Kalender: Wochentag, Wochenbeginn und Datumsrechnung',()=>{assert.equal(G.
 test('Serie zählt Tage am Stück, auch über Monats- und Jahreswechsel',()=>{const d=['2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-05'];
   assert.deepEqual(G.cosmodokuStreak(d,'2027-01-01'),{cur:4,best:4});assert.deepEqual(G.cosmodokuStreak(d,'2027-01-02'),{cur:4,best:4});assert.deepEqual(G.cosmodokuStreak(d,'2027-01-03'),{cur:0,best:4});
   assert.deepEqual(G.cosmodokuStreak(d,'2027-01-05'),{cur:1,best:4});assert.deepEqual(G.cosmodokuStreak([],'2027-01-05'),{cur:0,best:0})});
-test('Sternbilder: sieben Sterne, Linien innerhalb des Bilds, jede Woche eines',()=>{for(const s of G.COSMODOKU_SKY){assert.equal(s.stars.length,7,s.name);
-  for(const[a,b]of s.lines)assert.ok(a>=0&&a<7&&b>=0&&b<7&&a!==b,s.name);for(const[x,y]of s.stars)assert.ok(x>=0&&x<=100&&y>=0&&y<=80);assert.ok(s.fact.length>40)}
-  assert.notEqual(G.cosmodokuSkyOf('2026-12-07').id,G.cosmodokuSkyOf('2026-12-14').id,'nächste Woche ein anderes Sternbild')});
-test('Erfolge: neue Erfolge werden einmal erkannt, die Fortschritte bleiben im Rahmen',()=>{const s={solved:1,clean:0,big:0,days:['2027-01-01'],streakBest:1,funkBest:55,specials:['nebel'],allToday:0,campStars:3,places:[],perfectPlace:0,skies:0};
+test('Sternbilder: zwölf mit sieben Sternen, Linien im Bild, Texte vollständig',()=>{assert.equal(G.COSMODOKU_SKY.length,12);const ids=new Set();
+  for(const s of G.COSMODOKU_SKY){assert.ok(!ids.has(s.id),s.id);ids.add(s.id);assert.equal(s.stars.length,7,s.name);assert.equal(new Set(s.stars.map(x=>x[2])).size,7,s.name+': Namen eindeutig');
+    for(const[a,b]of s.lines)assert.ok(a>=0&&a<7&&b>=0&&b<7&&a!==b,s.name);for(const[x,y]of s.stars.concat(s.obj?[s.obj]:[]))assert.ok(x>=0&&x<=100&&y>=0&&y<=80,s.name);
+    assert.ok(s.months.length>=2&&s.months.every(m=>m>=1&&m<=12),s.name);for(const k of['see','myth','fact'])assert.ok(s[k].length>60&&!/[–—]/.test(s[k]),s.name+' '+k)}});
+test('Sternbilder: jede Woche ein anderes, passend zur Jahreszeit, alle kommen vor',()=>{let prev=null;const seen={};
+  for(let d=G.cosmodokuDayNo('2026-01-05');d<G.cosmodokuDayNo('2031-01-01');d+=7){const ws=G.cosmodokuDateOf(d),s=G.cosmodokuSkyOf(ws),m=+G.cosmodokuDateOf(d+3).slice(5,7);
+    assert.ok(s.months.includes(m),ws+' '+s.id);assert.notEqual(s.id,prev,ws);prev=s.id;seen[s.id]=(seen[s.id]||0)+1}
+  for(const s of G.COSMODOKU_SKY)assert.ok(seen[s.id]>=5,s.id);
+  assert.equal(G.cosmodokuSkyOf('2027-01-04').id,G.cosmodokuSkyOf('2027-01-04').id);assert.ok(G.cosmodokuSkyOf('2025-06-02'),'auch vor 2026 gibt es eines')});
+test('Erfolge: neue Erfolge werden einmal erkannt, die Fortschritte bleiben im Rahmen',()=>{const s={solved:1,clean:0,big:0,days:['2027-01-01'],streakBest:1,funkBest:55,specials:['nebel'],allToday:0,campStars:3,places:[],perfectPlace:0,skies:0,skyKinds:0};
   const fresh=G.cosmodokuAchNew(s,{});assert.deepEqual(fresh.sort(),['day1','first','funk60']);assert.deepEqual(G.cosmodokuAchNew(s,{first:1,day1:1,funk60:1}),[]);
   const ids=G.COSMODOKU_ACH_ALL.map(a=>a[0]);assert.equal(new Set(ids).size,ids.length,'Kennungen eindeutig');for(const a of G.COSMODOKU_ACH_ALL){const[h,n]=a[3](s);assert.ok(Number.isFinite(h)&&n>=1,a[0])}});
 test('Der Generator bleibt stabil (festgehaltener Stand)',()=>{const sig=d=>crypto.createHash('sha1').update(JSON.stringify(d)).digest('hex').slice(0,16);

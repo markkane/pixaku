@@ -9,7 +9,14 @@ function cosmodokuSkyDraw(cv,sky,lit,names){const d=Math.min(2,devicePixelRatio|
   c.lineWidth=1.6;for(const[a,b]of sky.lines){const on=lit[a]&&lit[b];c.strokeStyle=on?'rgba(255,214,120,.85)':'rgba(150,165,220,.18)';c.setLineDash(on?[]:[3,4]);c.beginPath();c.moveTo(X(sky.stars[a][0]),Y(sky.stars[a][1]));c.lineTo(X(sky.stars[b][0]),Y(sky.stars[b][1]));c.stroke()}
   c.setLineDash([]);sky.stars.forEach(([x,y,n],k)=>{const on=lit[k];if(on){const gr=c.createRadialGradient(X(x),Y(y),0,X(x),Y(y),12);gr.addColorStop(0,'rgba(255,230,160,.9)');gr.addColorStop(1,'rgba(255,230,160,0)');c.fillStyle=gr;c.fillRect(X(x)-12,Y(y)-12,24,24)}
     c.fillStyle=on?'#fff6d8':'rgba(170,180,220,.45)';c.beginPath();c.arc(X(x),Y(y),on?3.2:2,0,7);c.fill();
-    if(names&&on){c.font='600 10.5px Figtree,sans-serif';c.fillStyle='rgba(255,240,200,.85)';c.textAlign=x>70?'right':'left';c.fillText(n,X(x)+(x>70?-7:7),Y(y)-6)}})}
+    if(names&&on){c.font='600 10.5px Figtree,sans-serif';c.fillStyle='rgba(255,240,200,.85)';cosmodokuLabel(c,X(x),Y(y),n,sky.stars[k][3]||(x>70?'l':'r'))}});
+  if(sky.obj&&lit.every(Boolean)){const[x,y,n]=sky.obj,gr=c.createRadialGradient(X(x),Y(y),0,X(x),Y(y),9);gr.addColorStop(0,'rgba(170,200,255,.55)');gr.addColorStop(1,'rgba(170,200,255,0)');c.fillStyle=gr;c.fillRect(X(x)-9,Y(y)-9,18,18);
+    if(names){c.font='italic 600 9.5px Figtree,sans-serif';c.fillStyle='rgba(190,210,255,.8)';cosmodokuLabel(c,X(x),Y(y),n,sky.obj[3]||'R')}}}
+/* Beschriftung neben einem Punkt: l und r schräg oben, L und R auf gleicher Höhe, T darüber, B darunter */
+function cosmodokuLabel(c,x,y,n,d){const o={l:[-7,-6,'right'],r:[7,-6,'left'],L:[-8,4,'right'],R:[8,4,'left'],T:[0,-9,'center'],B:[0,16,'center']}[d]||[7,-6,'left'];c.textAlign=o[2];c.fillText(n,x+o[0],y+o[1])}
+/* Monate als Text, etwa Dezember bis März */
+const cosmodokuMonth=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function cosmodokuMonths(ms){if(ms.length===12)return'das ganze Jahr';const a=cosmodokuMonth[ms[0]-1],b=cosmodokuMonth[ms[ms.length-1]-1];return ms.length===1?a:ms.length===2?a+' und '+b:a+' bis '+b}
 /* Stand des heutigen Dienstplans */
 function cosmodokuTodayState(){const t=today(),e=cosmodokuDayGet()[t]||{};return{t,e,n:(e.day?1:0)+(e.funk?1:0)+(e.rule?1:0)}}
 function cosmodokuTodaySheet(){const{t,e,n}=cosmodokuTodayState(),D=cosmodokuDayGet(),sp=cosmodokuSpecialOf(t),[N,d]=COSMODOKU_DAYPLAN[cosmodokuWeekday(t)],ws=cosmodokuWeekStart(t),sky=cosmodokuSkyOf(ws),
@@ -21,7 +28,8 @@ function cosmodokuTodaySheet(){const{t,e,n}=cosmodokuTodayState(),D=cosmodokuDay
    ${row('cosmodokuTRule',e.rule,'Sonderregel: '+sp.name,sp.desc,e.rule?'gelöst':'Start')}</div>
    <h3>Sternbild der Woche<output>${lit.filter(Boolean).length} von 7 Sternen</output></h3>
    <canvas id="cosmodokuSkyCv"></canvas><div id="cosmodokuWeek">${cosmodokuWd.map((w,k)=>`<button data-k="${k}" class="${lit[k]?'cosmodokuGot':k===ti?'cosmodokuNow':''}"${k>ti?' disabled':''}>${w}</button>`).join('')}</div>
-   <p>Jeder gelöste Fall des Tages lässt einen Stern im ${sky.name} leuchten. Verpasste Tage holst du bis Sonntag nach.</p>`);
+   <p>Jeder gelöste Fall des Tages lässt einen Stern im ${sky.name} leuchten. Verpasste Tage holst du bis Sonntag nach.</p>
+   <p id="cosmodokuSee"><b>Heute Abend am Himmel:</b> ${sky.see}</p>`);
   cosmodokuSkyDraw(s.querySelector('#cosmodokuSkyCv'),sky,lit,true);
   const go=key=>{closeSheet();cosmodokuOpen(key)};s.querySelector('#cosmodokuTDay').onclick=()=>go('day-'+t);s.querySelector('#cosmodokuTFunk').onclick=()=>go('funk-'+t);s.querySelector('#cosmodokuTRule').onclick=()=>go('rule-'+t);
   s.querySelector('#cosmodokuWeek').onclick=ev=>{const b=ev.target.closest('[data-k]');if(b&&!b.disabled)go('day-'+cosmodokuDateOf(cosmodokuDayNo(ws)+(+b.dataset.k)))}}
@@ -30,17 +38,25 @@ function cosmodokuDayWin(s,res,ep){const g=cosmodokuG,def=g.def,D=cosmodokuDayGe
   const head=def.mode==='funk'?'Funkspruch entschlüsselt':def.mode==='rule'?'Sonderregel geschafft':'Fall des Tages gelöst';
   s.innerHTML=`<div class="sh-head"><h2>${head}</h2></div>${def.mode==='funk'?`<div id="cosmodokuBig">${fmt(g.st.time)}</div><p style="text-align:center">Deine beste Zeit heute: ${fmt(e.funk||g.st.time)}. Deine beste überhaupt: ${fmt(cosmodokuStats().funkBest||g.st.time)}.</p>`:`<p class="story">${ep}</p>
    <div class="stats"><div><b>${fmt(g.st.time)}</b><span>Zeit</span></div><div><b>${g.st.tips}</b><span>Tipps</span></div><div><b>${g.st.wrong}</b><span>Fehlverdacht</span></div></div>`}
-   ${def.mode==='day'?`<canvas id="cosmodokuSkyCv"></canvas><p style="text-align:center">${res.sky?`Das Sternbild ${sky.name} ist vollständig und steht jetzt in deiner Sternkarte.`:`${lit.filter(Boolean).length} von 7 Sternen im ${sky.name} leuchten.`}${sk.cur>1?` Serie: ${sk.cur} Tage.`:''}</p>`:''}
+   ${def.mode==='day'?`<canvas id="cosmodokuSkyCv"></canvas><p style="text-align:center">${res.sky?`Das Sternbild ${sky.name} ist vollständig und steht jetzt in deiner Sternkarte.`:`${sky.stars[cosmodokuWeekday(def.date)][2]} leuchtet jetzt. ${lit.filter(Boolean).length} von 7 Sternen im ${sky.name} sind an.`}${sk.cur>1?` Serie: ${sk.cur} Tage.`:''}</p>`:''}
    <div class="btns"><button class="ghost" id="cosmodokuHome">Startseite</button><button class="primary" id="cosmodokuPlan">${def.mode==='funk'?'Noch einmal':'Zum Dienstplan'}</button></div>`;
   if(def.mode==='day')cosmodokuSkyDraw(s.querySelector('#cosmodokuSkyCv'),sky,lit,true);
   s.querySelector('#cosmodokuHome').onclick=()=>{closeSheet();cosmodokuG=null;show('home')};
   s.querySelector('#cosmodokuPlan').onclick=()=>{closeSheet();const k=g.key;cosmodokuG=null;show('home');if(def.mode==='funk')cosmodokuOpen(k);else cosmodokuTodaySheet()}}
-/* Sternkarte: das Sternbild dieser Woche und alle vollendeten */
-function cosmodokuSkySheet(){const S=cosmodokuStats(),t=today(),ws=cosmodokuWeekStart(t),cur=cosmodokuSkyOf(ws),lit=cosmodokuWeekLit(cosmodokuDayGet(),ws),seen=new Set(S.skies.map(x=>x.id));
+/* Sternkarte: das Sternbild dieser Woche und alle vollendeten. Ein Tipp auf eine Karte öffnet das Sternbild mit Sage und Wissen. */
+function cosmodokuSkyNow(){const S=cosmodokuStats(),ws=cosmodokuWeekStart(today());return{S,cur:cosmodokuSkyOf(ws),lit:cosmodokuWeekLit(cosmodokuDayGet(),ws),seen:new Set(S.skies.map(x=>x.id))}}
+function cosmodokuSkySheet(){const{S,cur,lit,seen}=cosmodokuSkyNow(),kinds=seen.size;
   const s=openSheet(`<div class="sh-head"><h2>Sternkarte</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-   <p>${S.skies.length?`Du hast ${S.skies.length} ${S.skies.length===1?'Sternbild':'Sternbilder'} vollendet.`:'Noch ist kein Sternbild vollständig.'} Diese Woche leuchten ${lit.filter(Boolean).length} von 7 Sternen im ${cur.name}.</p>
-   <div id="cosmodokuSkies">${COSMODOKU_SKY.map(k=>`<div class="glass${seen.has(k.id)?' cosmodokuGot':''}"><canvas data-s="${k.id}"></canvas><b>${k.name}</b><small>${seen.has(k.id)?k.fact:k.id===cur.id?'Dieses Sternbild leuchtet diese Woche auf. Löse jeden Tag den Fall des Tages.':'Noch nicht entdeckt. Es kommt in einer der nächsten Wochen.'}</small></div>`).join('')}</div>`);
-  s.querySelectorAll('[data-s]').forEach(cv=>{const k=COSMODOKU_SKY.find(x=>x.id===cv.dataset.s);cosmodokuSkyDraw(cv,k,seen.has(k.id)?k.stars.map(()=>true):k.id===cur.id?lit:k.stars.map(()=>false),seen.has(k.id))})}
+   <p>${kinds?`Du hast ${kinds} von ${COSMODOKU_SKY.length} Sternbildern entdeckt.`:'Noch ist kein Sternbild vollständig.'} Diese Woche leuchten ${lit.filter(Boolean).length} von 7 Sternen im ${cur.name}. Die Sternbilder wechseln mit den Jahreszeiten, so wie am echten Abendhimmel.</p>
+   <div id="cosmodokuSkies">${COSMODOKU_SKY.map(k=>`<button class="glass${seen.has(k.id)?' cosmodokuGot':''}${k.id===cur.id?' cosmodokuNow':''}" data-s="${k.id}"><canvas></canvas><b>${k.name}</b><small>${k.id===cur.id?'Sternbild dieser Woche':seen.has(k.id)?'Entdeckt':'Abends: '+cosmodokuMonths(k.months)}</small></button>`).join('')}</div>`);
+  s.querySelectorAll('[data-s]').forEach(b=>{const k=COSMODOKU_SKY.find(x=>x.id===b.dataset.s);cosmodokuSkyDraw(b.querySelector('canvas'),k,seen.has(k.id)?k.stars.map(()=>true):k.id===cur.id?lit:k.stars.map(()=>false),false);b.onclick=()=>cosmodokuSkyInfo(k.id)})}
+function cosmodokuSkyInfo(id){const{cur,lit,seen}=cosmodokuSkyNow(),k=COSMODOKU_SKY.find(x=>x.id===id),got=seen.has(id),on=got?k.stars.map(()=>true):id===cur.id?lit:k.stars.map(()=>false);
+  const s=openSheet(`<div class="sh-head"><button class="ib" id="cosmodokuSkyBack" aria-label="Zurück">${I.back}</button><h2>${k.name}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+   <canvas id="cosmodokuSkyCv"></canvas>
+   <p id="cosmodokuSee"><b>Abends zu sehen:</b> ${cosmodokuMonths(k.months)}. ${k.see}</p>
+   ${got?`<h3>Die Sage</h3><p>${k.myth}</p><h3>Gut zu wissen</h3><p>${k.fact}</p><p id="cosmodokuNames">${k.stars.map(x=>x[2]).join(' · ')}${k.obj?' · '+k.obj[2]:''}</p>`
+     :`<p>${id===cur.id?'Dieses Sternbild leuchtet diese Woche auf. Wenn alle sieben Sterne leuchten, erfährst du hier seine Sage und was die Sternforschung darüber weiß.':'Dieses Sternbild kommt in einer Woche, in der es auch am echten Abendhimmel steht. Vollende es, dann erfährst du hier seine Sage und was die Sternforschung darüber weiß.'}</p>`}`);
+  cosmodokuSkyDraw(s.querySelector('#cosmodokuSkyCv'),k,on,true);s.querySelector('#cosmodokuSkyBack').onclick=cosmodokuSkySheet}
 /* Simulation: Größe und Stufe wählen, der Bordcomputer erzeugt ein geprüftes Rätsel */
 function cosmodokuSimSheet(){const pick=Object.assign({N:8,d:'mittel'},cosmodokuSave.get('sim',{})),best=cosmodokuStats().best;
   const s=openSheet(`<div class="sh-head"><h2>Simulation</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>

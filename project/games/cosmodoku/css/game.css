@@ -120,9 +120,12 @@ html.k3 #cosmodokuFrame,html.k3 #cosmodokuBoard,html.k3 #cosmodokuClue,html.k3 #
 #sheet #cosmodokuWeek button.cosmodokuNow{border-color:var(--amber)}#sheet #cosmodokuWeek button:disabled{opacity:.35}
 #sheet #cosmodokuBig{font:700 54px var(--display);text-align:center;color:var(--amber)}
 #sheet #cosmodokuSkies{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-#sheet #cosmodokuSkies>div{padding:10px;border-radius:16px;display:flex;flex-direction:column;gap:4px}
+#sheet #cosmodokuSkies>button{padding:10px;border-radius:16px;display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line)}
+#sheet #cosmodokuSkies>button.cosmodokuNow{border-color:var(--amber)}
 #sheet #cosmodokuSkies canvas{width:100%;border-radius:12px}#sheet #cosmodokuSkies small{color:var(--muted);font-size:13px}
-#sheet #cosmodokuSkies>div:not(.cosmodokuGot) b{color:var(--muted)}
+#sheet #cosmodokuSkies>button:not(.cosmodokuGot) b{color:var(--muted)}
+#sheet #cosmodokuSee{padding:10px 12px;border-radius:14px;background:rgba(4,14,20,.4);border:1px solid var(--line);font-size:14px}
+#sheet #cosmodokuNames{color:var(--muted);font-size:12.5px}
 /* Logbuch */
 #cosmodokuRec h3{font:700 14px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:6px 0 2px}
 #cosmodokuRecStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
