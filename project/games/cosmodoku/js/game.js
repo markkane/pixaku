@@ -163,9 +163,10 @@ function cosmodokuAccuse(){const g=cosmodokuG;if(!g||g.st.won||!$('#cosmodoku').
     if(!g.P.crew.every(cosmodokuRight)){g.st.wrong++;cosmodokuStore();sfx.bad();verdict('<p>Die Aufstellung stimmt noch nicht. Schließe dieses Blatt und prüfe die Hinweise noch einmal.</p>');return}
     if(pick.has(id)){pick.delete(id);b.classList.remove('cosmodokuSel');return}pick.add(id);b.classList.add('cosmodokuSel');sfx.tick();if(pick.size<need)return;
     const wrong=[...pick].filter(x=>!g.C.culprits.includes(x));
-    if(wrong.length){g.st.wrong++;cosmodokuStore();sfx.bad();for(const x of pick)s.querySelector(`#cosmodokuAccuse [data-id="${x}"]`).classList.remove('cosmodokuSel');
-      for(const x of wrong)s.querySelector(`#cosmodokuAccuse [data-id="${x}"]`).disabled=true;pick.clear();
-      verdict(`<p>${wrong.map(x=>`${cosmodokuNm(x)} war zur Tatzeit ${where(x)}`).join('. ')}. Versuch es noch einmal.</p>`);return}
+    if(wrong.length){g.st.wrong++;cosmodokuStore();sfx.bad();for(const x of pick)s.querySelector(`#cosmodokuAccuse [data-id="${x}"]`).classList.remove('cosmodokuSel');pick.clear();
+      if(cosmodokuPairStrict(g.def)){verdict('<p>Das Paar stimmt nicht. Mindestens eine der beiden Personen war woanders. Versuch es noch einmal.</p>');return}
+      for(const x of wrong)s.querySelector(`#cosmodokuAccuse [data-id="${x}"]`).disabled=true;
+      verdict(`<p>${wrong.map(x=>`${cosmodokuNm(x)} war ${where(x)}`).join('. ')}. Versuch es noch einmal.</p>`);return}
     g.st.won=true;cosmodokuStore();cosmodokuFinish(s)}}
 /* Gelöst: Wertung speichern, Feuerwerk, dann das Ergebnisblatt des Modus */
 function cosmodokuFinish(s){const g=cosmodokuG,res=cosmodokuRecord(g);celebrate(COSMODOKU_CREW.map(c=>c.col),3,0);

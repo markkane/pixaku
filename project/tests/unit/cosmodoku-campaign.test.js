@@ -23,3 +23,7 @@ test('Freischaltung: Auftrag nach Auftrag, nächster Ort nach fünf von sechs',(
   camp.lv[PL[0].missions[4].id]={s:3,t:90};assert.ok(G.cosmodokuPlaceOpen(PL,1,camp));assert.ok(G.cosmodokuMissionOpen(PL,1,0,camp));assert.equal(G.cosmodokuCampStars(camp),11);
   assert.ok(!G.cosmodokuPlaceOpen(PL,2,camp),'der Erdorbit wartet auf den Mond')});
 test('Jedes Rätsel der Kampagne lässt sich in unter einer Sekunde prüfen',()=>{for(const[,m]of all){const t=Date.now();G.cosmodokuCheck(m.def);assert.ok(Date.now()-t<1000,m.id)}});
+
+test('Komplizen: leichte Fälle geben beim falschen Paar einen Hinweis, schwerere nicht',()=>{const two=all.filter(([,m])=>m.def.two).map(([,m])=>m.def);
+  assert.ok(two.some(d=>!G.cosmodokuPairStrict(d))&&two.some(d=>G.cosmodokuPairStrict(d)));for(const d of two)assert.equal(G.cosmodokuPairStrict(d),d.diff!=='leicht');
+  assert.equal(G.cosmodokuPairStrict({diff:'knifflig'}),false,'nur bei Komplizen')});
