@@ -1,16 +1,20 @@
 /* ---------- Setup ---------- */
 let SUGG=[];
-const thumbOf=id=>{const sp=SPRITES.find(s=>s.id===id);if(sp)return spriteImage(sp);const sc=SCENES.find(s=>s.id===id);return compact(sc.gen(id==='pixling'?12:20,mulberry32(11)))};
-const nameOf=id=>(SPRITES.find(s=>s.id===id)||SCENES.find(s=>s.id===id)).name;
+const thumbOf=id=>{const fm=fixedMotif(id);if(fm)return fm.img();const sc=SCENES.find(s=>s.id===id);return compact(sc.gen(id==='pixling'?12:20,mulberry32(11)))};
+const nameOf=id=>(fixedMotif(id)||SCENES.find(s=>s.id===id)).name;
 function openPicker(){
   const s=openSheet(`<div class="sh-head"><h2>Alle Motive</h2><button class="ib" id="pkX" aria-label="Zurück zur Auswahl">${I.x}</button></div>
-  <h3>Szenen<output>jede Größe, immer neu</output></h3><div class="pgrid" id="pg1"></div><h3>Motive<output>feste Größe</output></h3><div class="pgrid" id="pg2"></div>`);
+  <h3>Szenen<output>jede Größe, immer neu</output></h3><div class="pgrid" id="pg1"></div><h3>Motive<output>feste Größe</output></h3><div class="pgrid" id="pg2"></div><div id="pgX"></div>
+  <button class="ghost" id="pkColl" style="width:100%;margin-top:16px">Pakete und eigene Sammlungen</button>`);
   const add=(host,id)=>{const b=document.createElement('button');b.className='mo'+(id===cfg.motif?' sel':'');const cv=document.createElement('canvas');cv.className='px';paintImg(cv,thumbOf(id));b.append(cv,nameOf(id));
     b.onclick=()=>{cfg.motif=id;seed=(Math.random()*2**32)>>>0;openSetup()};host.append(b)};
   SCENES.forEach(sc=>add(s.querySelector('#pg1'),sc.id));SPRITES.forEach(sp=>add(s.querySelector('#pg2'),sp.id));
+  const X=s.querySelector('#pgX'),grp=(title,note,ids)=>{if(!ids.length)return;X.insertAdjacentHTML('beforeend',`<h3>${title}<output>${note}</output></h3><div class="pgrid"></div>`);const g=X.lastElementChild;ids.forEach(id=>add(g,id))};
+  packsOn().forEach(p=>grp(p.name,'Paket',p.items.map(i=>i.id)));store.get('coll',[]).forEach(c=>grp(c.name,'eigene Sammlung',c.items.map(i=>i.id)));
+  s.querySelector('#pkColl').onclick=openColl;
   s.querySelector('#pkX').onclick=()=>openSetup();const sel=s.querySelector('.mo.sel');if(sel)sel.scrollIntoView({block:'center'})}
 function openSetup(fresh){
-  if(cfg.motif==='upload'&&!uploadSrc)cfg.motif='katze';
+  if((cfg.motif==='upload'&&!uploadSrc)||(cfg.motif!=='upload'&&!fixedMotif(cfg.motif)&&!SCENES.find(x=>x.id===cfg.motif)))cfg.motif='katze';
   if(fresh||SUGG.length<3){const mix=a=>a.map(x=>x.id).filter(i=>i!==cfg.motif).sort(()=>Math.random()-.5),sc=mix(SCENES),sp=mix(SPRITES);SUGG=[sc[0],sp[0],sc[1]]}
   const s=openSheet(`<div class="sh-head"><h2>Neues Bild</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
   <div class="pvrow"><div class="frame"><canvas class="px" id="pv"></canvas></div><div><b id="pvName"></b><p id="pvInfo"></p><button class="ghost" id="reroll" style="margin-top:8px;min-height:38px">Neu würfeln</button></div></div>
@@ -23,8 +27,8 @@ function openSetup(fresh){
   const addMo=(id,name,img)=>{const b=document.createElement('button');b.className='mo';b.dataset.m=id;const cv=document.createElement('canvas');cv.className='px';if(img)paintImg(cv,img);b.append(cv,name);mo.append(b);return cv};
   if(uploadSrc){const cv=addMo('upload','Dein Bild');cv.className='';cv.width=cv.height=120;const a=uploadSrc.width/uploadSrc.height,c=cv.getContext('2d'),tc=document.createElement('canvas');tc.width=uploadSrc.width;tc.height=uploadSrc.height;tc.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(uploadSrc.data),uploadSrc.width,uploadSrc.height),0,0);c.drawImage(tc,a>1?(uploadSrc.width-uploadSrc.height)/2:0,a>1?0:(uploadSrc.height-uploadSrc.width)/2,Math.min(uploadSrc.width,uploadSrc.height),Math.min(uploadSrc.width,uploadSrc.height),0,0,120,120)}
   [...new Set([cfg.motif,...SUGG])].filter(id=>id!=='upload').forEach(id=>addMo(id,nameOf(id),thumbOf(id)));
-  const all=document.createElement('button');all.className='mo';all.innerHTML=`<span class="up">${I.grid}</span>Alle ${SCENES.length+SPRITES.length}`;all.onclick=openPicker;mo.append(all);
-  const up=document.createElement('button');up.className='mo';up.innerHTML='<span class="up">+</span>Foto';up.onclick=()=>$('#file').click();mo.append(up);
+  const all=document.createElement('button');all.className='mo';all.innerHTML=`<span class="up">${I.grid}</span>Alle ${SCENES.length+SPRITES.length+packsOn().reduce((a,p)=>a+p.items.length,0)+store.get('coll',[]).reduce((a,c)=>a+c.items.length,0)}`;all.onclick=openPicker;mo.append(all);
+  const up=document.createElement('button');up.className='mo';up.innerHTML='<span class="up">+</span>Eigene';up.onclick=openColl;mo.append(up);
   const pals=s.querySelector('#pals');
   const strips=[mo,pals].map(el=>{const w=document.createElement('div');w.className='sw';el.replaceWith(w);
     const mk=(c,l,d)=>{const b=document.createElement('button');b.className='ar '+c;b.setAttribute('aria-label',l);b.innerHTML=I.back;b.onclick=()=>el.scrollBy({left:d*el.clientWidth*.7,behavior:reduce?'auto':'smooth'});return b};
@@ -41,7 +45,7 @@ function openSetup(fresh){
     mo.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('sel',b.dataset.m===cfg.motif));
     s.querySelectorAll('#diffs button').forEach(b=>b.classList.toggle('sel',b.dataset.d===cfg.diff));
     s.querySelector('#diffDesc').textContent=DIFFS.find(d=>d.id===cfg.diff).desc;
-    const fx=isFixed();s.querySelector('#sizeRow').classList.toggle('off',fx);s.querySelector('#size').disabled=s.querySelector('#szM').disabled=s.querySelector('#szP').disabled=fx;s.querySelector('#sizeNote').textContent=fx?'Dieses Motiv ist von Hand gesetzt und hat eine feste Größe. Szenen, Pixling, Mosaik und eigene Fotos lassen sich frei skalieren.':'';s.querySelector('#reroll').hidden=fx||cfg.motif==='upload';
+    const fx=isFixed();s.querySelector('#sizeRow').classList.toggle('off',fx);s.querySelector('#size').disabled=s.querySelector('#szM').disabled=s.querySelector('#szP').disabled=fx;s.querySelector('#sizeNote').textContent=fx?(fixedMotif(cfg.motif).pack&&fixedMotif(cfg.motif).pack.license!=='Teil von Pixaku'?`Aus dem Paket „${fixedMotif(cfg.motif).pack.name}“: ${fixedMotif(cfg.motif).pack.credit}, ${fixedMotif(cfg.motif).pack.license}. `:'')+'Dieses Motiv hat eine feste Größe. Szenen, Pixling und Mosaik lassen sich frei skalieren, eigene Bilder stellst du im Editor ein.':'';s.querySelector('#reroll').hidden=fx||cfg.motif==='upload';
     s.querySelector('#size').value=cfg.size;
     const base=baseImage(),img=applyPalette(base,(RAMPS.find(r=>r.id===cfg.pal)||RAMPS[0]).ramp);
     const pv=s.querySelector('#pv');paintImg(pv,img);pv.style.aspectRatio=img.W+'/'+img.H;pv.style.width=img.W>=img.H?'100%':(img.W/img.H*100)+'%';

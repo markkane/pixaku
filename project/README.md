@@ -69,3 +69,13 @@ npm run release            # Tests, Bau, Spieltest, dann Kopie ins Wurzelverzeic
 ```
 
 Ändert sich der Levelgenerator absichtlich, wird der festgehaltene Stand mit `UPDATE_GOLDEN=1 npm test` erneuert.
+
+## Motivpakete und Lizenzen (Pixaku)
+
+Die Motivpakete stehen in `games/pixaku/packs.js`. Es kommen nur Grafiken hinein, die frei genutzt werden dürfen; Urheber und Lizenz stehen bei jedem Paket und werden in der App angezeigt.
+
+- **Retro-Hommage:** für Pixaku gezeichnet, frei erfundene Motive.
+- **1-Bit-Abenteuer:** aus dem „1-Bit Pack“ von Kenney (www.kenney.nl), CC0 1.0, für Pixaku eingefärbt.
+- **Tyrian:** „Remastered Tyrian Graphics“ von Daniel Cook (Lostgarden.com), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Für Pixaku ausgeschnitten, verkleinert und auf höchstens acht Farben reduziert.
+
+Eigene Sammlungen der Spieler bleiben auf dem Gerät (localStorage) und lassen sich als `.pixaku.json` teilen.

@@ -408,6 +408,31 @@ html.k3 .pvrow .frame,html.k3 #bubble{border:1px solid rgba(190,236,242,.42);box
 html.k3 .sw .ar{border:1px solid rgba(200,240,246,.55);box-shadow:0 6px 0 rgba(8,28,38,.96),0 0 20px rgba(110,215,232,.22),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.55)}
 html.k3 .sw .ar{box-shadow:0 3px 0 rgba(8,28,38,.96),0 0 12px rgba(110,215,232,.2),inset 0 1px 0 rgba(255,255,255,.45)}
 html.k3:not(.arc) .menu.has{gap:19px}html.k3:not(.arc) .quad{padding-bottom:8px}
+
+/* Pakete und Sammlungen */
+.pkList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pkCard{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;border-radius:16px;text-align:left;color:var(--text)}
+.pkCard b{font:700 15px var(--display);display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pkCard small{font-size:12px;color:var(--muted);line-height:1.3}
+.pkCard .tag{position:static}
+.pkTh{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;margin-bottom:6px;min-height:28px}
+.pkTh canvas{width:100%;aspect-ratio:1;object-fit:contain;border-radius:6px;background:rgba(4,14,20,.5)}
+.pkNew .up{width:100%;height:44px;display:grid;place-items:center;border:2px dashed var(--line);border-radius:10px;font:700 24px var(--display);margin-bottom:6px}
+.pkNote{font-size:13px;color:var(--muted);line-height:1.4;margin-top:10px}
+.pkCredit{font-size:13px;color:var(--muted);line-height:1.4}.pkCredit a{color:var(--amber)}
+.myName{flex:1;min-width:0;margin:0 8px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(4,14,20,.45);color:var(--text);font:700 18px var(--display)}
+#sheet h3+.myName{width:100%;margin:0;box-sizing:border-box}
+.myIt{position:relative}.myAct{display:flex;gap:4px;width:100%}
+.myAct button{flex:1;padding:4px 0;border-radius:8px;font-size:11px;font-weight:700;background:rgba(255,255,255,.1);color:var(--text)}
+.myAct button[data-d]{background:rgba(255,90,110,.25)}
+.edWrap{display:grid;grid-template-columns:3fr 2fr;gap:10px;align-items:center;margin-top:6px}
+.edSrc{display:grid;place-items:center;min-height:120px}.edSrc canvas{max-width:100%;touch-action:none;border-radius:8px;cursor:move}
+.edOut{display:flex;flex-direction:column;align-items:center;gap:6px}.edOut canvas{width:100%;max-height:220px;object-fit:contain;border-radius:8px;background:rgba(4,14,20,.5)}
+.edOut small{font-size:12px;color:var(--muted);text-align:center}
+.edPals{display:flex;flex-wrap:wrap;gap:6px}.edPals button{padding:7px 12px;border-radius:11px;border:1px solid var(--line);font:700 13px var(--display);color:var(--muted);background:rgba(4,14,20,.4)}
+.edPals button.sel{background:linear-gradient(135deg,rgba(255,200,87,.95),rgba(255,122,89,.95));color:#2a1206}
+.edSw{display:flex;flex-wrap:wrap;gap:8px}.edC{width:38px;height:38px;border-radius:10px;border:2px solid rgba(255,255,255,.5);position:relative;overflow:hidden;cursor:pointer}
+.edC input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#sheet input[type=range]#edSize,#sheet input[type=range]#edN{width:100%}
 #lab{height:100%;touch-action:none;overflow:hidden}#lgl,#l2d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #lArrow{position:absolute;left:50%;top:50%;font-size:92px;line-height:1;color:#fff;text-shadow:0 0 26px rgba(255,200,87,.95),0 4px 0 rgba(0,0,0,.35);opacity:0;pointer-events:none;transform:translate(-50%,-50%)}
 #lArrow.on{animation:larr 1.5s ease-out}@keyframes larr{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
@@ -705,7 +730,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
     <div class="quad">
       <button class="gbtn sq" id="bDaily"><canvas class="px" id="icDaily"></canvas>Heute<i class="tag" id="dailyTag">0/3</i></button>
       <button class="gbtn sq" id="bArcade"><canvas class="px" id="icArcade"></canvas>Arcade<i class="tag info" id="arcTxt" hidden></i></button>
-      <button class="gbtn sq" id="bUpload"><canvas class="px" id="icUpload"></canvas>Foto</button>
+      <button class="gbtn sq" id="bUpload"><canvas class="px" id="icUpload"></canvas>Sammlung</button>
       <button class="gbtn sq" id="bGal"><canvas class="px" id="icGal"></canvas>Galerie<i class="tag info" id="galTxt" hidden></i></button>
     </div>
     <input type="file" id="file" accept="image/*" tabindex="-1" aria-hidden="true">
@@ -825,7 +850,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='05.12.2026 21:50 · 1abf9';
+window.PX_VER='05.12.2026 22:06 · 3240c';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -1432,6 +1457,82 @@ function tile(c,x,y,w,h,col,s,k){const g=Math.min(1.5,s*.05)*k,rad=Math.min(s*.2
 
 const shade=(h,f)=>{const c=hex2rgb(h);return rgb2hex(c[0]*f,c[1]*f,c[2]*f)};
 function cubo(c,x,y,w,h,col,s,k){if(SKIN==='rund'||k<.05){tile(c,x,y,w,h,col,s,k);return}const d=Math.min(h*.3,s*.2)*k,g=Math.min(1.5,s*.05)*k;c.fillStyle=shade(col,.5);c.fillRect(x+g,y+h-d-g,w-2*g,d);tile(c,x,y,w,h-d,col,s,k)}
+/* ---------- Pixaku: Motivpakete und Retro-Paletten ----------
+   Pakete sind Sammlungen fester Motive (Format wie SPRITES: Farbschlüssel und Zeilen).
+   Es kommen nur Grafiken hinein, die wir frei nutzen dürfen; Urheber und Lizenz stehen bei jedem Paket und werden in der App angezeigt. */
+if(typeof module!=='undefined'&&typeof compact==='undefined'){const P=require('./core.js');global.compact=P.compact;if(typeof hex2rgb==='undefined')global.hex2rgb=require('../../shell/lib/color.js').hex2rgb}
+const PIXAKU_PACKS=[
+ {id:'hommage',name:'Retro-Hommage',year:'eigene Motive',desc:'Burg, Piratenbucht, Cockpit, Kerker und Porträts im Stil der Adventures und Rollenspiele der 8- und 16-Bit-Zeit, in den 16 EGA-Farben. Alle Figuren sind frei erfunden.',
+  credit:'Für Pixaku gezeichnet',license:'Teil von Pixaku',items:[
+  {"id":"hm-piratenbucht","name":"Piratenbucht","pal":{"B":"#5555ff","b":"#0000aa","g":"#00aa00","k":"#000000","l":"#aaaaaa","o":"#aa5500","r":"#aa0000","w":"#ffffff","y":"#ffff55"},"rows":["kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk","kkkkkkkkkkkkykwkkkkkkkkkkkkkkkkk","kkkwkkkkkkyykkkkkkkkkkkkkkkwkkkk","kkkkkkkkkkykkkkkkkkkkkkwkkkkkkkk","kkkkkkkgkyyykkkykkkkwkkkkkkkkkkk","kkkkggkgkggyykykkkkkkkokkkkkkkkk","kkkkkgggggyyyyykkkkwwwwwwkkkkkkk","kkkggkkookggykkkkwkwwwwwwkkkkkwk","kkkkkkookkkkkkkkkkowwwwwwwkkkkkk","kkkkkkookkkkkkklllowwwwwwwkkkkkk","bbbbbboobbbbbbblllowwwwbbbbbbbbb","bbbbbboobbbbbbblllobbbobbbbbbbbb","bbbbboobbbbbbbblllowwwwwwbbbbbbb","yyyyyooybbbbbbblllowwwwwwwbbbbbb","yyyyyyyyybbbbbbbbbowwwwwwwbbbbbb","yyyyyyyyyybbBBbbbboBbbobBBbbbbBB","ooooooooooybbbboooooooooooooobbb","oooooooooooybBBborrrrrrrrrrrbbbB","ooooooooooooybbbboooooooooobbbbb","bbBBbbbbBBbbbbBBbbbbBBbbbbBBbbbb","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","bbbBBbbbbBBbbbbBBbbbbBBbbbbBBbbb","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","bbbbBBbbbbBBbbbbBBbbbbBBbbbbBBbb"]},
+  {"id":"hm-burg","name":"Burg am See","pal":{"B":"#5555ff","C":"#55ffff","G":"#55ff55","R":"#ff5555","g":"#00aa00","k":"#000000","l":"#aaaaaa","o":"#aa5500","r":"#aa0000","w":"#ffffff","y":"#ffff55"},"rows":["CCCCCCCCCCCCCCCkRRCCCCCCCCCCCCCC","CCCCCCCCrCCCCCCkCCCCCCrCCCCCCCCC","CCCCCyCCrCCCCClClCCCCCrCCCCCCCCC","CCCCyyyrrrCCwwllllCCCrrrCCCCCCCC","CCCyyyrrrrrCCCllllCCrrrrrCwCCCCC","CCCCyyyllllCCCllllCCCllllwCwCCCC","CCCCCyCllllCCClkklCCCllllCCCCCCC","CCCCCCCllllCCCllllCCCllllCCCCCCC","CCCCCgglllllClllllClCllllCCCCCCC","CCCCggglkllllllllllllllklggCCCCC","CCCgggglkllllllllllllllklgggCCCC","CCgggggllllllllllllllllllggggCCC","CggggggllllllllkkllllllllgggggCC","ggggggglllllllkkkklllllllggggggC","GGGGGGGlllllllkkkklllllllGGGGGGG","GGGGGGGlllllllkkkklllllllGGGGGGG","GGGGGGGlllllllkkkklllllllGGGGGGG","GGGGGGGlllllllkkkklllllllGGGGGGG","BBBBBBBBBBBBBooooooBBBBBBBBBBBBB","BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB","BCCCBBCCCBBCCCBBCCCBBCCCBBCCCBBC","BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB","BBBCCBBBCCBBBCCBBBCCBBBCCBBBCCBB","BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"]},
+  {"id":"hm-cockpit","name":"Raumjäger-Cockpit","pal":{"G":"#55ff55","M":"#ff55ff","R":"#ff5555","c":"#00aaaa","d":"#555555","k":"#000000","l":"#aaaaaa","m":"#aa00aa","w":"#ffffff","y":"#ffff55"},"rows":["ddddkkkkkkkkkkkkkkkkkkkkkkkkdddd","dddkkkkkkkkkkwkkkkkkkkkkkkkkkddd","ddwkkkkkkkkkkkkkkkkkkkkkkkmkkkdd","ddkkkkkkkkkkkkkkkkkkkkkkkMmmwkdd","dkkkkkkkkkkkkkkkkkkwkkkkmmmmmkkd","kkkkkkkkkkkkkkkGkkkkkkkkkmmmkkkk","kkkkkkkkwkkkklkGkkkkkkkkkkmkkkkk","kkkkkkkkkkklkGGGGGkkkkkkkkkkkkkk","kkkkkkkkkkdddddGdddddkkkkwkkkkkk","kkkkkkkkkkklkllGwlkkkkkkkkkkkkkk","kkkkkkkkkkkkklkGkkkkkkkkkkkkkkkk","kkkkkwkkkkkkkkkkkkkkkkkkkkkkkkkk","dkkkkkkkkkkkkkkkkkkkkkkkkkkkkkwd","ddddkkkkkkwkkkkkkkkkkkkkkkkkdddd","dddddddddddddddddddddddddddddddd","dddddddddddddddddddddddddddddddd","dddddddddddddllllllddddddddddddd","dddkkkkkkkkddlRRRRlddkkkckkkkddd","dddkGGGGGGkddlRRRRlddkkccRkkkddd","dddkkkkkkkkddllllllddkccGcckkddd","dddkGGGGGGkddlyyyylddkkccckkkddd","dddkkkkkkkkddlyyyylddkkkckkkkddd","dddkkkkkkkkddllllllddkkkkkkkkddd","dddddddddddddddddddddddddddddddd"]},
+  {"id":"hm-kerker","name":"Kerkergang","pal":{"R":"#ff5555","d":"#555555","k":"#000000","l":"#aaaaaa","o":"#aa5500","y":"#ffff55"},"rows":["lddddddddddddddddddddddl","llddddddddddddddddddddll","lllddddddddddddddddddlll","llllddddddddddddddddllll","dddllddddddddddddddlllll","llllllddddddddddddllllll","lllllllddddddddddlllllll","llllllldddddddddddllllll","dddRllldddddddddddllRldd","lllydlldddkkkkkdddllydll","lllollldddkkkkkdddllolll","lllollldddkkkkkdddllolll","dddollldddkRkRkdddllolll","lllollldddkkkkkdddllolll","dddddlldddkkkkkdddlldddd","llllllldddkkkkkdddllllll","dddlllldddkkkkkdddllllll","llllllldddddddddddllllll","lllllloooooooooooollllll","llllloooooooooooooolllll","dddloooooooooooooooollll","llloooooooooooooooooolll","llooooooooooooooooooooll","looooooooooooooooooooool"]},
+  {"id":"hm-weltkarte","name":"Weltkarte","pal":{"B":"#5555ff","C":"#55ffff","G":"#55ff55","g":"#00aa00","l":"#aaaaaa","o":"#aa5500","r":"#aa0000","w":"#ffffff","y":"#ffff55"},"rows":["BBBBBBBBBBBBBBBBBBBBBBBB","BBBBBBBBBBBBBBBBBBBBBBBB","BBBBBBBBCBBBBBBBBBCBBBBB","BBBBBCCCgCCCBBBBCCgCCBBB","BBBBCgggggggCBBCgggggCBB","BBBCgggwgggggCCgggggggCB","BBCgggglggggggCggggGggCB","BBCggglglggggggggggggggC","BBCgggggggggggggggggggCB","BCggggggggggggggwgggggCB","BBCgggggggGygggglggggCBB","BBCggggggGgrrgglglgggCBB","BBCggggggggrrggggggggCBB","BBBCggggggggoooooorrggCB","BBBBCgggggggGgggggrrgCBB","BBBBBCCCgggggGgggGgggCBB","BBBBBBBCggggggggGggggCBB","BBBBBBCgggggggggggggCBBB","BBBBBBBCgggggggggggCBBBB","BBBBBBBCggggggggCCCBBBBB","BBBwBBBBCgggggCCBBBBBBBB","BBoooBBBBCCgCCBBBBBBBBBB","BBBBBBBBBBBCBBBBBBBBBBBB","BBBBBBBBBBBBBBBBBBBBBBBB"]},
+  {"id":"hm-zauberer","name":"Zauberer","pal":{"C":"#55ffff","M":"#ff55ff","R":"#ff5555","b":"#0000aa","k":"#000000","m":"#aa00aa","o":"#aa5500","r":"#aa0000","w":"#ffffff","y":"#ffff55"},"rows":["bbbbbbbbbbbbbbbb","bbbbbbbmmbbbbbbb","bbbbbbmmmmbbbbbb","bbbbbbmymmbbbbbb","bbbbbmmmmmmbbbCb","bbbbbmmmmymbbCCC","bbbbmmymmmmmbbCb","bbbmmmmmmmmmmbob","bbMMMMMMMMMMMMob","bbbbbwwwwwwbbbob","bbbbRRkRRkRRbbob","bbbbRRRRRRRRbbob","bbbbwwwwwwwwbbob","bbbbwwRrrRwwbbob","bbbbbwwwwwwbbbob","bmmmmwwwwwwmmmob","bmmmmwwwwwwmmmob","bmmmmbwwwwbmmmob","bmmmmmmmmmmmmmob","bmmmmmmmmmmmmmob"]},
+  {"id":"hm-abenteurerin","name":"Abenteurerin","pal":{"G":"#55ff55","R":"#ff5555","c":"#00aaaa","g":"#00aa00","k":"#000000","o":"#aa5500","y":"#ffff55"},"rows":["ccccccccccccccRR","ccccggggggggRRcc","cccggggggggggccc","ccggggggggggggcc","cGGGGGGGGGGGGGGc","cccooooooooooccc","cccooyoyyoyooccc","cccooykyykyooccc","cccooyyoyyyooccc","cccooyyyyyyooccc","cccooyyRRyyooccc","cccooyyyyyyooccc","cccooooooooooccc","cccogggyygggoccc","ccccgggyygggcccc","cggggggyyggggggc","cgggoooyoooogggc","cggggggggggggggc","cggggggggggggggc","cggggggggggggggc"]},
+  {"id":"hm-diskette","name":"Diskette","pal":{"B":"#5555ff","b":"#0000aa","k":"#000000","l":"#aaaaaa","w":"#ffffff"},"rows":["kkkkkkkkkkkkkkkk","kbbbllllllllbbkk","kbbblllllbblbbbk","kbbblllllbblbbbk","kbbblllllbblbbbk","kbbbllllllllbbbk","kbbbbbbbbbbbbbbk","kbbbbbbbbbbbbbbk","kbbwwwwwwwwwwbbk","kbbwwwwwwwwwwbbk","kbbwBBBBBBBBwbbk","kbbwwwwwwwwwwbbk","kbbwBBBBBBBBwbbk","kbkwwwwwwwwwwbbk","kbbwwwwwwwwwwbbk","kkkkkkkkkkkkkkkk"]},
+  {"id":"hm-joystick","name":"Joystick","pal":{"R":"#ff5555","c":"#00aaaa","d":"#555555","k":"#000000","w":"#ffffff"},"rows":["cccccccccccccccc","cccccccRRccccccc","ccccccRwRRcccccc","ccccccRRRRcccccc","ccccccRRRRcccccc","cccccccRRccccccc","cccccccddccccccc","cccccccddccccccc","cccccccddccccccc","cccccccddcRRcccc","ccckkkkddkRRkccc","cckkkkkkkkkkkkcc","cckkddkkkkkkkkcc","cckkkkkkkkkkkkcc","cckkkkkkkkkkkkcc","cccddddddddddccc"]},
+  {"id":"hm-invasor","name":"Augen-Invasor","pal":{"M":"#ff55ff","k":"#000000","w":"#ffffff"},"rows":["kkkkkkkkkkkkkkk","kkkkkMMMMMkkkkk","kkkMMMMMMMMMkkk","kkMMMwwwwwMMMkk","kkMMwwkkkwwMMkk","kkMMMwwwwwMMMkk","kkkMMMMMMMMMkkk","kkkMkkMkMkkMkkk","kkMkkMkkkMkkMkk","kMkkkMkkkMkkkMk","kkkkkkkkkkkkkkk","kkkkkkkkkkkkkkk"]},
+  {"id":"hm-ritter","name":"Ritter","pal":{"C":"#55ffff","R":"#ff5555","d":"#555555","k":"#000000","l":"#aaaaaa","r":"#aa0000","w":"#ffffff","y":"#ffff55"},"rows":["rrrrrrrRRRRrrrrr","rrrrrlllRllrrrrr","rrrrllllllllrrrr","rrrrllllllllrrrr","rrrllllllllllrrr","rrrllllllllllrrr","rrrlddddddddlrrr","rrrlkkCkkCkklrrr","rrrllllwlllllrrr","rrrllldwdldllrrr","rrrllllwlllllrrr","rrrllldwdldllrrr","rrrrlllwllllrrrr","rrddddddddddddrr","rrdlllyryyllldrr","rrdlllyryyllldrr","rrdlllrrrrllldrr","rrdlllyryyllldrr","rrdlllyryyllldrr","rrdlllyryyllldrr"]},
+  {"id":"hm-detektivin","name":"Detektivin","pal":{"R":"#ff5555","d":"#555555","k":"#000000","l":"#aaaaaa","o":"#aa5500","r":"#aa0000","w":"#ffffff","y":"#ffff55"},"rows":["dddddddddddddddd","dddddkkkkkkddddd","dddddkkkkkkddddd","dddddrrrrrrddddd","dddkkkkkkkkkkddd","ddddoyyyyyyodddd","ddddoyooooyodddd","ddddoykyykyodddd","ddddoyyyyyyodddd","ddddoyyyyyyodddd","dddddyyRRyyddddd","dddddyyyyyyddddd","dddkoowwwwookddd","dddokoowroookddw","dddokoowrookolll","dddokooorokoolll","dddookooookooddd","dddoookoookooddd","dddoookookoooddd","dddooooooooooddd"]},
+  {"id":"hm-streifenwagen","name":"Streifenwagen","pal":{"B":"#5555ff","C":"#55ffff","R":"#ff5555","b":"#0000aa","d":"#555555","k":"#000000","l":"#aaaaaa","w":"#ffffff","y":"#ffff55"},"rows":["CCCCCCCCCCCCCRRBBCCCCCCCCCCCCCCC","CCCCCCCCCCCCCRRBBCCCCCCCCCCCCCCC","CCCCCCCCCCwwwwwwwwwCCCCCCCCCCCCC","CCCCCCCCCwwCCCCwCCCwCCCCCCCCCCCC","CCCCCCCCwwCCCCCwCCCCwCCCCCCCCCCC","CCCCCCCwwCCCCCCwCCCCCwCCCCCCCCCC","CCCwwwwwwwwwwwwwwwwwwwwwwwwwCCCC","CCCRwwwwwwwwwwwwwwwwwwwwwwwwyCCC","CCCbbbbbkbbbbbbbbbbbbbbbkbbbbbCC","CCCbbbbkkkbbbbbbbbbbbbbkkkbbbbCC","CCCCCCkklkkCCCCCCCCCCCkklkkCCCCC","dddddddkkkdddddddddddddkkkdddddd","ddddddddkdddddddddddddddkddddddd","dyyyyddddyyyyddddyyyyddddyyyyddd","dddddddddddddddddddddddddddddddd","dddddddddddddddddddddddddddddddd"]}]},
+ {id:'k1bit',name:'1-Bit-Abenteuer',year:'Kenney, 2021',desc:'Helden, Monster und Schätze aus dem 1-Bit Pack von Kenney, für Pixaku eingefärbt. Kleine, schnelle Rätsel mit zwei Farben.',
+  credit:'Kenney (www.kenney.nl), 1-Bit Pack',license:'CC0 1.0, gemeinfrei',url:'https://kenney.nl/assets/1-bit-pack',items:[
+  {"id":"k1-magier","name":"Magier","pal":{".":"#1d1638","#":"#b48cff"},"rows":["..............","....######....","...########...","...##....##...","...#......#...","...#..##..#...","...#.#..#.#...","..##.####.##..",".###.####.###.",".##.#.##.#.##.",".##.##..##.##.",".##.##..##.##.",".#..##..##..#.","..#.##..##.#..","....##..##....",".............."]},
+  {"id":"k1-koenig","name":"König","pal":{".":"#1d1638","#":"#ffd23f"},"rows":["..............","....#.##.#....","....######....","..............","....######....","....#.##.#....",".....#..#.....","..##......##..",".####....####.",".##.##..##.##.",".##.######.##.","..............","..#.######.#..","....######....","....#.##.#....",".............."]},
+  {"id":"k1-skelett","name":"Skelett","pal":{".":"#1d1638","#":"#c9d6e3"},"rows":["................","......####......","..#..######..#..","..#..######..#..","..#.##.##.##.#..","..#..######..#..","..#...####...#..","..#.#......#.#..","..#.########.#..",".....######.....",".###........###.","..#..######..#..",".......##.......",".....#.##.#.....",".....#....#.....","................"]},
+  {"id":"k1-ork","name":"Ork","pal":{".":"#1d1638","#":"#7ed957"},"rows":["..............","...#.####.#...",".##.#....#.##.","..#..####..#..","....#.##.#....","....######....",".....####.....","...#......#...","..####..####..","..#.######.#..","..............","...########...","....#....#....",".............."]},
+  {"id":"k1-teufel","name":"Teufelchen","pal":{".":"#1d1638","#":"#ff5a4e"},"rows":["...............","....#....#.....","....######.#.#.","....######.#.#.","....#.##.#.###.","....######..#..",".....#..#...#..","..##.#..#.#.#..",".###......#....",".#.########.##.",".#..#.##.#..##.",".##.######.....",".##.######..#..","....#....#..#..","...#.#..#.#.#..","..............."]},
+  {"id":"k1-golem","name":"Golem","pal":{".":"#1d1638","#":"#9aa5b1"},"rows":["................",".....######.....","..##.######.##..",".###.#.##.#.###.",".###.######.###.",".###........###.",".##############.",".#####....#####.",".##..#....#..##.",".##..#....#..##.",".#..###..###..#.",".##.########.##.",".##.##....##.##.","....##....##....","....##....##....","................"]},
+  {"id":"k1-krabbe","name":"Krabbe","pal":{".":"#0f2a2a","#":"#ff6b4a"},"rows":["................","..#..######..#..",".#.####..####.#.","....########....","..#.########.#..",".#.#........#.#.","....########....","...###.##.###...",".#...######...#.",".###........###.",".####......####.",".###..#..#..###.","..####....####..","................"]},
+  {"id":"k1-spinne","name":"Spinne","pal":{".":"#0f2a2a","#":"#c77dff"},"rows":["................",".#...######...#.",".##.###.####.##.",".#..####.###..#.","....###.####....",".##.########.##.",".#...#....#...#.",".#.#..####..#.#.",".#.#.######.#.#.",".#.#.######.#.#.",".#.#.#.##.#.#.#.","...#.#....#.#...","...#..#..#..#...","...#........#...","....#......#....","................"]},
+  {"id":"k1-fledermaus","name":"Fledermaus","pal":{".":"#0f2a2a","#":"#8d7bff"},"rows":["................","......#..#......","...#..####..#...","..############..",".#####.##.#####.",".##############.",".####.####.####.",".#..#.####.#..#.","......#..#......","................"]},
+  {"id":"k1-geist","name":"Geist","pal":{".":"#0f2a2a","#":"#e8f1ff"},"rows":["..............",".....####.....","....######....","....######....","...########...","...########...","...##.##.##...","...########...",".#####..#####.",".############.","..##########..",".....####.....",".............."]},
+  {"id":"k1-krake","name":"Krake","pal":{".":"#0f2a2a","#":"#ff7ac8"},"rows":["................","......####......",".....######.....",".#...######...#.",".##..#.##.#..##.",".##..######..##.",".##...####...##.","..#..######..#..","..#.########.#..","..#.########.#..","..#.#.#..#.#.#..","...##.#..#.##...",".#....#..#....#.","..####....####..","................"]},
+  {"id":"k1-krokodil","name":"Krokodil","pal":{".":"#0f2a2a","#":"#5bd47a"},"rows":["................","..........####..","............###.",".....######..##.","...#########.##.","..#############.","..###.......##..",".####.##.##.....",".######.#.#.#.#.",".##############.","..#############.",".#######.#.#.#..",".###..##......#.","..###..#######..","...###..........","................"]},
+  {"id":"k1-schlange","name":"Schlange","pal":{".":"#0f2a2a","#":"#ffd23f"},"rows":["................","......#####.....",".....###.###....",".#...########...",".##......####...","..##..########..",".###......####..",".#.........####.","..###......####.",".#####.....####.",".######...#####.",".#..###########.","....##########..",".....########...",".......####.....","................"]},
+  {"id":"k1-ente","name":"Ente","pal":{".":"#0f2a2a","#":"#ffe066"},"rows":["...............","........###....",".......#####...",".......##.####.",".......####....","......#######..",".#..##.....#...",".##########....",".#####.##.##...",".####.###.##...","..####...###...","....#######....",".......#.......","..............."]},
+  {"id":"k1-pferd","name":"Pferd","pal":{".":"#0f2a2a","#":"#d9a066"},"rows":["................",".........#.#....",".......#.###....",".......#.####...","......#.##.#.#..","......#.#######.","......#.#######.","..#.#######.##..",".#.########.....",".#.########.....",".#.########.....",".#.######.#.....",".#.#...#..#.....","...#.#.#..#.....","...#.#.#..#.....","................"]},
+  {"id":"k1-baum","name":"Baum","pal":{".":"#132a1a","#":"#5bd47a"},"rows":["................",".....######.....","...##########...","..############..","..############..",".##############.",".##############.",".####..##..####.",".####.#..#.####.","..####.##.####..","....##.##.##....",".......##.......",".......##.......",".......##.......","......####......","................"]},
+  {"id":"k1-kaktus","name":"Kaktus","pal":{".":"#132a1a","#":"#9be15d"},"rows":["............",".....##.....","....####....","....####....","....####.##.","....####.##.","....####.##.",".##.####.##.",".##.#######.",".##.######..",".##.####....",".#######....","..######....","....####....","....####....","............"]},
+  {"id":"k1-krone","name":"Krone","pal":{".":"#2a1418","#":"#ffd23f"},"rows":["..............","......##......",".....####.....",".#....##....#.",".##...##...##.",".#...####...#.",".##..#..#..##.",".#####..#####.",".############.","..##########..",".#..######..#.","..##......##..","....######....",".............."]},
+  {"id":"k1-herz","name":"Herz","pal":{".":"#2a1418","#":"#ff4d6d"},"rows":["............","..##....##..",".####..####.",".##########.",".##########.","..########..","...######...","....####....",".....##.....","............"]},
+  {"id":"k1-schaedel","name":"Totenkopf","pal":{".":"#2a1418","#":"#efe6d2"},"rows":["............","....####....","..########..",".##########.",".##..##..##.",".#...##...#.",".#...##...#.","..########..","....####....","..#.#..#.#..","..#..##..#..","..########..","...######...","............"]},
+  {"id":"k1-trank","name":"Zaubertrank","pal":{".":"#2a1418","#":"#4cc9f0"},"rows":["..............","...########...","...#......#...","...#......#...","...##....##...","....#....#....","....#....#....","...##....##...","..##.####.##..",".##.######.##.",".#.########.#.",".#.########.#.",".#.########.#.",".##........##.","..##########..",".............."]},
+  {"id":"k1-bombe","name":"Bombe","pal":{".":"#2a1418","#":"#9aa5b1"},"rows":["..............",".......###....",".....##...#...",".......#......","...####...#.#.","..#..###...#..",".#..#####.#.#.",".#..#####.....",".########.....",".########.....","..######......","...####.......",".............."]},
+  {"id":"k1-schluessel","name":"Schlüssel","pal":{".":"#2a1418","#":"#ffc94a"},"rows":["................","..####..........",".######.........",".##..##.........",".##..##########.",".##..##########.",".##..##.........",".######...####..","..####....#..#..","................"]},
+  {"id":"k1-schild","name":"Schild","pal":{".":"#2a1418","#":"#4cc9f0"},"rows":["..............","..##########..",".#..........#.",".#.##.##.##.#.",".#.########.#.",".#..######..#.",".#.###..###.#.",".#.##.##.##.#.",".#.##.##.##.#.",".#..##..##..#.",".#.########.#.",".#..######..#.","..#...##...#..","...##....##...",".....####.....",".............."]},
+  {"id":"k1-flamme","name":"Flamme","pal":{".":"#2a1418","#":"#ff9f1c"},"rows":["..........","....#.....",".....#....","....##....","...####...","...####...",".#.####.#.","..######..",".########.",".##.##.##.",".##....##.","..##..##..","...####...",".........."]}]},
+ {id:'tyrian',name:'Tyrian',year:'1995, neu gezeichnet 2007',desc:'Raumschiffe, Minen und Kuriositäten aus dem Weltraum-Shooter Tyrian. Der Grafiker Daniel Cook hat seine Grafiken 2007 für alle freigegeben.',
+  credit:'„Remastered Tyrian Graphics“ von Daniel Cook (Lostgarden.com)',license:'CC BY 3.0',url:'https://lostgarden.com/2007/04/05/free-game-graphics-tyrian-ships-and-tiles/',licUrl:'https://creativecommons.org/licenses/by/3.0/',
+  changes:'Für Pixaku ausgeschnitten, verkleinert und auf höchstens acht Farben reduziert.',items:[
+  {"id":"ty-supernova","name":"Supernova","pal":{".":"#0b0f24","a":"#0c0400","b":"#9b0800","c":"#d01400","d":"#180c00","e":"#df4904","f":"#ea911b","g":"#fbea86"},"rows":["........aaa..........","........abaa.........","........acaad........","........aeaad........","........afaad........","......aaefbaa........",".....abcefcbba.......","....abfeegeeeba......","....aceffgfgcbaa.....","aaaabeefgggfecbaaaa..","aeeffgggggggfffecbaa.","aaaabcefgggfeccaaaaad",".aaaaceffgffecaaaaaad","..ddabfeefeeebaaddddd",".....abcefecbaaad....","......aabfbaaaadd....",".......aafaaaadd.....","........aeaaddd......","........aeaad........","........aaaad........",".........aaad........","..........ddd........"]},
+  {"id":"ty-hotdog","name":"Hot Dog","pal":{".":"#0b0f24","a":"#200000","b":"#ae0b00","c":"#b69763","d":"#100800","e":"#0f3045","f":"#534342","g":"#576466"},"rows":["...a..a..aa..aaa........","..abaabaabbaabbba.......","..abaababaabaaba........","..accccacaacaaca........","..abaababaabaaba........","..abaabaabba.abdd.......","...a....eeeeeebbaee.....","......eeeeefcfbbbeeee...","....eeggeefcfbbccfeegee.","...egggeefcfcbcccceeggee","..eggggeecfcbfcccceeeggg",".egcggeefcfcbfcccceegggg","egcggeefcfcbfccccfeegggg","egcggeecfcbbfcccceeeggcg","gcggeeffcbbfccccfeeggcge","ggggeecfcbfccccceeeggcge","ggggeefcbfcccccfeeggcge.","ggggeebbfcccccfeegggge..","eeeeeebbfccccfeeeggge...",".eeeeeeeecccfeeeggee....",".....eeeeeeeeeeeee......",".........aaaeeee....aa..","........abbbaaabba.abba.","........abaababaababaaa.","........acaacacaacacacca","........abaababaababaaba","........abbba.abba.abba.",".........aaa...aa...aa.."]},
+  {"id":"ty-reparatur","name":"Reparaturkit","pal":{".":"#0b0f24","a":"#100800","b":"#878784","c":"#0c0400","d":"#573029","e":"#8a0500","f":"#560200","g":"#1c0c01"},"rows":["...aaaaaaa.........","...a.bbbbac........","...abd.dbaaaaa.....","...abdbdbadbbda....","aaaab.b.baaadbda...","aeeeeeeeeeeeadbda..","aeeeeb..feeeadd.ac.","aeeeebb.feeead.bacg","aeeee.b.ffefadbdacg","aeb...b....fadddacg","ae..bbbbbb.faaaaacg","ae....bb...fa.daccg","aefff.bbgfffadbacgg","aeeff.b.ffffa.dacg.","aeeef...ffeeaa.aag.","aeeeefffffeead.bac.","aaaaaaaaaaaa.dbdacg",".ccadbdbda.ddddaccg","..ga.bdbdaaaaaaccgg","...aaaaaaaccccccgg.","....cccccccgggggg..",".....ggggggg......."]},
+  {"id":"ty-krallenjaeger","name":"Krallenjäger","pal":{".":"#0b0f24","a":"#100800","b":"#afa88e","c":"#0c0501","d":"#180c00","e":"#61433a","f":"#827561","g":"#6b0400"},"rows":["......aa..aa........",".....abac.aba.......","....cbaccd.abc......","...abaccdd..aba.....","..aefacdd...afea....","..afaccd.....afac...",".aeeacdd.....aeead..",".afaccd.......afac..","aebacdd.......abead.","aeeacd........aeeac.","ae.acd.daaa...abeacd","aefacdageega..abeacd","aefacafgffgga.abeacd","abfaafbb.bgbfaabbacd","affagbbbbegbbgabbacd","aefafdgg.edaafabeacd","aefafa.f.e...fabeacd","aaaagabffcbfagaaaacd",".afeaa.e..ebaaeeaccd","..afeaeaaaaeaeeaccdd","...aaaaaccaaaaaccdd.","....cccccddcccccdd..",".....ddddd..ddddd..."]},
+  {"id":"ty-rotschild","name":"Rotes Schild","pal":{".":"#0b0f24","a":"#0c0400","b":"#352c29","c":"#887057","d":"#d01400","e":"#0c0c0c","f":"#830600","g":"#180b00"},"rows":["........aa..........",".......abba.........","aaaaaaab.c.aaaaaaa..","ac.cddbcccbbcddecaa.","ac.dff.ccbbefffacaag","acbbbbebcbeabbbbbaag","abb.bbbc.cbbbbbb.aag","abe.dccccbbcdf.aaaag","adddfdcbcbbdgffddaag","affcfdd.cb.dfdfffaag","affdffdc.cbdfdfffaag","ac.dfddccbbdfdfcbaag","accdfddccbbdfffcbaag","abcffddccbbdfffc.aag",".accffdccbbdffcbaaag",".abccffccbbdfcb.aagg","..abcc.ebeeccbbaaag.","...accbaaaac..aaagg.","....ac.aaaab.aaagg..",".....a.aagabaaagg...","......aaagaaaagg....",".......aag.aagg.....","........gg..gg......"]},
+  {"id":"ty-glutkugel","name":"Glutkugel","pal":{".":"#0b0f24","a":"#100800","b":"#200000","c":"#420000","d":"#550c00","e":"#850500","f":"#e46c1b","g":"#0c0400"},"rows":["......aaaaa........","....abcdddcaa......","...acdeeeeeeba.....","..aceeffeeeefda....",".aaeffffffedeeda...",".adfffffffeedeeag..","acefffffffedcceaaa.","adeffffffedbccdaag.","aceffeeeedcacdedaga","acdeeeeedcaadefeaga","aacdeedccbcdeefeaga",".acdefecabdeeffcgga",".abbeefedddeffeagaa","..aabeeeeeefffdgga.","...aaccdeeffedggaa.","....aaadeedbaggaa..",".....gaabaagggaa...","......agggggaaa....","........aaaaa......"]},
+  {"id":"ty-goldpfeil","name":"Goldpfeil","pal":{".":"#0b0f24","a":"#0c0400","b":"#e8dc90","c":"#ecd4b8","d":"#fcfcb7","e":"#d4b86c","f":"#c09050","g":"#a15927"},"rows":["..........a..........",".........aba.........","........abcba........",".......abdcbba.......","......abddcbbba......",".....abdddcbbbba.....","....abddddcbbbeba....","...abbddddcbbbbeea...","..abebdbeeeeeedefea..",".abebdbebbbbeeedefea.","abeedbebdcdbbefedffea","abeedfedcccdbeffdffea","abeedgedcccdbeffdeeea","aaaaagfedddbefggaaaaa",".....aggfebefgga.....","......aaaaaaaaa......"]},
+  {"id":"ty-laterne","name":"Laternenschiff","pal":{".":"#0b0f24","a":"#100801","b":"#9c0800","c":"#cea251","d":"#2d0000","e":"#0c0400","f":"#180c00","g":"#692e26"},"rows":["...aaaaaaaaaaa.....","..abcccccccccba....",".abbbbbbbbbbbdda...",".dcccccccccccbbde..","abbbbbbbbbbbbbdbaf.","abccccccccccccbcae.","dddddbbbbbbbdddddef",".dg.abccccbcdggdeef","..ddabcc.cbbdddeeff","...eacg.ggdcdeeeff.","....abbdgdbbdefff..","..aaabb..acbaaa....","..a.cg..cagc.cae...","..acggg.gagg.gaef..","..ag.cc...c.agaef..","..aaagggcgggaaaef..","...ea.gggggaaeeef..","....faa.a.aaeefff..","......aga.aeeff....",".......aaaeeff.....","........eeeff......",".........fff......."]},
+  {"id":"ty-stachelmine","name":"Stachelmine","pal":{".":"#0b0f24","a":"#71736c","b":"#53534f","c":"#9a9690","d":"#0f0f0f","e":"#313130","f":"#a4aea1","g":"#0c0c0c"},"rows":[".............ab.............","............cdec............","............abaa............","............daf.............","............ecce............",".....cc...cbbbbebc...cc.....",".....cebabbaacabbbbabec.....","......bebacccccaaabeeb......","......aeacfffcccaabbea......","......baf.f.fffccaabbb......",".....cbcffffffffcaabbec.....",".....aacf.f.fccccaabbee.....",".cadebacfffcffccaaabbbeegac.","adbacbccffffc.cbaaabbaeaaega","beafcbaccffffcabaaabbbeaabee",".ca.eebaccfccabbbabbbe.edac.",".....abaaccaabbbbbbbeea.....",".....ceaaaaaaaaabbbebec.....","......bbbaaaaabbbbeebb......","......adbbbbbbbbbeeaea......","......bedeebbbbeeebeeb......",".....cebaedebaeeeeeabec.....",".....cc...ceeeedec...cc.....","............dba.............","............gbad............","............a.ba............","............cg.c............",".............ae............."]},
+  {"id":"ty-eismine","name":"Eismine","pal":{".":"#0b0f24","a":"#51818d","b":"#386878","c":"#98c0c6","d":"#2c5868","e":"#6898a4","f":"#1c4153","g":"#0e2938"},"rows":["...........a...........","..........bcd..........","..........aca..........","...ea....ddadf....ae...","...bcebbaaaaaaadaeca...","....acdaeeeeaecbdce....","....ffccaceeaecfbfb....","....fdacceceaaddbbd....","....baac.eeeeaddbfb....","...daeaaceceeeabdfbd...",".eebaeecccccaaaecfbbea.","eccbacceeeccefadgfaecce",".eedbabaaeaegfdfgfdbeb.","...ffaaeceefgdeegfbb...","....fbaecdbabaccada....","....ffd.bgdbbdbecfd....","....ffgffgfffffdfgd....","....abgffffggfbadead...","...bebfffgfaabadbaeb...","...df....feced...baed..","..........ace......da..","..........bca..........","..........b.b..........","...........e..........."]},
+  {"id":"ty-geschuetzkiste","name":"Geschützkiste","pal":{".":"#0b0f24","a":"#0f0902","b":"#0e0d0f","c":"#8a7148","d":"#a28e66","e":"#554328","f":"#402d16","g":"#715c39","h":"#2f1f0c"},"rows":["...abbbbc..bbbbbbbb...",".deddddceffcddddddded.",".ecdccccddddccccccccf.","bccddddddggeedddccccgb","bcgdccccbhhhbbcccgefgb","beegccghegeeehbecddggb","bgcdcchg.ddgefbbegcggb","bgcdcchg.ddgefbbhgdggb","bccddaegddgeefbhbhcgeb","bggddbheegeefhbhbhgggb","bgcdcbbfeeeffbbfbhfggb","bggcggbbhhhhbbgehheggb","bgcdcchbbbbbbgchhheggb","bgheegcbbeggdgbhhhgggb","bfeddddgbfeffbahfeeeeb","bedddcccgaaaahhfgcdgeb","bcgccccgchfhheegcddggb","bccdcccdcfeeecgcdddcgb","accdddcddecccddccddcgb","bccccddddegggccgcdcgga","aggeeeeegheffehfggegeb","behfeeeeeahhheheeeeefa","bffhfffffbahahffffffhb","bffffffffbhhhefffffffb","bffffffffbahhfhffffffb","bhhhhhhhhbahhfhhhhfhhb","bhfhfffffbabbeffffffhb",".bbbbbbbbb..bbbbbbbbb."]},
+  {"id":"ty-gruenjaeger","name":"Grünjäger","pal":{".":"#0b0f24","a":"#04280c","b":"#84a266","c":"#124512","d":"#08340c","e":"#265e20","f":"#3c6c2c","g":"#001505"},"rows":["......aaabb......",".....bccccdb.....","....adceeccaa....","....adeffeeda....","....acffffeda....","....acbfffeda....","...accbbbbfcda...","...aceeeeeecca...","...acebfffedca...","..accfbbfffdcca..","..acefbbbbbddcg..",".accefeeeeccdcea.",".accefffffccdcea.","acccffebbbcecdeea","accefeebbbdecdcfa","accfeeefefacecdfg","acceeeefefgcecdfg","aceeeaafeebbeecfg","aceea.afeea.aecba","acea..afefa..aefg","acea..afefa..aefa","acfa..afeea..afea","adfa...aaa...acca",".aaa.........aaa."]},
+  {"id":"ty-plasma","name":"Plasmakugel","pal":{".":"#0b0f24","a":"#0c0818","b":"#0c2739","c":"#2a56d7","d":"#589cec","e":"#95c6d3","f":"#c8e8e8","g":"#ecfcfc"},"rows":["......a.bbbb.a......","....abbccccccbba....","...abccddddddccba...","..abcddeeeeeeddcba..",".abcdeeffffffeedcba.",".bcdeefggggggfeedcb.","abcdefggggggggfedcba",".cdefggggggggggfedc.","bcdefggggggggggfedcb","bcdefggggggggggfedcb","bcdefggggggggggfedcb","bcdefggggggggggfedcb",".cdefggggggggggfedc.","abcdefggggggggfedcba",".bcdeefggggggfeedcb.",".abcdeeffffffeedcba.","..abcddeeeeeeddcba..","...abccddddddccba...","....abbccccccbba....","......a.bbbb.a......"]},
+  {"id":"ty-kussmund","name":"Kussmund","pal":{".":"#0b0f24","a":"#100800","b":"#5c1f13","c":"#7c2c20","d":"#441408","e":"#aa4d41","f":"#8c382c","g":"#300c04"},"rows":["..............aaaa....","............aabcccaa..","..........aadcccccccaa",".........abceeffffffcc","........abeeecccffeefc",".......abffccbbbbceeef","......abffcbbbdbbbfffc","....aabfccdbgbgbgdbbbb","aaaagcccbbggaaaaaagbbd",".aaccbbbbaaadbcbbbaagd","...aaaaaagbceeefecbbaa","....aagbccfeeeefeffcdb","......adbfffeeeeeeecfe",".......abbfffeeeeeefee","........adbfffffffffff",".........aadcffffffccb","...........aabbbbbddaa",".............aaaaaaaaa"]}]}];
+/* Farbpaletten alter Rechner und Konsolen für den Bildeditor */
+const PIXAKU_RETRO=[
+ {id:'ega',name:'EGA',cols:['#000000','#0000aa','#00aa00','#00aaaa','#aa0000','#aa00aa','#aa5500','#aaaaaa','#555555','#5555ff','#55ff55','#55ffff','#ff5555','#ff55ff','#ffff55','#ffffff']},
+ {id:'c64',name:'C64',cols:['#000000','#ffffff','#880000','#aaffee','#cc44cc','#00cc55','#0000aa','#eeee77','#dd8855','#664400','#ff7777','#333333','#777777','#aaff66','#0088ff','#bbbbbb']},
+ {id:'nes',name:'NES',cols:['#000000','#fcfcfc','#bcbcbc','#7c7c7c','#a4e4fc','#3cbcfc','#0078f8','#0000fc','#b8b8f8','#6888fc','#0058f8','#d8b8f8','#9878f8','#6844fc','#f8b8f8','#f878f8','#d800cc','#f8a4c0','#f85898','#e40058','#f0d0b0','#f87858','#f83800','#fce0a8','#fca044','#e45c10','#f8d878','#f8b800','#ac7c00','#d8f878','#b8f818','#00b800','#b8f8b8','#58d854','#00a800','#b8f8d8','#58f898','#00a844','#00fcfc','#00e8d8','#008888']},
+ {id:'pico',name:'Pico-8',cols:['#000000','#1d2b53','#7e2553','#008751','#ab5236','#5f574f','#c2c3c7','#fff1e8','#ff004d','#ffa300','#ffec27','#00e436','#29adff','#83769c','#ff77a8','#ffccaa']},
+ {id:'gb',name:'Game Boy',cols:['#0f380f','#306230','#8bac0f','#9bbc0f']}];
+function pixakuPackItem(id){for(const p of PIXAKU_PACKS){const s=p.items.find(i=>i.id===id);if(s)return{pack:p,sp:s}}return null}
+/* Bildfarben auf die nächste Palettenfarbe abbilden (Abstand nach wahrgenommener Helligkeit gewichtet) */
+function pixakuNearest(hex,cols){const a=hex2rgb(hex);let best=cols[0],bd=1e9;for(const c of cols){const b=hex2rgb(c),dr=a[0]-b[0],dg=a[1]-b[1],db=a[2]-b[2],d=2*dr*dr+4*dg*dg+3*db*db;if(d<bd){bd=d;best=c}}return best}
+function pixakuRetro(img,cols,over){over=over||{};const map=img.colors.map(h=>over[h]||(cols?pixakuNearest(h,cols):h));return compact({W:img.W,H:img.H,colors:map,cells:img.cells})}
+if(typeof module!=='undefined')module.exports={PIXAKU_PACKS,PIXAKU_RETRO,pixakuPackItem,pixakuNearest,pixakuRetro};
 /* ---------- Motive ---------- */
 const sizeOf=()=>SIZES[cfg.size];
 function uploadPixels(W,H){const sw=uploadSrc.width,sh=uploadSrc.height,src=uploadSrc.data,out=new Uint8ClampedArray(W*H*4);
@@ -1439,29 +1540,39 @@ function uploadPixels(W,H){const sw=uploadSrc.width,sh=uploadSrc.height,src=uplo
     for(let yy=y0;yy<y1;yy++)for(let xx=x0;xx<x1;xx++){const i=(yy*sw+xx)*4;r+=src[i];g+=src[i+1];b+=src[i+2];n++}
     const o=(y*W+x)*4;out[o]=r/n;out[o+1]=g/n;out[o+2]=b/n;out[o+3]=255}
   return out}
+/* Feste Motive: eingebaute, aus Paketen und aus eigenen Sammlungen */
+function myItem(id){for(const c of store.get('coll',[]))for(const i of c.items)if(i.id===id)return i;return null}
+const myImage=i=>({W:i.W,H:i.H,colors:i.colors.slice(),cells:dec(i.data)});
+function fixedMotif(id){if(!id)return null;const sp=SPRITES.find(s=>s.id===id);if(sp)return{name:sp.name,img:()=>spriteImage(sp)};
+  const pk=pixakuPackItem(id);if(pk)return{name:pk.sp.name,pack:pk.pack,img:()=>spriteImage(pk.sp)};
+  const m=id.startsWith('my-')?myItem(id):null;if(m)return{name:m.name,img:()=>myImage(m)};return null}
 function baseImage(){
-  const sp=SPRITES.find(s=>s.id===cfg.motif);if(sp)return spriteImage(sp);
+  const fm=fixedMotif(cfg.motif);if(fm)return fm.img();
   if(cfg.motif==='upload'&&uploadSrc){const Z=sizeOf(),a=uploadSrc.width/uploadSrc.height,W=Math.max(4,Math.round(a>=1?Z:Z*a)),H=Math.max(4,Math.round(a>=1?Z/a:Z));
     return quantize(uploadPixels(W,H),W,H,cfg.pal==='orig'?10:12)}
   const sc=SCENES.find(s=>s.id===cfg.motif)||SCENES[0];return compact(sc.gen(sizeOf(),mulberry32(seed)));
 }
-const motifName=()=>cfg.motif==='upload'?'Eigenes Bild':(SPRITES.find(s=>s.id===cfg.motif)||SCENES.find(s=>s.id===cfg.motif)||SCENES[0]).name;
+const motifName=()=>cfg.motif==='upload'?'Eigenes Bild':(fixedMotif(cfg.motif)||SCENES.find(s=>s.id===cfg.motif)||SCENES[0]).name;
 const finalImage=()=>applyPalette(baseImage(),(RAMPS.find(r=>r.id===cfg.pal)||RAMPS[0]).ramp);
-const isFixed=()=>!!SPRITES.find(s=>s.id===cfg.motif);
+const isFixed=()=>!!fixedMotif(cfg.motif);
 
 /* ---------- Setup ---------- */
 let SUGG=[];
-const thumbOf=id=>{const sp=SPRITES.find(s=>s.id===id);if(sp)return spriteImage(sp);const sc=SCENES.find(s=>s.id===id);return compact(sc.gen(id==='pixling'?12:20,mulberry32(11)))};
-const nameOf=id=>(SPRITES.find(s=>s.id===id)||SCENES.find(s=>s.id===id)).name;
+const thumbOf=id=>{const fm=fixedMotif(id);if(fm)return fm.img();const sc=SCENES.find(s=>s.id===id);return compact(sc.gen(id==='pixling'?12:20,mulberry32(11)))};
+const nameOf=id=>(fixedMotif(id)||SCENES.find(s=>s.id===id)).name;
 function openPicker(){
   const s=openSheet(`<div class="sh-head"><h2>Alle Motive</h2><button class="ib" id="pkX" aria-label="Zurück zur Auswahl">${I.x}</button></div>
-  <h3>Szenen<output>jede Größe, immer neu</output></h3><div class="pgrid" id="pg1"></div><h3>Motive<output>feste Größe</output></h3><div class="pgrid" id="pg2"></div>`);
+  <h3>Szenen<output>jede Größe, immer neu</output></h3><div class="pgrid" id="pg1"></div><h3>Motive<output>feste Größe</output></h3><div class="pgrid" id="pg2"></div><div id="pgX"></div>
+  <button class="ghost" id="pkColl" style="width:100%;margin-top:16px">Pakete und eigene Sammlungen</button>`);
   const add=(host,id)=>{const b=document.createElement('button');b.className='mo'+(id===cfg.motif?' sel':'');const cv=document.createElement('canvas');cv.className='px';paintImg(cv,thumbOf(id));b.append(cv,nameOf(id));
     b.onclick=()=>{cfg.motif=id;seed=(Math.random()*2**32)>>>0;openSetup()};host.append(b)};
   SCENES.forEach(sc=>add(s.querySelector('#pg1'),sc.id));SPRITES.forEach(sp=>add(s.querySelector('#pg2'),sp.id));
+  const X=s.querySelector('#pgX'),grp=(title,note,ids)=>{if(!ids.length)return;X.insertAdjacentHTML('beforeend',`<h3>${title}<output>${note}</output></h3><div class="pgrid"></div>`);const g=X.lastElementChild;ids.forEach(id=>add(g,id))};
+  packsOn().forEach(p=>grp(p.name,'Paket',p.items.map(i=>i.id)));store.get('coll',[]).forEach(c=>grp(c.name,'eigene Sammlung',c.items.map(i=>i.id)));
+  s.querySelector('#pkColl').onclick=openColl;
   s.querySelector('#pkX').onclick=()=>openSetup();const sel=s.querySelector('.mo.sel');if(sel)sel.scrollIntoView({block:'center'})}
 function openSetup(fresh){
-  if(cfg.motif==='upload'&&!uploadSrc)cfg.motif='katze';
+  if((cfg.motif==='upload'&&!uploadSrc)||(cfg.motif!=='upload'&&!fixedMotif(cfg.motif)&&!SCENES.find(x=>x.id===cfg.motif)))cfg.motif='katze';
   if(fresh||SUGG.length<3){const mix=a=>a.map(x=>x.id).filter(i=>i!==cfg.motif).sort(()=>Math.random()-.5),sc=mix(SCENES),sp=mix(SPRITES);SUGG=[sc[0],sp[0],sc[1]]}
   const s=openSheet(`<div class="sh-head"><h2>Neues Bild</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
   <div class="pvrow"><div class="frame"><canvas class="px" id="pv"></canvas></div><div><b id="pvName"></b><p id="pvInfo"></p><button class="ghost" id="reroll" style="margin-top:8px;min-height:38px">Neu würfeln</button></div></div>
@@ -1474,8 +1585,8 @@ function openSetup(fresh){
   const addMo=(id,name,img)=>{const b=document.createElement('button');b.className='mo';b.dataset.m=id;const cv=document.createElement('canvas');cv.className='px';if(img)paintImg(cv,img);b.append(cv,name);mo.append(b);return cv};
   if(uploadSrc){const cv=addMo('upload','Dein Bild');cv.className='';cv.width=cv.height=120;const a=uploadSrc.width/uploadSrc.height,c=cv.getContext('2d'),tc=document.createElement('canvas');tc.width=uploadSrc.width;tc.height=uploadSrc.height;tc.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(uploadSrc.data),uploadSrc.width,uploadSrc.height),0,0);c.drawImage(tc,a>1?(uploadSrc.width-uploadSrc.height)/2:0,a>1?0:(uploadSrc.height-uploadSrc.width)/2,Math.min(uploadSrc.width,uploadSrc.height),Math.min(uploadSrc.width,uploadSrc.height),0,0,120,120)}
   [...new Set([cfg.motif,...SUGG])].filter(id=>id!=='upload').forEach(id=>addMo(id,nameOf(id),thumbOf(id)));
-  const all=document.createElement('button');all.className='mo';all.innerHTML=`<span class="up">${I.grid}</span>Alle ${SCENES.length+SPRITES.length}`;all.onclick=openPicker;mo.append(all);
-  const up=document.createElement('button');up.className='mo';up.innerHTML='<span class="up">+</span>Foto';up.onclick=()=>$('#file').click();mo.append(up);
+  const all=document.createElement('button');all.className='mo';all.innerHTML=`<span class="up">${I.grid}</span>Alle ${SCENES.length+SPRITES.length+packsOn().reduce((a,p)=>a+p.items.length,0)+store.get('coll',[]).reduce((a,c)=>a+c.items.length,0)}`;all.onclick=openPicker;mo.append(all);
+  const up=document.createElement('button');up.className='mo';up.innerHTML='<span class="up">+</span>Eigene';up.onclick=openColl;mo.append(up);
   const pals=s.querySelector('#pals');
   const strips=[mo,pals].map(el=>{const w=document.createElement('div');w.className='sw';el.replaceWith(w);
     const mk=(c,l,d)=>{const b=document.createElement('button');b.className='ar '+c;b.setAttribute('aria-label',l);b.innerHTML=I.back;b.onclick=()=>el.scrollBy({left:d*el.clientWidth*.7,behavior:reduce?'auto':'smooth'});return b};
@@ -1492,7 +1603,7 @@ function openSetup(fresh){
     mo.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('sel',b.dataset.m===cfg.motif));
     s.querySelectorAll('#diffs button').forEach(b=>b.classList.toggle('sel',b.dataset.d===cfg.diff));
     s.querySelector('#diffDesc').textContent=DIFFS.find(d=>d.id===cfg.diff).desc;
-    const fx=isFixed();s.querySelector('#sizeRow').classList.toggle('off',fx);s.querySelector('#size').disabled=s.querySelector('#szM').disabled=s.querySelector('#szP').disabled=fx;s.querySelector('#sizeNote').textContent=fx?'Dieses Motiv ist von Hand gesetzt und hat eine feste Größe. Szenen, Pixling, Mosaik und eigene Fotos lassen sich frei skalieren.':'';s.querySelector('#reroll').hidden=fx||cfg.motif==='upload';
+    const fx=isFixed();s.querySelector('#sizeRow').classList.toggle('off',fx);s.querySelector('#size').disabled=s.querySelector('#szM').disabled=s.querySelector('#szP').disabled=fx;s.querySelector('#sizeNote').textContent=fx?(fixedMotif(cfg.motif).pack&&fixedMotif(cfg.motif).pack.license!=='Teil von Pixaku'?`Aus dem Paket „${fixedMotif(cfg.motif).pack.name}“: ${fixedMotif(cfg.motif).pack.credit}, ${fixedMotif(cfg.motif).pack.license}. `:'')+'Dieses Motiv hat eine feste Größe. Szenen, Pixling und Mosaik lassen sich frei skalieren, eigene Bilder stellst du im Editor ein.':'';s.querySelector('#reroll').hidden=fx||cfg.motif==='upload';
     s.querySelector('#size').value=cfg.size;
     const base=baseImage(),img=applyPalette(base,(RAMPS.find(r=>r.id===cfg.pal)||RAMPS[0]).ramp);
     const pv=s.querySelector('#pv');paintImg(pv,img);pv.style.aspectRatio=img.W+'/'+img.H;pv.style.width=img.W>=img.H?'100%':(img.W/img.H*100)+'%';
@@ -2116,6 +2227,138 @@ function openWork(it){const img=galImg(it),d=DIFFS.find(x=>x.id===it.diff);
   paintImg(s.querySelector('#wArt'),img).style.aspectRatio=it.W+'/'+it.H;let armed=false;
   s.querySelector('#wDel').onclick=e=>{if(!armed){armed=true;e.target.textContent='Wirklich löschen?';return}store.set('gal',store.get('gal',[]).filter(x=>x.id!==it.id));closeSheet();renderGallery()}}
 
+/* ---------- Pakete und eigene Sammlungen ----------
+   Pakete bringen fertige Motive mit (Daten in packs.js). Eigene Sammlungen nehmen beliebig viele Fotos oder Screenshots auf;
+   jedes Bild läuft durch den Editor (Ausschnitt, Größe, Farben, Palette) und wird als festes Motiv gespeichert. */
+const packsOn=()=>{const on=store.get('packs',['hommage']);return PIXAKU_PACKS.filter(p=>on.includes(p.id))};
+const colls=()=>store.get('coll',[]);
+function collsSave(c){if(store.set('coll',c))return true;toast('Der Speicher ist voll. Lösch ein paar Bilder oder ganze Sammlungen.',3500);return false}
+const collId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function thumbStrip(imgs){return imgs.slice(0,4).map(()=>'<canvas class="px"></canvas>').join('')}
+function paintStrip(host,imgs){host.querySelectorAll('canvas').forEach((cv,i)=>paintImg(cv,imgs[i]))}
+
+function openColl(){const C=colls(),on=store.get('packs',['hommage']);
+  const s=openSheet(`<div class="sh-head"><h2>Sammlungen</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+  <h3>Meine Sammlungen<output>eigene Bilder</output></h3>
+  <div class="pkList" id="myList">${C.map(c=>`<button class="glass pkCard" data-c="${c.id}"><span class="pkTh">${thumbStrip(c.items)}</span><b>${esc(c.name)}</b><small>${c.items.length===1?'1 Bild':c.items.length+' Bilder'}</small></button>`).join('')}
+    <button class="glass pkCard pkNew" id="collNew"><span class="up">+</span><b>Neue Sammlung</b><small>Fotos oder Screenshots hinzufügen und zuschneiden</small></button></div>
+  <button class="ghost" id="collImp" style="width:100%;margin-top:10px">Sammlung aus Datei laden</button>
+  <h3>Pakete<output>Zusatzmotive</output></h3>
+  <div class="pkList">${PIXAKU_PACKS.map(p=>`<button class="glass pkCard" data-p="${p.id}"><span class="pkTh">${thumbStrip(p.items)}</span><b>${p.name}${on.includes(p.id)?' <i class="tag info">dabei</i>':''}</b><small>${p.items.length} Motive · ${p.year}</small></button>`).join('')}</div>
+  <p class="pkNote">Pakete enthalten nur Grafiken, die frei genutzt werden dürfen. Bilder aus deinen eigenen Spielen kannst du über eine eigene Sammlung selbst hinzufügen, sie bleiben auf deinem Gerät.</p>`);
+  s.querySelectorAll('[data-c]').forEach(b=>paintStrip(b,C.find(c=>c.id===b.dataset.c).items.map(myImage)));
+  s.querySelectorAll('[data-p]').forEach(b=>paintStrip(b,PIXAKU_PACKS.find(p=>p.id===b.dataset.p).items.map(spriteImage)));
+  s.querySelector('#myList').onclick=e=>{const b=e.target.closest('[data-c]');if(b)openMy(b.dataset.c)};
+  s.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>openPack(b.dataset.p));
+  s.querySelector('#collNew').onclick=()=>{const c=colls(),n={id:collId('c'),name:'Sammlung '+(c.length+1),items:[]};c.push(n);if(collsSave(c))openMy(n.id,true)};
+  s.querySelector('#collImp').onclick=()=>collImport()}
+
+function openPack(pid){const p=PIXAKU_PACKS.find(x=>x.id===pid),on=store.get('packs',['hommage']).includes(pid);
+  const s=openSheet(`<div class="sh-head"><button class="ib" id="pkBack" aria-label="Zurück">${I.back}</button><h2>${p.name}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+  <p>${p.desc}</p><p class="pkCredit">${p.credit}. Lizenz: ${p.licUrl?`<a href="${p.licUrl}" target="_blank" rel="noopener">${p.license}</a>`:p.license}.${p.url?` <a href="${p.url}" target="_blank" rel="noopener">Quelle</a>.`:''}${p.changes?' '+p.changes:''}</p>
+  <button class="${on?'ghost':'primary'}" id="pkTog" style="width:100%">${on?'Aus der Motivauswahl entfernen':'Zur Motivauswahl hinzufügen'}</button>
+  <h3>Motive<output>antippen zum Spielen</output></h3><div class="pgrid" id="pkGrid"></div>`);
+  const g=s.querySelector('#pkGrid');p.items.forEach(it=>{const b=document.createElement('button');b.className='mo';const cv=document.createElement('canvas');cv.className='px';paintImg(cv,spriteImage(it));b.append(cv,it.name);
+    b.onclick=()=>{cfg.motif=it.id;openSetup()};g.append(b)});
+  s.querySelector('#pkBack').onclick=openColl;
+  s.querySelector('#pkTog').onclick=()=>{const a=store.get('packs',['hommage']).filter(x=>x!==pid);if(!on)a.push(pid);store.set('packs',a);toast(on?'Paket aus der Motivauswahl entfernt':'Paket ist jetzt in der Motivauswahl');openPack(pid)}}
+
+let myEdit=false;
+function openMy(cid,fresh){const c=colls().find(x=>x.id===cid);if(!c){openColl();return}if(fresh)myEdit=false;collTarget=cid;
+  const s=openSheet(`<div class="sh-head"><button class="ib" id="myBack" aria-label="Zurück">${I.back}</button><input class="myName" id="myName" maxlength="32" value="${esc(c.name)}" aria-label="Name der Sammlung"><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+  <div class="pgrid" id="myGrid"></div>
+  <div class="btns" style="margin-top:14px"><button class="primary" id="myAdd">Bilder hinzufügen</button></div>
+  <div class="btns" style="margin-top:10px">${c.items.length?`<button class="ghost" id="myEd">${myEdit?'Fertig':'Bearbeiten'}</button><button class="ghost" id="myExp">Als Datei teilen</button>`:''}<button class="ghost" id="myDel">Sammlung löschen</button></div>
+  ${c.items.length?'':'<p class="pkNote">Wähle ein oder mehrere Bilder aus, zum Beispiel Fotos oder Screenshots. Im Editor legst du für jedes Bild Ausschnitt, Größe und Farben fest.</p>'}`);
+  const g=s.querySelector('#myGrid');c.items.forEach(it=>{const b=document.createElement('div');b.className='mo myIt';const cv=document.createElement('canvas');cv.className='px';paintImg(cv,myImage(it));
+    b.append(cv,it.name);if(myEdit){const r=document.createElement('span');r.className='myAct';r.innerHTML=`<button data-e="${it.id}">Ändern</button><button data-d="${it.id}">Löschen</button>`;b.append(r)}
+    else{b.setAttribute('role','button');b.tabIndex=0;b.onclick=()=>{cfg.motif=it.id;openSetup()}}g.append(b)});
+  g.onclick=e=>{const ed=e.target.closest('[data-e]'),dl=e.target.closest('[data-d]');
+    if(ed){const it=c.items.find(x=>x.id===ed.dataset.e);if(!it.src){toast('Für dieses Bild ist kein Original gespeichert.');return}srcFromUrl(it.src).then(src=>openEditor(src,Object.assign({name:it.name},it.ed||{}),r=>{const a=colls(),cc=a.find(x=>x.id===cid),k=cc.items.findIndex(x=>x.id===it.id);cc.items[k]=Object.assign(r,{id:it.id});if(collsSave(a))toast('Bild geändert');openMy(cid)},()=>openMy(cid)))}
+    if(dl){if(dl.dataset.armed){const a=colls(),cc=a.find(x=>x.id===cid);cc.items=cc.items.filter(x=>x.id!==dl.dataset.d);collsSave(a);openMy(cid)}else{dl.dataset.armed='1';dl.textContent='Wirklich?'}}};
+  s.querySelector('#myName').onchange=e=>{const a=colls(),cc=a.find(x=>x.id===cid);cc.name=e.target.value.trim()||cc.name;collsSave(a)};
+  s.querySelector('#myBack').onclick=openColl;
+  s.querySelector('#myAdd').onclick=()=>{collTarget=cid;$('#file').click()};
+  if(s.querySelector('#myEd'))s.querySelector('#myEd').onclick=()=>{myEdit=!myEdit;openMy(cid)};
+  if(s.querySelector('#myExp'))s.querySelector('#myExp').onclick=()=>collExport(cid);
+  s.querySelector('#myDel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Wirklich löschen?';return}collsSave(colls().filter(x=>x.id!==cid));toast('Sammlung gelöscht');openColl()}}
+
+/* Dateien einlesen: jedes Bild nacheinander durch den Editor */
+let collTarget=null;
+async function srcFromFile(f){let im=null;if(window.createImageBitmap){try{im=await createImageBitmap(f)}catch(_){}}
+  if(!im)im=await new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=fr.result};fr.readAsDataURL(f)});
+  const src=srcFromImage(im);if(im.close)im.close();return src}
+function srcFromUrl(u){return new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(srcFromImage(x));x.onerror=rej;x.src=u})}
+function srcFromImage(im){const k=Math.min(1,480/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));
+  const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(im,0,0,cv.width,cv.height);const px=c.getImageData(0,0,cv.width,cv.height);
+  const t=document.createElement('canvas'),kk=Math.min(1,360/Math.max(cv.width,cv.height));t.width=Math.round(cv.width*kk);t.height=Math.round(cv.height*kk);t.getContext('2d').drawImage(cv,0,0,t.width,t.height);
+  return{width:cv.width,height:cv.height,data:new Uint8ClampedArray(px.data),url:t.toDataURL('image/jpeg',.82)}}
+$('#file').multiple=true;
+$('#file').onchange=async e=>{const inp=e.target,fs=[...(inp.files||[])],cid=collTarget;inp.value='';if(!fs.length||!cid)return;
+  const next=async k=>{if(k>=fs.length){openMy(cid);return}let src;try{src=await srcFromFile(fs[k])}catch(_){toast(`„${fs[k].name}“ konnte der Browser nicht lesen.`,3000);next(k+1);return}
+    openEditor(src,{name:fs[k].name.replace(/\.[^.]+$/,'').slice(0,28)||'Bild',left:fs.length-k-1},r=>{const a=colls(),cc=a.find(x=>x.id===cid);if(!cc)return;cc.items.push(Object.assign(r,{id:collId('my-')}));if(!collsSave(a)){openMy(cid);return}next(k+1)},()=>next(k+1))};
+  next(0)};
+
+/* Teilen und Laden: eine Sammlung als kleine Datei */
+function collExport(cid){const c=colls().find(x=>x.id===cid);const data={pixaku:'sammlung',v:1,name:c.name,items:c.items.map(i=>({name:i.name,W:i.W,H:i.H,colors:i.colors,data:i.data}))};
+  const b=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=c.name.replace(/[^\wäöüÄÖÜß -]/g,'').trim()+'.pixaku.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function collImport(){const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const c=collParse(d);const a=colls();a.push(c);if(collsSave(a)){toast(`„${c.name}“ mit ${c.items.length} Bildern geladen`);openMy(c.id)}}
+    catch(_){toast('Diese Datei ist keine Pixaku-Sammlung.',3000)}};inp.click()}
+function collParse(d){if(!d||d.pixaku!=='sammlung'||!Array.isArray(d.items))throw 0;
+  const items=d.items.filter(i=>i&&i.W>=4&&i.H>=4&&i.W<=64&&i.H<=64&&Array.isArray(i.colors)&&i.colors.length>=1&&i.colors.length<=16&&i.colors.every(h=>/^#[0-9a-f]{6}$/i.test(h))&&typeof i.data==='string'&&i.data.length===i.W*i.H&&[...i.data].every(ch=>ch.charCodeAt(0)-48>=0&&ch.charCodeAt(0)-48<i.colors.length))
+    .slice(0,60).map(i=>({id:collId('my-'),name:String(i.name||'Bild').slice(0,28),W:i.W,H:i.H,colors:i.colors.map(h=>h.toLowerCase()),data:i.data}));
+  if(!items.length)throw 0;return{id:collId('c'),name:String(d.name||'Geladene Sammlung').slice(0,32),items}}
+
+/* ---------- Bildeditor: Ausschnitt, Größe, Farben, Palette ---------- */
+const ED_SIZES=[8,10,12,14,16,20,24,28,32,40,48];
+function openEditor(src,init,done,skip){const st=Object.assign({crop:{x:0,y:0,w:1,h:1},size:24,n:8,pal:'orig',over:{},name:'Bild'},init||{});st.over=Object.assign({},st.over);let img=null,raw=null;
+  const s=openSheet(`<div class="sh-head"><h2>Bild einrichten</h2><button class="ib" id="edX" aria-label="Abbrechen">${I.x}</button></div>
+  ${init&&init.left?`<p class="pkNote">Danach noch ${init.left===1?'ein Bild':init.left+' Bilder'}.</p>`:''}
+  <div class="edWrap"><div class="edSrc"><canvas id="edCv"></canvas></div><div class="edOut"><canvas class="px" id="edPv"></canvas><small id="edInfo"></small></div></div>
+  <p class="pkNote">Ziehe den Rahmen auf das Motiv, an den Ecken änderst du seine Größe.</p>
+  <h3><label for="edSize">Größe</label><output id="edSizeO"></output></h3><input type="range" id="edSize" min="0" max="${ED_SIZES.length-1}" step="1">
+  <h3><label for="edN">Farben</label><output id="edNO"></output></h3><input type="range" id="edN" min="2" max="12" step="1">
+  <h3>Palette</h3><div class="edPals" id="edPals">${[{id:'orig',name:'Original'}].concat(PIXAKU_RETRO).map(p=>`<button data-p="${p.id}">${p.name}</button>`).join('')}</div>
+  <h3>Farben anpassen<output>antippen zum Ändern</output></h3><div class="edSw" id="edSw"></div>
+  <h3><label for="edName">Name</label></h3><input class="myName" id="edName" maxlength="28">
+  <div class="btns" style="margin-top:16px">${init&&init.left!==undefined?'<button class="ghost" id="edSkip">Überspringen</button>':''}<button class="primary" id="edOk">Speichern</button></div>`,true);
+  const cv=s.querySelector('#edCv'),pv=s.querySelector('#edPv'),sw=s.querySelector('#edSw');
+  const full=document.createElement('canvas');full.width=src.width;full.height=src.height;full.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(src.data),src.width,src.height),0,0);
+  const fitCv=()=>{const box=s.querySelector('.edSrc').clientWidth||300,k=Math.min(box/src.width,260/src.height);cv.width=Math.round(src.width*k);cv.height=Math.round(src.height*k);drawCrop()};
+  function drawCrop(){const c=cv.getContext('2d'),W=cv.width,H=cv.height,r=st.crop;c.drawImage(full,0,0,W,H);c.fillStyle='rgba(4,10,18,.55)';
+    c.fillRect(0,0,W,r.y*H);c.fillRect(0,(r.y+r.h)*H,W,H);c.fillRect(0,r.y*H,r.x*W,r.h*H);c.fillRect((r.x+r.w)*W,r.y*H,W,r.h*H);
+    c.strokeStyle='#ffc857';c.lineWidth=2;c.strokeRect(r.x*W+1,r.y*H+1,r.w*W-2,r.h*H-2);c.fillStyle='#ffc857';
+    for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])c.fillRect((r.x+a*r.w)*W-6,(r.y+b*r.h)*H-6,12,12)}
+  function compute(){const r=st.crop,sx=Math.round(r.x*src.width),sy=Math.round(r.y*src.height),sw_=Math.max(1,Math.round(r.w*src.width)),sh_=Math.max(1,Math.round(r.h*src.height)),a=sw_/sh_,Z=st.size;
+    const W=Math.max(4,Math.round(a>=1?Z:Z*a)),H=Math.max(4,Math.round(a>=1?Z/a:Z)),sub=full.getContext('2d').getImageData(sx,sy,sw_,sh_);
+    const keep=uploadSrc;uploadSrc={width:sw_,height:sh_,data:sub.data};const px=uploadPixels(W,H);uploadSrc=keep;raw=quantize(px,W,H,st.n);
+    const P=PIXAKU_RETRO.find(p=>p.id===st.pal);img=pixakuRetro(raw,P?P.cols:null,st.over);paintImg(pv,img);pv.style.aspectRatio=W+'/'+H;
+    s.querySelector('#edInfo').textContent=`${W} × ${H} Felder, ${img.colors.length} Farben`;
+    sw.innerHTML='';raw.colors.forEach(h=>{const fin=st.over[h]||(P?pixakuNearest(h,P.cols):h),b=document.createElement('label');b.className='edC';b.style.background=fin;b.title='Farbe ändern';
+      const i=document.createElement('input');i.type='color';i.value=fin;i.oninput=()=>{st.over[h]=i.value;b.style.background=i.value;const PP=PIXAKU_RETRO.find(p=>p.id===st.pal);img=pixakuRetro(raw,PP?PP.cols:null,st.over);paintImg(pv,img);s.querySelector('#edInfo').textContent=`${img.W} × ${img.H} Felder, ${img.colors.length} Farben`};b.append(i);sw.append(b)})}
+  const sync=()=>{s.querySelector('#edSize').value=ED_SIZES.indexOf(st.size)<0?6:ED_SIZES.indexOf(st.size);s.querySelector('#edSizeO').textContent='längste Seite '+st.size;s.querySelector('#edN').value=st.n;s.querySelector('#edNO').textContent=st.n;
+    s.querySelectorAll('#edPals [data-p]').forEach(b=>b.classList.toggle('sel',b.dataset.p===st.pal));compute()};
+  let raf=0;const later=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;st.over={};compute()})};
+  /* Rahmen ziehen: innen verschieben, an den Ecken skalieren */
+  let drag=null;cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height,r=st.crop,tol=22/b.width,tolY=22/b.height;
+    let mode='move';for(const[a,bb]of[[0,0],[1,0],[0,1],[1,1]])if(Math.abs(x-(r.x+a*r.w))<tol&&Math.abs(y-(r.y+bb*r.h))<tolY)mode=[a,bb];
+    if(mode==='move'&&!(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h)){st.crop={x:Math.max(0,Math.min(1-r.w,x-r.w/2)),y:Math.max(0,Math.min(1-r.h,y-r.h/2)),w:r.w,h:r.h}}
+    drag={mode,x,y,r:Object.assign({},st.crop)};cv.setPointerCapture(e.pointerId);drawCrop();later();e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height,dx=x-drag.x,dy=y-drag.y,r0=drag.r,m=.06;let r;
+    if(drag.mode==='move')r={x:Math.max(0,Math.min(1-r0.w,r0.x+dx)),y:Math.max(0,Math.min(1-r0.h,r0.y+dy)),w:r0.w,h:r0.h};
+    else{let x0=r0.x,y0=r0.y,x1=r0.x+r0.w,y1=r0.y+r0.h;if(drag.mode[0])x1=Math.min(1,Math.max(x0+m,x1+dx));else x0=Math.max(0,Math.min(x1-m,x0+dx));if(drag.mode[1])y1=Math.min(1,Math.max(y0+m,y1+dy));else y0=Math.max(0,Math.min(y1-m,y0+dy));r={x:x0,y:y0,w:x1-x0,h:y1-y0}}
+    st.crop=r;drawCrop();later()});
+  const up=()=>{drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  s.querySelector('#edSize').oninput=e=>{st.size=ED_SIZES[+e.target.value];st.over={};sync()};
+  s.querySelector('#edN').oninput=e=>{st.n=+e.target.value;st.over={};sync()};
+  s.querySelector('#edPals').onclick=e=>{const b=e.target.closest('[data-p]');if(b){st.pal=b.dataset.p;st.over={};sync()}};
+  const nm=s.querySelector('#edName');nm.value=st.name;
+  s.querySelector('#edX').onclick=()=>{closeSheet();if(skip)skip()};
+  if(s.querySelector('#edSkip'))s.querySelector('#edSkip').onclick=()=>skip();
+  s.querySelector('#edOk').onclick=()=>{if(!img)return;const big=src.url;done({name:(nm.value.trim()||'Bild').slice(0,28),W:img.W,H:img.H,colors:img.colors,data:enc(img.cells),src:big,ed:{crop:st.crop,size:st.size,n:st.n,pal:st.pal,over:st.over}})};
+  requestAnimationFrame(fitCv);sync()}
 /* ---------- Startseite: Aufteilung, Schriftzug und Vorschau. Die Inhalte liefert das gewählte Spiel. ---------- */
 function refreshHome(){$('#bAch').innerHTML=I.trophy;$('#bSet').innerHTML=I.gear;Shell.each('onHome');layoutHome();heroStart()}
 /* Die drei Knöpfe oben rechts gehören dem Rahmen und rufen das gewählte Spiel */
@@ -2185,7 +2428,7 @@ async function pixakuHero(){const run=++heroRun,cv=$('#hero'),c=cv.getContext('2
 $('#bPlay').onclick=()=>{if(needTut()){startTutorial();return}seed=(Math.random()*2**32)>>>0;openSetup(true)};
 $('#bCont').onclick=e=>e.target.id==='contCv'||saves().length<2?resume():openSaves();$('#bCamp').onclick=()=>needTut()?startTutorial():show('camp');
 $('#campBack').innerHTML=I.back;$('#achBack').innerHTML=I.back;$('#campBack').onclick=$('#achBack').onclick=()=>show('home');$('#bDaily').onclick=()=>needTut()?startTutorial():openToday();$('#bArcade').onclick=()=>needTut()?startTutorial():arcadeStart();$('#bGal').onclick=()=>show('gallery');
-$('#bUpload').onclick=()=>$('#file').click();
+$('#bUpload').onclick=openColl;
 function pixakuHelp(){openSheet(`<div class="sh-head"><h2>So geht Pixaku</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
  <ul class="rules"><li><i>1</i><span>Ziehe mit dem Finger über das Raster und spanne ein Rechteck auf.</span></li>
  <li><i>2</i><span>In jedes Rechteck gehört genau eine Zahl. Die Zahl nennt die Fläche des Rechtecks in Feldern.</span></li>
@@ -2195,16 +2438,9 @@ function pixakuHelp(){openSheet(`<div class="sh-head"><h2>So geht Pixaku</h2><bu
  <li><i>6</i><span>Zwei Finger verschieben und zoomen das Brett. Am Rechner hilft das Mausrad, zum Schieben hältst du die Leertaste oder ziehst außerhalb des Bretts.</span></li></ul>
  <p>Jedes Rätsel hat genau eine Lösung und lässt sich ohne Raten herleiten.</p>
  <button class="primary" id="hTut">Tutorial spielen</button>`).querySelector('#hTut').onclick=startTutorial}
-$('#file').onchange=async e=>{const inp=e.target,f=inp.files&&inp.files[0];if(!f)return;
-  try{let src=null;if(window.createImageBitmap){try{src=await createImageBitmap(f)}catch(_){}}
-    if(!src)src=await new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=fr.result};fr.readAsDataURL(f)});
-    const k=Math.min(1,480/Math.max(src.width,src.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(src.width*k));cv.height=Math.max(1,Math.round(src.height*k));
-    const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(src,0,0,cv.width,cv.height);const px=c.getImageData(0,0,cv.width,cv.height);if(src.close)src.close();
-    uploadSrc={width:cv.width,height:cv.height,data:new Uint8ClampedArray(px.data)};cfg.motif='upload';cfg.pal='orig';if(cfg.size<5)cfg.size=7;openSetup()}
-  catch(err){toast('Dieses Bild konnte der Browser nicht lesen. Mit JPG oder PNG klappt es.',3500)}
-  inp.value=''};
+
 function paintIcons(){paintImg($('#icDaily'),compact(pixling(12,12,mulberry32(hashStr('daily-'+today())))));
-  paintImg($('#icArcade'),spriteImage(SPRITES.find(s=>s.id==='rakete')));paintImg($('#icUpload'),spriteImage(SPRITES.find(s=>s.id==='kaktus')));paintImg($('#icGal'),spriteImage(SPRITES.find(s=>s.id==='diamant')))}
+  paintImg($('#icArcade'),spriteImage(SPRITES.find(s=>s.id==='rakete')));paintImg($('#icUpload'),spriteImage(pixakuPackItem('hm-diskette').sp));paintImg($('#icGal'),spriteImage(SPRITES.find(s=>s.id==='diamant')))}
 /* Nach einer Pause wirft Android gezeichnete Flächen weg: alles neu zeichnen */
 function pixakuWake(){paintIcons();if($('#gallery').classList.contains('on'))renderGallery();
   if(G){G.pctx.clearRect(0,0,G.W,G.H);for(const r of G.rects.values())if(r.valid){G.pctx.fillStyle=r.col;G.pctx.fillRect(r.x,r.y,r.w,r.h)}

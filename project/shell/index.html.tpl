@@ -48,6 +48,7 @@
 %%INCLUDE shell/js/three.js%%
 %%INCLUDE shell/js/effects.js%%
 %%INCLUDE games/pixaku/js/base.js%%
+%%INCLUDE games/pixaku/packs.js%%
 %%INCLUDE games/pixaku/js/motive.js%%
 %%INCLUDE games/pixaku/js/setup.js%%
 /*__R3__*/
@@ -60,6 +61,7 @@
 %%INCLUDE games/pixaku/js/win.js%%
 %%INCLUDE games/pixaku/js/arcade.js%%
 %%INCLUDE games/pixaku/js/gallery.js%%
+%%INCLUDE games/pixaku/js/sammlung.js%%
 %%INCLUDE shell/js/home.js%%
 %%INCLUDE games/pixaku/js/home.js%%
 /*__GSAP__*/

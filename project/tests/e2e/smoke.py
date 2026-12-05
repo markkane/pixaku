@@ -51,6 +51,19 @@ async def main():
         check('Ziffernschrift ist geladen',await ev("document.fonts.check('700 20px PixNum')"))
         await ev("Shell.select('quest',true)");await wait(600);check('Wechsel zu Pias Quest',await ev("Shell.is('quest')&&$('#gLbl').textContent==='Pias Quest'"))
         await ev("Shell.select('pixaku',true)");await wait(400);await pg.reload();await wait(1200);check('Spielauswahl bleibt nach Neuladen erhalten',await ev("Shell.is('pixaku')"))
+        import io as _io
+        from PIL import Image as _Im, ImageDraw as _Dr
+        _b=_io.BytesIO();_im=_Im.new('RGB',(120,90),(30,120,200));_Dr.Draw(_im).ellipse((30,15,90,75),fill=(250,210,60));_im.save(_b,'PNG')
+        await pg.click('#bUpload');await wait(400);check('Pixaku: Sammlungen zeigen Pakete mit Urheberangabe',await ev("sheetOpen&&document.querySelectorAll('#sheet [data-p]').length>=3"))
+        await pg.click('#sheet [data-p="tyrian"]');await wait(300);check('Pixaku: Paket nennt Urheber und Lizenz',await ev("$('#sheet').textContent.includes('Daniel Cook')&&$('#sheet').textContent.includes('CC BY 3.0')"))
+        await pg.click('#pkTog');await wait(300);await pg.click('#pkBack');await wait(300);await pg.click('#collNew');await wait(300)
+        await pg.set_input_files('#file',files=[{'name':'sonne.png','mimeType':'image/png','buffer':_b.getvalue()},{'name':'zwei.png','mimeType':'image/png','buffer':_b.getvalue()}]);await wait(900)
+        check('Pixaku: Hochgeladenes Bild öffnet den Editor mit Vorschau',await ev("!!$('#edCv')&&$('#edPv').width>=4"))
+        await pg.click('#edPals [data-p="ega"]');await wait(200);await pg.click('#edOk');await wait(600);await pg.click('#edSkip');await wait(600)
+        check('Pixaku: Eigene Sammlung speichert das Bild, das zweite wurde übersprungen',await ev("store.get('coll',[]).length===1&&store.get('coll')[0].items.length===1&&document.querySelectorAll('#myGrid .myIt').length===1"))
+        await pg.click('#myGrid .myIt');await wait(400);check('Pixaku: Eigenes Bild lässt sich als Motiv spielen',await ev("cfg.motif.startsWith('my-')&&isFixed()&&$('#pvName').textContent==='sonne'"))
+        await ev("openPicker()");await wait(300);check('Pixaku: Motivauswahl zeigt Paket und eigene Sammlung',await ev("$('#pgX').textContent.includes('Tyrian')&&$('#pgX').textContent.includes('Sammlung 1')"))
+        await ev("closeSheet();store.del('coll');store.del('packs');cfg.motif='katze';store.set('cfg',cfg)");await wait(300);noerr('Pixaku-Sammlungen')
         await ev("openSettings()");await wait(400);check('Einstellungen öffnen sich',await ev("sheetOpen"));await ev("closeSheet()");await wait(500);noerr('Rahmen')
         # ---------- Ninja Gewinner 2033 ----------
         print('Ninja');await ev("Shell.select('ninja',true)");await wait(500);await pg.click('#ninjaPlay');await wait(1200)
