@@ -50,7 +50,7 @@ function cosmodokuTidy(){const keep=cosmodokuDayNo(today())-14,list=cosmodokuSav
 Shell.register({id:'cosmodoku',name:'Cosmodoku',tagline:'Logikrätsel zwischen den Sternen',logo:cosmodokuLogo,hero:cosmodokuHero,help:cosmodokuHelp,records(){show('cosmodokuRec')},onHome:cosmodokuHome,scrollScreens:['cosmodokuMap','cosmodokuRec'],
   init(){cosmodokuTidy()},
   /* Bildschirm gewechselt: Brett an die Größe anpassen, Karte und Logbuch zeichnen */
-  onShow(id){if(id==='cosmodoku'&&cosmodokuG)requestAnimationFrame(()=>{cosmodokuLayout();cosmodokuAll()});if(id==='cosmodokuMap')requestAnimationFrame(cosmodokuMapRender);if(id==='cosmodokuRec')cosmodokuRecRender()},
+  onShow(id){if(id==='cosmodoku'&&cosmodokuG)requestAnimationFrame(()=>{cosmodokuLayout();cosmodokuAll();/* Nachmessen, sobald Crew-Leiste und Hinweis ihre Höhe haben */requestAnimationFrame(()=>{if(cosmodokuG){cosmodokuLayout();cosmodokuDraw()}})});if(id==='cosmodokuMap')requestAnimationFrame(cosmodokuMapRender);if(id==='cosmodokuRec')cosmodokuRecRender()},
   onResize(){if(cosmodokuG&&$('#cosmodoku').classList.contains('on')){cosmodokuLayout();cosmodokuDraw()}if($('#cosmodokuMap').classList.contains('on'))cosmodokuMapRender()},
   onWake(){if($('#cosmodokuMap').classList.contains('on'))cosmodokuMapRender()},
   onHide(){cosmodokuStore()},

@@ -7,10 +7,12 @@
 #cosmodokuStage{flex:1 1 auto;min-width:0;min-height:0;display:grid;place-items:center}
 #cosmodokuFrame{padding:6px 8px 8px 4px;border-radius:18px;background:rgba(4,14,20,.55);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 70px rgba(255,150,90,.12)}
 #cosmodokuGrid{display:grid;grid-template-columns:16px auto;grid-template-rows:16px auto}
+#cosmodoku.cosmodokuDecks #cosmodokuGrid{grid-template-rows:30px auto}
 #cosmodokuColH,#cosmodokuRowH{display:grid;font:700 11px var(--display);color:var(--muted);text-align:center}
-#cosmodokuColH{grid-template-columns:repeat(var(--cosmodoku-n),var(--cosmodoku-cs));align-items:end}
-#cosmodokuRowH{grid-template-rows:repeat(var(--cosmodoku-n),var(--cosmodoku-cs));align-items:center}
-#cosmodokuBoard{position:relative;z-index:0;isolation:isolate;display:grid;grid-template-columns:repeat(var(--cosmodoku-n),var(--cosmodoku-cs));grid-template-rows:repeat(var(--cosmodoku-n),var(--cosmodoku-cs));border-radius:12px;overflow:hidden;box-shadow:0 0 0 2.5px #10222c;touch-action:manipulation}
+#cosmodokuColH{grid-template-columns:repeat(var(--cosmodoku-w),var(--cosmodoku-cs));align-items:end}
+#cosmodokuColH span{position:relative}#cosmodokuColH b{position:absolute;left:2px;bottom:13px;font:700 10px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--amber);white-space:nowrap}
+#cosmodokuRowH{grid-template-rows:var(--cosmodoku-rows);align-items:center}
+#cosmodokuBoard{position:relative;z-index:0;isolation:isolate;display:grid;grid-template-columns:repeat(var(--cosmodoku-w),var(--cosmodoku-cs));grid-template-rows:var(--cosmodoku-rows);border-radius:12px;overflow:hidden;box-shadow:0 0 0 2.5px #10222c;touch-action:manipulation}
 #cosmodokuBoard .cosmodokuCell{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #cosmodokuBoard .cosmodokuLbl{position:absolute;top:1px;left:3px;font:800 max(7px,calc(var(--cosmodoku-cs)*.16))/1.15 var(--body);letter-spacing:.02em;text-transform:uppercase;color:rgba(16,34,44,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:2}
 #cosmodokuBoard svg{width:64%;height:64%;pointer-events:none}
@@ -68,6 +70,7 @@
 #sheet #cosmodokuAccuse{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
 #sheet #cosmodokuAccuse button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font:700 13px var(--body)}
 #sheet #cosmodokuAccuse i{width:34px;height:34px;font-size:16px}
+#sheet #cosmodokuAccuse button.cosmodokuSel{border-color:var(--amber);background:rgba(255,200,87,.22)}#sheet #cosmodokuAccuse button:disabled{opacity:.35}
 #sheet #cosmodokuVerdict{font-size:15px;color:var(--text)}
 #cosmodokuPlay span{display:flex;flex-direction:column;align-items:center;line-height:1.1}
 #cosmodokuPlay small{font:600 12px var(--body);letter-spacing:0;text-transform:none;opacity:.8}
@@ -140,3 +143,4 @@ html.k3 #cosmodokuFrame,html.k3 #cosmodokuBoard,html.k3 #cosmodokuClue,html.k3 #
 #cosmodokuRecList .cosmodokuAch u{display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden}
 #cosmodokuRecList .cosmodokuAch s{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--amber))}
 html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,html.k3 #sheet #cosmodokuTasks .cosmodokuTask,html.k3 #sheet #cosmodokuWeek button,html.k3 #cosmodokuRecStats div,html.k3 #cosmodokuRecList .cosmodokuAch,html.k3 #sheet #cosmodokuRuleBox,html.k3 #sheet #cosmodokuBadge,html.k3 #cosmodokuBadges span,html.k3 #cosmodokuBestT span{border-radius:0}
+#cosmodokuBoard .cosmodokuSep{display:flex;align-items:center;padding-left:6px;background:#0b1620;font:700 10px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}

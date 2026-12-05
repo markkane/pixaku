@@ -28,6 +28,13 @@ test('Nebel: die Reihenfolge trägt bis zum Schluss, mit weniger lesbaren Hinwei
 test('Die Logikprüfung behauptet nie eine Lösung, wo es mehrere gibt',()=>{/* Gegenprobe: Hinweise weglassen, dann muss logisch gelöst immer auch eindeutig heißen */
   for(const seed of[11,12,13,14,15,16]){const def=G.cosmodokuGenerate(7+seed%3,'mittel',seed),P=G.cosmodokuPrep(def);
     for(let i=0;i<def.clues.length;i++){const less=def.clues.filter((_,j)=>j!==i),L=G.cosmodokuLogic(P,less),C=G.cosmodokuCount(P,less,2);if(L.solved)assert.equal(C.count,1,'logisch gelöst heißt eindeutig');assert.ok(C.count>=1,'die echte Lösung bleibt erhalten')}}});
+test('Neue Rätselarten: zwei Decks, Komplizen und volle Besatzung sind in jeder Stufe spielbar',()=>{
+  for(const d of G.COSMODOKU_DIFFS)for(const seed of[1,2]){valid(G.cosmodokuGenerate(5+seed%2,d,seed,{decks:2}),'Decks '+d+seed);valid(G.cosmodokuGenerate(7+seed,d,seed,{two:true}),'Komplizen '+d+seed);valid(G.cosmodokuGenerate(8,d,seed,{cap:2}),'Voll '+d+seed)}});
+test('Volle Besatzung: zwei pro Zeile und Spalte, ohne Berührung, und die Gegenprobe erkennt eine Berührung',()=>{const def=G.cosmodokuGenerate(8,'leicht',4,{cap:2}),P=G.cosmodokuPrep(def);
+  assert.equal(def.crew.length,16);assert.ok(G.cosmodokuTouch(P,0,P.W+1),'schräg berührt');assert.ok(!G.cosmodokuTouch(P,0,2),'zwei Felder Abstand berührt nicht');assert.ok(G.cosmodokuCompat(P,0,2),'gleiche Zeile ist erlaubt')});
+test('Zwei Decks: Zeilen und Spalten gelten je Deck, Hinweise nennen das Deck',()=>{const def=G.cosmodokuGenerate(5,'leicht',9,{decks:2}),P=G.cosmodokuPrep(def);
+  assert.equal(P.W,10);assert.equal(def.map[0].length,10);assert.ok(G.cosmodokuCompat(P,0,6),'gleiche Zeile, anderes Deck');assert.ok(!G.cosmodokuCompat(P,0,3),'gleiche Zeile, gleiches Deck');
+  assert.equal(G.cosmodokuClueText(P,{k:'deck',a:['Vega',1]}),'Vega war auf dem Unterdeck.')});
 test('Zielzeit wächst mit der Brettgröße, Sterne folgen Zeit, Tipps und Fehlverdacht',()=>{const a=G.cosmodokuPar(G.cosmodokuGenerate(6,'mittel',3)),b=G.cosmodokuPar(G.cosmodokuGenerate(10,'mittel',3));
   assert.ok(b>a,'10×10 dauert länger');assert.equal(a%5,0);assert.equal(G.cosmodokuStars(100,0,0,120),3);assert.equal(G.cosmodokuStars(130,0,0,120),2);assert.equal(G.cosmodokuStars(100,1,0,120),2);
   assert.equal(G.cosmodokuStars(100,0,1,120),2);assert.equal(G.cosmodokuStars(250,0,0,120),1);assert.equal(G.cosmodokuStars(100,2,0,120),1)});
@@ -44,6 +51,6 @@ test('Erfolge: neue Erfolge werden einmal erkannt, die Fortschritte bleiben im R
   const ids=G.COSMODOKU_ACH_ALL.map(a=>a[0]);assert.equal(new Set(ids).size,ids.length,'Kennungen eindeutig');for(const a of G.COSMODOKU_ACH_ALL){const[h,n]=a[3](s);assert.ok(Number.isFinite(h)&&n>=1,a[0])}});
 test('Der Generator bleibt stabil (festgehaltener Stand)',()=>{const sig=d=>crypto.createHash('sha1').update(JSON.stringify(d)).digest('hex').slice(0,16);
   const now={};for(const N of[6,8,10])for(const d of G.COSMODOKU_DIFFS)now[N+'-'+d]=sig(G.cosmodokuGenerate(N,d,20261203));
-  now.funk=sig(G.cosmodokuGenerate(7,'mittel',20261203,{goal:'probe',theme:'mond',funk:true}));now.nebel=sig(G.cosmodokuGenerate(7,'mittel',20261203,{fog:true,goal:'vorrat'}));
+  now.funk=sig(G.cosmodokuGenerate(7,'mittel',20261203,{goal:'probe',theme:'mond',funk:true}));now.decks=sig(G.cosmodokuGenerate(5,'mittel',20261203,{decks:2}));now.two=sig(G.cosmodokuGenerate(8,'mittel',20261203,{two:true}));now.voll=sig(G.cosmodokuGenerate(8,'mittel',20261203,{cap:2}));now.nebel=sig(G.cosmodokuGenerate(7,'mittel',20261203,{fog:true,goal:'vorrat'}));
   const f=path.join(__dirname,'..','golden','cosmodoku-puzzles.json');if(process.env.UPDATE_GOLDEN||!fs.existsSync(f))fs.writeFileSync(f,JSON.stringify(now,null,1));
   assert.deepEqual(now,JSON.parse(fs.readFileSync(f,'utf8')))});
