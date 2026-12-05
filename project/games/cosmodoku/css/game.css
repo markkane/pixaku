@@ -147,3 +147,8 @@ html.k3 #cosmodokuFrame,html.k3 #cosmodokuBoard,html.k3 #cosmodokuClue,html.k3 #
 #cosmodokuRecList .cosmodokuAch s{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--amber))}
 html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,html.k3 #sheet #cosmodokuTasks .cosmodokuTask,html.k3 #sheet #cosmodokuWeek button,html.k3 #cosmodokuRecStats div,html.k3 #cosmodokuRecList .cosmodokuAch,html.k3 #sheet #cosmodokuRuleBox,html.k3 #sheet #cosmodokuBadge,html.k3 #cosmodokuBadges span,html.k3 #cosmodokuBestT span{border-radius:0}
 #cosmodokuBoard .cosmodokuSep{display:flex;align-items:center;padding-left:6px;background:#0b1620;font:700 10px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+/* Bezüge im Hinweistext und hervorgehobene Felder */
+#cosmodokuClue .cosmodokuRef,#cosmodokuSideList .cosmodokuRef,#sheet #cosmodokuList .cosmodokuRef{white-space:nowrap}
+#cosmodokuClue .cosmodokuRef svg,#cosmodokuSideList .cosmodokuRef svg,#sheet #cosmodokuList .cosmodokuRef svg{width:1.35em;height:1.35em;vertical-align:-.35em;margin-right:3px;border-radius:4px;background:#f1ece3}
+#cosmodokuClue .cosmodokuRef i,#cosmodokuSideList .cosmodokuRef i,#sheet #cosmodokuList .cosmodokuRef i{display:inline-block;width:.9em;height:.9em;border-radius:3px;margin-right:4px;vertical-align:-.08em;border:1.5px solid rgba(16,34,44,.55)}
+#cosmodokuBoard .cosmodokuHi{box-shadow:inset 0 0 0 2.5px #ffc857,inset 0 0 12px rgba(255,200,87,.55)}
