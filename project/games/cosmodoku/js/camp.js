@@ -58,7 +58,7 @@ function cosmodokuBrief(id){const def=cosmodokuDefOf(id),camp=cosmodokuCampGet()
   const s=openSheet(`<div class="sh-head"><h2>${def.title}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
    <p class="story">${def.story}</p><div id="cosmodokuBriefCrew">${def.crew.map(id=>`<span title="${id}">${cosmodokuFace(id)}<small>${id}</small></span>`).join('')}</div><div id="cosmodokuGoalBox">${cosmodokuGoalText(def,'rule')}</div>
    <div class="stats"><div><b>${cosmodokuSize(def)}</b><span>${def.crew.length} Personen</span></div><div><b>${fmt(par)}</b><span>Zielzeit</span></div><div><b class="stars">${r?starStr(r.s):starStr(0)}</b><span>${r?'Bestwertung':'noch offen'}</span></div></div>
-   ${def.est?`<p>Der Bordcomputer schätzt ${fmt(def.est[0])} bis ${fmt(def.est[1])}, je nachdem, wie zügig du vorgehst.</p>`:''}
+   ${def.est?`<p>Der Bordcomputer schätzt ${fmt(def.est[0])} bis ${fmt(def.est[1])}, je nachdem, wie zügig du vorgehst. ☄ Kometenzeit: unter ${fmt(def.est[0])} ohne Tipp und Fehlverdacht${r&&r.c?', schon geschafft':''}.</p>`:''}
    <p>${cosmodokuBasicRule(def)}</p><p>${p.rule}: ${p.ruleText}</p><p>★★★ ohne Tipp und ohne Fehlverdacht in ${fmt(par)}, ★★ mit höchstens einem Tipp und einem Fehlverdacht in ${fmt(par*2)}.</p><div class="btns" id="cosmodokuBriefBtns"><button class="ghost" id="cosmodokuBriefBack">Zum Ort</button><button class="primary" id="cosmodokuBriefGo">${going?'Weiter ermitteln':'Ermittlung starten'}</button></div>`);
   s.querySelector('#cosmodokuBriefBack').onclick=()=>cosmodokuPlaceSheet(COSMODOKU_PLACES.indexOf(p));s.querySelector('#cosmodokuBriefGo').onclick=()=>{closeSheet();cosmodokuOpen(id)}}
 /* Ergebnis eines Auftrags: Sterne, Epilog, Abschluss des Orts und der nächste Schritt */
@@ -69,6 +69,7 @@ function cosmodokuCampWin(s,res,ep){const g=cosmodokuG,def=g.def,pi=COSMODOKU_PL
     nextM=p.missions[def.mi+1],nextP=COSMODOKU_PLACES[pi+1],nextId=nextM?nextM.id:(res.opened&&nextP&&nextP.missions.length?nextP.missions[0].id:null);
   s.innerHTML=`<div class="sh-head"><h2>${def.title}</h2></div><div class="stars">${starStr(res.stars)}</div><p class="story">${ep}</p>
    <div class="stats"><div><b>${fmt(g.st.time)}</b><span>Zeit, Ziel ${fmt(g.par)}</span></div><div><b>${g.st.tips}</b><span>Tipps</span></div><div><b>${g.st.wrong}</b><span>Fehlverdacht</span></div></div>
+   ${res.comet?`<p id="cosmodokuComet">☄ Kometenzeit! Schneller als der schnellste Testpilot des Bordcomputers.</p>`:''}
    ${res.stars<3?`<p style="text-align:center">Drei Sterne gibt es ohne Tipp und Fehlverdacht in ${fmt(g.par)}, zwei mit höchstens einem Tipp und einem Fehlverdacht in ${fmt(g.par*2)}.</p>`:''}
    ${res.placeDone?`<p class="story">${p.outro}</p><div id="cosmodokuBadge"><i>${pi+1}</i><span><b>Missionsabzeichen ${p.name}</b><small>Ab jetzt in deinem Logbuch.</small></span></div>`:''}
    ${res.opened&&nextP?`<p style="text-align:center;color:var(--amber)">Neuer Ort offen: ${nextP.name}</p>`:''}

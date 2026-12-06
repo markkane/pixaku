@@ -437,7 +437,7 @@ const COSMODOKU_ACH=[
   ['Kampagne',[['mars','Staub abgeschüttelt','Den Mars abschließen',s=>[s.places.includes('mars')?1:0,1]],['mond','Im Schatten des Kraters','Den Mond abschließen',s=>[s.places.includes('mond')?1:0,1]],
     ['orbit','Zwei Decks, ein Blick','Den Erdorbit abschließen',s=>[s.places.includes('orbit')?1:0,1]],['guertel','Komplizen gestellt','Den Asteroidengürtel abschließen',s=>[s.places.includes('guertel')?1:0,1]],
     ['europa','Durch den Eisnebel','Europa abschließen',s=>[s.places.includes('europa')?1:0,1]],['saturn','Ankunft am Ring','Den Saturn abschließen',s=>[s.places.includes('saturn')?1:0,1]],
-    ['stars20','Sternenstaub','20 Sterne in der Kampagne',s=>[s.campStars,20]],['perfect','Makellose Mission','Einen Ort mit allen 18 Sternen',s=>[s.perfectPlace,1]]]],
+    ['stars20','Sternenstaub','20 Sterne in der Kampagne',s=>[s.campStars,20]],['perfect','Makellose Mission','Einen Ort mit allen 18 Sternen',s=>[s.perfectPlace,1]],['comet1','Kometenschweif','Einen Auftrag in Kometenzeit lösen',s=>[s.comets||0,1]],['comet12','Kometenjäger','Zwölf Aufträge in Kometenzeit lösen',s=>[s.comets||0,12]]]],
   ['Sternkarte',[['sky1','Erstes Sternbild','Ein Sternbild der Woche vollenden',s=>[s.skies,1]],['sky3','Kleine Himmelskunde','Drei Sternbilder vollenden',s=>[s.skies,3]],['sky6','Halber Himmel','Sechs verschiedene Sternbilder vollenden',s=>[s.skyKinds||0,6]],['skyall','Sternkundig','Alle zwölf Sternbilder vollenden',s=>[s.skyKinds||0,12]]]]];
 const COSMODOKU_ACH_ALL=COSMODOKU_ACH.flatMap(g=>g[1]);
 /* Neu erreichte Erfolge: Liste der Kennungen, die s erfüllt und got noch nicht enthält */

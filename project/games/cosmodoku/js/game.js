@@ -175,7 +175,7 @@ function cosmodokuAccuse(){const g=cosmodokuG;if(!g||g.st.won||!$('#cosmodoku').
   const t0=Date.now();s.querySelector('#cosmodokuAccuse').onclick=e=>{const b=e.target.closest('[data-id]');if(!b||b.disabled||Date.now()-t0<450)return;const id=b.dataset.id;
     if(pick.has(id)){pick.delete(id);b.classList.remove('cosmodokuSel');go();return}if(pick.size>=need){const f=[...pick][0];pick.delete(f);s.querySelector(`#cosmodokuAccuse [data-id="${f}"]`).classList.remove('cosmodokuSel')}
     pick.add(id);b.classList.add('cosmodokuSel');sfx.tick();go()};
-  const go=()=>{const k=s.querySelector('#cosmodokuAccuseGo');k.disabled=pick.size<need;k.textContent=pick.size<need?(need>1?'Zwei Personen wählen':'Person wählen'):[...pick].join(' und ')+' nennen'};
+  const go=()=>{const k=s.querySelector('#cosmodokuAccuseGo');k.disabled=pick.size<need;k.textContent=pick.size<need?(need>1?'Zwei Personen wählen':'Person wählen'):'Bestätigen: '+[...pick].join(' + ')};
   s.querySelector('#cosmodokuAccuseGo').onclick=()=>{if(pick.size<need)return;
     if(!g.P.crew.every(cosmodokuRight)){g.st.wrong++;cosmodokuStore();sfx.bad();verdict('<p>Die Aufstellung stimmt noch nicht. Schließe dieses Blatt und prüfe die Hinweise noch einmal.</p>');return}
     const wrong=[...pick].filter(x=>!g.C.culprits.includes(x));

@@ -8,7 +8,8 @@ function cosmodokuRecord(g){const S=cosmodokuStats(),st=g.st,def=g.def,res={star
   S.solved++;if(!st.tips&&!st.wrong)S.clean++;if(def.N===10)S.big=1;
   if(def.mode==='sim'){S.sims++;const k=def.N+'-'+def.diff;if(!st.tips&&(!S.best[k]||st.time<S.best[k])){S.best[k]=st.time;res.best=true}}
   if(def.mode==='camp'){const camp=cosmodokuCampGet(),pi=COSMODOKU_PLACES.findIndex(p=>p.id===def.place),old=camp.lv[g.key],wasDone=cosmodokuPlaceDone(pi,camp),nextOpen=pi+1<COSMODOKU_PLACES.length&&cosmodokuPlaceOpen(COSMODOKU_PLACES,pi+1,camp);
-    if(!old||res.stars>old.s||(res.stars===old.s&&st.time<old.t))camp.lv[g.key]={s:res.stars,t:st.time};cosmodokuSave.set('camp',camp);
+    res.comet=!!(def.est&&!st.tips&&!st.wrong&&st.time<=def.est[0]);
+    if(!old||res.stars>old.s||(res.stars===old.s&&st.time<old.t))camp.lv[g.key]={s:res.stars,t:st.time,c:!!(res.comet||(old&&old.c))};else if(res.comet&&!old.c)old.c=true;cosmodokuSave.set('camp',camp);
     res.first=!old;res.placeDone=!wasDone&&cosmodokuPlaceDone(pi,camp);res.opened=!nextOpen&&pi+1<COSMODOKU_PLACES.length&&cosmodokuPlaceOpen(COSMODOKU_PLACES,pi+1,camp)}
   if(def.date){const D=cosmodokuDayGet(),e=D[def.date]||{};
     if(def.mode==='day'){e.day=e.day&&e.day.t<=st.time?e.day:{t:st.time,s:res.stars};if(def.date===t0&&!S.days.includes(t0))S.days.push(t0);
@@ -22,7 +23,7 @@ function cosmodokuRecord(g){const S=cosmodokuStats(),st=g.st,def=g.def,res={star
 function cosmodokuWeekLit(D,ws,extra){return[...Array(7)].map((_,k)=>{const d=cosmodokuDateOf(cosmodokuDayNo(ws)+k);return d===extra||!!(D[d]&&D[d].day)})}
 /* Zusammenfassung für die Erfolge */
 function cosmodokuAchState(){const S=cosmodokuStats(),camp=cosmodokuCampGet(),sk=cosmodokuStreak(S.days,today());
-  return{solved:S.solved,clean:S.clean,big:S.big,days:S.days,streakBest:sk.best,streak:sk.cur,funkBest:S.funkBest,specials:S.specials,allToday:S.allToday,campStars:cosmodokuCampStars(camp),
+  return{solved:S.solved,clean:S.clean,big:S.big,days:S.days,streakBest:sk.best,streak:sk.cur,funkBest:S.funkBest,specials:S.specials,allToday:S.allToday,campStars:cosmodokuCampStars(camp),comets:Object.values(camp.lv||{}).filter(v=>v.c).length,
     places:COSMODOKU_PLACES.filter((_,i)=>cosmodokuPlaceDone(i,camp)).map(p=>p.id),perfectPlace:COSMODOKU_PLACES.some(p=>p.missions.length&&p.missions.every(m=>(camp.lv[m.id]||{}).s===3))?1:0,skies:S.skies.length,skyKinds:new Set(S.skies.map(x=>x.id)).size}}
 /* Neue Erfolge eintragen. Still: nur die Namen zurückgeben, das Ergebnisblatt zeigt sie an. */
 function cosmodokuAchCheck(quiet){const got=cosmodokuSave.get('ach',{}),fresh=cosmodokuAchNew(cosmodokuAchState(),got);if(!fresh.length)return[];
