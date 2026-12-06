@@ -58,9 +58,12 @@ function cosmodokuBrief(id){const def=cosmodokuDefOf(id),camp=cosmodokuCampGet()
   const s=openSheet(`<div class="sh-head"><h2>${def.title}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
    <p class="story">${def.story}</p><div id="cosmodokuBriefCrew">${def.crew.map(id=>`<span title="${id}">${cosmodokuFace(id)}<small>${id}</small></span>`).join('')}</div><div id="cosmodokuGoalBox">${cosmodokuGoalText(def,'rule')}</div>
    <div class="stats"><div><b>${cosmodokuSize(def)}</b><span>${def.crew.length} Personen</span></div><div><b>${fmt(par)}</b><span>Zielzeit</span></div><div><b class="stars">${r?starStr(r.s):starStr(0)}</b><span>${r?'Bestwertung':'noch offen'}</span></div></div>
-   <p>${p.rule}: ${p.ruleText}</p><p>★★★ ohne Tipp und ohne Fehlverdacht in ${fmt(par)}, ★★ mit höchstens einem Tipp und einem Fehlverdacht in ${fmt(par*2)}.</p><div class="btns"><button class="ghost" id="cosmodokuBriefBack">Zum Ort</button><button class="primary" id="cosmodokuBriefGo">${going?'Weiter ermitteln':'Ermittlung starten'}</button></div>`);
+   <p>${cosmodokuBasicRule(def)}</p><p>${p.rule}: ${p.ruleText}</p><p>★★★ ohne Tipp und ohne Fehlverdacht in ${fmt(par)}, ★★ mit höchstens einem Tipp und einem Fehlverdacht in ${fmt(par*2)}.</p><div class="btns" id="cosmodokuBriefBtns"><button class="ghost" id="cosmodokuBriefBack">Zum Ort</button><button class="primary" id="cosmodokuBriefGo">${going?'Weiter ermitteln':'Ermittlung starten'}</button></div>`);
   s.querySelector('#cosmodokuBriefBack').onclick=()=>cosmodokuPlaceSheet(COSMODOKU_PLACES.indexOf(p));s.querySelector('#cosmodokuBriefGo').onclick=()=>{closeSheet();cosmodokuOpen(id)}}
 /* Ergebnis eines Auftrags: Sterne, Epilog, Abschluss des Orts und der nächste Schritt */
+/* Grundregel in einem Satz, passend zu Decks und voller Besatzung */
+function cosmodokuBasicRule(def){return def.cap===2?'Grundregel: In jeder Zeile und jeder Spalte stehen genau zwei Personen, und niemand berührt einen anderen, auch nicht schräg.'
+  :def.decks?'Grundregel: Auf jedem Deck steht in jeder Zeile und jeder Spalte genau eine Person.':'Grundregel: In jeder Zeile und jeder Spalte steht genau eine Person.'}
 function cosmodokuCampWin(s,res,ep){const g=cosmodokuG,def=g.def,pi=COSMODOKU_PLACES.findIndex(x=>x.id===def.place),p=COSMODOKU_PLACES[pi],camp=cosmodokuCampGet(),
     nextM=p.missions[def.mi+1],nextP=COSMODOKU_PLACES[pi+1],nextId=nextM?nextM.id:(res.opened&&nextP&&nextP.missions.length?nextP.missions[0].id:null);
   s.innerHTML=`<div class="sh-head"><h2>${def.title}</h2></div><div class="stars">${starStr(res.stars)}</div><p class="story">${ep}</p>
@@ -68,5 +71,6 @@ function cosmodokuCampWin(s,res,ep){const g=cosmodokuG,def=g.def,pi=COSMODOKU_PL
    ${res.stars<3?`<p style="text-align:center">Drei Sterne gibt es ohne Tipp und Fehlverdacht in ${fmt(g.par)}, zwei mit höchstens einem Tipp und einem Fehlverdacht in ${fmt(g.par*2)}.</p>`:''}
    ${res.placeDone?`<p class="story">${p.outro}</p><div id="cosmodokuBadge"><i>${pi+1}</i><span><b>Missionsabzeichen ${p.name}</b><small>Ab jetzt in deinem Logbuch.</small></span></div>`:''}
    ${res.opened&&nextP?`<p style="text-align:center;color:var(--amber)">Neuer Ort offen: ${nextP.name}</p>`:''}
+   ${res.placeDone&&!nextP?'<p id="cosmodokuAfter">Die Reise ist zu Ende, die Arbeit nicht. Jeden Tag wartet ein neuer Fall des Tages, der ein Sternbild leuchten lässt, und in der Simulation baust du dir Fälle in jeder Größe selbst.</p>':''}
    <div class="btns"><button class="ghost" id="cosmodokuToMap">Zur Karte</button>${nextId&&!camp.lv[nextId]?'<button class="primary" id="cosmodokuNextM">Nächster Auftrag</button>':''}</div>`;
   s.querySelector('#cosmodokuToMap').onclick=()=>{closeSheet();cosmodokuG=null;show('cosmodokuMap')};const nx=s.querySelector('#cosmodokuNextM');if(nx)nx.onclick=()=>{closeSheet();cosmodokuG=null;show('cosmodokuMap');cosmodokuBrief(nextId)}}
