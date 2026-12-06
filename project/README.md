@@ -70,6 +70,8 @@ npm run release            # Tests, Bau, Spieltest, dann Kopie ins Wurzelverzeic
 
 Ändert sich der Levelgenerator absichtlich, wird der festgehaltene Stand mit `UPDATE_GOLDEN=1 npm test` erneuert.
 
+Die Cosmodoku-Kampagne lässt sich als Rätselbuch im Format A4 drucken. Nach `npm run build` erzeugt `python3 tools/cosmodoku-book.py` die Datei `dist/cosmodoku-buch.pdf`; der Aufbau des Buchs steht in `games/cosmodoku/book/book.js`. Ändern sich Aufträge, werden vorher mit `node tools/cosmodoku-par.js` die Zielzeiten neu berechnet.
+
 ## Motivpakete und Lizenzen (Pixaku)
 
 Die Motivpakete stehen in `games/pixaku/packs.js`. Es kommen nur Grafiken hinein, die frei genutzt werden dürfen; Urheber und Lizenz stehen bei jedem Paket und werden in der App angezeigt.

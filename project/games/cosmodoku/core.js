@@ -362,6 +362,16 @@ function cosmodokuStreak(dates,today){const set=new Set(dates),nos=[...set].map(
   const t=cosmodokuDayNo(today);let cur=0,s=set.has(today)?t:set.has(cosmodokuDateOf(t-1))?t-1:null;if(s!==null)while(set.has(cosmodokuDateOf(s-cur)))cur++;return{cur,best}}
 /* Komplizen: Bei leichten Fällen verrät ein falsches Paar, wer nicht dabei war. Ab mittel muss das Paar auf einmal stimmen, sonst gibt es keinen Hinweis. */
 const cosmodokuPairStrict=def=>!!def.two&&def.diff!=='leicht';
+/* Text zum Teilen eines Ergebnisses, ohne Lösung: Datum, Größe, Zeit, Sterne und beim Fall des Tages der Stand des Sternbilds */
+const COSMODOKU_WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+function cosmodokuShareText(r){const d=r.date?new Date(r.date+'T12:00:00Z'):null,day=d?`${COSMODOKU_WD[d.getUTCDay()]} ${d.getUTCDate()}.${d.getUTCMonth()+1}.`:'',
+    mm=Math.floor(r.time/60)+':'+String(r.time%60).padStart(2,'0'),size=`${r.N}×${r.N}${r.decks?' auf zwei Decks':''}`,
+    stars=r.stars!=null?'★'.repeat(r.stars)+'☆'.repeat(3-r.stars):'',L=[];
+  if(r.mode==='camp')L.push(`Cosmodoku · ${r.place} ${r.mi} · „${r.title}“`,`${stars} in ${mm}${r.comet?' · ☄ Kometenzeit':''}`);
+  else if(r.mode==='funk')L.push(`Cosmodoku · Funkspruch ${day}`,`${size} entschlüsselt in ${mm}`);
+  else{L.push(`Cosmodoku · ${r.mode==='rule'?'Sonderregel':'Fall des Tages'} ${day}`,`${size}${r.diff?' '+r.diff:''} · ${stars} in ${mm}${r.tips?'':' · ohne Tipp'}`);
+    if(r.lit)L.push(`${r.skyName}: ${r.lit.map(x=>x?'●':'○').join('')}`);if(r.streak>1)L.push(`Serie: ${r.streak} Tage`)}
+  if(r.url)L.push(r.url);return L.join('\n')}
 /* Sternbilder der Woche: sieben Sterne, Linien zwischen ihnen und Texte. Lage stilisiert auf einer Fläche von 100 × 80, Norden oben, Osten links. Ein vierter Eintrag legt fest, wo der Name steht (siehe cosmodokuLabel).
    months: Monate, in denen das Sternbild bei uns am Abend gut zu sehen ist. see: So findest du es. myth: Sage. fact: Wissen.
    obj: ein Nebel oder Sternhaufen, der nach Vollendung als Nebelfleck erscheint. Quellen der Angaben: die deutschen Wikipedia-Artikel der Sternbilder. */
@@ -451,7 +461,7 @@ const COSMODOKU_ACH_ALL=COSMODOKU_ACH.flatMap(g=>g[1]);
 /* Neu erreichte Erfolge: Liste der Kennungen, die s erfüllt und got noch nicht enthält */
 const cosmodokuAchNew=(s,got)=>COSMODOKU_ACH_ALL.filter(([id,,,fn])=>!got[id]&&(([a,b])=>a>=b)(fn(s))).map(a=>a[0]);
 
-if(typeof module!=='undefined')module.exports={COSMODOKU_TUT,cosmodokuEstimate,COSMODOKU_HUMAN,cosmodokuHuman,cosmodokuHumanStats,COSMODOKU_UNARY,COSMODOKU_DECKS,cosmodokuTouch,cosmodokuCompat,COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
+if(typeof module!=='undefined')module.exports={cosmodokuShareText,COSMODOKU_TUT,cosmodokuEstimate,COSMODOKU_HUMAN,cosmodokuHuman,cosmodokuHumanStats,COSMODOKU_UNARY,COSMODOKU_DECKS,cosmodokuTouch,cosmodokuCompat,COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
   cosmodokuGoal,cosmodokuTheme,cosmodokuPrep,cosmodokuHolds,cosmodokuLogic,cosmodokuCount,cosmodokuFogOk,cosmodokuCheck,cosmodokuClueText,cosmodokuGenerate,cosmodokuSolved,cosmodokuPar,cosmodokuStars,
   cosmodokuPairStrict,cosmodokuDayNo,cosmodokuDateOf,cosmodokuWeekday,cosmodokuWeekStart,cosmodokuDaily,cosmodokuFunk,cosmodokuSpecialOf,cosmodokuSpecial,cosmodokuStreak,cosmodokuSkyOf,
   cosmodokuPlaceSolved,cosmodokuPlaceOpen,cosmodokuMissionOpen,cosmodokuCampStars,cosmodokuAchNew};

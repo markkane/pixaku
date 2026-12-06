@@ -189,6 +189,7 @@ async def main():
         await pg.click('#cosmodokuAccuse [data-id="Vega"]');await wait(200);await pg.click('#cosmodokuAccuseGo');await wait(300);check('Cosmodoku: Falscher Verdacht zählt und lässt weiterraten',await ev("cosmodokuG.st.wrong===1&&!cosmodokuG.st.won"))
         await pg.click('#cosmodokuAccuse [data-id="Atlas"]');await wait(200);await pg.click('#cosmodokuAccuseGo');await wait(900)
         check('Cosmodoku: Atlas zu beschuldigen löst den Auftrag mit Sternen',await ev("cosmodokuG.st.won&&!!$('#sheet .stars')&&(cosmodokuSave.get('camp',{}).lv||{})['mars-1'].s>=1"))
+        check('Cosmodoku: Ergebnis lässt sich teilen',await ev("!!$('#cosmodokuShareB')&&cosmodokuShareText({mode:'camp',place:'Mars',mi:1,title:'X',time:200,stars:3}).includes('Mars 1')"))
         await pg.click('#cosmodokuToMap');await wait(800);check('Cosmodoku: Zurück auf der Karte ist der zweite Auftrag offen',await ev("$('#cosmodokuMap').classList.contains('on')&&cosmodokuMissionOpen(COSMODOKU_PLACES,0,1,cosmodokuCampGet())"))
         await ev("cosmodokuSave.set('camp',(()=>{const c={lv:{}};for(const p of COSMODOKU_PLACES.slice(0,5))for(const m of p.missions)c.lv[m.id]={s:2,t:99};return c})());cosmodokuOpen('orbit-1')");await wait(900)
         check('Cosmodoku: Erdorbit mit zwei Decks und zehn Personen, beide Decks passen aufs Brett',await ev("cosmodokuG.P.dk===2&&cosmodokuG.P.crew.length===10&&$('#cosmodokuBoard').getBoundingClientRect().bottom<=$('#cosmodokuTicker').getBoundingClientRect().top+2"))

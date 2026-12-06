@@ -15,3 +15,8 @@ test('Knappe Meldung: überwiegend Hinweise über zwei Personen',()=>{let two=0,
   assert.ok(two/all>.5,'mehr als die Hälfte über zwei Personen: '+two+'/'+all)});
 test('Tagesrätsel sind für alle gleich und an jedem Tag verschieden',()=>{assert.deepEqual(G.cosmodokuDaily('2027-03-03'),G.cosmodokuDaily('2027-03-03'));
   assert.notDeepEqual(G.cosmodokuDaily('2027-03-03').map,G.cosmodokuDaily('2027-03-10').map)});
+
+test('Teilen: Text ohne Lösung, mit Datum, Sternen und Sternbild',()=>{const t=G.cosmodokuShareText({mode:'day',date:'2026-12-07',N:8,diff:'mittel',time:252,tips:0,stars:3,lit:[true,false,false,false,false,false,false],skyName:'Zwillinge',streak:5});
+  assert.match(t,/Fall des Tages Mo 7\.12\./);assert.match(t,/★★★ in 4:12 · ohne Tipp/);assert.match(t,/Zwillinge: ●○○○○○○/);assert.match(t,/Serie: 5 Tage/);
+  const c=G.cosmodokuShareText({mode:'camp',place:'Mars',mi:3,title:'Test',time:61,stars:2,comet:false});assert.match(c,/Mars 3/);assert.match(c,/★★☆ in 1:01/);
+  for(const n of G.COSMODOKU_CREW.map(x=>x.id))assert.ok(!t.includes(n),'kein Name verrät die Lösung')});

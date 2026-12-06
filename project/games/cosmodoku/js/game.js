@@ -187,13 +187,19 @@ function cosmodokuAccuse(){const g=cosmodokuG;if(!g||g.st.won||!$('#cosmodoku').
       verdict(`<p>${wrong.map(x=>`${cosmodokuNm(x)} war ${where(x)}`).join('. ')}. Versuch es noch einmal.</p>`);return}
     g.st.won=true;cosmodokuStore();cosmodokuFinish(s)}}
 /* Gelöst: Wertung speichern, Feuerwerk, dann das Ergebnisblatt des Modus */
+/* Teilen: über das Teilen-Menü des Handys, sonst in die Zwischenablage */
+function cosmodokuShare(text){const url=/^https?:/.test(location.href)?location.origin+location.pathname:'';const t=url?text+'\n'+url:text;
+  if(navigator.share){navigator.share({text:t}).catch(()=>{});return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('Ergebnis kopiert. Du kannst es jetzt einfügen.'),()=>toast(t,6000));return}toast(t,6000)}
+function cosmodokuShareBtn(s,r){const b=s.querySelector('.btns');if(!b)return;b.insertAdjacentHTML('beforebegin','<button class="ghost" id="cosmodokuShareB">Ergebnis teilen</button>');
+  s.querySelector('#cosmodokuShareB').onclick=()=>cosmodokuShare(cosmodokuShareText(r))}
 /* Neue Erfolge stehen im Ergebnisblatt über den Knöpfen */
 function cosmodokuAchShow(s,res){if(!res.ach||!res.ach.length)return;const b=s.querySelector('.btns');if(!b)return;
   b.insertAdjacentHTML('beforebegin',`<div id="cosmodokuAchNew">${res.ach.map(a=>`<span>★ <span><b>Erfolg: ${a[1]}</b><br><small>${a[2]}</small></span></span>`).join('')}</div>`)}
 function cosmodokuFinish(s){const g=cosmodokuG,res=g.def.mode==='tut'?{}:cosmodokuRecord(g);celebrate(COSMODOKU_CREW.map(c=>c.col),3,0);
   const mode=g.def.mode,ep=g.def.epilog||`${g.C.culprit} ${cosmodokuGoalText(g.def,'did')}. Der Bordcomputer trägt den Fall in dein Logbuch ein.`;
   if(mode==='tut'){cosmodokuTutWin(s,ep);return}
-  if(mode==='camp'){cosmodokuCampWin(s,res,ep);cosmodokuAchShow(s,res);return}if(mode==='day'||mode==='funk'||mode==='rule'){cosmodokuDayWin(s,res,ep);cosmodokuAchShow(s,res);return}
+  if(mode==='camp'){cosmodokuCampWin(s,res,ep);cosmodokuAchShow(s,res);cosmodokuShareBtn(s,{mode:'camp',place:COSMODOKU_PLACES.find(x=>x.id===g.def.place).name,mi:g.def.mi+1,title:g.def.title,time:g.st.time,stars:res.stars,comet:res.comet});return}if(mode==='day'||mode==='funk'||mode==='rule'){cosmodokuDayWin(s,res,ep);cosmodokuAchShow(s,res);return}
   s.innerHTML=`<div class="sh-head"><h2>Fall gelöst</h2></div><p class="story">${ep}</p>
    <div class="stats"><div><b>${fmt(g.st.time)}</b><span>Zeit</span></div><div><b>${g.st.tips}</b><span>Tipps</span></div><div><b>${g.st.wrong}</b><span>Fehlverdacht</span></div></div>
    ${res.best?'<p style="text-align:center;color:var(--amber)">Neue Bestzeit für diese Größe und Stufe</p>':''}

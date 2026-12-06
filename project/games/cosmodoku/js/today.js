@@ -41,6 +41,7 @@ function cosmodokuDayWin(s,res,ep){const g=cosmodokuG,def=g.def,D=cosmodokuDayGe
    ${def.mode==='day'?`<canvas id="cosmodokuSkyCv"></canvas><p style="text-align:center">${res.sky?`Das Sternbild ${sky.name} ist vollständig und steht jetzt in deiner Sternkarte.`:`${sky.stars[cosmodokuWeekday(def.date)][2]} leuchtet jetzt. ${lit.filter(Boolean).length} von 7 Sternen im ${sky.name} sind an.`}${sk.cur>1?` Serie: ${sk.cur} Tage.`:''}</p>`:''}
    ${res.sky?`<p id="cosmodokuSkyGift">Als Belohnung wartet die Sage vom ${sky.name} und alles, was die Sternforschung über ihn weiß.</p>`:''}
    <div class="btns"><button class="ghost" id="cosmodokuHome">Startseite</button><button class="primary" id="cosmodokuPlan">${def.mode==='funk'?'Noch einmal':res.sky?'Sage lesen':'Zum Dienstplan'}</button></div>`;
+  cosmodokuShareBtn(s,{mode:def.mode,date:def.date,N:def.N,decks:def.decks,diff:def.diff,time:g.st.time,tips:g.st.tips,stars:res.stars,lit:def.mode==='day'?lit:null,skyName:sky.name,streak:sk.cur});
   if(def.mode==='day')cosmodokuSkyDraw(s.querySelector('#cosmodokuSkyCv'),sky,lit,true);if(res.sky)celebrate(['#ffc857','#fff3c8','#c9d4ff'],4,700);
   s.querySelector('#cosmodokuHome').onclick=()=>{closeSheet();cosmodokuG=null;show('home')};
   s.querySelector('#cosmodokuPlan').onclick=()=>{closeSheet();const k=g.key;cosmodokuG=null;show('home');if(def.mode==='funk')cosmodokuOpen(k);else if(res.sky)cosmodokuSkyInfo(sky.id);else cosmodokuTodaySheet()}}
