@@ -584,11 +584,11 @@ html.k3 #ninjaHint{border-radius:0}
 #cosmodokuBoard .cosmodokuCell{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #cosmodokuBoard .cosmodokuLbl{position:absolute;top:1px;left:3px;font:800 max(7px,calc(var(--cosmodoku-cs)*.16))/1.15 var(--body);letter-spacing:.02em;text-transform:uppercase;color:rgba(16,34,44,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:2}
 #cosmodokuBoard svg{width:64%;height:64%;pointer-events:none}
-#cosmodokuBoard .cosmodokuWalk svg{opacity:.42}
+#cosmodokuBoard .cosmodokuWalk>svg{opacity:.42}
 #cosmodokuBoard .cosmodokuOut{background-color:#c8673f;background-image:repeating-linear-gradient(115deg,rgba(255,214,170,.16) 0 5px,transparent 5px 13px)}
 #cosmodokuBoard .cosmodokuX{font:800 calc(var(--cosmodoku-cs)*.44)/1 var(--body);color:rgba(16,34,44,.5);pointer-events:none}
 #cosmodokuBoard .cosmodokuTok{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 calc(var(--cosmodoku-cs)*.4) var(--body);box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 -2px 0 rgba(0,0,0,.14);position:relative;z-index:3;pointer-events:none}
-#cosmodokuBoard .cosmodokuHas svg{position:absolute;opacity:.22}
+#cosmodokuBoard .cosmodokuHas>svg{position:absolute;opacity:.22}
 #cosmodokuBoard .cosmodokuTok.cosmodokuClash{outline:2.5px dashed #d9534f;outline-offset:1px}
 #cosmodokuBoard .cosmodokuTok.cosmodokuBad{outline:3px solid #d9534f;outline-offset:1px}
 #cosmodokuBoard .cosmodokuTok.cosmodokuGood{outline:3px solid #3fa57a;outline-offset:1px}
@@ -720,6 +720,12 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 #cosmodokuClue .cosmodokuRef svg,#cosmodokuSideList .cosmodokuRef svg,#sheet #cosmodokuList .cosmodokuRef svg{width:1.35em;height:1.35em;vertical-align:-.35em;margin-right:3px;border-radius:4px;background:#f1ece3}
 #cosmodokuClue .cosmodokuRef i,#cosmodokuSideList .cosmodokuRef i,#sheet #cosmodokuList .cosmodokuRef i{display:inline-block;width:.9em;height:.9em;border-radius:3px;margin-right:4px;vertical-align:-.08em;border:1.5px solid rgba(16,34,44,.55)}
 #cosmodokuBoard .cosmodokuHi{box-shadow:inset 0 0 0 2.5px #ffc857,inset 0 0 12px rgba(255,200,87,.55)}
+/* Porträts */
+#cosmodokuTray button i svg,#sheet #cosmodokuAccuse i svg,#cosmodokuBoard .cosmodokuTok svg{width:100%;height:100%;display:block}
+#cosmodokuBoard .cosmodokuTok.cosmodokuFaced{width:86%;height:86%}
+#sheet #cosmodokuCrewList{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+#sheet #cosmodokuCrewList span{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(4,14,20,.4);border:1px solid var(--line)}
+#sheet #cosmodokuCrewList svg{grid-row:span 2;width:40px;height:40px}#sheet #cosmodokuCrewList small{color:var(--muted);font-size:12.5px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -859,7 +865,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='06.12.2026 00:33 · a3a3a';
+window.PX_VER='06.12.2026 00:54 · 1937f';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -6282,13 +6288,13 @@ function cosmodokuDraw(){const g=cosmodokuG;if(!g)return;const{P,st}=g,N=P.N,W=P
     if(y<N-1){const m2=P.map[y+1][x];css+=`border-bottom:${m2!==m&&!(out&&m2==='#')?edge:thin};`}if(x<W-1&&!(g.vert&&x%N===N-1)){const m2=P.map[y][x+1];css+=`border-right:${x%N===N-1?gap:m2!==m&&!(out&&m2==='#')?edge:thin};`}
     const L=g.labels[i];if(L)in_+=`<span class="cosmodokuLbl" style="max-width:${L.run*g.cs-6}px">${COSMODOKU_MODS[P.mods[L.m]].name}</span>`;
     if(o){in_+=cosmodokuSvg(o);if(!COSMODOKU_OBJS[o].block)cls.push('cosmodokuWalk')}else if(out&&(y*7+x*3)%4===0)in_+=cosmodokuSvg(th.deco||'fels');
-    if(id){cls.push('cosmodokuHas');const f=g.fb[id]||(bad.has(id)?'cosmodokuClash':'');in_+=`<i class="cosmodokuTok ${f}" style="background:${cosmodokuCrewBy[id].col}">${id[0]}</i>`}
+    if(id){cls.push('cosmodokuHas');const f=g.fb[id]||(bad.has(id)?'cosmodokuClash':'');in_+=`<i class="cosmodokuTok ${f}${g.cs>=40?' cosmodokuFaced':''}" style="background:${cosmodokuCrewBy[id].col}">${g.cs>=40?cosmodokuFace(id):id[0]}</i>`}
     else if(st.marks[i])in_+='<b class="cosmodokuX">✕</b>';
     if(g.glow===i)cls.push('cosmodokuGlow');
     h+=`<div class="${cls.join(' ')}" style="${css}" data-i="${i}" aria-label="${cosmodokuCell(i)} ${out?th.outName:COSMODOKU_MODS[P.mods[m]].name}${P.shadeOf[i]?' Funkschatten':''}${o?' '+COSMODOKU_OBJS[o].name:''}${id?' '+id:''}">${in_}</div>`}
   $('#cosmodokuBoard').innerHTML=h;if(typeof cosmodokuFocus==='function')cosmodokuFocus();$('#cosmodokuProg').style.width=(Object.keys(st.place).length/P.crew.length*100)+'%'}
 function cosmodokuTray(){const g=cosmodokuG,t=$('#cosmodokuTray');
-  t.innerHTML=g.P.crew.map(id=>`<button data-id="${id}" class="${g.st.sel===id?'cosmodokuSel':''}"><i style="background:${cosmodokuCrewBy[id].col}">${id[0]}</i>${id}${g.st.place[id]!=null?` <small>${cosmodokuCell(g.st.place[id])}</small>`:''}</button>`).join('');
+  t.innerHTML=g.P.crew.map(id=>`<button data-id="${id}" class="${g.st.sel===id?'cosmodokuSel':''}"><i style="background:${cosmodokuCrewBy[id].col}">${cosmodokuFace(id)}</i>${id}${g.st.place[id]!=null?` <small>${cosmodokuCell(g.st.place[id])}</small>`:''}</button>`).join('');
   const s=t.querySelector('.cosmodokuSel');if(s)s.scrollIntoView({block:'nearest',inline:'nearest'});
   $('#cosmodokuHow').innerHTML=g.rules.has('ohnex')?`Doppeltippen: <b style="color:${cosmodokuCrewBy[g.st.sel].col}">${g.st.sel}</b> setzen · heute ohne Kreuze`:`Tippen: <b>✕</b> setzen oder entfernen · Doppeltippen: <b style="color:${cosmodokuCrewBy[g.st.sel].col}">${g.st.sel}</b> setzen`}
 /* Lesbare Hinweise: im Nebel die ersten fog plus einer je gesetzter Person */
@@ -6358,7 +6364,7 @@ $('#cosmodokuTip').onclick=()=>{const g=cosmodokuG;if(!g||g.st.won||!g.C.solutio
   toast(`Tipp: ${id} stand auf ${cosmodokuCell(g.C.solution[id])}. Doppeltippe das leuchtende Feld.`,3200)};
 function cosmodokuAccuse(){const g=cosmodokuG;if(!g||g.st.won||!$('#cosmodoku').classList.contains('on')||sheetOpen)return;const need=g.def.two?2:1,pick=new Set();
   const s=openSheet(`<div class="sh-head"><h2>${need>1?'Wer waren die beiden?':'Wer war es?'}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>${g.rules.has('stille')?'Alle stehen. Ob alles stimmt, zeigt erst deine Beschuldigung. ':''}${cosmodokuGoalText(g.def,'accuse')}${need>1?' Tippe zwei Personen an.':''}</p>
-   <div id="cosmodokuAccuse">${g.P.crew.map(id=>`<button data-id="${id}"><i style="background:${cosmodokuCrewBy[id].col}">${id[0]}</i>${id}</button>`).join('')}</div><div id="cosmodokuVerdict"></div>`);
+   <div id="cosmodokuAccuse">${g.P.crew.map(id=>`<button data-id="${id}"><i style="background:${cosmodokuCrewBy[id].col}">${cosmodokuFace(id)}</i>${id}</button>`).join('')}</div><div id="cosmodokuVerdict"></div>`);
   const verdict=h=>s.querySelector('#cosmodokuVerdict').innerHTML=h,where=id=>COSMODOKU_MODS[g.P.mods[g.P.modOf[g.C.solution[id]]]].in;
   s.querySelector('#cosmodokuAccuse').onclick=e=>{const b=e.target.closest('[data-id]');if(!b||b.disabled)return;const id=b.dataset.id;
     if(!g.P.crew.every(cosmodokuRight)){g.st.wrong++;cosmodokuStore();sfx.bad();verdict('<p>Die Aufstellung stimmt noch nicht. Schließe dieses Blatt und prüfe die Hinweise noch einmal.</p>');return}
@@ -6400,6 +6406,7 @@ function cosmodokuCaseSheet(){const g=cosmodokuG;if(!g)return;const C=g.C,P=g.P,
   const s=openSheet(`<div class="sh-head"><h2>${cosmodokuHeadline(def)}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
   <p class="story">${story}</p><div id="cosmodokuGoalBox">${cosmodokuGoalText(def,'rule')}</div>
   <h3>Regeln</h3>${cosmodokuRulesHtml(def)}
+  <h3>Crew</h3><div id="cosmodokuCrewList">${P.crew.map(id=>`<span>${cosmodokuFace(id)}<b>${id}</b><small>${cosmodokuCrewBy[id].role}${cosmodokuCrewBy[id].quirk?'. '+cosmodokuCrewBy[id].quirk:''}</small></span>`).join('')}</div>
   <h3>Legende</h3>${cosmodokuLegendHtml()}
   <h3>Bordcomputer<output>Zielzeit ${fmt(g.par)}</output></h3><div id="cosmodokuComp"><u>${cosmodokuSize(def)}, ${P.crew.length} Personen, ${P.clues.length} Hinweise</u><br>
    ${C.unique?'✓ Genau eine Lösung':'✕ Nicht eindeutig'} <u>(${C.nodes.toLocaleString('de-DE')} Suchschritte)</u><br>${C.logical?'✓ Ohne Raten lösbar':'✕ Braucht Raten'} <u>(${C.rounds} Logikrunden)</u><br>${C.culprit?'✓ Täter eindeutig':'✕ Täter nicht eindeutig'}</div>
@@ -6412,6 +6419,39 @@ $('#cosmodokuCheckIc').innerHTML=cosmodokuIc('<path d="M5 12.5l4.5 4.5L19 7.5"/>
 $('#cosmodokuLegIc').innerHTML=cosmodokuIc('<rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="7" rx="1.5"/><path d="M14 16h6M14 19.5h4"/>');$('#cosmodokuCaseIc').innerHTML=cosmodokuIc('<path d="M4 5.5A2 2 0 016 4h5v16H6a2 2 0 01-2-2zM20 5.5A2 2 0 0018 4h-5v16h5a2 2 0 002-2z"/>');
 /* Uhr: läuft nur, solange das Spielfeld sichtbar ist und kein Blatt offen ist */
 setInterval(()=>{const g=cosmodokuG;if(!g||g.st.won||document.hidden||sheetOpen||!$('#cosmodoku').classList.contains('on'))return;g.st.time++;$('#cosmodokuTime').textContent=fmt(g.st.time);if(g.st.time%10===0)cosmodokuStore()},1000);
+/* ================= Cosmodoku: Porträts der Crew =================
+   Einfache Gesichter aus wenigen Formen, Blickfeld 40 × 40, Hintergrund in der Farbe der Person.
+   Jede Person: Hautton, Frisur, Haarfarbe und ein Erkennungszeichen. */
+const cosmodokuSkin={hell:'#f6d2b5',mittel:'#d49d74',dunkel:'#8a5638'};
+const COSMODOKU_LOOK={
+  Vega:['mittel','zopf','#5a3a22','schutzbrille'],Orion:['hell','wuschel','#d8b25a','bart'],Lyra:['dunkel','locken','#1f1a1a','brille'],Atlas:['hell','kurz','#b9bcc4','bart'],
+  Nova:['mittel','dutt','#2a1d18','halstuch'],Kepler:['hell','kurz','#6b4428','muetze'],Juno:['dunkel','lang','#1a1414','headset'],Sirius:['mittel','glatze','','stirnlampe'],
+  Ida:['hell','lang','#c2552c','muetze'],Rigel:['dunkel','kurz','#151212','brille'],Castor:['mittel','kurz','#4a2e1c','kochmuetze'],Mira:['hell','dutt','#a9a9b3','brille'],
+  Elara:['mittel','zopf','#1d1715','stirnlampe'],Pollux:['dunkel','glatze','','bart'],Theia:['hell','lang','#e6cf86','muetze'],Deneb:['mittel','wuschel','#231a16','ohrring']};
+function cosmodokuFace(id){const c=cosmodokuCrewBy[id],[sk,hs,hc,ex]=COSMODOKU_LOOK[id]||['mittel','kurz','#333',''],s=cosmodokuSkin[sk],o='stroke="#24304a" stroke-width="1.1" stroke-linejoin="round"';
+  const back={lang:`<path d="M11 18c0-8 18-8 18 0v10h-18z" fill="${hc}"/>`,zopf:`<path d="M26 20c4 2 5 7 3 11" stroke="${hc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`,
+    dutt:`<circle cx="20" cy="8" r="3.6" fill="${hc}" ${o}/>`}[hs]||'';
+  const front={kurz:`<path d="M12 17c0-6 4-8.5 8-8.5s8 2.5 8 8.5c-2-3-5-4-8-4s-6 1-8 4z" fill="${hc}" ${o}/>`,
+    lang:`<path d="M12 18c0-6.5 4-9.5 8-9.5s8 3 8 9.5c-1.5-3.5-4.5-5-8-5s-6.5 1.5-8 5z" fill="${hc}" ${o}/>`,
+    zopf:`<path d="M12 17c0-6 4-8.5 8-8.5s8 2.5 8 8.5c-2.5-3-5-3.8-8-3.8s-5.5.8-8 3.8z" fill="${hc}" ${o}/>`,
+    dutt:`<path d="M12 17c0-6 4-8.5 8-8.5s8 2.5 8 8.5c-2.5-3-5-3.8-8-3.8s-5.5.8-8 3.8z" fill="${hc}" ${o}/>`,
+    locken:`<path d="M11 18c-2-3 0-6 2-6.5 0-3 3-5 5-4 1.5-2 4.5-2 5.5 0 2.5-1 5 1 5 4 2 .5 3.5 3.5 1.5 6.5-1-2-3-3.5-5-3.5-1 1-3 1.2-5 .4-2 .8-4 .6-5-.4-1.5.2-3 1.5-4 3.5z" fill="${hc}" ${o}/>`,
+    wuschel:`<path d="M12 17.5c-1-4 1-8 5-9 1-1.5 4-1.5 5 0 4 .5 6.5 4.5 6 9-1-1.5-2.5-3-4-3.5l-1 1.5-1.5-2-2 2-1.5-2-1.5 1.8c-1.8.3-3.5 1.6-4.5 2.2z" fill="${hc}" ${o}/>`,glatze:''}[hs]||'';
+  const extra={brille:`<g fill="none" ${o}><circle cx="17" cy="18.6" r="2.4"/><circle cx="23" cy="18.6" r="2.4"/><path d="M19.4 18.6h1.2"/></g>`,
+    schutzbrille:`<rect x="13" y="16.2" width="14" height="4.6" rx="2.3" fill="#9fe3f2" ${o}/><path d="M12 18.5h1M27 18.5h1" ${o}/>`,
+    bart:`<path d="M13.5 20.5c0 5 3 7.5 6.5 7.5s6.5-2.5 6.5-7.5c-1.5 1.5-3.5 2-6.5 2s-5-.5-6.5-2z" fill="${hc||'#2b211c'}" ${o}/><path d="M18 23.2q2 1.2 4 0" stroke="#24304a" stroke-width="1" fill="none" stroke-linecap="round"/>`,
+    headset:`<path d="M11.5 19a8.5 8.5 0 0 1 17 0" stroke="#24304a" stroke-width="1.6" fill="none"/><rect x="10" y="17" width="3" height="5" rx="1.3" fill="${c.col}" ${o}/><path d="M11.5 22c0 3 2 4.5 5 4.5" stroke="#24304a" stroke-width="1.1" fill="none"/><circle cx="17" cy="26.5" r="1" fill="#24304a"/>`,
+    kochmuetze:`<path d="M13 12.5c-3-1-3-6 .5-6.5 1-3 5-3.5 6.5-1.5 1.5-2 5.5-1.5 6.5 1.5 3.5.5 3.5 5.5.5 6.5z" fill="#fff" ${o}/><rect x="13" y="11.5" width="14" height="3" rx="1" fill="#fff" ${o}/>`,
+    stirnlampe:`<path d="M12 14.5q8-3 16 0" stroke="#24304a" stroke-width="2.2" fill="none"/><rect x="17.5" y="10.6" width="5" height="3.6" rx="1.2" fill="#ffd45e" ${o}/>`,
+    muetze:`<path d="M12 15c0-5 3.5-7.5 8-7.5s8 2.5 8 7.5z" fill="${c.col}" ${o}/><rect x="11.5" y="13.5" width="17" height="3" rx="1.4" fill="#fff" ${o}/><circle cx="20" cy="6.8" r="1.8" fill="#fff" ${o}/>`,
+    ohrring:`<circle cx="12.4" cy="22" r="1.3" fill="none" stroke="#f2c14e" stroke-width="1.2"/>`,
+    halstuch:`<path d="M15 27.5l5 3.5 5-3.5-1 3-4 2-4-2z" fill="${c.col}" ${o}/>`}[ex]||'';
+  const glasses=ex==='brille'||ex==='schutzbrille';
+  return`<svg viewBox="0 0 40 40" class="cosmodokuFace"><circle cx="20" cy="20" r="20" fill="${c.col}"/><g style="clip-path:circle(20px at 20px 20px)">${back}
+    <path d="M6 41c0-8 6-12.5 14-12.5S34 33 34 41z" fill="#eef1f6" ${o}/><path d="M16.5 28.8l3.5 3.6 3.5-3.6" fill="${c.col}" ${o}/><rect x="17.5" y="24" width="5" height="5" fill="${s}"/>
+    <circle cx="12" cy="19.5" r="1.8" fill="${s}" ${o}/><circle cx="28" cy="19.5" r="1.8" fill="${s}" ${o}/><ellipse cx="20" cy="19" rx="8" ry="8.6" fill="${s}" ${o}/>
+    ${front}${glasses?'':`<circle cx="17" cy="18.8" r="1.05" fill="#24304a"/><circle cx="23" cy="18.8" r="1.05" fill="#24304a"/>`}${ex==='brille'?`<circle cx="17" cy="18.8" r=".95" fill="#24304a"/><circle cx="23" cy="18.8" r=".95" fill="#24304a"/>`:''}
+    ${ex==='bart'?'':`<path d="M17.6 22.4q2.4 1.8 4.8 0" stroke="#24304a" stroke-width="1.1" fill="none" stroke-linecap="round"/>`}${extra}</g></svg>`}
 /* ================= Cosmodoku: Kampagne „Die Reise der Ares“ =================
    Karte des Sonnensystems als Pixel-Art auf einer kleinen Zeichenfläche, darüber Knöpfe für die Orte.
    Ein Ort öffnet ein Blatt mit seinen Aufträgen, ein Auftrag eine Einsatzbesprechung. Fortschritt in Shell.store('cosmodoku') unter 'camp': {lv:{<Auftrag>:{s,t}}} */

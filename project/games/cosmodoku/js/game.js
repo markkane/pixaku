@@ -90,13 +90,13 @@ function cosmodokuDraw(){const g=cosmodokuG;if(!g)return;const{P,st}=g,N=P.N,W=P
     if(y<N-1){const m2=P.map[y+1][x];css+=`border-bottom:${m2!==m&&!(out&&m2==='#')?edge:thin};`}if(x<W-1&&!(g.vert&&x%N===N-1)){const m2=P.map[y][x+1];css+=`border-right:${x%N===N-1?gap:m2!==m&&!(out&&m2==='#')?edge:thin};`}
     const L=g.labels[i];if(L)in_+=`<span class="cosmodokuLbl" style="max-width:${L.run*g.cs-6}px">${COSMODOKU_MODS[P.mods[L.m]].name}</span>`;
     if(o){in_+=cosmodokuSvg(o);if(!COSMODOKU_OBJS[o].block)cls.push('cosmodokuWalk')}else if(out&&(y*7+x*3)%4===0)in_+=cosmodokuSvg(th.deco||'fels');
-    if(id){cls.push('cosmodokuHas');const f=g.fb[id]||(bad.has(id)?'cosmodokuClash':'');in_+=`<i class="cosmodokuTok ${f}" style="background:${cosmodokuCrewBy[id].col}">${id[0]}</i>`}
+    if(id){cls.push('cosmodokuHas');const f=g.fb[id]||(bad.has(id)?'cosmodokuClash':'');in_+=`<i class="cosmodokuTok ${f}${g.cs>=40?' cosmodokuFaced':''}" style="background:${cosmodokuCrewBy[id].col}">${g.cs>=40?cosmodokuFace(id):id[0]}</i>`}
     else if(st.marks[i])in_+='<b class="cosmodokuX">✕</b>';
     if(g.glow===i)cls.push('cosmodokuGlow');
     h+=`<div class="${cls.join(' ')}" style="${css}" data-i="${i}" aria-label="${cosmodokuCell(i)} ${out?th.outName:COSMODOKU_MODS[P.mods[m]].name}${P.shadeOf[i]?' Funkschatten':''}${o?' '+COSMODOKU_OBJS[o].name:''}${id?' '+id:''}">${in_}</div>`}
   $('#cosmodokuBoard').innerHTML=h;if(typeof cosmodokuFocus==='function')cosmodokuFocus();$('#cosmodokuProg').style.width=(Object.keys(st.place).length/P.crew.length*100)+'%'}
 function cosmodokuTray(){const g=cosmodokuG,t=$('#cosmodokuTray');
-  t.innerHTML=g.P.crew.map(id=>`<button data-id="${id}" class="${g.st.sel===id?'cosmodokuSel':''}"><i style="background:${cosmodokuCrewBy[id].col}">${id[0]}</i>${id}${g.st.place[id]!=null?` <small>${cosmodokuCell(g.st.place[id])}</small>`:''}</button>`).join('');
+  t.innerHTML=g.P.crew.map(id=>`<button data-id="${id}" class="${g.st.sel===id?'cosmodokuSel':''}"><i style="background:${cosmodokuCrewBy[id].col}">${cosmodokuFace(id)}</i>${id}${g.st.place[id]!=null?` <small>${cosmodokuCell(g.st.place[id])}</small>`:''}</button>`).join('');
   const s=t.querySelector('.cosmodokuSel');if(s)s.scrollIntoView({block:'nearest',inline:'nearest'});
   $('#cosmodokuHow').innerHTML=g.rules.has('ohnex')?`Doppeltippen: <b style="color:${cosmodokuCrewBy[g.st.sel].col}">${g.st.sel}</b> setzen · heute ohne Kreuze`:`Tippen: <b>✕</b> setzen oder entfernen · Doppeltippen: <b style="color:${cosmodokuCrewBy[g.st.sel].col}">${g.st.sel}</b> setzen`}
 /* Lesbare Hinweise: im Nebel die ersten fog plus einer je gesetzter Person */
@@ -166,7 +166,7 @@ $('#cosmodokuTip').onclick=()=>{const g=cosmodokuG;if(!g||g.st.won||!g.C.solutio
   toast(`Tipp: ${id} stand auf ${cosmodokuCell(g.C.solution[id])}. Doppeltippe das leuchtende Feld.`,3200)};
 function cosmodokuAccuse(){const g=cosmodokuG;if(!g||g.st.won||!$('#cosmodoku').classList.contains('on')||sheetOpen)return;const need=g.def.two?2:1,pick=new Set();
   const s=openSheet(`<div class="sh-head"><h2>${need>1?'Wer waren die beiden?':'Wer war es?'}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>${g.rules.has('stille')?'Alle stehen. Ob alles stimmt, zeigt erst deine Beschuldigung. ':''}${cosmodokuGoalText(g.def,'accuse')}${need>1?' Tippe zwei Personen an.':''}</p>
-   <div id="cosmodokuAccuse">${g.P.crew.map(id=>`<button data-id="${id}"><i style="background:${cosmodokuCrewBy[id].col}">${id[0]}</i>${id}</button>`).join('')}</div><div id="cosmodokuVerdict"></div>`);
+   <div id="cosmodokuAccuse">${g.P.crew.map(id=>`<button data-id="${id}"><i style="background:${cosmodokuCrewBy[id].col}">${cosmodokuFace(id)}</i>${id}</button>`).join('')}</div><div id="cosmodokuVerdict"></div>`);
   const verdict=h=>s.querySelector('#cosmodokuVerdict').innerHTML=h,where=id=>COSMODOKU_MODS[g.P.mods[g.P.modOf[g.C.solution[id]]]].in;
   s.querySelector('#cosmodokuAccuse').onclick=e=>{const b=e.target.closest('[data-id]');if(!b||b.disabled)return;const id=b.dataset.id;
     if(!g.P.crew.every(cosmodokuRight)){g.st.wrong++;cosmodokuStore();sfx.bad();verdict('<p>Die Aufstellung stimmt noch nicht. Schließe dieses Blatt und prüfe die Hinweise noch einmal.</p>');return}
@@ -208,6 +208,7 @@ function cosmodokuCaseSheet(){const g=cosmodokuG;if(!g)return;const C=g.C,P=g.P,
   const s=openSheet(`<div class="sh-head"><h2>${cosmodokuHeadline(def)}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
   <p class="story">${story}</p><div id="cosmodokuGoalBox">${cosmodokuGoalText(def,'rule')}</div>
   <h3>Regeln</h3>${cosmodokuRulesHtml(def)}
+  <h3>Crew</h3><div id="cosmodokuCrewList">${P.crew.map(id=>`<span>${cosmodokuFace(id)}<b>${id}</b><small>${cosmodokuCrewBy[id].role}${cosmodokuCrewBy[id].quirk?'. '+cosmodokuCrewBy[id].quirk:''}</small></span>`).join('')}</div>
   <h3>Legende</h3>${cosmodokuLegendHtml()}
   <h3>Bordcomputer<output>Zielzeit ${fmt(g.par)}</output></h3><div id="cosmodokuComp"><u>${cosmodokuSize(def)}, ${P.crew.length} Personen, ${P.clues.length} Hinweise</u><br>
    ${C.unique?'✓ Genau eine Lösung':'✕ Nicht eindeutig'} <u>(${C.nodes.toLocaleString('de-DE')} Suchschritte)</u><br>${C.logical?'✓ Ohne Raten lösbar':'✕ Braucht Raten'} <u>(${C.rounds} Logikrunden)</u><br>${C.culprit?'✓ Täter eindeutig':'✕ Täter nicht eindeutig'}</div>

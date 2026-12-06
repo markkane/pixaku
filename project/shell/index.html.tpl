@@ -76,6 +76,7 @@
 %%INCLUDE games/cosmodoku/core.js%%
 %%INCLUDE games/cosmodoku/missions.js%%
 %%INCLUDE games/cosmodoku/js/game.js%%
+%%INCLUDE games/cosmodoku/js/faces.js%%
 %%INCLUDE games/cosmodoku/js/camp.js%%
 %%INCLUDE games/cosmodoku/js/records.js%%
 %%INCLUDE games/cosmodoku/js/today.js%%

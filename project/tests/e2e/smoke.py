@@ -144,6 +144,8 @@ async def main():
         await ev("cosmodokuG.st.sel='Orion'");await pg.click('#cosmodokuBoard [data-i="1"]');await wait(60);await pg.click('#cosmodokuBoard [data-i="1"]');await wait(450)
         check('Cosmodoku: Auf sperrenden Objekten kann niemand stehen',await ev("cosmodokuG.st.place.Orion===undefined"))
         await pg.click('#cosmodokuNext');await wait(200);check('Cosmodoku: Hinweisleiste blättert weiter',await ev("cosmodokuG.st.cur===1&&$('#cosmodokuClue').textContent.includes('2/7')"))
+        check('Cosmodoku: Crew mit Porträts in der Leiste',await ev("document.querySelectorAll('#cosmodokuTray .cosmodokuFace').length===cosmodokuG.P.crew.length"))
+        await pg.click('#cosmodokuLeg');await wait(400);check('Cosmodoku: Legende öffnet sich im Spiel',await ev("sheetOpen&&!!document.querySelector('#sheet #cosmodokuLegend')"));await ev("closeSheet()");await wait(300)
         await pg.click('#cosmodokuClue');await wait(500);check('Cosmodoku: Tipp auf die Leiste zeigt alle Hinweise',await ev("sheetOpen&&$('#sheet #cosmodokuList').children.length===7"))
         await ev("closeSheet()");await wait(400)
         await ev("for(const id of cosmodokuG.P.crew)cosmodokuG.st.place[id]=cosmodokuG.C.solution[id];cosmodokuDraw();cosmodokuWinCheck()");await wait(1200)
