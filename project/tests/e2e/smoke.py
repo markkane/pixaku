@@ -169,6 +169,8 @@ async def main():
         await pg.click('#cosmodokuNext');await wait(200);check('Cosmodoku: Hinweisleiste blättert weiter',await ev("cosmodokuG.st.cur===1&&$('#cosmodokuClue').textContent.includes('2/7')"))
         check('Cosmodoku: Crew mit Porträts in der Leiste',await ev("document.querySelectorAll('#cosmodokuTray .cosmodokuFace').length===cosmodokuG.P.crew.length"))
         await pg.click('#cosmodokuLeg');await wait(400);check('Cosmodoku: Legende öffnet sich im Spiel',await ev("sheetOpen&&!!document.querySelector('#sheet #cosmodokuLegend')"));await ev("closeSheet()");await wait(300)
+        await pg.click('#cosmodokuPause');await wait(1300);t0=await ev("cosmodokuG.st.time");await wait(1600);check('Cosmodoku: Pause hält die Uhr an und verdeckt den Plan',await ev("cosmodokuG.st.time===%d&&getComputedStyle($('#cosmodokuPauseLayer')).display!=='none'"%t0))
+        await pg.click('#cosmodokuPauseLayer');await wait(300);check('Cosmodoku: weiter nach der Pause',await ev("!cosmodokuG.paused"))
         await pg.click('#cosmodokuClue');await wait(500);check('Cosmodoku: Tipp auf die Leiste zeigt alle Hinweise',await ev("sheetOpen&&$('#sheet #cosmodokuList').children.length===7"))
         await ev("closeSheet()");await wait(400)
         await ev("for(const id of cosmodokuG.P.crew)cosmodokuG.st.place[id]=cosmodokuG.C.solution[id];cosmodokuDraw();cosmodokuWinCheck()");await wait(1200)
@@ -207,6 +209,8 @@ async def main():
         await pg.click('#bAch');await wait(600);check('Cosmodoku: Logbuch mit Zahlen und erreichten Erfolgen',await ev("$('#cosmodokuRec').classList.contains('on')&&document.querySelectorAll('#cosmodokuRecList .cosmodokuAch').length===COSMODOKU_ACH_ALL.length&&document.querySelectorAll('#cosmodokuRecList .cosmodokuGot').length>=2"))
         await pg.click('#cosmodokuRecBack');await wait(400);await pg.click('#cosmodokuSim');await wait(500);await pg.click('#cosmodokuSegN [data-n="10"]');await pg.click('#cosmodokuGen');await wait(2000)
         check('Cosmodoku: Simulation 10×10 entsteht mit zehn Personen',await ev("cosmodokuG.def.mode==='sim'&&cosmodokuG.P.N===10&&cosmodokuG.P.crew.length===10&&cosmodokuG.C.unique"))
+        await pg.click('#cosmodokuTip');await wait(300);check('Cosmodoku: erster Tipp nennt nur den Raum',await ev("cosmodokuG.st.tips===1&&cosmodokuG.room!=null&&document.querySelectorAll('#cosmodokuBoard .cosmodokuHi').length>0"))
+        await pg.click('#cosmodokuTip');await wait(300);check('Cosmodoku: zweiter Tipp zeigt das Feld ohne weiteren Abzug',await ev("cosmodokuG.st.tips===1&&cosmodokuG.glow>=0&&cosmodokuG.room==null"))
         await pg.click('#cosmodokuBack');await wait(400);check('Cosmodoku: Zurück aus der Simulation führt zur Startseite',await ev("$('#home').classList.contains('on')"));noerr('Cosmodoku')
         await ev("Shell.select('pixaku',true)");await wait(400)
         # ---------- Pixaku ----------

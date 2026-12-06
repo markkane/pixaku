@@ -55,7 +55,7 @@ function cosmodokuNewState(def){return{place:{},marks:{},done:{},cur:0,sel:def.c
 function cosmodokuOpen(key,def){def=def||cosmodokuDefOf(key);if(!def){toast('Dieses Rätsel ließ sich nicht laden.');return}
   if(key==='sim')cosmodokuDefs.sim=def;let st=def.mode==='funk'?null:cosmodokuSave.get('sv.'+key,null);if(!st||st.won)st=cosmodokuNewState(def);
   const P=cosmodokuPrep(def),C=cosmodokuCheck(def);cosmodokuG={key,def,P,C,st,fb:{},glow:-1,par:cosmodokuPar(def),rules:new Set(def.rules||[])};if(!P.crew.includes(st.sel))st.sel=P.crew[0];
-  cosmodokuSave.set('cur',key==='sim'?{key,def}:{key});cosmodokuStore();
+  $('#cosmodoku').classList.remove('cosmodokuPaused');$('#cosmodokuPause small').textContent='⏸ Pause';cosmodokuSave.set('cur',key==='sim'?{key,def}:{key});cosmodokuStore();
   $('#cosmodokuTitle').textContent=cosmodokuHeadline(def);$('#cosmodokuGoal').textContent=cosmodokuGoalText(def,'ask');show('cosmodoku');
   if(cosmodokuG.rules.has('ohnex'))setTimeout(()=>toast('Heute ohne Notizen: Kreuze lassen sich nicht setzen.'),400);
   if(cosmodokuG.rules.has('stille'))setTimeout(()=>toast('Funkstille: Prüfen und Tipp sind gesperrt.'),400)}
@@ -108,7 +108,8 @@ function cosmodokuText(cl){const P=cosmodokuG.P,t=cosmodokuClueText(P,cl,cosmodo
   if(!cl.t&&(cl.k==='in'||cl.k==='notin'))return mark(COSMODOKU_MODS[P.mods[q]].name,`<i style="background:${COSMODOKU_MODS[P.mods[q]].col}"></i>`);return t}
 /* Felder, um die es im aktuellen Hinweis geht, leuchten auf dem Plan */
 function cosmodokuFocus(){const g=cosmodokuG;if(!g)return;const n=g.P.clues.length,i=((g.st.cur%n)+n)%n,cl=g.P.clues[i],P=g.P,on=new Set();
-  if(i<cosmodokuVisible()&&!g.st.done[i]&&!cl.t&&cl.a){const q=cl.a[1];for(let c=0;c<P.N*P.W;c++){const m=P.map[Math.floor(c/P.W)][c%P.W];
+  if(g.room!=null){for(let c=0;c<P.N*P.W;c++)if(P.modOf[c]===g.room&&g.st.place[g.st.hint]==null)on.add(c)}
+  else if(i<cosmodokuVisible()&&!g.st.done[i]&&!cl.t&&cl.a){const q=cl.a[1];for(let c=0;c<P.N*P.W;c++){const m=P.map[Math.floor(c/P.W)][c%P.W];
     if((cl.k==='next'||cl.k==='on')&&P.objAt[c]===q||(cl.k==='in'||cl.k==='notin')&&m===q)on.add(c)}}
   document.querySelectorAll('#cosmodokuBoard [data-i]').forEach(el=>el.classList.toggle('cosmodokuHi',on.has(+el.dataset.i)))}
 const cosmodokuFogText='<span class="cosmodokuFog">Verschlüsselt. Setze eine weitere Person, um diesen Hinweis zu lesen.</span>';
@@ -131,7 +132,7 @@ function cosmodokuPlace(i){const g=cosmodokuG,P=g.P,o=P.objAt[i];
   if(P.modOf[i]==='#'){cosmodokuShake(i);toast(cosmodokuTheme(g.def).outToast);cosmodokuDraw();return}
   if(o&&COSMODOKU_OBJS[o].block){cosmodokuShake(i);toast(`Auf ${COSMODOKU_OBJS[o].art} ${COSMODOKU_OBJS[o].name} kann niemand stehen.`);cosmodokuDraw();return}
   const before=cosmodokuVisible(),here=cosmodokuWho(i),sel=g.st.sel;let put=false;if(here===sel)delete g.st.place[sel];else{if(here)delete g.st.place[here];g.st.place[sel]=i;delete g.st.marks[i];sfx.pop();buzz(6);put=true}
-  if(put){const next=g.P.crew.find(id=>g.st.place[id]==null&&id!==sel);if(next)g.st.sel=next}
+  if(put){if(sel===g.st.hint)g.room=null;const next=g.P.crew.find(id=>g.st.place[id]==null&&id!==sel);if(next)g.st.sel=next}
   cosmodokuStore();cosmodokuDraw();cosmodokuTray();if(put)cosmodokuAnim(`#cosmodokuBoard [data-i="${i}"] .cosmodokuTok`,[{transform:'scale(.4)'},{transform:'scale(1)'}],{duration:200,easing:'ease-out'});
   const after=cosmodokuVisible();if(after>before){g.st.cur=after-1;toast('Ein Hinweis wurde entschlüsselt.')}cosmodokuClues();cosmodokuWinCheck()}
 /* Kleine Bewegungen über Web Animations, weil der Stil keine eigenen Keyframes hat */
@@ -162,11 +163,13 @@ $('#cosmodokuTip').onclick=()=>{const g=cosmodokuG;if(!g||g.st.won||!g.C.solutio
   if(g.def.mode==='camp'&&!g.st.tips&&!(g.tipArm>Date.now()-4000)){g.tipArm=Date.now();toast('Ein Tipp kostet den dritten Stern. Tippe noch einmal, wenn du ihn willst.',3200);return}g.fb={};g.glow=-1;
   const w=g.P.crew.find(id=>g.st.place[id]!=null&&!cosmodokuRight(id));if(w){g.fb[w]='cosmodokuBad';g.st.tips++;cosmodokuStore();cosmodokuDraw();toast(`${w} steht noch nicht an der richtigen Stelle.`);return}
   const id=g.C.order.find(x=>g.st.place[x]==null);if(!id){toast('Alles richtig gesetzt.');return}
-  g.st.tips++;g.glow=g.C.solution[id];g.st.sel=id;const k=g.P.clues.findIndex((cl,j)=>j<cosmodokuVisible()&&cl.a.includes(id));if(k>=0)g.st.cur=k;cosmodokuStore();cosmodokuAll();
+  if(g.st.hint!==id){g.st.hint=id;g.st.tips++;g.st.sel=id;const m=g.P.modOf[g.C.solution[id]];g.room=m;cosmodokuStore();cosmodokuAll();
+    toast(`Tipp: ${id} war ${COSMODOKU_MODS[g.P.mods[m]].in}. Der Raum leuchtet. Tippst du noch einmal auf Tipp, zeige ich das genaue Feld.`,4200);return}
+  g.room=null;g.glow=g.C.solution[id];g.st.sel=id;const k=g.P.clues.findIndex((cl,j)=>j<cosmodokuVisible()&&cl.a.includes(id));if(k>=0)g.st.cur=k;cosmodokuStore();cosmodokuAll();
   cosmodokuAnim(`#cosmodokuBoard [data-i="${g.glow}"]`,[{filter:'brightness(1)'},{filter:'brightness(1.25)'},{filter:'brightness(1)'}],{duration:900,iterations:4});
   toast(`Tipp: ${id} stand auf ${cosmodokuCell(g.C.solution[id])}. Doppeltippe das leuchtende Feld.`,3200)};
 function cosmodokuAccuse(){const g=cosmodokuG;if(!g||g.st.won||!$('#cosmodoku').classList.contains('on')||sheetOpen)return;const need=g.def.two?2:1,pick=new Set();
-  const s=openSheet(`<div class="sh-head"><h2>${need>1?'Wer waren die beiden?':'Wer war es?'}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>${g.rules.has('stille')?'Alle stehen. Ob alles stimmt, zeigt erst deine Beschuldigung. ':''}${cosmodokuGoalText(g.def,'accuse')}${need>1?' Tippe zwei Personen an.':''}</p>
+  const s=openSheet(`<div class="sh-head"><h2>${need>1?'Wer waren die beiden?':'Wer war es?'}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>${g.rules.has('stille')?'Alle stehen. Ob alles stimmt, zeigt erst deine Beschuldigung. ':''}${cosmodokuGoalText(g.def,'accuse')}${need>1?' Tippe zwei Personen an.':''}</p><p><small>Du willst den Plan noch einmal sehen? Schließe das Blatt, „Prüfen“ öffnet es wieder.</small></p>
    <div id="cosmodokuAccuse">${g.P.crew.map(id=>`<button data-id="${id}"><i style="background:${cosmodokuCrewBy[id].col}">${cosmodokuFace(id)}</i>${id}</button>`).join('')}</div><div class="btns"><button class="primary" id="cosmodokuAccuseGo" disabled>${need>1?'Zwei Personen wählen':'Person wählen'}</button></div><div id="cosmodokuVerdict"></div>`);
   const verdict=h=>s.querySelector('#cosmodokuVerdict').innerHTML=h,where=id=>COSMODOKU_MODS[g.P.mods[g.P.modOf[g.C.solution[id]]]].in;
   s.querySelector('#cosmodokuAccuse').onclick=e=>{const b=e.target.closest('[data-id]');if(!b||b.disabled)return;const id=b.dataset.id;
@@ -225,6 +228,9 @@ function cosmodokuCaseSheet(){const g=cosmodokuG;if(!g)return;const C=g.C,P=g.P,
 $('#cosmodokuCase').onclick=cosmodokuCaseSheet;$('#cosmodokuLeg').onclick=cosmodokuLegendSheet;
 $('#cosmodokuBack').innerHTML=I.back;$('#cosmodokuBack').onclick=cosmodokuLeave;
 $('#cosmodokuCheckIc').innerHTML=cosmodokuIc('<path d="M5 12.5l4.5 4.5L19 7.5"/>');$('#cosmodokuTipIc').innerHTML=I.hint;
+/* Pause: Uhr anhalten und Plan samt Hinweisen verdecken */
+function cosmodokuPauseSet(on){const g=cosmodokuG;if(!g)return;if(on&&g.st.won)return;g.paused=on;$('#cosmodoku').classList.toggle('cosmodokuPaused',on);$('#cosmodokuPause small').textContent=on?'▶ Weiter':'⏸ Pause';if(on)sfx.tick()}
+$('#cosmodokuPause').onclick=()=>cosmodokuPauseSet(!(cosmodokuG&&cosmodokuG.paused));$('#cosmodokuPauseLayer').onclick=()=>cosmodokuPauseSet(false);
 $('#cosmodokuLegIc').innerHTML=cosmodokuIc('<rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="7" rx="1.5"/><path d="M14 16h6M14 19.5h4"/>');$('#cosmodokuCaseIc').innerHTML=cosmodokuIc('<path d="M4 5.5A2 2 0 016 4h5v16H6a2 2 0 01-2-2zM20 5.5A2 2 0 0018 4h-5v16h5a2 2 0 002-2z"/>');
 /* Uhr: läuft nur, solange das Spielfeld sichtbar ist und kein Blatt offen ist */
-setInterval(()=>{const g=cosmodokuG;if(!g||g.st.won||document.hidden||!$('#cosmodoku').classList.contains('on'))return;if(sheetOpen&&(g.st.time===0||document.querySelector('#sheet #cosmodokuAccuse')))return;g.st.time++;$('#cosmodokuTime').textContent=fmt(g.st.time);if(g.st.time%10===0)cosmodokuStore()},1000);
+setInterval(()=>{const g=cosmodokuG;if(!g||g.st.won||g.paused||document.hidden||!$('#cosmodoku').classList.contains('on'))return;if(sheetOpen&&(g.st.time===0||document.querySelector('#sheet #cosmodokuAccuse')))return;g.st.time++;$('#cosmodokuTime').textContent=fmt(g.st.time);if(g.st.time%10===0)cosmodokuStore()},1000);
