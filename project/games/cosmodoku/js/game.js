@@ -54,7 +54,7 @@ function cosmodokuNewState(def){return{place:{},marks:{},done:{},cur:0,sel:def.c
 /* Startet ein Rätsel. Ein gespeicherter Stand wird fortgesetzt, ein gelöstes Rätsel beginnt von vorn. */
 function cosmodokuOpen(key,def){def=def||cosmodokuDefOf(key);if(!def){toast('Dieses Rätsel ließ sich nicht laden.');return}
   if(key==='sim')cosmodokuDefs.sim=def;let st=def.mode==='funk'?null:cosmodokuSave.get('sv.'+key,null);if(!st||st.won)st=cosmodokuNewState(def);
-  const P=cosmodokuPrep(def),C=cosmodokuCheck(def);cosmodokuG={key,def,P,C,st,fb:{},glow:-1,par:cosmodokuPar(def),rules:new Set(def.rules||[])};if(!P.crew.includes(st.sel))st.sel=P.crew[0];
+  const P=cosmodokuPrep(def),C=cosmodokuCheck(def);cosmodokuG={key,def,P,C,st,fb:{},glow:-1,par:st.par||(st.par=cosmodokuPar(def)),rules:new Set(def.rules||[])};if(!P.crew.includes(st.sel))st.sel=P.crew[0];
   $('#cosmodoku').classList.remove('cosmodokuPaused');$('#cosmodokuPause small').textContent='⏸ Pause';cosmodokuSave.set('cur',key==='sim'?{key,def}:{key});cosmodokuStore();
   $('#cosmodokuTitle').textContent=cosmodokuHeadline(def);$('#cosmodokuGoal').textContent=cosmodokuGoalText(def,'ask');show('cosmodoku');
   if(cosmodokuG.rules.has('ohnex'))setTimeout(()=>toast('Heute ohne Notizen: Kreuze lassen sich nicht setzen.'),400);

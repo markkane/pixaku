@@ -60,3 +60,12 @@ test('Der Generator bleibt stabil (festgehaltener Stand)',()=>{const sig=d=>cryp
   now.funk=sig(G.cosmodokuGenerate(7,'mittel',20261203,{goal:'probe',theme:'mond',funk:true}));now.decks=sig(G.cosmodokuGenerate(5,'mittel',20261203,{decks:2}));now.two=sig(G.cosmodokuGenerate(8,'mittel',20261203,{two:true}));now.voll=sig(G.cosmodokuGenerate(8,'mittel',20261203,{cap:2}));now.nebel=sig(G.cosmodokuGenerate(7,'mittel',20261203,{fog:true,goal:'vorrat'}));
   const f=path.join(__dirname,'..','golden','cosmodoku-puzzles.json');if(process.env.UPDATE_GOLDEN||!fs.existsSync(f))fs.writeFileSync(f,JSON.stringify(now,null,1));
   assert.deepEqual(now,JSON.parse(fs.readFileSync(f,'utf8')))});
+
+test('KI-Spieler löst wie ein Mensch: jeder Kampagnenfall wird fertig, schneller Spieler ist schneller als gründlicher',()=>{const{COSMODOKU_PLACES}=require('../../games/cosmodoku/missions.js');
+  for(const p of COSMODOKU_PLACES)for(const m of p.missions.slice(0,3)){const d=Object.assign({},m.def,{par:0});const r=G.cosmodokuHuman(d,'normal',2);assert.ok(r.done,m.id);assert.ok(r.time>30,m.id);
+    assert.ok(G.cosmodokuHumanStats(d,'schnell',3).median<G.cosmodokuHumanStats(d,'gruendlich',3).median,m.id)}});
+test('KI-Spieler: Zielzeit der Kampagne ist eingetragen und passt zum KI-Spieler',()=>{const{COSMODOKU_PLACES}=require('../../games/cosmodoku/missions.js');
+  for(const p of COSMODOKU_PLACES)for(const m of p.missions){assert.ok(m.def.par>=60&&m.def.par%5===0,m.id);assert.ok(m.def.est[0]<m.def.par&&m.def.par<m.def.est[1],m.id)}
+  const m=COSMODOKU_PLACES[1].missions[2],d=Object.assign({},m.def);delete d.par;assert.equal(G.cosmodokuPar(d),m.def.par,'Neu gerechnet ergibt dieselbe Zielzeit: node tools/cosmodoku-par.js')});
+test('KI-Spieler: Fälle des Tages bekommen eine Zielzeit ohne Vorberechnung',()=>{for(const day of['2026-12-07','2026-12-12','2026-12-13']){const d=G.cosmodokuDaily(day),t=Date.now(),par=G.cosmodokuPar(d);
+  assert.ok(par>=60&&par%5===0,day);assert.ok(Date.now()-t<3000,'schnell genug')}});

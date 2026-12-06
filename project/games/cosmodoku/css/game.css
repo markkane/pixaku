@@ -181,3 +181,4 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 #cosmodokuTray.cosmodokuTight button{padding:2px 7px 2px 2px;font-size:11px;gap:4px}#cosmodokuTray.cosmodokuTight button i{width:20px;height:20px}
 #sheet #cosmodokuListBtns,#sheet #cosmodokuBriefBtns{position:sticky;bottom:calc(-20px - var(--sab));padding:12px 0 calc(16px + var(--sab));margin-bottom:calc(-20px - var(--sab));background:linear-gradient(rgba(14,32,42,0),rgba(14,32,42,.97) 40%);z-index:3}
 #sheet #cosmodokuAfter{text-align:center;color:var(--amber)}
+#sheet #cosmodokuSkyGift{text-align:center;color:var(--amber);font-weight:700}

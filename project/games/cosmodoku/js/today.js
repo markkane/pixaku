@@ -39,10 +39,11 @@ function cosmodokuDayWin(s,res,ep){const g=cosmodokuG,def=g.def,D=cosmodokuDayGe
   s.innerHTML=`<div class="sh-head"><h2>${head}</h2></div>${def.mode==='funk'?`<div id="cosmodokuBig">${fmt(g.st.time)}</div><p style="text-align:center">Deine beste Zeit heute: ${fmt(e.funk||g.st.time)}. Deine beste überhaupt: ${fmt(cosmodokuStats().funkBest||g.st.time)}.</p>`:`<p class="story">${ep}</p>
    <div class="stats"><div><b>${fmt(g.st.time)}</b><span>Zeit</span></div><div><b>${g.st.tips}</b><span>Tipps</span></div><div><b>${g.st.wrong}</b><span>Fehlverdacht</span></div></div>`}
    ${def.mode==='day'?`<canvas id="cosmodokuSkyCv"></canvas><p style="text-align:center">${res.sky?`Das Sternbild ${sky.name} ist vollständig und steht jetzt in deiner Sternkarte.`:`${sky.stars[cosmodokuWeekday(def.date)][2]} leuchtet jetzt. ${lit.filter(Boolean).length} von 7 Sternen im ${sky.name} sind an.`}${sk.cur>1?` Serie: ${sk.cur} Tage.`:''}</p>`:''}
-   <div class="btns"><button class="ghost" id="cosmodokuHome">Startseite</button><button class="primary" id="cosmodokuPlan">${def.mode==='funk'?'Noch einmal':'Zum Dienstplan'}</button></div>`;
-  if(def.mode==='day')cosmodokuSkyDraw(s.querySelector('#cosmodokuSkyCv'),sky,lit,true);
+   ${res.sky?`<p id="cosmodokuSkyGift">Als Belohnung wartet die Sage vom ${sky.name} und alles, was die Sternforschung über ihn weiß.</p>`:''}
+   <div class="btns"><button class="ghost" id="cosmodokuHome">Startseite</button><button class="primary" id="cosmodokuPlan">${def.mode==='funk'?'Noch einmal':res.sky?'Sage lesen':'Zum Dienstplan'}</button></div>`;
+  if(def.mode==='day')cosmodokuSkyDraw(s.querySelector('#cosmodokuSkyCv'),sky,lit,true);if(res.sky)celebrate(['#ffc857','#fff3c8','#c9d4ff'],4,700);
   s.querySelector('#cosmodokuHome').onclick=()=>{closeSheet();cosmodokuG=null;show('home')};
-  s.querySelector('#cosmodokuPlan').onclick=()=>{closeSheet();const k=g.key;cosmodokuG=null;show('home');if(def.mode==='funk')cosmodokuOpen(k);else cosmodokuTodaySheet()}}
+  s.querySelector('#cosmodokuPlan').onclick=()=>{closeSheet();const k=g.key;cosmodokuG=null;show('home');if(def.mode==='funk')cosmodokuOpen(k);else if(res.sky)cosmodokuSkyInfo(sky.id);else cosmodokuTodaySheet()}}
 /* Sternkarte: das Sternbild dieser Woche und alle vollendeten. Ein Tipp auf eine Karte öffnet das Sternbild mit Sage und Wissen. */
 function cosmodokuSkyNow(){const S=cosmodokuStats(),ws=cosmodokuWeekStart(today());return{S,cur:cosmodokuSkyOf(ws),lit:cosmodokuWeekLit(cosmodokuDayGet(),ws),seen:new Set(S.skies.map(x=>x.id))}}
 function cosmodokuSkySheet(){const{S,cur,lit,seen}=cosmodokuSkyNow(),kinds=seen.size;

@@ -68,7 +68,7 @@ const COSMODOKU_DIFFS=['leicht','mittel','knifflig'];
 const COSMODOKU_UNARY={in:1,notin:1,on:1,next:1,shade:1,lit:1,deck:1};
 
 /* Der handgebaute erste Fall. Hinweise mit eigenem Text t nutzen {Name} als Platzhalter. */
-const COSMODOKU_FALL1={id:'fall1',title:"Ein Ventil hört auf zu pfeifen",N:6,
+const COSMODOKU_FALL1={id:'fall1',par:180,est:[109,283],title:"Ein Ventil hört auf zu pfeifen",N:6,
   map:['QQKKKK','QQKKK#','GGSSLL','GGSSLL','#GWWLL','##WWW#'],
   mods:{Q:'quartiere',K:'kommando',G:'gewaechshaus',S:'schleuse',L:'labor',W:'werkstatt'},
   obj:{'0,1':'spind','0,3':'konsole','0,0':'koje','1,0':'koje','1,3':'sitz','2,0':'beet','3,1':'beet','2,5':'mikroskop','3,5':'fenster','2,2':'anzug','4,3':'werkbank','5,3':'sauerstoff'},
@@ -255,7 +255,73 @@ function cosmodokuSolved(def,placed){const C=cosmodokuCheck(def);return!!C.solut
 
 /* ---------- Wertung ---------- */
 /* Zielzeit in Sekunden: wächst mit Brettgröße, Zahl der Hinweise und Länge der Herleitung. Auf 5 Sekunden gerundet. */
-function cosmodokuPar(def){const L=cosmodokuLogic(cosmodokuPrep(def),def.clues);return Math.round((30+def.clues.length*15+def.N*def.N*(def.decks||1)*1.2+(def.crew.length-def.N)*12+L.rounds*10)/5)*5}
+/* ================= KI-Spieler: spielt wie ein Mensch =================
+   Er liest die Hinweise einzeln, wendet sie nacheinander an, setzt eine Person, sobald für sie nur ein Feld bleibt,
+   sucht Zeilen und Spalten ab, denkt erst spät in Paaren und probiert zuletzt aus. Jeder Schritt kostet Zeit,
+   je schwerer der Gedanke, desto mehr. Mit kleiner Wahrscheinlichkeit verliest er einen Hinweis oder verrutscht beim Setzen.
+   Merkt er den Widerspruch, prüft er, nimmt die falschen Figuren weg und denkt neu. Ergebnis: Zeit in Sekunden und was er dafür brauchte. */
+const COSMODOKU_HUMAN={
+  schnell:{think:.6,place:1.2,misread:.025,slip:.02},
+  normal:{think:1,place:1.6,misread:.015,slip:.01},
+  gruendlich:{think:1.6,place:2,misread:.006,slip:.004}};
+function cosmodokuHuman(def,profile,seed){const pr=COSMODOKU_HUMAN[profile||'normal'],rng=mulberry32(seed==null?7:seed),P=cosmodokuPrep(def),K=P.crew.length,cap=P.cap,
+    sol=cosmodokuCheck(def).solution,truth=P.crew.map(id=>sol[id]),m=P.clues.length,alone=new Array(K).fill(false);
+  const st={time:0,steps:{lesen:0,direkt:0,linie:0,paar:0,probe:0},errors:0,checks:0};
+  const add=(s,kind)=>{st.time+=s*pr.think;if(kind)st.steps[kind]++};
+  let D=P.crew.map(()=>P.free.slice()),A=new Array(K).fill(-1);
+  const vis=()=>def.fog?Math.min(m,def.fog+A.filter(v=>v>=0).length):m;
+  const rowN=k=>A.filter(v=>v>=0&&P.rowKey[v]===k).length,colN=k=>A.filter(v=>v>=0&&P.colKey[v]===k).length;
+  const bins=p=>P.clues.slice(0,vis()).filter(cl=>!COSMODOKU_UNARY[cl.k]&&cl.k!=='alone'&&(P.pidx[cl.a[0]]===p||P.pidx[cl.a[1]]===p));
+  /* Was die Person p noch haben kann, wenn man die gesetzten Figuren ansieht */
+  const eff=p=>A[p]>=0?[A[p]]:D[p].filter(v=>{if(A.includes(v))return false;if(rowN(P.rowKey[v])>=cap||colN(P.colKey[v])>=cap)return false;
+    for(let q=0;q<K;q++){const w=A[q];if(w<0||q===p)continue;if(P.noTouch&&cosmodokuTouch(P,v,w))return false;if((alone[p]||alone[q])&&P.modOf[v]===P.modOf[w])return false}
+    for(const cl of bins(p)){const a=P.pidx[cl.a[0]],b=P.pidx[cl.a[1]],o=a===p?b:a;if(A[o]<0)continue;if(!(a===p?cosmodokuBinary(P,cl,v,A[o]):cosmodokuBinary(P,cl,A[o],v)))return false}return true});
+  const place=(p,v)=>{if(rng()<pr.slip){const alt=P.nb[v].filter(w=>P.walk[w]&&!A.includes(w));if(alt.length)v=alt[Math.floor(rng()*alt.length)]}A[p]=v;st.time+=pr.place};
+  const reset=()=>{st.errors++;st.checks++;add(25);for(let p=0;p<K;p++)if(A[p]>=0&&A[p]!==truth[p])A[p]=-1;
+    D=P.crew.map(()=>P.free.slice());for(const cl of P.clues.slice(0,vis()))if(COSMODOKU_UNARY[cl.k]){const p=P.pidx[cl.a[0]];D[p]=D[p].filter(v=>cosmodokuUnary(P,cl,v))}
+    for(let p=0;p<K;p++)if(A[p]>=0)D[p]=[A[p]];add(1.2*vis())};
+  add(12+P.N*P.W*.25);for(const cl of P.clues.slice(0,vis())){add(3.5,'lesen');if(cl.k==='alone')alone[P.pidx[cl.a[0]]]=true}
+  let guard=0;
+  while(guard++<400){if(A.every(v=>v>=0)){if(A.every((v,p)=>v===truth[p]))break;reset();continue}
+    for(const cl of P.clues.slice(0,vis()))if(cl.k==='alone')alone[P.pidx[cl.a[0]]]=true;
+    const open=[...Array(K).keys()].filter(p=>A[p]<0),E=open.map(eff);
+    if(E.some(e=>!e.length)){reset();continue}
+    const s=open.findIndex((p,i)=>E[i].length===1);if(s>=0){add(2.5,'direkt');place(open[s],E[s][0]);continue}
+    /* Hinweise der Reihe nach: was schließt dieser Hinweis aus? */
+    let hit=false;
+    for(const cl of P.clues.slice(0,vis())){if(cl.k==='alone')continue;const p=P.pidx[cl.a[0]];
+      if(COSMODOKU_UNARY[cl.k]){if(A[p]>=0)continue;const before=D[p].length;add(1.5+.06*before);let keep=D[p].filter(v=>cosmodokuUnary(P,cl,v));
+        if(keep.length<before&&keep.length>1&&rng()<pr.misread)keep=keep.filter(v=>v!==truth[p]);if(keep.length<before){D[p]=keep;st.steps.direkt++;hit=true;break}continue}
+      const q=P.pidx[cl.a[1]];if(A[p]>=0&&A[q]>=0)continue;add(2.5);const ep=eff(p),eq=eff(q);
+      const kp=A[p]>=0?null:ep.filter(v=>eq.some(w=>cosmodokuCompat(P,v,w)&&cosmodokuBinary(P,cl,v,w))),kq=A[q]>=0?null:eq.filter(w=>ep.some(v=>cosmodokuCompat(P,v,w)&&cosmodokuBinary(P,cl,v,w)));
+      if(kp&&kp.length<ep.length){D[p]=kp;hit=true}if(kq&&kq.length<eq.length){D[q]=kq;hit=true}if(hit){add(3,'paar');break}}
+    if(hit)continue;
+    /* Zeilen und Spalten absuchen: passen nur noch so viele Personen hinein, wie hinein müssen? */
+    for(const ax of[0,1]){const L=ax?P.CK:P.RK,key=ax?P.colKey:P.rowKey;for(let k=0;k<L&&!hit;k++){add(.8);const need=cap-(ax?colN(k):rowN(k));if(need<=0)continue;
+        const can=open.filter((p,i)=>E[i].some(v=>key[v]===k));if(can.length===need)for(const p of can){const keep=D[p].filter(v=>key[v]===k);if(keep.length<D[p].length){D[p]=keep;hit=true}}}
+      if(hit){st.steps.linie++;break}}
+    if(hit)continue;
+    /* Paare durchdenken: Welche Felder von p lassen q noch einen Platz? */
+    add(15);for(let i=0;i<open.length&&!hit;i++)for(let j=0;j<open.length&&!hit;j++){if(i===j)continue;const p=open[i],q=open[j],eq=eff(q);
+      const keep=eff(p).filter(v=>eq.some(w=>cosmodokuCompat(P,v,w)&&!((alone[p]||alone[q])&&P.modOf[v]===P.modOf[w])&&bins(p).every(cl=>{const a=P.pidx[cl.a[0]],b=P.pidx[cl.a[1]];if(!(a===q||b===q))return true;return a===p?cosmodokuBinary(P,cl,v,w):cosmodokuBinary(P,cl,w,v)})));
+      if(keep.length<eff(p).length){D[p]=keep;hit=true;add(8,'paar')}}
+    if(hit)continue;
+    /* Ausprobieren: Feld annehmen und schauen, ob es kracht */
+    const i0=open.reduce((b,p,i)=>E[i].length<E[b].length?i:b,0),p0=open[i0];
+    for(const v of E[i0]){add(30,'probe');const T=Object.assign({},def,{clues:P.clues.slice(0,vis()).concat([{k:'in',a:[P.crew[p0],P.modOf[v]]}])}),Pt=cosmodokuPrep(T);
+      const L=cosmodokuLogic(Pt,Pt.clues);const sure=A.every((w,q)=>w<0||L.D[q].includes(w));if(L.dead||!sure||!L.D[p0].includes(v)){D[p0]=D[p0].filter(x=>x!==v);hit=true;break}}
+    if(!hit){add(10);place(p0,E[i0][Math.floor(rng()*E[i0].length)])}}
+  add(8);st.time=Math.round(st.time);st.done=A.every((v,p)=>v===truth[p]);return st}
+/* Viele Durchläufe: Median und Spannweite der Zeit je Spielertyp */
+function cosmodokuHumanStats(def,profile,runs){const t=[];let err=0;for(let s=0;s<(runs||15);s++){const r=cosmodokuHuman(def,profile,s+1);t.push(r.time);err+=r.errors}t.sort((a,b)=>a-b);
+  return{median:t[Math.floor(t.length/2)],min:t[0],max:t[t.length-1],errors:err/t.length}}
+/* Zielzeit: so lange braucht der KI-Spieler im Mittel als normaler Spieler (Median aus fünf Durchläufen), auf 5 Sekunden gerundet.
+   Kampagnenfälle tragen ihre Zielzeit fertig berechnet (def.par), weil der volle Saturn auf dem Handy zu lange rechnen würde. */
+const cosmodokuParMemo=new Map();
+function cosmodokuPar(def){if(def.par)return def.par;const k=JSON.stringify([def.map,def.obj,def.clues,def.crew,def.fog||0]);if(cosmodokuParMemo.has(k))return cosmodokuParMemo.get(k);
+  const v=Math.max(60,Math.ceil(cosmodokuHumanStats(def,'normal',5).median/5)*5);cosmodokuParMemo.set(k,v);return v}
+/* Geschätzte Spanne für die Einsatzbesprechung: schneller und gründlicher Spieler */
+function cosmodokuEstimate(def){if(def.est)return def.est;return[cosmodokuHumanStats(def,'schnell',5).median,cosmodokuHumanStats(def,'gruendlich',5).median]}
 /* Sterne: drei ohne Tipp und Fehlverdacht in der Zielzeit, zwei mit höchstens einem Tipp und einem Fehlverdacht in der doppelten Zielzeit, sonst einer */
 function cosmodokuStars(time,tips,wrong,par){if(!tips&&!wrong&&time<=par)return 3;if(tips<=1&&wrong<=1&&time<=par*2)return 2;return 1}
 
@@ -377,7 +443,7 @@ const COSMODOKU_ACH_ALL=COSMODOKU_ACH.flatMap(g=>g[1]);
 /* Neu erreichte Erfolge: Liste der Kennungen, die s erfüllt und got noch nicht enthält */
 const cosmodokuAchNew=(s,got)=>COSMODOKU_ACH_ALL.filter(([id,,,fn])=>!got[id]&&(([a,b])=>a>=b)(fn(s))).map(a=>a[0]);
 
-if(typeof module!=='undefined')module.exports={COSMODOKU_DECKS,cosmodokuTouch,cosmodokuCompat,COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
+if(typeof module!=='undefined')module.exports={cosmodokuEstimate,COSMODOKU_HUMAN,cosmodokuHuman,cosmodokuHumanStats,COSMODOKU_UNARY,COSMODOKU_DECKS,cosmodokuTouch,cosmodokuCompat,COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
   cosmodokuGoal,cosmodokuTheme,cosmodokuPrep,cosmodokuHolds,cosmodokuLogic,cosmodokuCount,cosmodokuFogOk,cosmodokuCheck,cosmodokuClueText,cosmodokuGenerate,cosmodokuSolved,cosmodokuPar,cosmodokuStars,
   cosmodokuPairStrict,cosmodokuDayNo,cosmodokuDateOf,cosmodokuWeekday,cosmodokuWeekStart,cosmodokuDaily,cosmodokuFunk,cosmodokuSpecialOf,cosmodokuSpecial,cosmodokuStreak,cosmodokuSkyOf,
   cosmodokuPlaceSolved,cosmodokuPlaceOpen,cosmodokuMissionOpen,cosmodokuCampStars,cosmodokuAchNew};
