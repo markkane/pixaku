@@ -78,7 +78,8 @@ test('ninja: Hindernistraining baut jedes Hindernis mit Ziel und ist lösbar',()
 test('ninja: Gefahr wird früh genug erkannt, damit die Zeitlupe für die Rettung reicht, und Rettung zählt keinen Sturz',()=>{const C=N.ninjaTrain();
   for(const setup of[S=>{},S=>{S.x=C.zones[1].cp+2.5}])for(let s=1;s<=10;s++){const S=N.ninjaNew(s,{course:C,diff:0});S.freeze=0;setup(S);let td=-1;for(let i=0;i<120*20&&!S.falls;i++){if(td<0&&N.ninjaDanger(S))td=S.t;N.ninjaTick(S,idle);S.ev.length=0}
     assert.ok(td>=0,'Gefahr erkannt');assert.ok((S.t-td)>=N.NINJA.DIFF[0].save*.05,'Vorlauf '+(S.t-td))}
-  const S=N.ninjaNew(1,{course:C});S.freeze=0;while(!N.ninjaDanger(S))N.ninjaTick(S,idle);N.ninjaRescue(S);assert.strictEqual(S.falls,0);assert.strictEqual(S.x,C.zones[0].cp);assert.ok(S.ev.includes('saved'))});
+  const S=N.ninjaNew(1,{course:C});S.freeze=0;while(!N.ninjaDanger(S))N.ninjaTick(S,idle);const zi=S.zi;N.ninjaRescue(S);assert.strictEqual(S.falls,0);assert.strictEqual(S.zi,zi);assert.ok(S.ev.includes('saved'));
+  assert.strictEqual(S.resume,'tap');const x=S.x;for(let i=0;i<120;i++)N.ninjaTick(S,idle);assert.strictEqual(S.x,x,'wartet auf den Tipp');N.ninjaTick(S,{tap:true,down:true});assert.ok(!S.resume);for(let i=0;i<12;i++)N.ninjaTick(S,idle);assert.ok(S.x>x,'läuft weiter')});
 test('ninja: Münzen für Lauf, Medaille, Flow, Mega-Wand, Bestzeit, Turnier, im Training keine',()=>{
   const cl={},o=N.ninjaEarn({kind:'day',medal:3,flows:2,nails:1,mega:true,record:true,firstToday:true},cl);assert.strictEqual(N.ninjaSum(o),10+40+2+1+25+10+15);
   assert.deepStrictEqual(N.ninjaEarn({kind:'prac',medal:3,flows:5,mega:true}),[]);
@@ -209,8 +210,44 @@ test('ninja: Wirbelhindernisse: Absprung nur kurz vor oder kurz nach dem Anschla
   {const S=spinOn(k);const ev=spinRun(S,keep);assert.ok(ev.includes('thud')&&ev.includes('spinlate'));assert.strictEqual(S.falls,1,'zu spät')}
   {const S=spinOn(k);let t0=-1;const ev=spinRun(S,T=>{if(T.mode!==k)return{down:false};if(T.rwe>=0&&t0<0)t0=T.t;return Object.assign(keep(T),{up:T.rwe>=0&&T.t-T.rwe>=.05})});assert.ok(ev.includes('thud'));assert.strictEqual(S.falls,0,'im Fenster');assert.strictEqual(S.mode,'run')}
   {const S=spinOn(k);const ev=spinRun(S,T=>T.mode!==k?{down:false}:Object.assign(keep(T),{up:T.rwe>=0}));assert.ok(ev.includes('nail'),'genau beim Anschlag ist perfekt');assert.strictEqual(S.falls,0)}}});
-test('ninja: Wirbelhindernisse: Gefahr kommt früh genug für die Rettung, Rettung beginnt das Hindernis neu, misslungene Rettung lässt fallen, keine sichere Haltung beim Rollen',()=>{for(const k of['rlog','whirl']){
+test('ninja: Wirbelhindernisse: Gefahr kommt früh genug für die Rettung, Rettung setzt auf den Anlauf vor dem Gerät, misslungene Rettung lässt fallen, keine sichere Haltung beim Rollen',()=>{for(const k of['rlog','whirl']){
   const S=spinOn(k);let td=-1,safe=false;for(let i=0;i<120*5&&S.mode===k;i++){if(td<0&&N.ninjaDanger(S))td=S.t;if(N.ninjaSafeNow(S))safe=true;N.ninjaTick(S,{down:true,spin:0})}assert.ok(td>0,'Gefahr erkannt');assert.ok(S.t-td>=.15,'Vorlauf '+(S.t-td));assert.ok(!safe);
-  const T=spinOn(k);while(!N.ninjaDanger(T))N.ninjaTick(T,{down:true,spin:0});const U=N.ninjaClone(T);N.ninjaRescue(T);assert.strictEqual(T.mode,'run');assert.strictEqual(T.falls,0);assert.strictEqual(T.x,T.C.zones[0].cp);
+  const T=spinOn(k);while(!N.ninjaDanger(T))N.ninjaTick(T,{down:true,spin:0});const U=N.ninjaClone(T);N.ninjaRescue(T);assert.strictEqual(T.mode,'run');assert.strictEqual(T.falls,0);assert.ok(T.x>=T.C.zones[0].cp&&T.x<T.C.bars.find(b=>b.kind===k).x0,'Anlauf vor dem Gerät');
   N.ninjaRescueFail(U);assert.strictEqual(U.mode,'air');for(let i=0;i<240&&!U.falls;i++)N.ninjaTick(U,{down:false});assert.strictEqual(U.falls,1)}});
 test('ninja: Kreistempo wird bei mehreren Rechenschritten pro Bild weitergegeben',()=>{const S=spinOn('rlog');const q=S.rwq;N.ninjaStep(S,{down:true,spin:q,ix:0},.05);assert.ok(Math.abs(S.rwl)<.05,String(S.rwl))});
+/* Rettung an jedem Hindernis: ohne Eingabe bis zur Gefahr, dann retten. Der Spieler legt danach den Finger auf, und der Testläufer übernimmt. */
+const ninjaRescueAt=(k,seed,diff,every)=>{const C=N.ninjaPractice(k,seed),zt=C.zones.findIndex(z=>z.type===k),S=N.ninjaNew(1,{course:C,diff});S.freeze=0;S.botPick={split:'a',wall:'wall'};const out=[];let next=0;
+  for(let i=0;i<120*90&&!S.done;i++){N.ninjaTick(S,N.ninjaBot(S));S.ev.length=0;if(S.zi!==zt||S.t<next)continue;next=S.t+every;
+    const T=N.ninjaClone(S);let got=false;for(let j=0;j<120*12&&!T.falls&&!T.done&&T.zi===zt;j++){if(N.ninjaDanger(T)){got=true;break}N.ninjaTick(T,idle);T.ev.length=0}if(!got)continue;
+    const xd=T.x;N.ninjaRescue(T);T.ev.length=0;const r={k,mode:T.mode,resume:T.resume,zi:T.zi,back:xd-T.x,fell:false};
+    /* Finger auflegen, dann kurz nur halten (wo nötig), dann spielt der Testläufer weiter */
+    const hold=T.resume==='hold',grace=T.mode==='run'&&!T.onBeam?24:42;let g=0;
+    for(let j=0;j<120*40&&!T.done&&T.zi<=zt;j++){const I=T.resume?{down:true,tap:true,ix:0}:g++<grace?{down:hold,tap:false,ix:0}:N.ninjaBot(T);N.ninjaTick(T,I);if(T.falls||T.ev.includes('slip')){r.fell=true;break}T.ev.length=0}out.push(r)}return out};
+test('ninja: Rettung an jedem Hindernis bleibt im Hindernis, und danach geht es ohne Sturz weiter',()=>{let n=0;
+  for(const k of N.NINJA_ALL.concat(['ladx','ropeend','rtower','combo','tower','split'])){const rs=ninjaRescueAt(k,5,1,.9);n+=rs.length;
+    for(const r of rs){assert.strictEqual(r.zi,N.ninjaPractice(k,5).zones.findIndex(z=>z.type===k),k+': anderes Hindernis');assert.ok(!r.fell,k+': nach der Rettung gleich wieder gestürzt ('+r.mode+')')}}
+  assert.ok(n>150,'genug Rettungen geprüft: '+n)});
+test('ninja: nach der Rettung an Stange, Seil, Rutsche und Balken wartet das Spiel auf den aufgelegten Finger, Tippen allein reicht nicht',()=>{
+  for(const k of['bars','rope','curve','beam']){const C=N.ninjaPractice(k,5),zt=C.zones.findIndex(z=>z.type===k),S=N.ninjaNew(1,{course:C});S.freeze=0;
+    const want={bars:'hang',rope:'hang',curve:'slide',beam:'run'}[k];for(let i=0;i<120*30&&!(S.mode===want&&(k!=='beam'||S.onBeam)&&S.snaps&&S.snaps.some(o=>o.mode===want&&o.zi===zt&&(k!=='beam'||o.onBeam)));i++){N.ninjaTick(S,N.ninjaBot(S));S.ev.length=0}
+    S.snaps=S.snaps.filter(o=>o.mode===want&&(k!=='beam'||o.onBeam));N.ninjaRescue(S);assert.strictEqual(S.mode,want,k);assert.strictEqual(S.resume,'hold',k);
+    const x=S.x,y=S.y;for(let i=0;i<120;i++)N.ninjaTick(S,{down:i>=60&&i<63,tap:i===60,ix:0});assert.ok(S.resume,k+': ohne Halten geht es nicht weiter');assert.strictEqual(S.x,x);assert.strictEqual(S.y,y);
+    for(let i=0;i<20;i++)N.ninjaTick(S,{down:true,tap:!i,ix:0});assert.ok(!S.resume,k);for(let i=0;i<30;i++)N.ninjaTick(S,{down:true,tap:false,ix:0});assert.strictEqual(S.mode,want,k+': hält fest');assert.strictEqual(S.falls,0)}});
+test('ninja: nach einem Sturz zählen alte gemerkte Haltungen nicht mehr',()=>{const C=N.ninjaPractice('bars',5),S=N.ninjaNew(1,{course:C});S.freeze=0;
+  for(let i=0;i<120*30&&!(S.snaps&&S.snaps.some(o=>o.mode==='hang'));i++){N.ninjaTick(S,N.ninjaBot(S));S.ev.length=0}for(let i=0;i<120*5&&!S.falls;i++)N.ninjaTick(S,idle);assert.strictEqual(S.falls,1);assert.ok(!(S.snaps||[]).some(o=>o.mode==='hang'))});
+test('ninja: beim Zurücksetzen laufen Fristen von vorn, auch während auf den Finger gewartet wird',()=>{const src=require('fs').readFileSync(require.resolve('../../games/ninja/core.js'),'utf8');
+  const keys=new Set([...src.matchAll(/S\.(\w+)=S\.t[;},)+]/g)].map(m=>m[1]));for(const k of keys)if(!N.NINJA_NOSNAP.has(k))assert.ok(N.NINJA_TKEYS.includes(k),'Zeitpunkt fehlt in NINJA_TKEYS: '+k);
+  const C=N.ninjaPractice('domino',5),S=N.ninjaNew(1,{course:C});S.freeze=0;for(let i=0;i<120*20&&!(S.snaps&&S.snaps.some(o=>N.ninjaGround(C,o.x,o.y,o)?.domino));i++){N.ninjaTick(S,N.ninjaBot(S));S.ev.length=0}
+  S.snaps=S.snaps.filter(o=>N.ninjaGround(C,o.x,o.y,o)?.domino);N.ninjaRescue(S);for(let i=0;i<240;i++)N.ninjaTick(S,idle);N.ninjaTick(S,{tap:true,down:true});N.ninjaTick(S,idle);N.ninjaTick(S,idle);
+  const p=N.ninjaGround(C,S.x,S.y,S);assert.ok(p&&p.domino,'steht auf dem Klotz');assert.ok(N.ninjaTip(S,p)<.1,'Klotz kippt erst jetzt: '+N.ninjaTip(S,p))});
+test('ninja: Rettungsplan wird schrittweise geprüft und liefert dasselbe wie auf einmal',()=>{const C=N.ninjaPractice('window',5),S=N.ninjaNew(1,{course:C});S.freeze=0;
+  for(let i=0;i<120*30&&!(S.mode==='hang'&&S.bar>0);i++){N.ninjaTick(S,N.ninjaBot(S));S.ev.length=0}while(!N.ninjaDanger(S)){N.ninjaTick(S,idle);S.ev.length=0}
+  const A=N.ninjaClone(S),B=N.ninjaClone(S),P=N.ninjaRescuePlan(A);let steps=0;while(!P.done){N.ninjaRescueStep(A,P);steps++}assert.ok(steps>=1&&steps<=N.NINJA_SNAPS+1);N.ninjaRescue(A,P);N.ninjaRescue(B);
+  assert.strictEqual(A.x,B.x);assert.strictEqual(A.mode,B.mode);assert.strictEqual(A.bar,B.bar)});
+test('ninja: eigener Parcours: gewählte Reihenfolge, leere Plätze zählen nicht, Finale nur am Ende, gleiche Auswahl gleiche Maße, immer lösbar',()=>{
+  const C=N.ninjaOwn(['beam',null,'bars','split','ladx'],'kamin');assert.deepStrictEqual(C.zones.map(z=>z.type),['beam','bars','split','ladx','kamin']);
+  assert.deepStrictEqual(N.ninjaOwn(['beam','bars'],'goal').list,N.ninjaOwn(['beam','bars'],'goal').list);assert.notStrictEqual(N.ninjaOwn(['beam','bars'],'goal').id,N.ninjaOwn(['bars','beam'],'goal').id);
+  assert.deepStrictEqual(N.ninjaOwn([],'goal').zones.map(z=>z.type),['goal']);assert.deepStrictEqual(N.ninjaOwn(['kamin','wall','quatsch','rope'],'nix').zones.map(z=>z.type),['rope','goal']);
+  assert.strictEqual(N.ninjaOwn(Array(20).fill('steps'),'goal').zones.length,N.NINJA_OWN_MAX+1);
+  for(const e of N.NINJA_OWN_END)assert.ok(N.ninjaSolve(N.ninjaOwn(['rings','domino'],e),1)>0,e);
+  const r=R2.mulberry32(9),pool=N.NINJA_ALL.concat(['ladx','split','ladder']);for(let i=0;i<8;i++){const ks=Array.from({length:5},()=>pool[Math.floor(r()*pool.length)]);assert.ok(N.ninjaSolve(N.ninjaOwn(ks,'wall'),1)>0,ks.join())}});

@@ -73,6 +73,7 @@
 %%INCLUDE games/ninja/js/finale.js%%
 %%INCLUDE games/ninja/js/shop.js%%
 %%INCLUDE games/ninja/js/ach.js%%
+%%INCLUDE games/ninja/js/own.js%%
 %%INCLUDE games/cosmodoku/core.js%%
 %%INCLUDE games/cosmodoku/missions.js%%
 %%INCLUDE games/cosmodoku/js/game.js%%

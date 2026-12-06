@@ -8,7 +8,7 @@ const ninjaAdd=(a,v)=>{if(!a.includes(v))a.push(v)};
 /* Hindernis geschafft, egal in welchem Modus */
 function ninjaDoneKind(k){if(k&&!ninjaAuto)ninjaStat(st=>ninjaAdd(st.kinds,k))}
 /* Ende eines Laufs außerhalb des Turniers */
-function ninjaRunStats(S,m){ninjaStat(st=>{const k=ninjaKind;if(k==='prac'){st.prac++;ninjaAdd(st.pracK,ninjaPracK)}else if(k==='day'){st.day++;ninjaAdd(st.dayD,today());if(m===3)st.dayGold++;if(!S.falls)st.dayClean++}else if(k==='rnd')st.rnd++;else if(k==='train')st.train++;
+function ninjaRunStats(S,m){ninjaStat(st=>{const k=ninjaKind;if(k==='prac'){st.prac++;ninjaAdd(st.pracK,ninjaPracK)}else if(k==='day'){st.day++;ninjaAdd(st.dayD,today());if(m===3)st.dayGold++;if(!S.falls)st.dayClean++}else if(k==='rnd')st.rnd++;else if(k==='train')st.train++;else if(k==='own')st.own=(st.own||0)+1;
   if(k!=='prac'){st.flowMax=Math.max(st.flowMax,S.perfect);st.flows+=S.perfect;st.nails+=S.nails}if(S.megaWin)st.megas++});setTimeout(ninjaAchCheck,2600)}
 /* Turnierrunde geschafft */
 function ninjaTourStats(S,i,last){ninjaStat(st=>{st.tourBest=Math.max(st.tourBest,i);for(const k of S.C.kinds||[])ninjaAdd(st.tourK,k);st.flowMax=Math.max(st.flowMax,S.perfect);st.flows+=S.perfect;st.nails+=S.nails;if(S.megaWin)st.megas++;
