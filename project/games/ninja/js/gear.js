@@ -1,8 +1,16 @@
 /* ================= Ninja Gewinner 2033: Geräte zeichnen =================
-   Trommeln, Räder, Sprossenleitern, Boxsack, Kletterseil, Trapez, Netz und Kurvenrutschen.
+   Trommeln, Räder, Sprossenleitern, Boxsack, Kletterseil, Trapez, Netz, Kurvenrutschen und Pizzastücke.
    Liefert true, wenn der Griff hier gezeichnet wurde. */
 function ninjaGear(c,u,X,Y,S,t,b,k,near,ring,wy){const N=NINJA,T=Y(N.TRUSS),on=S.bar===k,line=(x0,y0,x1,y1,col,w)=>{c.strokeStyle=col;c.lineWidth=u*w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()};
   if(b.kind==='rlog'||b.kind==='whirl'){ninjaSpinDraw(c,u,X,Y,S,t,b,k,near,ring,wy);return true}
+  if(b.kind==='pizza'){/* Pizzastück an der Wand: Spitze am Drehpunkt, Rand oben. Beim Hochschnellen dreht es sich um 20 Grad nach vorn. */
+    const a=ninjaPzA(S,b),R=N.PZ_R*u,px=X(b.x),py=Y(b.y),w=Math.PI/8,top=-Math.PI/2;
+    c.fillStyle='#39406a';c.fillRect(px-u*.08,py,u*.16,Math.max(0,wy-py));const pw=N.PZ_R*1.25*u,ph=N.PZ_R*1.55*u;c.fillStyle='#232a4e';c.fillRect(px-pw,py-ph,2*pw,ph+u*.45);c.strokeStyle='#39406a';c.lineWidth=u*.05;c.strokeRect(px-pw,py-ph,2*pw,ph+u*.45);
+    c.save();c.translate(px,py);c.rotate(a);c.fillStyle='#ffcf5a';c.beginPath();c.moveTo(0,0);c.arc(0,0,R,top-w,top+w);c.closePath();c.fill();
+    c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.moveTo(0,0);c.arc(0,0,R*.85,top-w*.9,top-w*.3);c.closePath();c.fill();
+    c.fillStyle='#d8432e';for(const[r,q]of[[.4,.02],[.6,-.2],[.64,.2],[.8,0]]){c.beginPath();c.arc(Math.sin(q)*R*r,-Math.cos(q)*R*r,u*.1,0,7);c.fill()}
+    c.strokeStyle='#c8782e';c.lineWidth=u*.15;c.lineCap='round';c.beginPath();c.arc(0,0,R-u*.05,top-w,top+w);c.stroke();c.lineCap='butt';c.restore();
+    c.fillStyle='#8a94a4';c.beginPath();c.arc(px,py,u*.1,0,7);c.fill();if(near===k){const[gx,gy]=ninjaGrabPt(b,0,0,S);ring(X(gx),Y(gy),k)}return true}
   if(b.kind==='drum'){const x=X(b.x),y=Y(b.y),R=b.R*u,a=on&&S.mode==='drum'?S.dp:S.lastBar===k||S.x>b.x+1?Math.PI:0;line(x,T,x,y,'#39406a',.08);
     const g=c.createRadialGradient(x-R*.3,y-R*.3,R*.1,x,y,R);g.addColorStop(0,'#5a8cff');g.addColorStop(1,'#26449e');c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,7);c.fill();
     c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=u*.05;c.beginPath();c.arc(x,y,R*.62,0,7);c.stroke();
@@ -95,6 +103,7 @@ function ninjaGearPose(S,t){const N=NINJA;if(S.mode==='qs'){/* an der schrägen 
   if(S.mode==='tpole'){const a=S.pa,dir=[Math.sin(a),Math.cos(a)],pt=h=>[b.x+h*dir[0],h*dir[1]],nx=[dir[1]*.18,-dir[0]*.18],hd=pt(S.tph),sh=pt(S.tph-.45),hip=pt(S.tph-1.05),f1=pt(S.tph-1.5),f2=pt(S.tph-1.3);
     return{hl:hd,hr:pt(S.tph-.2),sh:[sh[0]-nx[0],sh[1]-nx[1]],head:[sh[0]-nx[0]*1.4+dir[0]*.22,sh[1]-nx[1]*1.4+dir[1]*.22],hip:[hip[0]-nx[0],hip[1]-nx[1]],fl:f1,fr:[f2[0]+nx[0]*.5,f2[1]+nx[1]*.5]}}
   if(S.mode==='rlog'||S.mode==='whirl')return ninjaSpinPose(S,b);
+  if(S.mode==='pizza'){/* am Rand des Pizzastücks: beim Schwungholen Knie hoch, im Flug gestreckt */const[gx,gy]=ninjaGrabPt(b,0,0,S),hd=[gx,gy+S.pby],kn=S.pf?Math.max(0,Math.min(1,S.pvv/4)):S.pc,p=hangAt(hd,0,kn);p.hl=[hd[0]-.1,hd[1]];p.hr=[hd[0]+.1,hd[1]];return p}
   if(S.mode==='lgrip'){const x=S.x+.05,y=S.y+N.REACH-.15,w=Math.sin(S.t*14)*.03;return{hl:[x-.12,y-.1],hr:[x+.12,y-.25],sh:[x-.22,y-.45],head:[x-.3,y-.22],hip:[x-.22,y-1.05],fl:[x+.05,y-1.5+w],fr:[x-.05,y-1.7]}}
   if(S.mode==='fly'){const L=b.L,hd=[S.fbx,S.fby],a=S.th,sh=[hd[0]+Math.sin(a)*.5,hd[1]-Math.cos(a)*.5],hip=[sh[0]+Math.sin(a)*.62,sh[1]-Math.cos(a)*.62],k2=S.ff?.5:Math.max(-.4,Math.min(.4,-S.om*.08));
     return{hl:[hd[0]-.12,hd[1]],hr:[hd[0]+.12,hd[1]],sh,head:[sh[0]-Math.sin(a)*.05,sh[1]+.22],hip,fl:[hip[0]+Math.sin(a+k2)*.9,hip[1]-Math.cos(a+k2)*.9],fr:[hip[0]+Math.sin(a+k2*1.3)*.92+.06,hip[1]-Math.cos(a+k2*1.3)*.92]}}

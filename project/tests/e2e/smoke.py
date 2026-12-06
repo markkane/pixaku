@@ -117,6 +117,8 @@ async def main():
         await pg.click('#ninjaPrac [data-k="whirl"]');await wait(1200);check('Ninja: Training Wirbelrad startet',await ev("ninjaS.C.zones[0].type==='whirl'&&ninjaS.C.bars.some(b=>b.kind==='whirl')"))
         await ev("ninjaSpinKey('ArrowLeft')");await wait(300);await ev("ninjaSpinKey('ArrowRight')");check('Ninja: abwechselnd Pfeil links und rechts ergibt ein Kreistempo',await ev("(()=>{const r=ninjaSpinRate();return r>6&&r<13})()"));await pg.click('#ninjaBack');await wait(300)
         await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="mikado"]');await wait(1200);check('Ninja: Training Hangel-Mikado startet',await ev("ninjaS.C.bars.filter(b=>b.kind==='pole').length===4"));await pg.click('#ninjaBack');await wait(300)
+        await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="pizza"]');await wait(1200)
+        check('Ninja: Training Pizza-Party startet mit Seil, Stange und zwei Pizzastücken',await ev("ninjaS.C.bars.map(b=>b.kind).join()==='rope,bar,pizza,bar,pizza'"));await pg.click('#ninjaBack');await wait(300)
         await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="bars"]');await wait(3600)
         await ev("(()=>{const S=ninjaS;for(let i=0;i<120*20&&!(S.mode==='hang'&&S.snaps&&S.snaps.some(o=>o.mode==='hang'));i++){ninjaTick(S,ninjaBot(S));S.ev.length=0}S.snaps=S.snaps.filter(o=>o.mode==='hang');ninjaRes.used=false;for(let i=0;i<600&&!ninjaDanger(S);i++){ninjaTick(S,{down:false,tap:false,ix:0});S.ev.length=0}})()")
         for _ in range(30):

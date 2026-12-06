@@ -251,3 +251,23 @@ test('ninja: eigener Parcours: gewählte Reihenfolge, leere Plätze zählen nich
   assert.strictEqual(N.ninjaOwn(Array(20).fill('steps'),'goal').zones.length,N.NINJA_OWN_MAX+1);
   for(const e of N.NINJA_OWN_END)assert.ok(N.ninjaSolve(N.ninjaOwn(['rings','domino'],e),1)>0,e);
   const r=R2.mulberry32(9),pool=N.NINJA_ALL.concat(['ladx','split','ladder']);for(let i=0;i<8;i++){const ks=Array.from({length:5},()=>pool[Math.floor(r()*pool.length)]);assert.ok(N.ninjaSolve(N.ninjaOwn(ks,'wall'),1)>0,ks.join())}});
+/* Pizza-Party: an das erste Pizzastück bringen, dann von Hand weiter */
+const ninjaAtPizza=d=>{const C=N.ninjaPractice('pizza',3),S=N.ninjaNew(1,{course:C,diff:d===undefined?1:d});S.freeze=0;for(let i=0;i<120*20&&S.mode!=='pizza';i++){N.ninjaTick(S,N.ninjaBot(S));S.ev.length=0}
+  assert.strictEqual(S.mode,'pizza');for(let i=0;i<30;i++)N.ninjaTick(S,idle);S.ev.length=0;return S};
+const ninjaPop=(S,hold)=>{for(let i=0;i<hold*120;i++)N.ninjaTick(S,{down:true,tap:false,ix:0});N.ninjaTick(S,idle);assert.ok(S.pf,'schnellt hoch')};
+test('ninja: Pizza-Party: Aufbau mit Seil, Stange, Pizzastück, Stange, Pizzastück, nur in Stage 3 und im Training',()=>{const C=N.ninjaPractice('pizza',3);
+  assert.deepStrictEqual(C.bars.map(b=>b.kind),['rope','bar','pizza','bar','pizza']);assert.ok(!N.NINJA_ALL.includes('pizza'));
+  const k=N.ninjaTourCourse(1,4,false).kinds;assert.strictEqual(k[k.length-2],'pizza');for(const d of[0,1,2])assert.ok(N.ninjaSolve(C,d)>0,'Stufe '+d)});
+test('ninja: Pizza-Party: kräftig hochschnellen und im Fallen am Rand tippen dreht das Stück, ein Tipp springt dann zur nächsten Stange',()=>{const S=ninjaAtPizza(),b=S.C.bars[S.bar],x0=N.ninjaGrabPt(b,0,0,S)[0];
+  ninjaPop(S,.45);let n=0;while(!(S.pvv<0&&Math.abs(S.pby)<.03)&&n++<240){N.ninjaTick(S,idle);S.ev.length=0}N.ninjaTick(S,{down:true,tap:true,ix:0});
+  assert.ok(S.pzt&&S.ev.includes('catch'),'gefangen und gedreht');const x1=N.ninjaGrabPt(b,0,0,S)[0];assert.ok(Math.abs(x1-x0-2*N.NINJA.PZ_R*Math.sin(N.NINJA.PZ_A))<.01,'Rand liegt weiter vorn');
+  for(let i=0;i<60;i++)N.ninjaTick(S,{down:true,tap:false,ix:0});assert.strictEqual(S.mode,'pizza','Halten springt nicht ab');
+  N.ninjaTick(S,{down:true,tap:true,ix:0});assert.strictEqual(S.mode,'air');for(let i=0;i<120&&S.mode==='air';i++)N.ninjaTick(S,{down:true,tap:false,ix:0});
+  assert.strictEqual(S.mode,'hang','Finger liegen lassen greift die Stange');assert.strictEqual(S.C.bars[S.bar].kind,'bar');assert.ok(S.bar>b.i);assert.ok(N.ninjaPzA(S,b)>0,'erstes Stück bleibt gedreht')});
+test('ninja: Pizza-Party: zu schwacher Sprung dreht das Stück nicht ganz, es kippt zurück; ohne Tipp rutscht man ab',()=>{let S=ninjaAtPizza();ninjaPop(S,.12);
+  let n=0;while(S.pf&&!(S.pvv<0&&Math.abs(S.pby)<.03)&&n++<240)N.ninjaTick(S,idle);N.ninjaTick(S,{down:true,tap:true,ix:0});assert.ok(!S.pzt&&S.ev.includes('reseat'));
+  for(let i=0;i<120;i++)N.ninjaTick(S,idle);assert.strictEqual(S.pzr,0,'zurückgekippt');assert.strictEqual(S.mode,'pizza');
+  S=ninjaAtPizza();ninjaPop(S,.45);for(let i=0;i<240&&S.mode==='pizza';i++)N.ninjaTick(S,idle);assert.strictEqual(S.mode,'air');assert.ok(S.ev.includes('miss'));
+  for(let i=0;i<240&&!S.falls;i++)N.ninjaTick(S,{down:true,tap:i%10===0,ix:0});assert.strictEqual(S.falls,1,'gleiches Stück nicht nochmal greifbar, ab ins Wasser')});
+test('ninja: Pizza-Party: zu spät getippt rutscht ab, auf Profi ist das Fenster enger als auf Leicht',()=>{const late=d=>{const S=ninjaAtPizza(d);ninjaPop(S,.45);let n=0;while(!(S.pvv<0&&S.pby<-.15)&&n++<240)N.ninjaTick(S,idle);N.ninjaTick(S,{down:true,tap:true,ix:0});return S.mode};
+  assert.strictEqual(late(0),'pizza','Leicht verzeiht 15 cm');assert.strictEqual(late(2),'air','Profi nicht')});
