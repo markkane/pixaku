@@ -80,6 +80,15 @@ function labCheck(L){
 /* Ein Schlund zählt nur, wenn eine Rollbahn von einem erreichbaren Haltepunkt aus hineinführt */
 function labThreat(L,hole){const N=L.W*L.H,full=(1<<L.locks.length)-1,sn=new Uint8Array(N),q=[L.start];sn[L.start]=1;
   while(q.length){const p=q.pop();for(let d=0;d<4;d++){const s=labSlide(L,p,d,full);if(s.dead){if(s.cells[s.cells.length-1]===hole)return true;continue}if(s.bad||!s.cells.length)continue;if(!sn[s.end]){sn[s.end]=1;q.push(s.end)}}}return false}
+/* Alle Haltepunkte, die man vom Start aus erreicht */
+function labStops(L){const N=L.W*L.H,full=(1<<L.locks.length)-1,sn=new Uint8Array(N),q=[L.start];sn[L.start]=1;
+  while(q.length){const p=q.pop();for(let d=0;d<4;d++){const s=labSlide(L,p,d,full);if(s.dead||s.bad||!s.cells.length)continue;if(!sn[s.end]){sn[s.end]=1;q.push(s.end)}}}return sn}
+/* Längste Anlaufbahn in einen Schlund: wie viele Felder rollt man, bevor man hineinfällt */
+function labThreatLen(L,hole){const N=L.W*L.H,full=(1<<L.locks.length)-1,sn=new Uint8Array(N),q=[L.start];sn[L.start]=1;let best=0;
+  while(q.length){const p=q.pop();for(let d=0;d<4;d++){const s=labSlide(L,p,d,full);if(s.dead){if(s.cells[s.cells.length-1]===hole)best=Math.max(best,s.cells.length);continue}if(s.bad||!s.cells.length)continue;if(!sn[s.end]){sn[s.end]=1;q.push(s.end)}}}return best}
+/* Schonzone am Eingang und Abstand zwischen Schlünden, gemessen in Feldern waagrecht oder senkrecht, je nachdem, was größer ist */
+const labCheb=(W,a,b)=>Math.max(Math.abs(a%W-b%W),Math.abs(((a/W)|0)-((b/W)|0))),labNearStart=(L,i,r)=>labCheb(L.W,i,L.start)<=r,
+  labHoleNear=(L,i)=>{const W=L.W,x=i%W,y=(i/W)|0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const u=x+a,v=y+b;if((a||b)&&u>=0&&v>=0&&u<W&&v<L.H&&L.grid[v*W+u]===4)return true}return false};
 /* Schwierigkeit: Felder, die nur ein einziger Zug überstreicht und die erst nach mehreren richtigen Zügen erreichbar sind */
 function labDiff(L){
   const W=L.W,N=W*L.H,full=(1<<L.locks.length)-1,dep=new Int16Array(N).fill(-1),cnt=new Uint8Array(N),md=new Int16Array(N).fill(999),q=[L.start];dep[L.start]=0;
@@ -87,6 +96,7 @@ function labDiff(L){
   let sc=0,hard=0;for(let i=0;i<N;i++)if(L.grid[i]===1&&i!==L.start){if(cnt[i]<=1&&md[i]>=3){sc+=md[i]-1;hard++}else if(cnt[i]<=2&&md[i]>=4)sc+=(md[i]-2)*.4}
   return{score:sc,hard};
 }
+const count1=L=>{let c=0;for(const v of L.grid)if(v===1)c++;return c};
 function labSettle(L,most){ /* Sackgassen und unerreichbare Felder nach und nach mit Gegenständen entschärfen: jeder Gegenstand schafft neue Haltepunkte */
   const free=i=>L.keyAt[i]<0&&L.doorAt[i]<0&&i!==L.start&&L.port[i]<0&&L.arr[i]<0&&!L.bmp[i]&&!(L.keep&&L.keep[i]);
   /* In großen Leveln werden mehrere Stellen je Runde repariert, sonst dauert das Nacharbeiten zu lange */
@@ -97,7 +107,7 @@ function labSettle(L,most){ /* Sackgassen und unerreichbare Felder nach und nach
       if(!c.length)return false;for(let m=bat?Math.max(1,Math.ceil(new Set(r.stuck).size*.08)):1;m>0&&c.length;m--)L.grid[c.splice(Math.floor(L.rnd()*c.length),1)[0]]=2;continue}
     if(!r.un.length)return true;
     /* Lässt sich ein unerreichbarer Fleck nicht anbinden, wird er zugeschüttet: in Zimmern mit Gegenständen, sonst mit Fels. Keine Rollbahn führt über ihn, also ändert das an den Zügen nichts. */
-    const fill=()=>{let n=0;for(const i of r.un)if(free(i)||(L.keep&&L.keep[i]&&L.keyAt[i]<0&&L.doorAt[i]<0&&L.port[i]<0)){L.grid[i]=L.room?2:0;n++}return n};const W=L.W,fr=r.un.filter(i=>r.cover[i+1]||r.cover[i-1]||r.cover[i+W]||r.cover[i-W]);let c=fr.filter(free);
+    const fill=()=>{let n=0;if(r.un.length>Math.max(16,count1(L)*.5))return 0;for(const i of r.un)if(free(i)||(L.keep&&L.keep[i]&&L.keyAt[i]<0&&L.doorAt[i]<0&&L.port[i]<0)){L.grid[i]=L.room?2:0;n++}return n};const W=L.W,fr=r.un.filter(i=>r.cover[i+1]||r.cover[i-1]||r.cover[i+W]||r.cover[i-W]);let c=fr.filter(free);
     if(!fr.length){const isUn=new Uint8Array(L.W*L.H);for(const i of r.un)isUn[i]=1;const p=[];for(let i=W;i<L.W*L.H-W;i++)if(L.grid[i]===2&&!(L.keep&&L.keep[i])&&(isUn[i+1]||isUn[i-1]||isUn[i+W]||isUn[i-W])&&(r.cover[i+1]||r.cover[i-1]||r.cover[i+W]||r.cover[i-W]))p.push(i);
       if(!p.length){if(fill())continue;return false}for(let m=bat?Math.max(1,Math.ceil(p.length*.15)):1;m>0&&p.length;m--)L.grid[p.splice(Math.floor(L.rnd()*p.length),1)[0]]=1;continue}
     if(!c.length||L.rnd()<.25){for(const o of fr)for(let b=-2;b<3;b++)for(let a=-2;a<3;a++){const x=o%W+a,y=((o/W)|0)+b,i=y*W+x;if(x>0&&y>0&&x<W-1&&y<L.H-1&&L.grid[i]===1&&free(i))c.push(i)}}
@@ -139,8 +149,8 @@ function labSpec(n,world){
   /* Vier große Level je Welt mit doppelter Breite und Höhe der Grundmaße, zwei Inselwelten aus Arealen mit Brücken, alle übrigen Level mit etwa doppelt so viel Fläche wie früher.
      Die Zutaten wachsen mit der Spielfläche: A ist die Fläche in Hundert Feldern. */
   const big=[4,7,10,12,14].includes(j),ar=!rm&&!big&&(j===5||j===11),fW=big?2:ar?1.4*LW_GROW:LW_GROW,fH=big?2:ar?1.3*LW_GROW:LW_GROW,A=a*(big?4:LW_GROW*LW_GROW),cap=big?6:4;
-  return{W:Math.round(W*fW),H:Math.round(H*fH),w,j,df,big,areas:ar?Math.min(6,Math.round((2+(u>.6?1:0)+(w>=6?1:0))*1.6)):0,bridge:[3,4,5,7,8,9,10].includes(w),style:big?'cave':ar?'areas':rm?'rooms':'cave',holes:w===0&&j<5?0:w===0&&j===5?1:Math.round(A*(.9+df*.35)*(w<1?.8:1.05)*(F.h||1)),holeSafe:w===0&&j===5,ports:F.p?Math.min(cap,1+Math.floor(A/1.6)):0,locks,
-    arr:F.a?Math.round(A*F.a):0,bmp:F.m?Math.max(1,Math.round(A*F.m)):w>=8?Math.round(A*.5):0,stars:w===0&&j<10?0:Math.min(cap+1,1+Math.floor(A/1.2)),water:rm?0:F.wa||.06,guards:F.g&&j>=({1:5,5:2}[w]||0)?Math.min(cap,1+Math.floor(A/1.4)):0,cand:big?1:[3,1,rm?3:5,rm?3:6][df]};
+  return{W:Math.round(W*fW),H:Math.round(H*fH),w,j,df,big,areas:ar?Math.min(6,Math.round((2+(u>.6?1:0)+(w>=6?1:0))*1.6)):0,bridge:[3,4,5,7,8,9,10].includes(w),style:big?'cave':ar?'areas':rm?'rooms':'cave',holes:w===0&&j<5?0:w===0&&j===5?1:Math.round(A*(.9+df*.35)*(w<1?.8:1.05)*(F.h||1)*.9),holeSafe:w===0&&j===5,ports:F.p?Math.min(cap,1+Math.floor(A/1.6)):0,locks,
+    arr:F.a?Math.round(A*F.a):0,bmp:F.m?Math.max(1,Math.round(A*F.m)):w>=8?Math.round(A*.5):0,stars:w===0&&j<10?0:Math.min(cap+1,1+Math.floor(A/1.2)),water:rm?0:F.wa||.06,guards:F.g&&j>=({1:5,5:2}[w]||0)?Math.min(cap,1+Math.floor(A/1.4)):0,cand:big?1:[3,1,rm?2:5,rm?2:6][df]};
 }
 function labGenSpec(sp,seedStr,depth){
   const rng=mulberry32(hashStr('lab3'+seedStr)),ri=k=>Math.floor(rng()*k),rm=sp.style==='rooms';let W=sp.W,H=sp.H,N=W*H,area=(W-2)*(H-2),bridge=null,first=null;
@@ -193,8 +203,20 @@ function labGenSpec(sp,seedStr,depth){
         for(let x=1;x<W-1;x++)g[ln*W+x]=0;for(const i of [(ln-1)*W+gx,ln*W+gx,(ln+1)*W+gx]){g[i]=1;keep[i]=1}
         /* Wer an der Wand entlangrollt, hält an einem Gegenstand genau vor der Lücke: oben von der einen, unten von der anderen Seite */
         const o=rng()<.5?1:-1;for(const i of [(ln-1)*W+gx-o,(ln+1)*W+gx+o])if(i%W>0&&i%W<W-1){g[i]=2;keep[i]=1}}}}
-    const fl=[];for(let i=0;i<N;i++)if(g[i]===1&&(!first||(i%W>=first.x&&i%W<first.x+first.w&&((i/W)|0)>=first.y&&((i/W)|0)<first.y+first.h)))fl.push(i);if(fl.length<6)continue;
-    const L={W,H,grid:g,start:fl[ri(fl.length)],locks:[],doorAt:new Int8Array(N).fill(-1),keyAt:new Int8Array(N).fill(-1),port:new Int32Array(N).fill(-1),arr:new Int8Array(N).fill(-1),bmp:new Int8Array(N),ports:[],stars:[],guards:[],gAt:new Int8Array(N).fill(-1),gc:new Map(),room:rm?room:null,rooms:rm?rooms:null,spec:sp,rnd:rng,keep,bridge};
+    /* Portalkammern: kleine, rundum geschlossene Räume, die nur über ein Portal erreichbar sind. Hier wird nur der Platz im Fels reserviert, findet sich im Grundriss keiner, bekommt das Level einen Seitenflügel aus Fels. Ausgehoben wird die Kammer erst nach dem ersten Nacharbeiten. */
+    const cham=[],want=sp.ports?(sp.big?2:1):0;
+    for(let t=0;t<150&&cham.length<want;t++){const w=3+ri(2),h=3+ri(2),x=2+ri(Math.max(1,W-3-w)),y=2+ri(Math.max(1,H-3-h));if(x+w>W-2||y+h>H-2)continue;let ok=true;
+      for(let b=y-1;b<=y+h&&ok;b++)for(let a=x-1;a<=x+w&&ok;a++)if(g[b*W+a]!==0||keep[b*W+a])ok=false;if(!ok||cham.some(c=>c.cells.some(i=>Math.abs(i%W-x)<w+2&&Math.abs(((i/W)|0)-y)<h+2)))continue;const cells=[];for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++)cells.push(b*W+a);cham.push({cells})}
+    if(cham.length<want&&H>=9){const left=rng()<.5,ww=6,W1=W+ww,dl=left?ww:0,re=i=>((i/W)|0)*W1+i%W+dl,grow=(a,f)=>{const o=new a.constructor(W1*H);if(f!==undefined)o.fill(f);for(let y=0;y<H;y++)for(let x=0;x<W;x++)o[y*W1+x+dl]=a[y*W+x];return o};
+      g=grow(g);keep=grow(keep);if(bridge)bridge=grow(bridge);room=grow(room,-1);for(const r of rooms)r.x+=dl;if(first)first.x+=dl;for(const c of cham)c.cells=c.cells.map(re);W=W1;N=W*H;
+      const x0=left?1:W-ww;for(let y=2,n=0;cham.length<want&&y+3<=H-2&&n<4;n++){const h=3+ri(2),w=3+ri(2);if(y+h>H-2)break;const cells=[];for(let b=y;b<y+h;b++)for(let a=x0+1;a<x0+1+w&&a<W-1;a++)cells.push(b*W+a);cham.push({cells});y+=h+2+ri(Math.max(1,H-12))}}
+    const inCh=new Uint8Array(N);for(const c of cham)for(const i of c.cells)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)inCh[i+b*W+a]=1;
+    /* Eingang, erster Teil: Unter den Grundriss kommen drei Reihen Fels. Der Gang hindurch wird erst gegraben, wenn das Level steht, bis dahin beginnt Pia irgendwo im Level. */
+    const H0=H,entCols=[];{for(let x=2;x<W-2;x++){let k=H0-2;while(k>=H0-6&&g[k*W+x]!==1){if(g[k*W+x]===3||inCh[k*W+x]||inCh[k*W+x-1]||inCh[k*W+x+1]){k=-9;break}k--}if(k>=H0-6&&k>0)entCols.push(x)}
+      const N1=W*(H0+3),grow=(a,f)=>{const o=new a.constructor(N1);if(f!==undefined)o.fill(f);o.set(a);return o};g=grow(g);keep=grow(keep);if(bridge)bridge=grow(bridge);room=grow(room,-1);H=H0+3;N=N1}
+    if(!entCols.length)continue;
+    const fl=[];for(let i=0;i<N;i++)if(g[i]===1)fl.push(i);if(fl.length<6)continue;
+    const L={W,H,grid:g,start:fl[ri(fl.length)],gate:-1,cham:[],locks:[],doorAt:new Int8Array(N).fill(-1),keyAt:new Int8Array(N).fill(-1),port:new Int32Array(N).fill(-1),arr:new Int8Array(N).fill(-1),bmp:new Int8Array(N),ports:[],stars:[],guards:[],gAt:new Int8Array(N).fill(-1),gc:new Map(),room:rm?room:null,rooms:rm?rooms:null,spec:sp,rnd:rng,keep,bridge};
     const roomsOk=()=>{if(!rm)return true;for(const r of rooms){let c=0;for(let b=r.y;b<r.y+r.h;b++)for(let a=r.x;a<r.x+r.w;a++)if(L.grid[b*W+a]===1)c++;if(c<r.w*r.h*.4)return false}return true};
     if(!labSettle(L)||!roomsOk())continue;
     const fN=count(g,1);if(fN<area*(rm?.34:first?.3:.36)*lax)continue;
@@ -203,7 +225,19 @@ function labGenSpec(sp,seedStr,depth){
     /* pre: schnelle Vorprüfung vor dem teuren Nacharbeiten mit labSettle */
     const trial=(apply,valid,pre,most)=>{const bg=L.grid.slice(),bp=L.port.slice(),ba=L.arr.slice(),bm0=L.bmp.slice(),bd=L.doorAt.slice(),bk=L.keyAt.slice(),bn=L.locks.length,bl=L.ports.length;apply();
       if((!pre||pre())&&labSettle(L,most||60)&&count(L.grid,1)>=fN*.75&&valid()&&roomsOk())return true;L.grid.set(bg);L.port.set(bp);L.arr.set(ba);L.bmp.set(bm0);L.doorAt.set(bd);L.keyAt.set(bk);L.locks.length=bn;L.ports.length=bl;return false};
-    for(let t=0,made=0;t<sp.holes*5&&made<sp.holes;t++){const c=[],fr=i=>L.grid[i]===1||L.grid[i]===4;for(let i=W+1;i<N-W-1;i++){const x=i%W;if(x<1||x>W-2)continue;if(sp.holeSafe?L.grid[i]===0&&!fr(i-1)&&!fr(i+1)&&!fr(i-W)&&!fr(i+W)&&(fr(i-W-1)||fr(i-W+1)||fr(i+W-1)||fr(i+W+1)||L.grid[i-1]===2||L.grid[i+1]===2):(L.grid[i]===1||L.grid[i]===2)&&i!==L.start&&!keep[i])c.push(i)}if(!c.length)break;const i=c[ri(c.length)];if(trial(()=>{L.grid[i]=4},()=>L.grid[i]===4&&labThreat(L,i)===!sp.holeSafe))made++}
+    /* Eingang, zweiter Teil: Der Gang führt von unten ins Level, Pia beginnt unten im Gang, hinter ihr das Tor in der Außenwand */
+    {let ok=false;for(let t=0;t<8&&!ok&&entCols.length;t++){const x=entCols.splice(ri(entCols.length),1)[0];let k=H0-2;while(k>=H0-6&&L.grid[k*W+x]!==1&&L.grid[k*W+x]!==3)k--;if(k<H0-6||k<1||L.grid[k*W+x]!==1)continue;
+        const cells=[];for(let y=k+1;y<=H-2;y++)cells.push(y*W+x);if(cells.some(c=>L.port[c]>=0))continue;const s0=L.start;
+        ok=trial(()=>{for(const c of cells){L.grid[c]=1;keep[c]=1}L.start=(H-2)*W+x},()=>true,null,200);if(ok)L.gate=(H-1)*W+x;else{L.start=s0;for(const c of cells)keep[c]=0}}
+      if(!ok)continue}
+    /* Kammerportal: Das zweite Ende liegt auf einem Haltepunkt in einer Nische oder Ecke des Hauptbereichs, den man sicher erreicht, weit weg vom Eingang. Dort hält man nicht mehr an, sondern rollt in die Kammer. */
+    for(const c of cham){const st=labStops(L),cx=c.cells[0]%W,cy=(c.cells[0]/W)|0,op=i=>L.grid[i]===1,shut=i=>{const l=!op(i-1),r=!op(i+1),u=!op(i-W),d=!op(i+W),n=l+r+u+d;return n>=3?2:n===2&&l!==r?1:0};
+      const ends=floors().filter(i=>st[i]&&!keep[i]&&shut(i)&&labCheb(W,i,L.start)>4&&Math.abs(i%W-cx)+Math.abs(((i/W)|0)-cy)>=8);
+      for(let t=0;t<6&&ends.length;t++){const dead=ends.filter(i=>shut(i)===2),pool=dead.length&&rng()<.7?dead:ends,b=pool[ri(pool.length)],ca=c.cells.filter(i=>labCheb(W,i,L.start)>4);if(!ca.length)break;const a=ca[ri(ca.length)];ends.splice(ends.indexOf(b),1);
+        if(trial(()=>{for(const i of c.cells)L.grid[i]=1;L.port[a]=b;L.port[b]=a;L.ports.push([a,b])},()=>L.grid[a]===1&&L.grid[b]===1,null,200)){L.cham.push(c.cells);break}}}
+    for(let t=0,made=0;t<sp.holes*8&&made<sp.holes;t++){const c=[],fr=i=>L.grid[i]===1||L.grid[i]===4;for(let i=W+1;i<N-W-1;i++){const x=i%W;if(x<1||x>W-2)continue;if(sp.holeSafe?L.grid[i]===0&&!fr(i-1)&&!fr(i+1)&&!fr(i-W)&&!fr(i+W)&&(fr(i-W-1)||fr(i-W+1)||fr(i+W-1)||fr(i+W+1)||L.grid[i-1]===2||L.grid[i+1]===2):(L.grid[i]===1||L.grid[i]===2)&&!keep[i]&&L.port[i]<0&&!labNearStart(L,i,4)&&!labHoleNear(L,i))c.push(i)}if(!c.length)break;
+      /* Ein Schlund ersetzt bevorzugt eine Bande und braucht eine Anlaufbahn von mindestens drei Feldern, sonst rollt man nur aus Versehen hinein */
+      const cb=t<sp.holes*4?c.filter(i=>L.grid[i]===2):[],pk=cb.length?cb:c,i=pk[ri(pk.length)];if(trial(()=>{L.grid[i]=4},()=>L.grid[i]===4&&(sp.holeSafe?!labThreat(L,i):labThreatLen(L,i)>=3)))made++}
     for(let t=0,made=0;t<sp.arr*6&&made<sp.arr;t++){const f=floors();if(f.length<8)break;const a=f[ri(f.length)],d=ri(4),nb=a+LDIR[d][0]+LDIR[d][1]*W;if(L.grid[nb]!==1)continue;
       if(trial(()=>{L.arr[a]=d},()=>L.grid[a]===1))made++}
     /* Eine Bombe liegt direkt an der Wand, die sie sprengt, höchstens ein freies Feld davor. Ein Schlüssel liegt dagegen nie direkt neben seinem Tor. */
@@ -213,21 +247,18 @@ function labGenSpec(sp,seedStr,depth){
       let beh=0,tot=0;for(let i=0;i<N;i++)if(L.grid[i]===1&&i!==d){tot++;if(!seen[i])beh++}return beh>=Math.max(4,tot*.12)?seen:null};
     for(const kind of sp.locks){const bl=i=>L.grid[i]!==1&&L.grid[i]!==4,narrow=i=>{const x=i%W,y=(i/W)|0;return x>0&&y>0&&x<W-1&&y<H-1&&((bl(i-W)&&bl(i+W)&&!bl(i-1)&&!bl(i+1))||(bl(i-1)&&bl(i+1)&&!bl(i-W)&&!bl(i+W)))};
       for(let t=0,n0=L.locks.length;t<90&&L.locks.length===n0;t++){const f=floors();if(f.length<8)break;const fd=f.filter(narrow);if(!fd.length)break;const fb=bridge&&t<28?fd.filter(i=>bridge[i]):[],d=fb.length?fb[ri(fb.length)]:fd[ri(fd.length)];
-        if(L.locks.some(q=>labNearXY(W,q.d,d)))continue;const sd=side(d);if(!sd)continue;const fs=f.filter(i=>sd[i]),k=kind==='bomb'?bombAt(d,fs,t):fs.length?fs[ri(fs.length)]:-1;
+        if(labNearStart(L,d,4)||L.locks.some(q=>labNearXY(W,q.d,d)))continue;const sd=side(d);if(!sd)continue;const fs=f.filter(i=>sd[i]&&!keep[i]),k=kind==='bomb'?bombAt(d,fs,t):fs.length?fs[ri(fs.length)]:-1;
         if(k<0||d===k||(kind!=='bomb'&&labNearXY(W,d,k))||L.locks.some(q=>labNearXY(W,q.k,k)))continue;
         trial(()=>{const id=L.locks.length;L.locks.push({d,k,bomb:kind==='bomb'});L.doorAt[d]=id;L.keyAt[k]=id},()=>L.grid[d]===1&&L.grid[k]===1&&labGate(L,L.locks.length-1),()=>labGate(L,L.locks.length-1))}}
     /* Fehlt noch ein Schloss, weil es keine Engstelle gibt, wird eine gebaut: eine Mauer quer durch das Level mit dem Tor als einzigem Durchgang */
     for(let li=L.locks.length;li<sp.locks.length;li++){const kind=sp.locks[li];for(let t=0,n0=L.locks.length;t<50&&L.locks.length===n0;t++){const hz=ri(2)===0,ln=2+ri((hz?H:W)-4),at=k=>hz?ln*W+k:k*W+ln,len=hz?W:H,st=hz?W:1,cells=[];let bad=false;
         for(let k=1;k<len-1;k++){const i=at(k),g=L.grid[i];if(g===1||g===2||g===4){if(i===L.start||(keep&&keep[i])||L.port[i]>=0||L.arr[i]>=0||L.keyAt[i]>=0||L.doorAt[i]>=0||L.bmp[i]){bad=true;break}cells.push(i)}}
-        if(bad||cells.length<2)continue;const cand=cells.filter(i=>L.grid[i]===1&&L.grid[i-st]===1&&L.grid[i+st]===1);if(!cand.length)continue;const d=cand[ri(cand.length)],f0=floors().filter(i=>!cells.includes(i));if(f0.length<6)continue;
-        const sv=cells.map(i=>L.grid[i]);for(const i of cells)if(i!==d)L.grid[i]=0;const sd=side(d);cells.forEach((i,n)=>L.grid[i]=sv[n]);if(!sd)continue;const f=f0.filter(i=>sd[i]),k=kind==='bomb'?bombAt(d,f,t+30):f.length?f[ri(f.length)]:-1;
+        if(bad||cells.length<2)continue;const cand=cells.filter(i=>L.grid[i]===1&&L.grid[i-st]===1&&L.grid[i+st]===1);if(!cand.length)continue;const d=cand[ri(cand.length)];if(labNearStart(L,d,4))continue;const f0=floors().filter(i=>!cells.includes(i));if(f0.length<6)continue;
+        const sv=cells.map(i=>L.grid[i]);for(const i of cells)if(i!==d)L.grid[i]=0;const sd=side(d);cells.forEach((i,n)=>L.grid[i]=sv[n]);if(!sd)continue;const f=f0.filter(i=>sd[i]&&!keep[i]),k=kind==='bomb'?bombAt(d,f,t+30):f.length?f[ri(f.length)]:-1;
         if(k<0||(kind!=='bomb'&&labNearXY(W,d,k))||L.locks.some(q=>labNearXY(W,q.d,d)||labNearXY(W,q.k,k)))continue;
         const sl=hz?1:W,post=[d-st+(ri(2)?sl:-sl),d+st+(ri(2)?sl:-sl)].filter(i=>L.grid[i]===1&&i!==k&&i!==L.start&&L.port[i]<0&&L.arr[i]<0&&L.keyAt[i]<0&&L.doorAt[i]<0&&!L.bmp[i]);
         /* Zwei Gegenstände schräg vor und hinter dem Tor geben Haltepunkte, von denen aus man genau durch die Öffnung rollt */
         trial(()=>{for(const i of cells)if(i!==d)L.grid[i]=0;for(const i of post)L.grid[i]=2;const id=L.locks.length;L.locks.push({d,k,bomb:kind==='bomb'});L.doorAt[d]=id;L.keyAt[k]=id},()=>L.grid[d]===1&&L.grid[k]===1&&labGate(L,L.locks.length-1),()=>labGate(L,L.locks.length-1),200)}}
-    /* Portale erst nach den Schlössern, und nur dort, wo sie kein Tor umgehen */
-    for(let t=0,made=0;t<sp.ports*7&&made<sp.ports;t++){const f=floors();if(f.length<8)break;const a=f[ri(f.length)],b=f[ri(f.length)];
-      if(a===b||Math.abs(a%W-b%W)+Math.abs(((a/W)|0)-((b/W)|0))<5)continue;if(trial(()=>{L.port[a]=b;L.port[b]=a;L.ports.push([a,b])},()=>L.grid[a]===1&&L.grid[b]===1&&L.locks.every((_,i)=>labGate(L,i))))made++}
     /* Prellböcke nur dort, wo sie gebraucht werden: Ein Gegenstand, ohne den das Level unlösbar wäre, wird entfernt und durch einen Prellbock ersetzt, der es wieder lösbar macht.
        Der Prellbock steht nie in einem engen Gang, und nach der Kurve geht es in beide Richtungen mindestens zwei Felder weiter. */
     if(sp.bmp){const fl=i=>L.grid[i]===1,okC=r=>r.ok&&!r.un.length,free2=(i,d)=>fl(i+LDIR[d][0]+LDIR[d][1]*W)&&fl(i+2*(LDIR[d][0]+LDIR[d][1]*W));
@@ -244,14 +275,16 @@ function labGenSpec(sp,seedStr,depth){
       if(sp.w===3&&sp.j===0&&!L.bmp.some(v=>v))for(let t=0;t<60;t++){const f=floors();if(!f.length)break;const a=f[ri(f.length)],o=1+ri(2);if(shape(a,o)&&trial(()=>{L.bmp[a]=o},()=>L.grid[a]===1))break}}
     {const f=floors();for(let s=0;s<sp.stars&&f.length;s++)L.stars.push(f.splice(ri(f.length),1)[0])}
     L.shields=[];if(sp.w>=2&&!sp.holeSafe&&(sp.j*3+sp.w)%5<2&&L.grid.some(g=>g===4)){const f=floors().filter(i=>!L.stars.includes(i)&&i!==L.start);if(f.length)L.shields.push(f[ri(f.length)])}
-    if(sp.water&&!first)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(L.grid[i]===0&&(rng()<sp.water||((L.grid[i-1]===3||L.grid[i-W]===3)&&rng()<.55)))L.grid[i]=3}
+    if(sp.water&&!first)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(L.grid[i]===0&&!(Math.abs(x-L.start%W)<=1&&y>=H0-3)&&(rng()<sp.water||((L.grid[i-1]===3||L.grid[i-W]===3)&&rng()<.55)))L.grid[i]=3}
     /* Schlünde, die nach allen Umbauten auf keiner Rollbahn mehr liegen, werden zu Gegenständen */
-    if(!sp.holeSafe)for(let i=0;i<N;i++)if(L.grid[i]===4&&!labThreat(L,i)){L.grid[i]=2;const r=labCheck(L);if(!r.ok||r.un.length)L.grid[i]=4}
+    if(!sp.holeSafe)for(let i=0;i<N;i++)if(L.grid[i]===4&&labThreatLen(L,i)<3){L.grid[i]=2;const r=labCheck(L);if(!r.ok||r.un.length)L.grid[i]=4}
     if(!L.grid.some(g=>g===4))L.shields=[];
     /* Ein Prellbock, den das Level nach allen Umbauten nicht mehr braucht, verschwindet wieder */
     if(!(sp.w===3&&sp.j===0))for(let i=0;i<N;i++)if(L.bmp[i]){const o=L.bmp[i];L.bmp[i]=0;const r=labCheck(L);if(!r.ok||r.un.length)L.bmp[i]=o}
     labDeclutter(L);
     /* Wachen: kurze gerade Laufwege auf freien Feldern, fern vom Start */
+    /* Wachen bleiben dem Eingang und den Portalkammern fern */
+    const nearCh=new Uint8Array(N);for(const cs of L.cham)for(const i of cs)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++)if(i+b*W+c>=0&&i+b*W+c<N)nearCh[i+b*W+c]=1;
     if(sp.guards){const used=new Uint8Array(N),stop=new Uint8Array(N),sq=[L.start],fm=(1<<L.locks.length)-1;stop[L.start]=1;
       /* Laufwege nur über Felder, auf denen die Kugel nie zum Stehen kommt */
       for(let m=0;m<=fm;m++){const q2=sq.slice(),sn=new Uint8Array(N);for(const p of q2)sn[p]=1;while(q2.length){const p=q2.pop();for(let d=0;d<4;d++){const s=labSlide(L,p,d,m,true);if(s.dead||s.bad||!s.cells.length)continue;stop[s.end]=1;if(!sn[s.end]){sn[s.end]=1;q2.push(s.end);if(m<fm)sq.push(s.end)}}}}
@@ -259,14 +292,14 @@ function labGenSpec(sp,seedStr,depth){
       const sx=L.start%W,sy=(L.start/W)|0;
       for(let t=0;t<sp.guards*60&&L.guards.length<sp.guards;t++){const len=4+ri(2),hor=rng()<.5,x0=1+ri(Math.max(1,W-2-(hor?len-1:0))),y0=1+ri(Math.max(1,H-2-(hor?0:len-1))),cells=[];let ok=true,fl=0;
         for(let k=0;k<len&&ok;k++){const x=x0+(hor?k:0),y=y0+(hor?0:k),i=y*W+x;if(x>W-2||y>H-2||used[i]||used[i+1]||used[i-1]||used[i+W]||used[i-W]||L.grid[i]===4){ok=false;break}
-          if(L.grid[i]===1){if(stop[i]||L.port[i]>=0||L.arr[i]>=0||L.bmp[i]||L.keyAt[i]>=0||L.doorAt[i]>=0||Math.abs(x-sx)+Math.abs(y-sy)<3)ok=false;fl++}cells.push(i)}
+          if(labNearStart(L,i,3)||nearCh[i]){ok=false;break}if(L.grid[i]===1){if(stop[i]||L.port[i]>=0||L.arr[i]>=0||L.bmp[i]||L.keyAt[i]>=0||L.doorAt[i]>=0)ok=false;fl++}cells.push(i)}
         if(!ok||fl<1||fl>len-1)continue;
         /* nur behalten, wenn das Level auch mit dieser Bahn lösbar und ohne Sackgasse bleibt */
         const id=L.guards.length;L.guards.push(cells);cells.forEach(c=>L.gAt[c]=id);const r=labCheck(L);if(!r.ok||r.un.length){L.guards.pop();cells.forEach(c=>L.gAt[c]=-1);continue}cells.forEach(c=>used[c]=1)}}
     sol=labGreedy(L);if(!sol)continue;L.sol=sol;L.par=sol.length;L.floor=count(L.grid,1);L.diff=labDiff(L);return L;
   }
   if((depth|0)<2)return labGenSpec(sp,seedStr+'~',(depth|0)+1);
-  if(W>8)return labGenSpec(Object.assign({},sp,{W:W-2,H:H-3,holes:Math.round(sp.holes*.8)}),seedStr+'s',0);
+  if(sp.W>8)return labGenSpec(Object.assign({},sp,{W:sp.W-2,H:sp.H-3,holes:Math.round(sp.holes*.8)}),seedStr+"s",0);
   const g=new Uint8Array(N);for(let x=1;x<W-1;x++)g[W+x]=g[(H-2)*W+x]=1;for(let y=1;y<H-1;y++)g[y*W+1]=g[y*W+W-2]=1;
   const L={W,H,grid:g,start:W+1,locks:[],doorAt:new Int8Array(N).fill(-1),keyAt:new Int8Array(N).fill(-1),port:new Int32Array(N).fill(-1),arr:new Int8Array(N).fill(-1),bmp:new Int8Array(N),ports:[],stars:[],guards:[],gAt:new Int8Array(N).fill(-1),gc:new Map(),room:null,rooms:null,spec:sp,rnd:rng,keep:null,fallback:true};L.sol=labGreedy(L)||[];L.par=L.sol.length;L.floor=count(g,1);L.diff={score:0,hard:0};return L;
 }
@@ -292,7 +325,7 @@ const LBOSS={schrat:{rows:['###########','#S....o...#','#.........#','#.........
 const labKoenigProps=(L,p)=>[1*L.W+p[0]+1,7*L.W+p[1]+1];
 /* Mehrere Entwürfe bauen und den passenden wählen: den zahmsten für leichte Level, den kniffligsten für schwere */
 /* Unter den Entwürfen gewinnt zuerst der, in dem die meisten Tore wirklich etwas versperren, danach entscheidet die Schwierigkeit. Fehlen Tore, werden bis zu acht weitere Entwürfe gebaut. */
-function labGenPick(sp,seed){let best=null,bq=-1;const want=sp.locks.length;for(let k=0;k<sp.cand+(want?(sp.big?2:8):0);k++){if(k>=sp.cand&&bq>=want)break;const L=labGenSpec(sp,seed+(k?'c'+k:''));let q=0;for(let i=0;i<L.locks.length;i++)if(labGate(L,i))q++;q-=L.locks.length-q;
+function labGenPick(sp,seed){let best=null,bq=-1;const want=sp.locks.length;for(let k=0;k<sp.cand+(want?(sp.big?2:sp.style==="rooms"?4:8):0);k++){if(k>=sp.cand&&bq>=want)break;const L=labGenSpec(sp,seed+(k?'c'+k:''));let q=0;for(let i=0;i<L.locks.length;i++)if(labGate(L,i))q++;q-=L.locks.length-q;
     if(!best||q>bq||(q===bq&&(sp.df===0?L.diff.score<best.diff.score:L.diff.score>best.diff.score))){best=L;bq=q}}return best}
 const labGen=(n,seed)=>labGenPick(labSpec(n),seed===undefined?'n'+n:seed);
-if(typeof module!=='undefined')module.exports={labGate,labBombNear,labDeclutter,LDECL,labAscii,LBOSS,labKoenigProps,LG_K,labGuardPos,labRollPlan,labHit,labThreat,LDIR,labSlide,labCheck,labGreedy,labGen,labGenSpec,labGenPick,labSpec,labNextPath,labNear,labDiff};
+if(typeof module!=='undefined')module.exports={labStops,labThreatLen,labCheb,labNearStart,labHoleNear,labGate,labBombNear,labDeclutter,LDECL,labAscii,LBOSS,labKoenigProps,LG_K,labGuardPos,labRollPlan,labHit,labThreat,LDIR,labSlide,labCheck,labGreedy,labGen,labGenSpec,labGenPick,labSpec,labNextPath,labNear,labDiff};
