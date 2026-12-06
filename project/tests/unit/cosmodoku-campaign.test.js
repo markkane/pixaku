@@ -27,3 +27,5 @@ test('Jedes Rätsel der Kampagne lässt sich in unter einer Sekunde prüfen',()=
 test('Komplizen: leichte Fälle geben beim falschen Paar einen Hinweis, schwerere nicht',()=>{const two=all.filter(([,m])=>m.def.two).map(([,m])=>m.def);
   assert.ok(two.some(d=>!G.cosmodokuPairStrict(d))&&two.some(d=>G.cosmodokuPairStrict(d)));for(const d of two)assert.equal(G.cosmodokuPairStrict(d),d.diff!=='leicht');
   assert.equal(G.cosmodokuPairStrict({diff:'knifflig'}),false,'nur bei Komplizen')});
+test('Schwierigkeitskurve: Innerhalb eines Orts wird die Zielzeit des KI-Spielers nicht deutlich kürzer',()=>{for(const p of PL){const t=p.missions.map(m=>m.def.par);
+  for(let i=1;i<t.length;i++)assert.ok(t[i]>=t[i-1]*.9,p.id+' Auftrag '+(i+1)+': '+t[i]+' nach '+t[i-1])}});
