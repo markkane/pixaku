@@ -10,8 +10,9 @@ const NINJA={G:20,RUN:5.5,SPRINT:10,ACC:6,JUMP:7,REACH:1.9,ARM:1.5,PUMP:5.2,DAMP
   TAPV:.45,TAPK:.7,WALL_J:1.3,WALL_AUTO:1.3,
   /* Trommeln, Räder, Sprossenleiter, Netz, Kletterseil */
   DRUM_R:.65,DRUM_G:6,DRUM_D:8,DRUM_C:2,WHEEL_R:.7,RUNG:.55,MK_L:.95,POLE_SLIDE:.5,CHIM_STEP:.55,QS_TURN:1.1,TP_L:5.5,TP_MAX:1.05,LG_V:3.5,LG_DROP:.18,STAMP_D:.8,STAMP_T:.4,FLY_SLIP:1.3,DRIP_V:1.4,DRIP_SPAN:1.6,GL_L:1.3,NET_BEAT:.55,NET_STEP:.5,NET_V:1.4,NET_MAX:1.7,CROPE_STEP:.45,MEGA:5.5,MEGA_BONUS:3,
-  /* Pizza-Party: Abstand Drehpunkt bis Rand, halber Drehwinkel (20 Grad insgesamt), Schwerkraft und Höhe beim Hochschnellen, Dauer der Drehung, Kraft, Absprung zur nächsten Stange */
-  PZ_R:1.3,PZ_A:.175,PZ_G:12,PZ_H:.8,PZ_ROT:.45,PZ_DRAIN:.04,PZ_COST:.06,PZ_VX:4,PZ_VY:4,
+  /* Pizza-Party: Drehpunkt in der Mitte des Stücks, PZ_L bis zum Rand und bis zur Spitze. Nach der halben Drehung greift man PZ_LOW über dem unteren Ende an den Seiten.
+     Schwerkraft und Höhe beim Hochschnellen, Dauer der halben Drehung bei vollem Schwung (weniger Schwung dreht langsamer), Kraft, Absprung zur nächsten Stange */
+  PZ_L:.7,PZ_LOW:.25,PZ_G:10,PZ_H:.8,PZ_ROT:.45,PZ_DONE:.85,PZ_DRAIN:.04,PZ_COST:.06,PZ_VX:4,PZ_VY:5.5,
   /* Schwierigkeit: alle Toleranzen an einer Stelle.
      land = wie weit die Füße neben der Kante noch als Landung zählen (m), coyote = wie lange nach dem Ablaufen von der Kante ein Sprung noch gilt (s),
      buf = wie lange ein zu früher Tipp vor der Landung gemerkt wird (s), grab = Greifradius an Stangen, Seilen und Leisten (m),
@@ -20,10 +21,10 @@ const NINJA={G:20,RUN:5.5,SPRINT:10,ACC:6,JUMP:7,REACH:1.9,ARM:1.5,PUMP:5.2,DAMP
      str = wie schnell die Kraft an den Fingerleisten nachlässt, ball = wie schnell sich die Chaosbälle drehen, tipT = wie lange das Surfbrett zum Kippen braucht (s),
      lim = Faktor für das Zeitlimit im Turnier, save = Zeit für die drei Wischbewegungen der Rettung (s),
      mk = wie früh im Schwung man an der Sprossenleiter nachgreifen darf, net = Zeitfenster für den Takt am Netz (s),
-     chim = wie lange man im Kamin loslassen darf, damit es ein Schritt nach oben wird (s), pz = wie genau man den Rand des Pizzastücks im Fallen treffen muss (m) */
-  DIFF:[{id:'leicht',name:'Leicht',land:.3,coyote:.09,buf:.12,grab:1.0,beamK:2.2,wob:.85,wallTol:.45,tramp:.2,lad:.32,str:.75,ball:.75,tipT:.6,lim:1.25,save:3,mk:.25,net:.16,chim:.45,jolt:.3,gtol:.4,pz:.26},
-        {id:'normal',name:'Normal',land:.1,coyote:.04,buf:.07,grab:.88,beamK:3,wob:1.2,wallTol:.3,tramp:.14,lad:.24,str:1,ball:1,tipT:.45,lim:1,save:2.3,mk:.1,net:.11,chim:.35,jolt:.2,gtol:.3,pz:.18},
-        {id:'profi',name:'Profi',land:0,coyote:.015,buf:.04,grab:.76,beamK:4,wob:1.4,wallTol:.15,tramp:.09,lad:.16,str:1.2,ball:1.25,tipT:.35,lim:.9,save:1.7,mk:0,net:.075,chim:.27,jolt:.13,gtol:.2,pz:.12}]};
+     chim = wie lange man im Kamin loslassen darf, damit es ein Schritt nach oben wird (s), pz = wie genau man die Seiten des umgedrehten Pizzastücks im Fallen treffen muss (m) */
+  DIFF:[{id:'leicht',name:'Leicht',land:.3,coyote:.09,buf:.12,grab:1.0,beamK:2.2,wob:.85,wallTol:.45,tramp:.2,lad:.32,str:.75,ball:.75,tipT:.6,lim:1.25,save:3,mk:.25,net:.16,chim:.45,jolt:.3,gtol:.4,pz:.42},
+        {id:'normal',name:'Normal',land:.1,coyote:.04,buf:.07,grab:.88,beamK:3,wob:1.2,wallTol:.3,tramp:.14,lad:.24,str:1,ball:1,tipT:.45,lim:1,save:2.3,mk:.1,net:.11,chim:.35,jolt:.2,gtol:.3,pz:.3},
+        {id:'profi',name:'Profi',land:0,coyote:.015,buf:.04,grab:.76,beamK:4,wob:1.4,wallTol:.15,tramp:.09,lad:.16,str:1.2,ball:1.25,tipT:.35,lim:.9,save:1.7,mk:0,net:.075,chim:.27,jolt:.13,gtol:.2,pz:.2}]};
 const NINJA_KINDS={steps:'Inselsprung',stairs:'Stufeninseln',chaos:'Chaosbälle',beam:'Wackelbalken',roll:'Drehwalze',tramp:'Trampolin',bars:'Hangelstangen',rope:'Seilschwung',rings:'Ringschaukel',
   ladder:'Himmelsleiter',ledges:'Fingerleisten',surf:'Surfbrett',wall:'Die Wand',goal:'Ziel',tower:'Der Drachenturm',split:'Split Decision',mega:'Mega-Wand',drums:'Hängetrommeln',monkey:'Sprossenleiter',wheels:'Räder',bag:'Boxsack und Seil',rtower:'Das Himmelsseil',ladx:'Himmelsleiter mit Anschluss',qsteps:'Schrägsprünge',tpole:'Kippstange',lgrip:'Stammrutsche',flybar:'Stangenflug',stamp:'Stempel',drip:'Tropfsteine',glasses:'Brillenweg',combo:'Seil und Himmelsleiter',trapeze:'Trapez und Netz',curve:'Kurvenrutsche',log:'Pendel-Stamm',maze:'Hangel-Labyrinth',window:'Hangel-Fenster',domino:'Domino-Weg',planks:'Planken-Gang',sling:'Schleudergang',mikado:'Hangel-Mikado',kamin:'Der Kamin',ropeend:'Das Seil',pizza:'Pizza-Party'};
 /* Baut einen Parcours aus einer Liste von Hindernissen. Jedes Hindernis beginnt mit einer Anlaufplattform und endet dort, wo die nächste beginnt.
@@ -105,11 +106,12 @@ function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,go
       P(x,x+3.5,0);const px=x+3.5+1.5,tx=px+N.TP_L*Math.sin(N.TP_MAX);B({kind:'tpole',x:px});P(tx-.15,tx+3.5,2.6,{ramp:true});x=tx+3.5}
     else if(o.k==='lgrip'){/* Stammrutsche: am Stamm festklammern, er rutscht die Schiene hinunter und sackt an zwei Stufen ab */
       P(x,x+3.5,1);const x0=x+3.5+1.5,path=[[x0,4],[x0+2.4,3.75],[x0+2.4,3.3],[x0+4.8,3.05],[x0+4.8,2.6],[x0+7,2.45]];B({kind:'lgrip',x0,path});P(x0+6.6,x0+10,.5);x=x0+10}
-    else if(o.k==='pizza'){/* Pizza-Party: Seil, feste Schwingstange, Pizzastück an der Wand. Am Rand hängen, hochschnellen, das Stück dreht sich, im Fallen wieder greifen.
-      Gedreht geht es mit einem Sprung an die nächste Stange und zum nächsten Stück, nach dem letzten auf die Landeplattform. */
-      P(x,x+3.5,0);const rx=x+5.6;B({kind:'rope',x:rx,y:N.TRUSS,L:N.TRUSS-2.9+N.ARM});let bx=rx+o.rb,by=o.by,cx=0,ly=0;
-      o.ps.forEach(([bp,dy],j)=>{if(j){bx=cx+N.PZ_VX*.32;by=ly+N.PZ_VY*.32-N.G/2*.32*.32}B({kind:'bar',x:bx,y:by,L:N.ARM});const cy=by+dy,px=bx+bp+N.PZ_R*Math.sin(N.PZ_A);
-        B({kind:'pizza',x:px,y:cy-N.PZ_R*Math.cos(N.PZ_A),g:j});cx=px+N.PZ_R*Math.sin(N.PZ_A);ly=cy});
+    else if(o.k==='pizza'){/* Pizza-Party: Seil, feste Schwingstange, Pizzastück an der Wand, Rand oben, Spitze unten. Hochschnellen dreht es einmal halb herum,
+      im Fallen greift man unten an den Seiten des umgedrehten Stücks. Von dort ein Sprung an die nächste Stange, zum nächsten Stück, nach dem letzten auf die Landeplattform.
+      o.ps: je Stück Abstand von der Stange, Höhe des Rands über der Stange, Dauer der halben Drehung bei vollem Schwung */
+      P(x,x+3.5,0);const rx=x+5.6;B({kind:'rope',x:rx,y:N.TRUSS,L:N.TRUSS-2.9+N.ARM});let bx=rx+o.rb,by=o.by,cx=0,ly=0;const T=.35;
+      o.ps.forEach(([bp,dy,rot],j)=>{if(j){bx=cx+N.PZ_VX*T;by=ly+N.PZ_VY*T-N.G/2*T*T}B({kind:'bar',x:bx,y:by,L:N.ARM});const top=by+dy,px=bx+bp;
+        B({kind:'pizza',x:px,y:top-N.PZ_L,rot,g:j});cx=px;ly=top-2*N.PZ_L+N.PZ_LOW});
       P(cx+1.3,cx+6.5,0);x=cx+6.5}
     else if(o.k==='rlog'||o.k==='whirl')x=ninjaSpinPiece(o,x,P,B);
     else if(o.k==='curve'){/* Kurvenrutschen: erst flach, dann steil, unten eine Senke, am Ende wieder hoch. Rechtzeitig loslassen. */
@@ -160,7 +162,7 @@ function ninjaParts(k,r){
   if(k==='planks')return{k,kicks:Array.from({length:4},(_,j)=>(j%2?1:-1)*(.8+r()*.6))};
   if(k==='sling')return{k,d:4.6+r()*.8};
   if(k==='mikado')return{k,p0:2.3+r()*.2,ps:[0,2.2+r()*.2,2.2+r()*.2,2.2+r()*.2],land:2.4};
-  if(k==='pizza')return{k,rb:3.6,by:3.3,ps:Array.from({length:2},()=>[2.5+r()*.4,.15+r()*.2])};
+  if(k==='pizza')return{k,rb:3.6,by:3.3,ps:Array.from({length:2},(_,j)=>[2.5+r()*.4,.15+r()*.2,.42+j*.04+r()*.05])};
   /* Stangenflug in vier Varianten: flach, Aufstieg auf ein Podest, Brücke hoch und runter, Wellen auf und ab. Aufwärts höchstens 0,45 m je Auflage (der Testläufer schafft 0,5), abwärts dafür weiter. */
   if(k==='flybar'){const v=Math.floor(r()*4),n=3+Math.floor(r()*2),A=(a,b)=>a+r()*(b-a);
     if(v===1)return{k,name:'Stangenflug aufwärts',y0:4,ds:Array.from({length:n},()=>A(2.05,2.5)),hs:Array.from({length:n},()=>A(.25,.45)),pod:2.6};
@@ -262,7 +264,7 @@ function ninjaHands(S){const N=NINJA,b=S.bar>=0?S.C.bars[S.bar]:null;if(b){if(S.
     if(S.mode==='drum')return[b.x-b.R*Math.cos(S.dp),b.y-b.R*Math.sin(S.dp)];if(S.mode==='pole')return[b.x,S.py];if(S.mode==='sling')return[b.x-1.6*S.sg,b.y-.35];
     if(S.mode==='ledge'&&b.path){const[x,y]=ninjaPathPt(b,S.ls);return[x,y]}if(S.mode==='tpole')return ninjaTpPt(S,b,S.tph);if(S.mode==='lgrip')return[b.x0+S.ls,ninjaLgY(b,S.ls)+S.ldy];if(S.mode==='fly')return[S.fbx,S.fby];
     if(S.mode==='drip'){const[a,c]=ninjaDripHands(S,b);return[(a[0]+c[0])/2,(a[1]+c[1])/2]}if(S.mode==='glass'){const[P,E]=ninjaGlass(S,b);return[(P[0]+E[0])/2,(P[1]+E[1])/2-.25]}
-    if(S.mode==='pizza'){const[gx,gy]=ninjaGrabPt(b,0,0,S);return[gx,gy+S.pby]}
+    if(S.mode==='pizza')return[b.x,ninjaPzHand(S,b)];
     if(S.mode==='hang'&&b.kind==='stamp')return[b.x,b.y+ninjaStampOff(S,b)];if(S.mode==='monkey')return[ninjaRungX(S,b,S.rk),b.y]}return[S.x,S.y+N.REACH]}
 /* Schrägsprünge: Sprung zur Mitte der nächsten Planke, direkt verbunden gibt es Flow */
 function ninjaQsJump(S,C,flow){const p=S.qsP;let q=null;for(const o of C.plat)if(o.x0>=p.x1-.01&&(!q||o.x0<q.x0))q=o;const tx=q.qs?(q.x0+q.x1)/2:q.x0+1.2,dy=q.y-p.y,G=NINJA.G,J=NINJA.JUMP,T=(J+Math.sqrt(Math.max(0,J*J-2*G*dy)))/G;
@@ -290,10 +292,16 @@ function ninjaLedgeLen(b){return b.path?ninjaPathLen(b):b.x1-b.x0}
 /* Sprossenleiter an Ketten: die ganze Leiter schwingt seitlich */
 function ninjaSway(S,b){return b.sw?b.sw*Math.sin(1.7*S.t+b.ph):0}
 function ninjaRungX(S,b,r){return b.x+r*NINJA.RUNG+ninjaSway(S,b)}
-/* Pizza-Party: Winkel des Stücks. Erst nach hinten geneigt, beim Hochschnellen dreht es nach vorn, ein gedrehtes bleibt so. */
-function ninjaPzA(S,b){const A=NINJA.PZ_A;if(!S)return -A;if(S.mode==='pizza'&&S.bar===b.i)return -A+2*A*S.pzr;return(S.pzd||'').includes(','+b.i+',')?A:-A}
+/* Pizza-Party: wie weit das Stück herumgedreht ist, 0 Rand oben, 1 Spitze oben. Ein gedrehtes bleibt so. */
+function ninjaPzA(S,b){if(!S)return 0;if(S.mode==='pizza'&&S.bar===b.i)return S.pzr;return(S.pzd||'').includes(','+b.i+',')?1:0}
+/* Höhe der Hände am Pizzastück: oben am Rand, im Flug frei, nach der Drehung unten an den Seiten */
+function ninjaPzTop(b){return b.y+NINJA.PZ_L}
+function ninjaPzLow(b){return b.y-NINJA.PZ_L+NINJA.PZ_LOW}
+function ninjaPzHand(S,b){return S.pf?S.phy:S.pzt?ninjaPzLow(b):ninjaPzTop(b)}
+/* Wie viel Schwung mindestens nötig ist, damit das Stück herum ist, bevor die Hände unten an den Seiten ankommen */
+function ninjaPzNeed(b,D){const N=NINJA,drop=ninjaPzTop(b)-ninjaPzLow(b)+(D?D.pz:0);for(let pc=.15;pc<=1;pc+=.01){const h=N.PZ_H*pc,t=Math.sqrt(2*h/N.PZ_G)+Math.sqrt(2*(h+drop)/N.PZ_G);if(t*pc/(b.rot||N.PZ_ROT)>=N.PZ_DONE)return pc}return 1}
 /* Greifpunkt eines Griffs für Hände an der Stelle hx */
-function ninjaGrabPt(b,hx,hy,S){const N=NINJA;if(b.kind==='rlog'||b.kind==='whirl')return ninjaSpinGrip(b);if(b.kind==='pizza'){const a=ninjaPzA(S,b);return[b.x+N.PZ_R*Math.sin(a),b.y+N.PZ_R*Math.cos(a)]}if(b.kind==='rope'||b.kind==='bag')return[b.x,b.y-(b.L-N.ARM)];
+function ninjaGrabPt(b,hx,hy,S){const N=NINJA;if(b.kind==='rlog'||b.kind==='whirl')return ninjaSpinGrip(b);if(b.kind==='pizza')return[b.x,ninjaPzA(S,b)>=1?ninjaPzLow(b):ninjaPzTop(b)];if(b.kind==='rope'||b.kind==='bag')return[b.x,b.y-(b.L-N.ARM)];
   if(b.kind==='drum')return[b.x-b.R,b.y];if(b.kind==='net')return[Math.max(b.x0,Math.min(b.x1,hx)),b.y];if(b.kind==='crope')return[b.x,Math.max(b.y0+.3,Math.min(b.y1-.3,hy===undefined?b.y0+1:hy))];
   if(b.kind==='pole')return[b.x,Math.max(b.y0+.4,Math.min(b.y1,hy===undefined?b.y1-1:hy))];if(b.kind==='sling')return[b.x,b.y-.35];
   if(b.kind==='tpole')return S?ninjaTpPt(S,b,Math.max(1.4,Math.min(3.4,hy===undefined?2.6:hy))):[b.x,2.6];if(b.kind==='lgrip')return b.path[0];
@@ -320,7 +328,7 @@ function ninjaGrab(S,k){const N=NINJA,C=S.C,b=C.bars[k],flow=S.lastBar>=0&&S.las
   else if(b.kind==='ledge'){S.mode='ledge';S.ls=b.path?ninjaPathNear(b,hx,hy):Math.max(0,Math.min(b.x1-b.x0,S.x-b.x0));if(S.stG!==b.g){S.stG=b.g;S.st=1}S.tap1=-9}
   else if(b.kind==='pole'){S.mode='pole';S.py=Math.max(b.y0+.4,Math.min(b.y1,hy));S.th=Math.asin(Math.max(-.95,Math.min(.95,(S.x-b.x)/N.ARM)));S.om=(S.vx*Math.cos(S.th)+S.vy*Math.sin(S.th))/N.ARM}
   else if(b.kind==='sling'){S.mode='sling';S.sg=0}
-  else if(b.kind==='pizza'){S.mode='pizza';S.pzr=0;S.pzt=false;S.pf=false;S.pc=0;S.pby=0;S.pvv=0;S.ptap=-9;S.st=1}
+  else if(b.kind==='pizza'){S.mode='pizza';S.pzr=0;S.pzt=false;S.pf=false;S.pc=0;S.phy=0;S.pvv=0;S.pzw=0;S.ptap=-9;S.st=1}
   else if(b.kind==='flybar'){S.mode='fly';S.fk=0;S.ff=false;[S.fbx,S.fby]=b.sup[0];S.th=Math.asin(Math.max(-.9,Math.min(.9,(S.x-S.fbx)/b.L)));S.om=Math.max(-1,Math.min(1,S.vx/b.L*.5));S.fw=0}
   else if(b.kind==='tpole'){S.mode='tpole';S.tph=Math.max(1.4,Math.min(3.4,hy));S.pa=.03;S.pw=.06*Math.max(0,S.vx);S.ptT=-9}
   else if(b.kind==='lgrip'){S.mode='lgrip';S.ls=0;S.lv=1;S.ldT=-9;S.ldy=0;S.ldk=-1;S.ljolt=true}
@@ -610,19 +618,18 @@ function ninjaTick0(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+
       else if(S.lby<=0&&S.lvv<0){S.lby=0;S.lf=false;S.lrest=S.t;S.ev.push('reseat')}}
     if(b.stam){if(S.st<=0){S.st=0;ninjaLetGo(S,0,-1,'drop');return}if(S.st<.3&&Math.floor(S.st*20)!==Math.floor(st0*20))S.ev.push('weak')}
     S.x=b.x-.1;S.y=b.y+S.rk*N.LAD_STEP+S.lby-N.REACH-(S.lf?0:.3*S.lc);return}
-  if(S.mode==='pizza'){/* Pizza-Party: halten holt Schwung, loslassen lässt hochschnellen. Unbelastet dreht sich das Stück nach vorn.
-     Im Fallen tippen, wenn die Hände wieder am Rand sind. Wer zu spät tippt, rutscht vorbei. War der Sprung zu schwach, dreht das Stück zurück.
-     Gedreht springt ein Tipp zur nächsten Stange. Hängen und Hochschnellen kosten Kraft. */
-    const b=C.bars[S.bar],st0=S.st;S.st-=N.PZ_DRAIN*D.str*h;
-    if(S.pzt){if(inp.tap){S.pzd=(S.pzd||',')+b.i+',';const[gx,gy]=ninjaGrabPt(b,0,0,S);S.x=gx;S.y=gy-N.REACH;ninjaLetGo(S,N.PZ_VX,N.PZ_VY,'lache');/* wer den Finger nach dem Absprung liegen lässt, greift die nächste Stange von selbst */S.gTap=S.t+.4;return}}
-    else if(!S.pf){if(inp.down)S.pc=Math.min(1,S.pc+h/.5);else if(S.pc>.12){S.pf=true;S.pvv=Math.sqrt(2*N.PZ_G*N.PZ_H*S.pc);S.pc=0;S.st-=N.PZ_COST;S.ptap=-9;S.ev.push('launch')}else S.pc=Math.max(0,S.pc-2*h);
-      S.pzr=Math.max(0,S.pzr-2*h/N.PZ_ROT)}
-    else{S.pby+=S.pvv*h;S.pvv-=N.PZ_G*h;S.pzr=Math.min(1,S.pzr+h/N.PZ_ROT);const win=S.pvv<0&&Math.abs(S.pby)<=D.pz;
-      if(inp.tap&&!win&&!(S.pvv<0&&S.pby<-D.pz))S.ptap=S.t;
-      if(win&&(inp.tap||S.t-S.ptap<=D.buf+.05)){S.pf=false;S.ptap=-9;if(S.pzr>=1){S.pzt=true;S.ev.push('catch');if(Math.abs(S.pby)<=D.pz*.4)S.ev.push('nail')}else S.ev.push('reseat');S.pby=0}
-      else if(S.pvv<0&&S.pby<-D.pz){const[gx,gy]=ninjaGrabPt(b,0,0,S);S.x=gx-.1;S.y=gy+S.pby-N.REACH;ninjaLetGo(S,0,S.pvv,'miss');return}}
+  if(S.mode==='pizza'){/* Pizza-Party: halten holt Schwung, loslassen schleudert hoch und gibt dem Stück Drehschwung: es dreht sich einmal halb herum, je kräftiger, desto schneller.
+     Im Fallen tippen, wenn die Hände unten an den Seiten des umgedrehten Stücks sind. Ist es noch nicht herum oder tippt man zu spät, rutscht man ab.
+     Umgedreht springt ein Tipp zur nächsten Stange. Hängen und Hochschnellen kosten Kraft. */
+    const b=C.bars[S.bar],st0=S.st,low=ninjaPzLow(b);S.st-=N.PZ_DRAIN*D.str*h;
+    if(S.pzt){if(inp.tap){S.pzd=(S.pzd||',')+b.i+',';S.x=b.x;S.y=low-N.REACH;ninjaLetGo(S,N.PZ_VX,N.PZ_VY,'lache');/* wer den Finger nach dem Absprung liegen lässt, greift die nächste Stange von selbst */S.gTap=S.t+.4;return}}
+    else if(!S.pf){if(inp.down)S.pc=Math.min(1,S.pc+h/.5);else if(S.pc>.12){S.pf=true;S.phy=ninjaPzTop(b);S.pvv=Math.sqrt(2*N.PZ_G*N.PZ_H*S.pc);S.pzw=S.pc/(b.rot||N.PZ_ROT);S.pc=0;S.st-=N.PZ_COST;S.ptap=-9;S.ev.push('launch')}else S.pc=Math.max(0,S.pc-2*h)}
+    else{S.phy+=S.pvv*h;S.pvv-=N.PZ_G*h;S.pzr=Math.min(1,S.pzr+S.pzw*h);const win=S.pvv<0&&Math.abs(S.phy-low)<=D.pz;
+      if(inp.tap&&!(S.pvv<0&&S.phy<low-D.pz))S.ptap=S.t;
+      if(win&&S.pzr>=N.PZ_DONE&&S.t-S.ptap<=D.buf+.05){S.ev.push('catch');if(Math.abs(S.phy-low)<=D.pz*.4)S.ev.push('nail');S.pf=false;S.pzt=true;S.pzr=1;S.ptap=-9}
+      else if(S.pvv<0&&S.phy<low-D.pz){if(S.pzr<N.PZ_DONE)S.ev.push('pzslow');S.x=b.x-.1;S.y=S.phy-N.REACH;ninjaLetGo(S,0,S.pvv,'miss');return}}
     if(S.st<=0){S.st=0;ninjaLetGo(S,0,-1,'drop');return}if(S.st<.3&&Math.floor(S.st*20)!==Math.floor(st0*20))S.ev.push('weak');
-    const[gx,gy]=ninjaGrabPt(b,0,0,S);S.x=gx-.1;S.y=gy+S.pby-N.REACH-(S.pf?0:.3*S.pc);return}
+    S.x=b.x-.1;S.y=ninjaPzHand(S,b)-N.REACH-(S.pf||S.pzt?0:.3*S.pc);return}
   if(S.mode==='ledge'){/* Fingerleisten: ziehen bewegt nach rechts, schnelles Hangeln kostet viel Kraft, Warten kostet auch Kraft, Doppeltipp springt weiter */
     const b=C.bars[S.bar],len=ninjaLedgeLen(b),v=inp.down?N.LEDGE_V*Math.max(0,inp.ix):0;S.ls=Math.min(len,S.ls+v*h);S.lsv=v;
     const st0=S.st;S.st-=D.str*(.045+.035*v*v*v)*h*(b.path&&ninjaPathPt(b,S.ls)[2]?1.8:1);
@@ -706,7 +713,7 @@ function ninjaBot(S){const N=NINJA,C=S.C,D=S.D,m=S.bot||(S.bot={down:false,safe:
     if(S.om>.3&&S.th>.15){const T=ninjaClone(S);ninjaTick(T,{down:false,tap:false,ix:0});const o=ninjaSimAir(T,300);if(ninjaGood(S,o,null)&&(o.grab===undefined||o.grab>S.bar)){I.down=false;I.ix=0}}
     m.down=I.down;return I}
   if(S.mode==='ladder'){const lb=C.bars[S.bar];if(!S.lf){if(lb.stam&&S.lc===0&&(m.rest||S.st<.22)){m.rest=S.st<.55;return I}I.down=S.lc<.7;m.down=I.down;return I}if(Math.abs(S.lby-N.LAD_STEP)<=D.lad*.5&&S.lvv<=.8){I.tap=true;I.down=true}m.down=I.down;return I}
-  if(S.mode==='pizza'){if(S.pzt){I.tap=true;return I}if(!S.pf){I.down=S.pc<.8;m.down=I.down;return I}if(S.pvv<0&&Math.abs(S.pby)<=D.pz*.5){I.tap=true;I.down=true}return I}
+  if(S.mode==='pizza'){if(S.pzt){I.tap=true;return I}if(!S.pf){I.down=S.pc<.9;m.down=I.down;return I}const lo=ninjaPzLow(C.bars[S.bar]);if(S.pvv<0&&S.pzr>=N.PZ_DONE&&Math.abs(S.phy-lo)<=D.pz*.5){I.tap=true;I.down=true}return I}
   if(S.mode==='ledge'){const b=C.bars[S.bar];if(S.ls<ninjaLedgeLen(b)-.1&&!m.dbl){I.down=true;I.ix=.53;return I}
     if(!m.dbl){m.dbl=S.t;I.tap=true}else if(S.t-m.dbl>.12){I.tap=true;m.dbl=0}return I}
   if(S.mode==='slide'){I.down=true;const b=C.bars[S.bar];if(b.curve&&S.sv>0&&S.su>(b.x1-b.x0)*.4){const T=ninjaClone(S);ninjaTick(T,{down:false,tap:false,ix:0});const o=ninjaSimAir(T,300);if(ninjaGood(S,o,null)&&(o.grab===undefined||o.grab>S.bar))I.down=false}return I}
@@ -814,5 +821,5 @@ function ninjaSpinRelease(S,b,tti){const N=NINJA,G=NINJA_SPIN,[cx,cy]=ninjaSpinC
 /* Testläufer: kreist im Soll-Tempo und gleicht die Anzeige aus, springt ab, sobald der Sprung sicher landet */
 function ninjaSpinBot(S,I){const b=S.C.bars[S.bar];I.down=true;if(S.rwe<0){const g=ninjaSpinGoal(S,b);I.spin=g.q0*(1+1.2*S.rwl+g.dist/g.A)}
   if(S.rwe>=0||b.x1-b.x0-S.rws<=NINJA_SPIN.ZONE){const T=ninjaClone(S);ninjaTick(T,{down:true,up:true,spin:I.spin});const o=ninjaSimAir(T,300);if(ninjaGood(S,o,null))I.up=true}return I}
-if(typeof module!=='undefined')module.exports={NINJA_SKILLS,NINJA_SK_MAX,NINJA_FORM,NINJA_XP,ninjaSkCost,ninjaSkZero,ninjaNinjaLevel,ninjaFormPen,ninjaEffD,ninjaFormMax,ninjaFormRate,ninjaPauseRate,ninjaRoundRegen,ninjaSkApply,ninjaXpRound,ninjaXpOut,NINJA_SPIN,ninjaSpinC,ninjaSpinGoal,ninjaSpinHands,ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaNeedHold,ninjaCanGo,NINJA_TKEYS,NINJA_NOSNAP,ninjaRescuePlan,ninjaRescueStep,NINJA_SNAPS,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaOwn,NINJA_OWN_END,NINJA_OWN_MAX,ninjaPzA,ninjaTourCourse,ninjaLimit,
+if(typeof module!=='undefined')module.exports={NINJA_SKILLS,NINJA_SK_MAX,NINJA_FORM,NINJA_XP,ninjaSkCost,ninjaSkZero,ninjaNinjaLevel,ninjaFormPen,ninjaEffD,ninjaFormMax,ninjaFormRate,ninjaPauseRate,ninjaRoundRegen,ninjaSkApply,ninjaXpRound,ninjaXpOut,NINJA_SPIN,ninjaSpinC,ninjaSpinGoal,ninjaSpinHands,ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaNeedHold,ninjaCanGo,NINJA_TKEYS,NINJA_NOSNAP,ninjaRescuePlan,ninjaRescueStep,NINJA_SNAPS,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaOwn,NINJA_OWN_END,NINJA_OWN_MAX,ninjaPzA,ninjaPzLow,ninjaPzTop,ninjaPzNeed,ninjaTourCourse,ninjaLimit,
   ninjaZone,ninjaZoneI,ninjaNew,ninjaDanger,ninjaRescue,ninjaOn,ninjaWallH,ninjaLogTh,ninjaClone,ninjaSimAir,ninjaPathPt,ninjaPathLen,ninjaLedgeLen,ninjaRail,ninjaSway,ninjaRungX,ninjaVel,ninjaGrab,ninjaWobble,ninjaRoll,ninjaTip,ninjaSurf,ninjaGround,ninjaHands,ninjaGrabPt,ninjaBarInReach,ninjaWallPt,ninjaTick,ninjaStep,ninjaBot,ninjaSolve,ninjaRef,ninjaMedal};
