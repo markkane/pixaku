@@ -12,7 +12,7 @@ $('#cosmodokuCamp').onclick=()=>{show('cosmodokuMap');const camp=cosmodokuCampGe
 $('#cosmodokuToday').onclick=cosmodokuTodaySheet;$('#cosmodokuSim').onclick=cosmodokuSimSheet;$('#cosmodokuSky').onclick=cosmodokuSkySheet;
 
 function cosmodokuHelp(){openSheet(`<div class="sh-head"><h2>So geht Cosmodoku</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-  <p>Auf einer Basis im All ist etwas passiert. Die Sensoren wissen, wo die Crew zur Tatzeit stand, aber nicht, wer wo war. Finde mit den Hinweisen heraus, wer allein am Tatort war.</p>
+  <p>Auf einer Basis im All ist etwas passiert. Die Sensoren wissen, wo die Crew in diesem Moment stand, aber nicht, wer wo war. Finde mit den Hinweisen heraus, wer allein beim gesuchten Objekt war.</p>
   <ul class="rules"><li><i>1</i><span>In jeder Zeile und in jeder Spalte stand genau eine Person.</span></li>
   <li><i>2</i><span>Draußen stand niemand, und auf sperrenden Objekten wie Konsole, Spind oder Pflanzbeet auch nicht. Kojen, Sitze, Sichtfenster und Anzugstation darf man betreten.</span></li>
   <li><i>3</i><span>„Neben“ heißt waagrecht oder senkrecht angrenzend, „schräg neben“ diagonal. „Nördlich“ heißt weiter oben, „westlich“ weiter links.</span></li>

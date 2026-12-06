@@ -158,3 +158,8 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 #sheet #cosmodokuCrewList{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
 #sheet #cosmodokuCrewList span{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(4,14,20,.4);border:1px solid var(--line)}
 #sheet #cosmodokuCrewList svg{grid-row:span 2;width:40px;height:40px}#sheet #cosmodokuCrewList small{color:var(--muted);font-size:12.5px;line-height:1.3}
+/* Ansicht des Orts und Crew der Einsatzbesprechung */
+#sheet #cosmodokuScene{display:block;width:100%;aspect-ratio:120/56;image-rendering:pixelated;border-radius:14px;border:1px solid var(--line)}
+#sheet #cosmodokuBriefCrew{display:flex;flex-wrap:wrap;gap:6px 4px;justify-content:center}
+#sheet #cosmodokuBriefCrew span{display:flex;flex-direction:column;align-items:center;width:52px;gap:2px}#sheet #cosmodokuBriefCrew svg{width:40px;height:40px}
+#sheet #cosmodokuBriefCrew small{font-size:11.5px;color:var(--muted)}

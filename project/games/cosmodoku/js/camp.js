@@ -49,14 +49,14 @@ function cosmodokuPlaceSheet(pi){const p=COSMODOKU_PLACES[pi],camp=cosmodokuCamp
   const tiles=p.missions.map((m,mi)=>{const r=camp.lv[m.id],open=cosmodokuMissionOpen(COSMODOKU_PLACES,pi,mi,camp),next=open&&!r;
     return`<button class="lvb${open?'':' lock'}${next?' cur':''}" data-m="${m.id}"${open?'':' disabled'}><b>${mi+1}</b><span class="st">${r?starStr(r.s):open?'':I.lock}</span><small>${open?m.title:'verschlossen'}</small></button>`}).join('');
   const s=openSheet(`<div class="sh-head"><h2>${pi+1}. ${p.name}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-   <p class="story">${done&&p.outro?p.outro:p.intro}</p><div id="cosmodokuRuleBox"><b>${p.base} · ${p.rule}</b><span>${p.ruleText}</span></div>
+   <canvas id="cosmodokuScene"></canvas><p class="story">${done&&p.outro?p.outro:p.intro}</p><div id="cosmodokuRuleBox"><b>${p.base} · ${p.rule}</b><span>${p.ruleText}</span></div>
    ${p.missions.length?`<h3>Aufträge<output>★ ${st} / ${p.missions.length*3}</output></h3><div id="cosmodokuMissions">${tiles}</div>`:
      '<p>Die Funkverbindung zu diesem Ort wird noch aufgebaut. Seine Aufträge kommen mit einem der nächsten Updates.</p>'}`);
-  const box=s.querySelector('#cosmodokuMissions');if(box)box.onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled)cosmodokuBrief(b.dataset.m)}}
+  cosmodokuScene(s.querySelector('#cosmodokuScene'),p.id);  const box=s.querySelector('#cosmodokuMissions');if(box)box.onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled)cosmodokuBrief(b.dataset.m)}}
 /* Einsatzbesprechung vor einem Auftrag */
 function cosmodokuBrief(id){const def=cosmodokuDefOf(id),camp=cosmodokuCampGet(),r=camp.lv[id],sv=cosmodokuSave.get('sv.'+id,null),going=sv&&!sv.won&&Object.keys(sv.place).length>0,par=cosmodokuPar(def),p=COSMODOKU_PLACES.find(x=>x.id===def.place);
   const s=openSheet(`<div class="sh-head"><h2>${def.title}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-   <p class="story">${def.story}</p><div id="cosmodokuGoalBox">${cosmodokuGoalText(def,'rule')}</div>
+   <p class="story">${def.story}</p><div id="cosmodokuBriefCrew">${def.crew.map(id=>`<span title="${id}">${cosmodokuFace(id)}<small>${id}</small></span>`).join('')}</div><div id="cosmodokuGoalBox">${cosmodokuGoalText(def,'rule')}</div>
    <div class="stats"><div><b>${cosmodokuSize(def)}</b><span>${def.crew.length} Personen</span></div><div><b>${fmt(par)}</b><span>Zielzeit</span></div><div><b class="stars">${r?starStr(r.s):starStr(0)}</b><span>${r?'Bestwertung':'noch offen'}</span></div></div>
    <p>${p.rule}: ${p.ruleText}</p><div class="btns"><button class="ghost" id="cosmodokuBriefBack">Zum Ort</button><button class="primary" id="cosmodokuBriefGo">${going?'Weiter ermitteln':'Ermittlung starten'}</button></div>`);
   s.querySelector('#cosmodokuBriefBack').onclick=()=>cosmodokuPlaceSheet(COSMODOKU_PLACES.indexOf(p));s.querySelector('#cosmodokuBriefGo').onclick=()=>{closeSheet();cosmodokuOpen(id)}}

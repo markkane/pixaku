@@ -32,8 +32,8 @@ const cosmodokuArt={
   fels:`<path d="M4 18l3-6 4-2 3 3 3-1 3 6z" fill="rgba(60,30,20,.45)" stroke="rgba(40,20,12,.5)" stroke-width="1.2" stroke-linejoin="round"/>`,
   stern:`<path d="M12 6l1.3 4.7L18 12l-4.7 1.3L12 18l-1.3-4.7L6 12l4.7-1.3z" fill="rgba(255,255,255,.55)"/>`,
   eis:`<path d="M5 17l5-4-2-5 6 3 5-5M10 13l4 6" stroke="rgba(255,255,255,.6)" stroke-width="1.4" fill="none" stroke-linecap="round"/>`};
-/* Texte rund um den Täter: bei zwei Tätern gelten die Fassungen mit 2 */
-const cosmodokuGoalText=(def,k)=>{const g=cosmodokuGoal(def);return def.two?g[k+'2']:g[k]};
+/* Texte rund um die Frage des Falls: ein Auftrag kann eigene Fassungen mitbringen (def.say), bei zwei Personen gelten die Fassungen mit 2 */
+const cosmodokuGoalText=(def,k)=>{const g=Object.assign({},cosmodokuGoal(def),def.say||{}),key=def.two?k+'2':k;return g[key]||g[k]};
 /* Größe eines Rätsels in Worten */
 const cosmodokuSize=def=>def.decks?`2 Decks ${def.N}×${def.N}`:`${def.N}×${def.N}`;
 const cosmodokuSvg=n=>`<svg viewBox="0 0 24 24">${cosmodokuArt[n]}</svg>`;
@@ -211,7 +211,7 @@ function cosmodokuCaseSheet(){const g=cosmodokuG;if(!g)return;const C=g.C,P=g.P,
   <h3>Crew</h3><div id="cosmodokuCrewList">${P.crew.map(id=>`<span>${cosmodokuFace(id)}<b>${id}</b><small>${cosmodokuCrewBy[id].role}${cosmodokuCrewBy[id].quirk?'. '+cosmodokuCrewBy[id].quirk:''}</small></span>`).join('')}</div>
   <h3>Legende</h3>${cosmodokuLegendHtml()}
   <h3>Bordcomputer<output>Zielzeit ${fmt(g.par)}</output></h3><div id="cosmodokuComp"><u>${cosmodokuSize(def)}, ${P.crew.length} Personen, ${P.clues.length} Hinweise</u><br>
-   ${C.unique?'✓ Genau eine Lösung':'✕ Nicht eindeutig'} <u>(${C.nodes.toLocaleString('de-DE')} Suchschritte)</u><br>${C.logical?'✓ Ohne Raten lösbar':'✕ Braucht Raten'} <u>(${C.rounds} Logikrunden)</u><br>${C.culprit?'✓ Täter eindeutig':'✕ Täter nicht eindeutig'}</div>
+   ${C.unique?'✓ Genau eine Lösung':'✕ Nicht eindeutig'} <u>(${C.nodes.toLocaleString('de-DE')} Suchschritte)</u><br>${C.logical?'✓ Ohne Raten lösbar':'✕ Braucht Raten'} <u>(${C.rounds} Logikrunden)</u><br>${C.culprit?'✓ Antwort eindeutig':'✕ Antwort nicht eindeutig'}</div>
   <div class="btns">${def.mode==='funk'?'':'<button class="ghost" id="cosmodokuReset">Neu beginnen</button>'}<button class="primary" id="cosmodokuGo">Weiter</button></div>`);
   s.querySelector('#cosmodokuGo').onclick=closeSheet;const r=s.querySelector('#cosmodokuReset');let armed=false;
   if(r)r.onclick=()=>{if(!armed){armed=true;r.textContent='Wirklich?';return}closeSheet();g.st=cosmodokuNewState(g.def);g.fb={};g.glow=-1;cosmodokuStore();cosmodokuAll()}}

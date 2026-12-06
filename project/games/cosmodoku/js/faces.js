@@ -1,13 +1,13 @@
 /* ================= Cosmodoku: Porträts der Crew =================
    Einfache Gesichter aus wenigen Formen, Blickfeld 40 × 40, Hintergrund in der Farbe der Person.
-   Jede Person: Hautton, Frisur, Haarfarbe und ein Erkennungszeichen. */
+   Jede Person: Hautton, Frisur, Haarfarbe, ein Erkennungszeichen und auf Wunsch dessen Farbe. Vorlage sind die Beschreibungen aus der Geschichte der Kampagne. */
 const cosmodokuSkin={hell:'#f6d2b5',mittel:'#d49d74',dunkel:'#8a5638'};
 const COSMODOKU_LOOK={
-  Vega:['mittel','zopf','#5a3a22','schutzbrille'],Orion:['hell','wuschel','#d8b25a','bart'],Lyra:['dunkel','locken','#1f1a1a','brille'],Atlas:['hell','kurz','#b9bcc4','bart'],
-  Nova:['mittel','dutt','#2a1d18','halstuch'],Kepler:['hell','kurz','#6b4428','muetze'],Juno:['dunkel','lang','#1a1414','headset'],Sirius:['mittel','glatze','','stirnlampe'],
-  Ida:['hell','lang','#c2552c','muetze'],Rigel:['dunkel','kurz','#151212','brille'],Castor:['mittel','kurz','#4a2e1c','kochmuetze'],Mira:['hell','dutt','#a9a9b3','brille'],
-  Elara:['mittel','zopf','#1d1715','stirnlampe'],Pollux:['dunkel','glatze','','bart'],Theia:['hell','lang','#e6cf86','muetze'],Deneb:['mittel','wuschel','#231a16','ohrring']};
-function cosmodokuFace(id){const c=cosmodokuCrewBy[id],[sk,hs,hc,ex]=COSMODOKU_LOOK[id]||['mittel','kurz','#333',''],s=cosmodokuSkin[sk],o='stroke="#24304a" stroke-width="1.1" stroke-linejoin="round"';
+  Vega:['dunkel','locken','#1c1614','stirnlampe'],Orion:['hell','wuschel','#d08a4a','muetze','#7a8f5a'],Lyra:['mittel','zopf','#1d1715','brille'],Atlas:['dunkel','kurz','#b9bcc4','bart'],
+  Nova:['hell','dutt','#6b4428','ohrring','#d7dbe3'],Kepler:['mittel','kurz','#6b4428','halstuch','#d9534f'],Juno:['dunkel','lang','#1a1414','headset'],Sirius:['hell','wuschel','#4a2e1c','stirnbrille'],
+  Ida:['mittel','zopf','#e6cf86','muetze','#f2c14e'],Rigel:['dunkel','kurz','#151212','ohrring'],Castor:['hell','kurz','#c2552c','kochmuetze'],Mira:['mittel','locken','#1f1a1a','brille'],
+  Elara:['dunkel','locken','#a9a9b3','stirnbrille'],Pollux:['hell','glatze','#c2552c','bart'],Theia:['mittel','lang','#efe6c4','muetze','#8fb4d8'],Deneb:['hell','locken','#e0c068','halstuch','#6d8f2e']};
+function cosmodokuFace(id){const c=cosmodokuCrewBy[id],[sk,hs,hc,ex,xc]=COSMODOKU_LOOK[id]||['mittel','kurz','#333',''],ec=xc||c.col,s=cosmodokuSkin[sk],o='stroke="#24304a" stroke-width="1.1" stroke-linejoin="round"';
   const back={lang:`<path d="M11 18c0-8 18-8 18 0v10h-18z" fill="${hc}"/>`,zopf:`<path d="M26 20c4 2 5 7 3 11" stroke="${hc}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`,
     dutt:`<circle cx="20" cy="8" r="3.6" fill="${hc}" ${o}/>`}[hs]||'';
   const front={kurz:`<path d="M12 17c0-6 4-8.5 8-8.5s8 2.5 8 8.5c-2-3-5-4-8-4s-6 1-8 4z" fill="${hc}" ${o}/>`,
@@ -22,9 +22,10 @@ function cosmodokuFace(id){const c=cosmodokuCrewBy[id],[sk,hs,hc,ex]=COSMODOKU_L
     headset:`<path d="M11.5 19a8.5 8.5 0 0 1 17 0" stroke="#24304a" stroke-width="1.6" fill="none"/><rect x="10" y="17" width="3" height="5" rx="1.3" fill="${c.col}" ${o}/><path d="M11.5 22c0 3 2 4.5 5 4.5" stroke="#24304a" stroke-width="1.1" fill="none"/><circle cx="17" cy="26.5" r="1" fill="#24304a"/>`,
     kochmuetze:`<path d="M13 12.5c-3-1-3-6 .5-6.5 1-3 5-3.5 6.5-1.5 1.5-2 5.5-1.5 6.5 1.5 3.5.5 3.5 5.5.5 6.5z" fill="#fff" ${o}/><rect x="13" y="11.5" width="14" height="3" rx="1" fill="#fff" ${o}/>`,
     stirnlampe:`<path d="M12 14.5q8-3 16 0" stroke="#24304a" stroke-width="2.2" fill="none"/><rect x="17.5" y="10.6" width="5" height="3.6" rx="1.2" fill="#ffd45e" ${o}/>`,
-    muetze:`<path d="M12 15c0-5 3.5-7.5 8-7.5s8 2.5 8 7.5z" fill="${c.col}" ${o}/><rect x="11.5" y="13.5" width="17" height="3" rx="1.4" fill="#fff" ${o}/><circle cx="20" cy="6.8" r="1.8" fill="#fff" ${o}/>`,
-    ohrring:`<circle cx="12.4" cy="22" r="1.3" fill="none" stroke="#f2c14e" stroke-width="1.2"/>`,
-    halstuch:`<path d="M15 27.5l5 3.5 5-3.5-1 3-4 2-4-2z" fill="${c.col}" ${o}/>`}[ex]||'';
+    muetze:`<path d="M12 15c0-5 3.5-7.5 8-7.5s8 2.5 8 7.5z" fill="${ec}" ${o}/><rect x="11.5" y="13.5" width="17" height="3" rx="1.4" fill="#fff" ${o}/><circle cx="20" cy="6.8" r="1.8" fill="#fff" ${o}/>`,
+    ohrring:`<circle cx="12.4" cy="22" r="1.3" fill="none" stroke="${xc||'#f2c14e'}" stroke-width="1.2"/>`,
+    halstuch:`<path d="M14.5 27.2l5.5 3.8 5.5-3.8-1 3.2-4.5 2.2-4.5-2.2z" fill="${ec}" ${o}/>`,
+    stirnbrille:`<rect x="14" y="11.4" width="12" height="3.8" rx="1.9" fill="#9fe3f2" ${o}/><path d="M12.5 13.4h1.5M26 13.4h1.5" ${o}/>`}[ex]||'';
   const glasses=ex==='brille'||ex==='schutzbrille';
   return`<svg viewBox="0 0 40 40" class="cosmodokuFace"><circle cx="20" cy="20" r="20" fill="${c.col}"/><g style="clip-path:circle(20px at 20px 20px)">${back}
     <path d="M6 41c0-8 6-12.5 14-12.5S34 33 34 41z" fill="#eef1f6" ${o}/><path d="M16.5 28.8l3.5 3.6 3.5-3.6" fill="${c.col}" ${o}/><rect x="17.5" y="24" width="5" height="5" fill="${s}"/>
