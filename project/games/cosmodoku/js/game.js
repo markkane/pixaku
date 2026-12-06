@@ -88,14 +88,14 @@ function cosmodokuDraw(){const g=cosmodokuG;if(!g)return;const{P,st}=g,N=P.N,W=P
   for(let i=0;i<N*W;i++){const y=Math.floor(i/W),x=i%W,m=P.map[y][x],out=m==='#',o=P.objAt[i],id=cosmodokuWho(i),cls=['cosmodokuCell'];let css=g.vert?`grid-row:${P.deckOf[i]*(N+1)+y+1};grid-column:${x%N+1};`:'',in_='';
     if(out){cls.push('cosmodokuOut');css+=`background-color:${th.out};`}else css+=`background-color:${COSMODOKU_MODS[P.mods[m]].col};`;if(P.shadeOf[i])cls.push('cosmodokuShade');
     if(y<N-1){const m2=P.map[y+1][x];css+=`border-bottom:${m2!==m&&!(out&&m2==='#')?edge:thin};`}if(x<W-1&&!(g.vert&&x%N===N-1)){const m2=P.map[y][x+1];css+=`border-right:${x%N===N-1?gap:m2!==m&&!(out&&m2==='#')?edge:thin};`}
-    const L=g.labels[i];if(L)in_+=`<span class="cosmodokuLbl" style="max-width:${L.run*g.cs-6}px">${COSMODOKU_MODS[P.mods[L.m]].name}</span>`;
-    if(o){in_+=cosmodokuSvg(o);if(!COSMODOKU_OBJS[o].block)cls.push('cosmodokuWalk')}else if(out&&(y*7+x*3)%4===0)in_+=cosmodokuSvg(th.deco||'fels');
+    const L=g.labels[i];if(L){const nm=COSMODOKU_MODS[P.mods[L.m]].name,room=L.run*g.cs-6,fs=Math.max(6.5,Math.min(g.cs*.16,room/(nm.length*.68)));in_+=`<span class="cosmodokuLbl" style="max-width:${room}px;font-size:${fs.toFixed(1)}px">${nm}</span>`}
+    if(o){in_+=cosmodokuSvg(o);if(!COSMODOKU_OBJS[o].block)cls.push('cosmodokuWalk');else in_+='<b class="cosmodokuNo">✕</b>'}else if(out&&(y*7+x*3)%4===0)in_+=cosmodokuSvg(th.deco||'fels');
     if(id){cls.push('cosmodokuHas');const f=g.fb[id]||(bad.has(id)?'cosmodokuClash':'');in_+=`<i class="cosmodokuTok ${f}${g.cs>=40?' cosmodokuFaced':''}" style="background:${cosmodokuCrewBy[id].col}">${g.cs>=40?cosmodokuFace(id):id[0]}</i>`}
     else if(st.marks[i])in_+='<b class="cosmodokuX">✕</b>';
     if(g.glow===i)cls.push('cosmodokuGlow');
     h+=`<div class="${cls.join(' ')}" style="${css}" data-i="${i}" aria-label="${cosmodokuCell(i)} ${out?th.outName:COSMODOKU_MODS[P.mods[m]].name}${P.shadeOf[i]?' Funkschatten':''}${o?' '+COSMODOKU_OBJS[o].name:''}${id?' '+id:''}">${in_}</div>`}
   $('#cosmodokuBoard').innerHTML=h;if(typeof cosmodokuFocus==='function')cosmodokuFocus();$('#cosmodokuProg').style.width=(Object.keys(st.place).length/P.crew.length*100)+'%'}
-function cosmodokuTray(){const g=cosmodokuG,t=$('#cosmodokuTray');
+function cosmodokuTray(){const g=cosmodokuG,t=$('#cosmodokuTray');t.classList.toggle('cosmodokuWrap',g.P.crew.length>7&&g.P.crew.length<=12);
   t.innerHTML=g.P.crew.map(id=>`<button data-id="${id}" class="${g.st.sel===id?'cosmodokuSel':''}"><i style="background:${cosmodokuCrewBy[id].col}">${cosmodokuFace(id)}</i>${id}${g.st.place[id]!=null?` <small>${cosmodokuCell(g.st.place[id])}</small>`:''}</button>`).join('');
   const s=t.querySelector('.cosmodokuSel');if(s)s.scrollIntoView({block:'nearest',inline:'nearest'});
   $('#cosmodokuHow').innerHTML=g.rules.has('ohnex')?`Doppeltippen: <b style="color:${cosmodokuCrewBy[g.st.sel].col}">${g.st.sel}</b> setzen · heute ohne Kreuze`:`Tippen: <b>✕</b> setzen oder entfernen · Doppeltippen: <b style="color:${cosmodokuCrewBy[g.st.sel].col}">${g.st.sel}</b> setzen`}
@@ -158,7 +158,8 @@ $('#cosmodokuCheckB').onclick=()=>{const g=cosmodokuG;if(!g||g.st.won)return;if(
   g.fb={};g.st.checks++;let ok=0;for(const id of ids){const r=cosmodokuRight(id);g.fb[id]=r?'cosmodokuGood':'cosmodokuBad';if(r)ok++}cosmodokuStore();cosmodokuDraw();
   const bad=ids.length-ok;if(bad)sfx.bad();else sfx.ok(4);toast(bad?`${ok} richtig, ${bad} noch nicht. Rot umrandet heißt falsch.`:`${ok} von ${g.P.crew.length} stehen richtig.`);
   if(!bad&&ids.length===g.P.crew.length)setTimeout(cosmodokuAccuse,550)};
-$('#cosmodokuTip').onclick=()=>{const g=cosmodokuG;if(!g||g.st.won||!g.C.solution)return;if(g.rules.has('stille')){toast('Funkstille: Tipps gibt es heute nicht.');return}g.fb={};g.glow=-1;
+$('#cosmodokuTip').onclick=()=>{const g=cosmodokuG;if(!g||g.st.won||!g.C.solution)return;if(g.rules.has('stille')){toast('Funkstille: Tipps gibt es heute nicht.');return}
+  if(g.def.mode==='camp'&&!g.st.tips&&!(g.tipArm>Date.now()-4000)){g.tipArm=Date.now();toast('Ein Tipp kostet den dritten Stern. Tippe noch einmal, wenn du ihn willst.',3200);return}g.fb={};g.glow=-1;
   const w=g.P.crew.find(id=>g.st.place[id]!=null&&!cosmodokuRight(id));if(w){g.fb[w]='cosmodokuBad';g.st.tips++;cosmodokuStore();cosmodokuDraw();toast(`${w} steht noch nicht an der richtigen Stelle.`);return}
   const id=g.C.order.find(x=>g.st.place[x]==null);if(!id){toast('Alles richtig gesetzt.');return}
   g.st.tips++;g.glow=g.C.solution[id];g.st.sel=id;const k=g.P.clues.findIndex((cl,j)=>j<cosmodokuVisible()&&cl.a.includes(id));if(k>=0)g.st.cur=k;cosmodokuStore();cosmodokuAll();
@@ -166,30 +167,36 @@ $('#cosmodokuTip').onclick=()=>{const g=cosmodokuG;if(!g||g.st.won||!g.C.solutio
   toast(`Tipp: ${id} stand auf ${cosmodokuCell(g.C.solution[id])}. Doppeltippe das leuchtende Feld.`,3200)};
 function cosmodokuAccuse(){const g=cosmodokuG;if(!g||g.st.won||!$('#cosmodoku').classList.contains('on')||sheetOpen)return;const need=g.def.two?2:1,pick=new Set();
   const s=openSheet(`<div class="sh-head"><h2>${need>1?'Wer waren die beiden?':'Wer war es?'}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>${g.rules.has('stille')?'Alle stehen. Ob alles stimmt, zeigt erst deine Beschuldigung. ':''}${cosmodokuGoalText(g.def,'accuse')}${need>1?' Tippe zwei Personen an.':''}</p>
-   <div id="cosmodokuAccuse">${g.P.crew.map(id=>`<button data-id="${id}"><i style="background:${cosmodokuCrewBy[id].col}">${cosmodokuFace(id)}</i>${id}</button>`).join('')}</div><div id="cosmodokuVerdict"></div>`);
+   <div id="cosmodokuAccuse">${g.P.crew.map(id=>`<button data-id="${id}"><i style="background:${cosmodokuCrewBy[id].col}">${cosmodokuFace(id)}</i>${id}</button>`).join('')}</div><div class="btns"><button class="primary" id="cosmodokuAccuseGo" disabled>${need>1?'Zwei Personen wählen':'Person wählen'}</button></div><div id="cosmodokuVerdict"></div>`);
   const verdict=h=>s.querySelector('#cosmodokuVerdict').innerHTML=h,where=id=>COSMODOKU_MODS[g.P.mods[g.P.modOf[g.C.solution[id]]]].in;
   s.querySelector('#cosmodokuAccuse').onclick=e=>{const b=e.target.closest('[data-id]');if(!b||b.disabled)return;const id=b.dataset.id;
+    if(pick.has(id)){pick.delete(id);b.classList.remove('cosmodokuSel');go();return}if(pick.size>=need){const f=[...pick][0];pick.delete(f);s.querySelector(`#cosmodokuAccuse [data-id="${f}"]`).classList.remove('cosmodokuSel')}
+    pick.add(id);b.classList.add('cosmodokuSel');sfx.tick();go()};
+  const go=()=>{const k=s.querySelector('#cosmodokuAccuseGo');k.disabled=pick.size<need;k.textContent=pick.size<need?(need>1?'Zwei Personen wählen':'Person wählen'):[...pick].join(' und ')+' nennen'};
+  s.querySelector('#cosmodokuAccuseGo').onclick=()=>{if(pick.size<need)return;
     if(!g.P.crew.every(cosmodokuRight)){g.st.wrong++;cosmodokuStore();sfx.bad();verdict('<p>Die Aufstellung stimmt noch nicht. Schließe dieses Blatt und prüfe die Hinweise noch einmal.</p>');return}
-    if(pick.has(id)){pick.delete(id);b.classList.remove('cosmodokuSel');return}pick.add(id);b.classList.add('cosmodokuSel');sfx.tick();if(pick.size<need)return;
     const wrong=[...pick].filter(x=>!g.C.culprits.includes(x));
     if(wrong.length){g.st.wrong++;cosmodokuStore();sfx.bad();for(const x of pick)s.querySelector(`#cosmodokuAccuse [data-id="${x}"]`).classList.remove('cosmodokuSel');pick.clear();
-      if(cosmodokuPairStrict(g.def)){verdict('<p>Das Paar stimmt nicht. Mindestens eine der beiden Personen war woanders. Versuch es noch einmal.</p>');return}
-      for(const x of wrong)s.querySelector(`#cosmodokuAccuse [data-id="${x}"]`).disabled=true;
+      if(cosmodokuPairStrict(g.def)){go();verdict('<p>Das Paar stimmt nicht. Mindestens eine der beiden Personen war woanders. Versuch es noch einmal.</p>');return}
+      for(const x of wrong)s.querySelector(`#cosmodokuAccuse [data-id="${x}"]`).disabled=true;go();
       verdict(`<p>${wrong.map(x=>`${cosmodokuNm(x)} war ${where(x)}`).join('. ')}. Versuch es noch einmal.</p>`);return}
     g.st.won=true;cosmodokuStore();cosmodokuFinish(s)}}
 /* Gelöst: Wertung speichern, Feuerwerk, dann das Ergebnisblatt des Modus */
+/* Neue Erfolge stehen im Ergebnisblatt über den Knöpfen */
+function cosmodokuAchShow(s,res){if(!res.ach||!res.ach.length)return;const b=s.querySelector('.btns');if(!b)return;
+  b.insertAdjacentHTML('beforebegin',`<div id="cosmodokuAchNew">${res.ach.map(a=>`<span>★ <span><b>Erfolg: ${a[1]}</b><br><small>${a[2]}</small></span></span>`).join('')}</div>`)}
 function cosmodokuFinish(s){const g=cosmodokuG,res=cosmodokuRecord(g);celebrate(COSMODOKU_CREW.map(c=>c.col),3,0);
   const mode=g.def.mode,ep=g.def.epilog||`${g.C.culprit} ${cosmodokuGoalText(g.def,'did')}. Der Bordcomputer trägt den Fall in dein Logbuch ein.`;
-  if(mode==='camp'){cosmodokuCampWin(s,res,ep);return}if(mode==='day'||mode==='funk'||mode==='rule'){cosmodokuDayWin(s,res,ep);return}
+  if(mode==='camp'){cosmodokuCampWin(s,res,ep);cosmodokuAchShow(s,res);return}if(mode==='day'||mode==='funk'||mode==='rule'){cosmodokuDayWin(s,res,ep);cosmodokuAchShow(s,res);return}
   s.innerHTML=`<div class="sh-head"><h2>Fall gelöst</h2></div><p class="story">${ep}</p>
    <div class="stats"><div><b>${fmt(g.st.time)}</b><span>Zeit</span></div><div><b>${g.st.tips}</b><span>Tipps</span></div><div><b>${g.st.wrong}</b><span>Fehlverdacht</span></div></div>
    ${res.best?'<p style="text-align:center;color:var(--amber)">Neue Bestzeit für diese Größe und Stufe</p>':''}
    <div class="btns"><button class="ghost" id="cosmodokuHome">Startseite</button><button class="primary" id="cosmodokuMore">Neue Simulation</button></div>`;
-  s.querySelector('#cosmodokuHome').onclick=()=>{closeSheet();cosmodokuG=null;show('home')};s.querySelector('#cosmodokuMore').onclick=()=>{closeSheet();cosmodokuG=null;show('home');cosmodokuSimSheet()}}
+  cosmodokuAchShow(s,res);s.querySelector('#cosmodokuHome').onclick=()=>{closeSheet();cosmodokuG=null;show('home')};s.querySelector('#cosmodokuMore').onclick=()=>{closeSheet();cosmodokuG=null;show('home');cosmodokuSimSheet()}}
 
 /* ---------- Blätter im Spiel ---------- */
 function cosmodokuHintSheet(){if(!cosmodokuG)return;const s=openSheet(`<div class="sh-head"><h2>Hinweise</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-  <ol id="cosmodokuList"></ol><p>Tippe einen Hinweis an, um ihn abzuhaken. Tippe daneben, um zum Spielfeld zurückzukehren.</p>`);s.querySelector('#cosmodokuList').onclick=cosmodokuToggle;cosmodokuClues()}
+  <ol id="cosmodokuList"></ol><p>Tippe einen Hinweis an, um ihn abzuhaken.</p><div class="btns"><button class="primary" id="cosmodokuListBack">Zurück zum Plan</button></div>`);s.querySelector('#cosmodokuList').onclick=cosmodokuToggle;s.querySelector('#cosmodokuListBack').onclick=closeSheet;cosmodokuClues()}
 $('#cosmodokuHints').onclick=cosmodokuHintSheet;
 function cosmodokuRulesHtml(def){const th=cosmodokuTheme(def),R=new Set(def.rules||[]);let n=0;const li=t=>`<li><i>${++n}</i><span>${t}</span></li>`;
   const base=def.decks?'Die Station hat zwei Decks, links das Oberdeck, rechts das Unterdeck. Auf jedem Deck stand in jeder Zeile und in jeder Spalte genau eine Person.':def.cap>1?'Volle Besatzung: In jeder Zeile und in jeder Spalte standen genau zwei Personen, und niemand berührte einen anderen, auch nicht schräg.':'In jeder Zeile und in jeder Spalte stand genau eine Person.';
@@ -220,4 +227,4 @@ $('#cosmodokuBack').innerHTML=I.back;$('#cosmodokuBack').onclick=cosmodokuLeave;
 $('#cosmodokuCheckIc').innerHTML=cosmodokuIc('<path d="M5 12.5l4.5 4.5L19 7.5"/>');$('#cosmodokuTipIc').innerHTML=I.hint;
 $('#cosmodokuLegIc').innerHTML=cosmodokuIc('<rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="7" rx="1.5"/><path d="M14 16h6M14 19.5h4"/>');$('#cosmodokuCaseIc').innerHTML=cosmodokuIc('<path d="M4 5.5A2 2 0 016 4h5v16H6a2 2 0 01-2-2zM20 5.5A2 2 0 0018 4h-5v16h5a2 2 0 002-2z"/>');
 /* Uhr: läuft nur, solange das Spielfeld sichtbar ist und kein Blatt offen ist */
-setInterval(()=>{const g=cosmodokuG;if(!g||g.st.won||document.hidden||sheetOpen||!$('#cosmodoku').classList.contains('on'))return;g.st.time++;$('#cosmodokuTime').textContent=fmt(g.st.time);if(g.st.time%10===0)cosmodokuStore()},1000);
+setInterval(()=>{const g=cosmodokuG;if(!g||g.st.won||document.hidden||!$('#cosmodoku').classList.contains('on'))return;if(sheetOpen&&(g.st.time===0||document.querySelector('#sheet #cosmodokuAccuse')))return;g.st.time++;$('#cosmodokuTime').textContent=fmt(g.st.time);if(g.st.time%10===0)cosmodokuStore()},1000);

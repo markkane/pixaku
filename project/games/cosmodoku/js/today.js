@@ -24,7 +24,7 @@ function cosmodokuTodaySheet(){const{t,e,n}=cosmodokuTodayState(),D=cosmodokuDay
   const s=openSheet(`<div class="sh-head"><h2>Dienstplan</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
    <p>${n===3?'Alle drei Aufgaben für heute sind erledigt. Um Mitternacht gibt es neue.':`${n} von 3 Aufgaben erledigt. Um Mitternacht gibt es neue.`}${sk.cur?` Deine Serie: ${sk.cur} ${sk.cur===1?'Tag':'Tage'}.`:''}</p>
    <div id="cosmodokuTasks">${row('cosmodokuTDay',e.day,'Fall des Tages',`${N}×${N} ${cosmodokuDiffName[d]}, heute für alle gleich`,e.day?fmt(e.day.t):'Start')}
-   ${row('cosmodokuTFunk',e.funk,'Funkspruch','6×6 auf Zeit, die Uhr läuft sichtbar',e.funk?fmt(e.funk):'Start')}
+   ${row('cosmodokuTFunk',e.funk,'Funkspruch','6×6 auf Zeit, so oft du willst. Deine Bestzeit zählt.',e.funk?fmt(e.funk):'Start')}
    ${row('cosmodokuTRule',e.rule,'Sonderregel: '+sp.name,sp.desc,e.rule?'gelöst':'Start')}</div>
    <h3>Sternbild der Woche<output>${lit.filter(Boolean).length} von 7 Sternen</output></h3>
    <canvas id="cosmodokuSkyCv"></canvas><div id="cosmodokuWeek">${cosmodokuWd.map((w,k)=>`<button data-k="${k}" class="${lit[k]?'cosmodokuGot':k===ti?'cosmodokuNow':''}"${k>ti?' disabled':''}>${w}</button>`).join('')}</div>
@@ -47,7 +47,7 @@ function cosmodokuDayWin(s,res,ep){const g=cosmodokuG,def=g.def,D=cosmodokuDayGe
 function cosmodokuSkyNow(){const S=cosmodokuStats(),ws=cosmodokuWeekStart(today());return{S,cur:cosmodokuSkyOf(ws),lit:cosmodokuWeekLit(cosmodokuDayGet(),ws),seen:new Set(S.skies.map(x=>x.id))}}
 function cosmodokuSkySheet(){const{S,cur,lit,seen}=cosmodokuSkyNow(),kinds=seen.size;
   const s=openSheet(`<div class="sh-head"><h2>Sternkarte</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-   <p>${kinds?`Du hast ${kinds} von ${COSMODOKU_SKY.length} Sternbildern entdeckt.`:'Noch ist kein Sternbild vollständig.'} Diese Woche leuchten ${lit.filter(Boolean).length} von 7 Sternen im ${cur.name}. Die Sternbilder wechseln mit den Jahreszeiten, so wie am echten Abendhimmel.</p>
+   <p>${kinds?`Du hast ${kinds} von ${COSMODOKU_SKY.length} Sternbildern entdeckt.`:'Noch ist kein Sternbild vollständig.'} Diese Woche leuchten ${lit.filter(Boolean).length} von 7 Sternen im ${cur.name}. Jede Woche kommt ein Sternbild, das gerade auch am echten Abendhimmel steht. Löse an jedem Tag der Woche den Fall des Tages, dann leuchten alle sieben Sterne und das Sternbild gehört dir. Verpasste Tage kannst du bis Sonntag nachholen.</p>
    <div id="cosmodokuSkies">${COSMODOKU_SKY.map(k=>`<button class="glass${seen.has(k.id)?' cosmodokuGot':''}${k.id===cur.id?' cosmodokuNow':''}" data-s="${k.id}"><canvas></canvas><b>${k.name}</b><small>${k.id===cur.id?'Sternbild dieser Woche':seen.has(k.id)?'Entdeckt':'Abends: '+cosmodokuMonths(k.months)}</small></button>`).join('')}</div>`);
   s.querySelectorAll('[data-s]').forEach(b=>{const k=COSMODOKU_SKY.find(x=>x.id===b.dataset.s);cosmodokuSkyDraw(b.querySelector('canvas'),k,seen.has(k.id)?k.stars.map(()=>true):k.id===cur.id?lit:k.stars.map(()=>false),false);b.onclick=()=>cosmodokuSkyInfo(k.id)})}
 function cosmodokuSkyInfo(id){const{cur,lit,seen}=cosmodokuSkyNow(),k=COSMODOKU_SKY.find(x=>x.id===id),got=seen.has(id),on=got?k.stars.map(()=>true):id===cur.id?lit:k.stars.map(()=>false);

@@ -58,7 +58,7 @@ function cosmodokuBrief(id){const def=cosmodokuDefOf(id),camp=cosmodokuCampGet()
   const s=openSheet(`<div class="sh-head"><h2>${def.title}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
    <p class="story">${def.story}</p><div id="cosmodokuBriefCrew">${def.crew.map(id=>`<span title="${id}">${cosmodokuFace(id)}<small>${id}</small></span>`).join('')}</div><div id="cosmodokuGoalBox">${cosmodokuGoalText(def,'rule')}</div>
    <div class="stats"><div><b>${cosmodokuSize(def)}</b><span>${def.crew.length} Personen</span></div><div><b>${fmt(par)}</b><span>Zielzeit</span></div><div><b class="stars">${r?starStr(r.s):starStr(0)}</b><span>${r?'Bestwertung':'noch offen'}</span></div></div>
-   <p>${p.rule}: ${p.ruleText}</p><div class="btns"><button class="ghost" id="cosmodokuBriefBack">Zum Ort</button><button class="primary" id="cosmodokuBriefGo">${going?'Weiter ermitteln':'Ermittlung starten'}</button></div>`);
+   <p>${p.rule}: ${p.ruleText}</p><p>★★★ ohne Tipp und ohne Fehlverdacht in ${fmt(par)}, ★★ mit höchstens einem Tipp und einem Fehlverdacht in ${fmt(par*2)}.</p><div class="btns"><button class="ghost" id="cosmodokuBriefBack">Zum Ort</button><button class="primary" id="cosmodokuBriefGo">${going?'Weiter ermitteln':'Ermittlung starten'}</button></div>`);
   s.querySelector('#cosmodokuBriefBack').onclick=()=>cosmodokuPlaceSheet(COSMODOKU_PLACES.indexOf(p));s.querySelector('#cosmodokuBriefGo').onclick=()=>{closeSheet();cosmodokuOpen(id)}}
 /* Ergebnis eines Auftrags: Sterne, Epilog, Abschluss des Orts und der nächste Schritt */
 function cosmodokuCampWin(s,res,ep){const g=cosmodokuG,def=g.def,pi=COSMODOKU_PLACES.findIndex(x=>x.id===def.place),p=COSMODOKU_PLACES[pi],camp=cosmodokuCampGet(),

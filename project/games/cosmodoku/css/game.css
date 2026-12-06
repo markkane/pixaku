@@ -78,7 +78,7 @@
 #cosmodokuStat:empty{display:none}
 html.k3 #cosmodokuFrame,html.k3 #cosmodokuBoard,html.k3 #cosmodokuClue,html.k3 #cosmodokuTicker>button,html.k3 #cosmodokuTray button,html.k3 #sheet #cosmodokuAccuse button,html.k3 #sheet #cosmodokuComp,html.k3 #sheet #cosmodokuGoalBox,html.k3 #sheet #cosmodokuStorm{border-radius:0}
 /* Regeln der Orte und des Tagesdienstes auf dem Brett */
-#cosmodokuBoard .cosmodokuShade::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(30,40,80,.26) 0 3px,transparent 3px 8px);pointer-events:none;z-index:1}
+#cosmodokuBoard .cosmodokuShade::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(20,28,64,.5) 0 2.5px,transparent 2.5px 7px);pointer-events:none;z-index:1}
 #cosmodokuClue .cosmodokuFog,#sheet #cosmodokuList .cosmodokuFog,#cosmodokuSideList .cosmodokuFog{color:var(--muted);font-style:italic}
 #sheet #cosmodokuLegend .cosmodokuShadeKey{background:repeating-linear-gradient(135deg,rgba(30,40,80,.55) 0 2px,#e4e3ec 2px 5px)}
 #cosmodoku .tools .tb:disabled{opacity:.35}
@@ -163,3 +163,10 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 #sheet #cosmodokuBriefCrew{display:flex;flex-wrap:wrap;gap:6px 4px;justify-content:center}
 #sheet #cosmodokuBriefCrew span{display:flex;flex-direction:column;align-items:center;width:52px;gap:2px}#sheet #cosmodokuBriefCrew svg{width:40px;height:40px}
 #sheet #cosmodokuBriefCrew small{font-size:11.5px;color:var(--muted)}
+#cosmodokuTray.cosmodokuWrap{flex-wrap:wrap;justify-content:center;overflow:visible}
+#cosmodokuTray.cosmodokuWrap button:first-child,#cosmodokuTray.cosmodokuWrap button:last-child{margin:0}
+#cosmodokuTray.cosmodokuWrap button{padding:3px 9px 3px 3px;font-size:12px}#cosmodokuTray.cosmodokuWrap button i{width:24px;height:24px}
+#sheet #cosmodokuAchNew{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+#sheet #cosmodokuAchNew span{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;background:rgba(255,200,87,.12);border:1px solid rgba(255,200,87,.45);font-size:14px}
+/* Sperrende Objekte tragen ein kleines ✕ in der Ecke */
+#cosmodokuBoard .cosmodokuNo{position:absolute;right:2px;bottom:1px;font:800 max(8px,calc(var(--cosmodoku-cs)*.2))/1 var(--body);color:rgba(150,40,30,.75);pointer-events:none;z-index:2}

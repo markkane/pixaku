@@ -14,11 +14,11 @@ $('#cosmodokuToday').onclick=cosmodokuTodaySheet;$('#cosmodokuSim').onclick=cosm
 function cosmodokuHelp(){openSheet(`<div class="sh-head"><h2>So geht Cosmodoku</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
   <p>Auf einer Basis im All ist etwas passiert. Die Sensoren wissen, wo die Crew in diesem Moment stand, aber nicht, wer wo war. Finde mit den Hinweisen heraus, wer allein beim gesuchten Objekt war.</p>
   <ul class="rules"><li><i>1</i><span>In jeder Zeile und in jeder Spalte stand genau eine Person.</span></li>
-  <li><i>2</i><span>Draußen stand niemand, und auf sperrenden Objekten wie Konsole, Spind oder Pflanzbeet auch nicht. Kojen, Sitze, Sichtfenster und Anzugstation darf man betreten.</span></li>
+  <li><i>2</i><span>Draußen stand niemand. Objekte mit ✕ sperren ihr Feld, auf Objekten mit ✓ darf man stehen. Welche das sind, zeigt im Spiel der Knopf „Legende“.</span></li>
   <li><i>3</i><span>„Neben“ heißt waagrecht oder senkrecht angrenzend, „schräg neben“ diagonal. „Nördlich“ heißt weiter oben, „westlich“ weiter links.</span></li>
   <li><i>4</i><span>Wähle unten eine Person. Einmal tippen setzt oder entfernt ein ✕, doppelt tippen setzt die Person oder nimmt sie wieder weg.</span></li>
   <li><i>5</i><span>Über dem Brett blätterst du mit ‹ › durch die Hinweise. Ein Tipp auf den Hinweis zeigt alle auf einmal.</span></li>
-  <li><i>6</i><span>Stehen alle richtig, beschuldigst du die Person, die allein am Tatort war.</span></li></ul>
+  <li><i>6</i><span>Stehen alle richtig, beschuldigst du die Person, die allein am Tatort war.</span></li><li><i>★</i><span>Am Ende fragt der Fall, wer allein in einem Raum war, zum Beispiel allein im Labor mit dem Probenschrank. Direkt neben dem Objekt muss die Person dafür nicht stehen. Drei Sterne gibt es ohne Tipp und ohne Fehlverdacht innerhalb der Zielzeit.</span></li></ul>
   <h3>Spielarten</h3><p><b>Kampagne:</b> Die Reise der Ares führt von Ort zu Ort, jeder mit eigener Regel und eigenen Geschichten. <b>Heute:</b> drei Aufgaben, die um Mitternacht wechseln, und ein Sternbild pro Woche. <b>Simulation:</b> neue Fälle von 6×6 bis 10×10.</p>
   <p>Jedes Rätsel hat genau eine Lösung und lässt sich ohne Raten herleiten. Das prüft der Bordcomputer vor jedem Fall.</p>`)}
 /* Schriftzug: Name in Pixelbuchstaben mit kleinem Mars davor */
