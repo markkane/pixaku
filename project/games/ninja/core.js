@@ -89,7 +89,9 @@ function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,go
     else if(o.k==='ropeend'){/* Seil als Ende: zehn Meter hoch, oben der Buzzer */
       P(x,x+6,0);const rx=x+7.8;B({kind:'crope',x:rx,y0:1.8,y1:o.H+1.2,deck:o.H,top:o.H+1.8});P(rx+.3,rx+4.3,o.H,{top:true});C.goal={x:rx+2.6,y:o.H}}
     else if(o.k==='flybar'){/* Stangenflug: Seil hoch, dann mit der losen Stange von Auflage zu Auflage springen */
-      P(x,x+3.5,0);const rx=x+3.5+1.9;B({kind:'crope',x:rx,y0:2.2,y1:5.2});let sx=rx+.8;const sup=[[sx,5.3]];o.ds.forEach(d=>{sx+=d;sup.push([sx,5.3])});B({kind:'flybar',sup,L:N.ARM});x=sx+o.land}
+      /* Varianten: flach, Aufstieg mit Landung auf einem Podest (o.pod: so weit unter der letzten Auflage), Brücke hoch und wieder runter. o.hs: Höhenversatz je Auflage */
+      const y0=o.y0||5.3;P(x,x+3.5,0);const rx=x+3.5+1.9;B({kind:'crope',x:rx,y0:2.2,y1:y0-.1});let sx=rx+.8,sy=y0;const sup=[[sx,sy]];o.ds.forEach((d,j)=>{sx+=d;sy+=o.hs?o.hs[j]:0;sup.push([sx,sy])});B({kind:'flybar',sup,L:N.ARM});
+      if(o.pod){const py=sy-o.pod;P(sx+1.3,sx+4.3,py,{ledge:true,deck:true,pole:true});P(sx+4.3,sx+9.5,0);x=sx+9.5}else x=sx+o.land}
     else if(o.k==='stamp'){/* Stempel: hängende Blöcke, die beim Greifen absacken */
       P(x,x+3.5,.5);let bx=x+3.5+1.8;o.ys.forEach((y,j)=>{if(j)bx+=o.ds[j-1];B({kind:'stamp',x:bx,y,L:N.ARM})});x=bx+o.land}
     else if(o.k==='drip'){/* Tropfsteine: zwei Griffe durch Schlitze führen und von Platte zu Platte umstecken */
@@ -159,7 +161,12 @@ function ninjaParts(k,r){
   if(k==='sling')return{k,d:4.6+r()*.8};
   if(k==='mikado')return{k,p0:2.3+r()*.2,ps:[0,2.2+r()*.2,2.2+r()*.2,2.2+r()*.2],land:2.4};
   if(k==='pizza')return{k,rb:3.6,by:3.3,ps:Array.from({length:2},()=>[2.5+r()*.4,.15+r()*.2])};
-  if(k==='flybar')return{k,ds:Array.from({length:3+Math.floor(r()*2)},()=>2+r()*.45),land:2.1};
+  /* Stangenflug in vier Varianten: flach, Aufstieg auf ein Podest, Brücke hoch und runter, Wellen auf und ab. Aufwärts höchstens 0,45 m je Auflage (der Testläufer schafft 0,5), abwärts dafür weiter. */
+  if(k==='flybar'){const v=Math.floor(r()*4),n=3+Math.floor(r()*2),A=(a,b)=>a+r()*(b-a);
+    if(v===1)return{k,name:'Stangenflug aufwärts',y0:4,ds:Array.from({length:n},()=>A(2.05,2.5)),hs:Array.from({length:n},()=>A(.25,.45)),pod:2.6};
+    if(v===2){const up=Math.ceil(n/2),hs=Array.from({length:n},(_,j)=>j<up?A(.25,.4):-A(.35,.6));return{k,name:'Stangenflug-Brücke',y0:4.5,ds:hs.map(h=>h>0?A(2.1,2.5):A(2.4,2.9)),hs,land:2.1}}
+    if(v===3){const hs=Array.from({length:n},(_,j)=>j%2?-A(.35,.55):A(.25,.4));return{k,name:'Stangenflug-Wellen',y0:4.8,ds:hs.map(h=>h>0?A(2.05,2.4):A(2.3,2.8)),hs,land:2.1}}
+    return{k,ds:Array.from({length:n},()=>A(2,2.45)),land:2.1}}
   if(k==='stamp')return{k,ys:[3.7,3.4,3.1],ds:[2.3+r()*.3,2.3+r()*.3],land:2.1};
   if(k==='drip'){const plates=Array.from({length:3},(_,j)=>{const segs=[],y0=3.4+(r()-.5)*.3;let y=0;const n=2+Math.floor(r()*2);for(let q=0;q<n;q++){segs.push([.45+r()*.25,0]);const dy=y>0?-.35:r()<.5?.35:0;if(dy){segs.push([0,dy]);y+=dy}}segs.push([.35,0]);return{y:y0,segs,gap:.55+r()*.15}});return{k,plates,land:1}}
   if(k==='glasses')return{k,n:4+Math.floor(r()*2),land:.9};
@@ -195,8 +202,6 @@ function ninjaPick(r,spec){spec=spec||NINJA_SPEC;const pick=a=>a[Math.floor(r()*
   const fam=k=>NINJA_FAM[k]&&ks.some(q=>NINJA_FAM[q]===NINJA_FAM[k]),next=()=>{for(const src of[fresh,stale])for(const strict of[true,false]){const c=src.filter(k=>!ks.includes(k)&&(!strict||!fam(k)));if(c.length)return[pick(c),src===stale]}return[pick(or(all,spec.pool)),true]};
   while(ks.length<n){const[k,st]=next();ks.push(k);if(st)xl.add(k)}
   if(n>1&&!ks.some(k=>NINJA_HANG.includes(k))){const h=fresh.filter(k=>NINJA_HANG.includes(k)&&!ks.includes(k));if(h.length)ks[1+Math.floor(r()*(n-1))]=pick(h)}
-  /* spec.fix: festes letztes Hindernis vor dem Ende, etwa die Pizza-Party in Stage 3 */
-  if(spec.fix&&n>0){ks[n-1]=spec.fix;xl.delete(spec.fix)}
   if(spec.hard==='last'&&n>2&&r()<.55){const h=NINJA_HARD.filter(k=>!ks.includes(k)&&!ex.includes(k));if(h.length)ks[n-1]=pick(h)}
   const list=ks.map(k=>xl.has(k)?ninjaHarder(ninjaParts(k,r),r):ninjaParts(k,r)),e=spec.end;
   /* Split Decision: ersetzt ein Hindernis in der Mitte durch die Wahl zwischen Hangeln und Balance */
@@ -223,7 +228,7 @@ const NINJA_TOUR=[
   {id:'halb',name:'Halbfinale',n:[8,8],pool:NINJA_ALL.filter(k=>k!=='ladder'&&k!=='ledges'),first:['chaos','domino','roll','beam'],split:1,end:{k:['wall','kamin'],h:[4.6]},lim:2.4},
   {id:'f1',name:'Stage 1',n:[7,7],pool:NINJA_ALL,first:['chaos','domino','roll','log'],split:1,mid:.7,end:{k:['kamin','ropeend'],blocks:true},lim:2.2},
   {id:'f2',name:'Stage 2',n:[5,5],hard:'any',pool:['ladder','drums','wheels','monkey','bag','ledges','rings','curve','mikado','sling','flybar','stamp','window','maze','trapeze','bars','rope'],first:['ladder'],end:{k:'goal'},lim:2.1},
-  {id:'f3',name:'Stage 3',n:[5,5],hard:'any',pool:['ledges','wheels','drums','monkey','trapeze','rings','bars','rope','maze','window','mikado','drip','glasses','stamp','flybar','sling','curve','bag'],first:['ledges','maze','drip','window'],fix:'pizza',end:{k:'goal'},lim:2},
+  {id:'f3',name:'Stage 3',n:[5,5],hard:'any',pool:['pizza','ledges','wheels','drums','monkey','trapeze','rings','bars','rope','maze','window','mikado','drip','glasses','stamp','flybar','sling','curve','bag'],first:['ledges','maze','drip','window'],end:{k:'goal'},lim:2},
   {id:'top',name:'Der Drachenturm',n:[0,0],pool:['ledges','rings','bars','wheels'],end:{k:'tower'},lim:1.9,limS:16}];
 /* Turnier-Staffeln wechseln jeden Montag. Staffel 1 begann am Montag, 30. November 2026. */
 function ninjaSeason(date){const[y,m,d]=date.split('-').map(Number);return Math.max(1,Math.floor((Date.UTC(y,m-1,d)-Date.UTC(2026,10,30))/6048e5)+1)}

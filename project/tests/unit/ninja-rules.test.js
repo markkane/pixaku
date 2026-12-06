@@ -255,9 +255,18 @@ test('ninja: eigener Parcours: gewählte Reihenfolge, leere Plätze zählen nich
 const ninjaAtPizza=d=>{const C=N.ninjaPractice('pizza',3),S=N.ninjaNew(1,{course:C,diff:d===undefined?1:d});S.freeze=0;for(let i=0;i<120*20&&S.mode!=='pizza';i++){N.ninjaTick(S,N.ninjaBot(S));S.ev.length=0}
   assert.strictEqual(S.mode,'pizza');for(let i=0;i<30;i++)N.ninjaTick(S,idle);S.ev.length=0;return S};
 const ninjaPop=(S,hold)=>{for(let i=0;i<hold*120;i++)N.ninjaTick(S,{down:true,tap:false,ix:0});N.ninjaTick(S,idle);assert.ok(S.pf,'schnellt hoch')};
-test('ninja: Pizza-Party: Aufbau mit Seil, Stange, Pizzastück, Stange, Pizzastück, nur in Stage 3 und im Training',()=>{const C=N.ninjaPractice('pizza',3);
-  assert.deepStrictEqual(C.bars.map(b=>b.kind),['rope','bar','pizza','bar','pizza']);assert.ok(!N.NINJA_ALL.includes('pizza'));
-  const k=N.ninjaTourCourse(1,4,false).kinds;assert.strictEqual(k[k.length-2],'pizza');for(const d of[0,1,2])assert.ok(N.ninjaSolve(C,d)>0,'Stufe '+d)});
+test('ninja: Pizza-Party: Aufbau mit Seil, Stange, Pizzastück, Stange, Pizzastück, im Training und in manchen Stage-3-Parcours an wechselnder Stelle',()=>{const C=N.ninjaPractice('pizza',3);
+  assert.deepStrictEqual(C.bars.map(b=>b.kind),['rope','bar','pizza','bar','pizza']);assert.ok(!N.NINJA_ALL.includes('pizza'));for(const d of[0,1,2])assert.ok(N.ninjaSolve(C,d)>0,'Stufe '+d);
+  let has=0;const pos=new Set();for(let s=1;s<=120;s++){const ks=N.ninjaPick(R2.mulberry32(s),N.NINJA_TOUR[4]).map(o=>o.k),i=ks.indexOf('pizza');if(i>=0){has++;pos.add(i)}}
+  assert.ok(has>10&&has<70,'mal mit, mal ohne Pizza-Party: '+has);assert.ok(pos.size>=3,'an verschiedenen Stellen');
+  for(const t of N.NINJA_TOUR.filter(t=>t.id!=='f3'))assert.ok(!t.pool.includes('pizza'),t.id)});
+test('ninja: Stangenflug: flach, Aufstieg mit Podest, Brücke und Wellen, alle lösbar und unter dem Hallendach',()=>{const seen=new Set();
+  for(let seed=1;seed<=24;seed++){const o=N.ninjaParts('flybar',R2.mulberry32(seed*7919)),C=N.ninjaBuild([o,{k:'goal'}]),ys=C.bars.find(b=>b.kind==='flybar').sup.map(q=>q[1]),d=ys.slice(1).map((y,j)=>y-ys[j]);seen.add(o.name||'flach');
+    assert.ok(Math.max(...ys)<=5.9,'Auflage zu hoch');assert.ok(Math.max(...d)<=.45+1e-9,'Aufstieg zu steil');
+    if(o.name==='Stangenflug aufwärts'){assert.ok(d.every(x=>x>0));const pod=C.plat.find(p=>p.deck&&p.y>1);assert.ok(pod,'Podest am Ende')}
+    if(o.name==='Stangenflug-Brücke'){const i=d.findIndex(x=>x<0);assert.ok(i>0&&d.slice(i).every(x=>x<0),'erst hoch, dann runter')}
+    for(const df of[0,2])assert.ok(N.ninjaSolve(C,df)>0,(o.name||'flach')+' Stufe '+df)}
+  assert.strictEqual(seen.size,4,'alle vier Varianten: '+[...seen])});
 test('ninja: Pizza-Party: kräftig hochschnellen und im Fallen am Rand tippen dreht das Stück, ein Tipp springt dann zur nächsten Stange',()=>{const S=ninjaAtPizza(),b=S.C.bars[S.bar],x0=N.ninjaGrabPt(b,0,0,S)[0];
   ninjaPop(S,.45);let n=0;while(!(S.pvv<0&&Math.abs(S.pby)<.03)&&n++<240){N.ninjaTick(S,idle);S.ev.length=0}N.ninjaTick(S,{down:true,tap:true,ix:0});
   assert.ok(S.pzt&&S.ev.includes('catch'),'gefangen und gedreht');const x1=N.ninjaGrabPt(b,0,0,S)[0];assert.ok(Math.abs(x1-x0-2*N.NINJA.PZ_R*Math.sin(N.NINJA.PZ_A))<.01,'Rand liegt weiter vorn');
