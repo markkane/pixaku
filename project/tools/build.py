@@ -6,7 +6,7 @@ ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'));os.chdir(ROOT
 rd=lambda p:open(p,encoding='utf-8').read()
 REQ="if(typeof module!=='undefined'&&typeof mulberry32==='undefined'){const C=require('../../shell/lib/rng.js');global.mulberry32=C.mulberry32;global.hashStr=C.hashStr}"
 quest=rd('games/quest/labcore.js').split("if(typeof module!=='undefined')module.exports")[0].replace(REQ,"")
-for f in('lab.js','boss.js','boss2.js','cine.js'):quest+=rd('games/quest/'+f)
+for f in('lab.js','boss.js','boss2.js','cine.js','garderobe.js'):quest+=rd('games/quest/'+f)
 import re
 t=rd('shell/index.html.tpl')
 while '%%INCLUDE' in t:t=re.sub(r'%%INCLUDE ([^%]+)%%\n',lambda m:rd(m.group(1)),t)

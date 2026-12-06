@@ -55,10 +55,11 @@ function labStart(n,seed,pre){
     $('#lName').textContent=pre?pre.name:rnd?'Zufallslevel':'Level '+n;$('#lTip').hidden=!(pre&&pre.tut!==undefined);if(pre&&pre.tut!==undefined){$('#lTip').textContent=LTUT[pre.tut];setTimeout(()=>{if(LB&&LB.L===L&&!LB.moves){labHint();LB.hints=0}},1600)}$('#lab').style.background=`linear-gradient(${LB.th.bg[0]},${LB.th.bg[1]})`;
     const go=()=>{if(LB&&LB.L===L){labScene();labResize()}};
     if(LAB.fail||Shell3D.failed){LAB.fail=true;go()}else Shell3D.load().then(()=>{try{lab3Init()}catch(e){LAB.fail=true}go()}).catch(()=>{LAB.fail=true;go()});
+    if(!pre&&L.chest>=0&&!store.get('lchestTip')){store.set('lchestTip',1);setTimeout(()=>{if(LB&&LB.L===L)toast('In diesem Level versteckt sich eine Schatztruhe. Die Kammer mit ihr ist freiwillig, sie zählt nicht zur Levelaufgabe.',4600)},6500)}
     if(!pre&&(L.W>12||L.H>18)&&!store.get('lzoom')){store.set('lzoom',1);setTimeout(()=>{if(LB&&LB.L===L)toast('Tipp: Zieh zwei Finger zusammen oder tipp auf die Karte oben rechts, dann siehst du das ganze Level.',4200)},1800)}
     labLoop()},40)}
-function labReset(){const L=LB.L;LB.painted=new Uint8Array(LB.N);LB.left=0;for(let i=0;i<LB.N;i++)if(L.grid[i]===1)LB.left++;LB.total=LB.left;LB.painted[L.start]=1;LB.left--;
-  LB.pos=L.start;LB.mask=0;LB.got=0;LB.fz=L.locks.map(()=>0);LB.doorK=L.locks.map(()=>0);LB.dopen=L.locks.map(()=>false);LB.gp=[];LB.gt0=performance.now();LB.safe=0;LB.moves=0;LB.t0=0;LB.roll=null;LB.queue=[];LB.dead=0;LB.burn=false;LB.won=false;LB.hints=0;LB.fall=0;LB.tp=1;LB.mini=true;
+function labReset(){const L=LB.L;LB.painted=new Uint8Array(LB.N);LB.opt=new Uint8Array(LB.N);for(const c of L.opt||[])LB.opt[c]=1;LB.chestOpen=false;LB.left=0;for(let i=0;i<LB.N;i++)if(L.grid[i]===1&&!LB.opt[i])LB.left++;LB.total=LB.left;LB.painted[L.start]=1;LB.left--;
+  LB.pos=L.start;LB.mask=0;LB.got=0;LB.fz=L.locks.map(()=>0);LB.doorK=L.locks.map(()=>0);LB.dopen=L.locks.map(()=>false);LB.gp=[];LB.gt0=performance.now();LB.safe=0;LB.moves=0;LB.t0=0;LB.roll=null;LB.walk=null;LB.queue=[];LB.dead=0;LB.burn=false;LB.won=false;LB.hints=0;LB.fall=0;LB.tp=1;LB.mini=true;
   LB.bx=L.start%L.W;LB.by=(L.start/L.W)|0;LB.stars=L.stars.map(c=>({c,got:false,gone:false}));LB.shields=(L.shields||[]).map(c=>({c,got:false}));LB.shield=false;LB.lost=LB.lost||false;LB.starT=Math.round(10+L.par*1.6);LB.deaths=LB.deaths||0;LB.boss=null;LB.clock=0;if(L.boss)labBossInit();labHud()}
 function labRestart(){if(!LB)return;const d=LB.deaths,lo=LB.lost;labReset();LB.deaths=d;LB.lost=lo;if(LAB.ready&&!LAB.fail)lab3Paint()}
 function labOpenDoor(k){if(LB.dopen[k])return;LB.dopen[k]=true;const L=LB.L;tone(392,.12,'triangle',.06);tone(523,.14,'triangle',.06,.08);tone(784,.2,'triangle',.06,.16);labSpark(L.locks[k].d,LKC[k%LKC.length],18,4);labInv()}
@@ -77,11 +78,12 @@ function labMove(d){
 }
 const labTp=(a,b)=>{const W=LB.L.W;return Math.abs(a%W-b%W)+Math.abs(((a/W)|0)-((b/W)|0))!==1};
 function labArrive(c,now){const L=LB.L;if(LB.roll&&LB.roll.dr&&LB.roll.dr[c]!==undefined)labOpenDoor(LB.roll.dr[c]);
-  if(L.grid[c]===1&&!LB.painted[c]){LB.painted[c]=1;LB.left--;LB.mini=true;LAB.pops.push({c,t:now});if(LAB.ready&&!LAB.fail)lab3Tint(c)}
+  if(L.grid[c]===1&&!LB.painted[c]){LB.painted[c]=1;if(!LB.opt[c])LB.left--;LB.mini=true;LAB.pops.push({c,t:now});if(LAB.ready&&!LAB.fail)lab3Tint(c)}
   const ky=L.keyAt[c];if(ky>=0&&!(LB.got>>ky&1)){if(L.locks[ky].bomb){if(!LB.fz[ky]){LB.fz[ky]=now+3200;tone(700,.08,'square',.04);tone(900,.08,'square',.04,.1)}}else{LB.got|=1<<ky;tone(880,.12,'triangle',.06);tone(1320,.2,'triangle',.05,.09);labSpark(c,LKC[ky%3],10)}}
   if(L.arr[c]>=0)tone(520,.06,'sine',.03);
   for(const s of LB.stars)if(s.c===c&&!s.got&&!s.gone){s.got=true;sfx.spark();labSpark(c,'#ffe36b',12)}
   for(const s of LB.shields)if(s.c===c&&!s.got){s.got=true;LB.shield=true;sfx.spark();tone(660,.12,'triangle',.06);tone(990,.2,'triangle',.06,.1);labSpark(c,'#6ad8ff',16);toast('Schutzschild! Beim nächsten Sturz in einen Schlund behältst du dein Licht.',2600)}
+  if(c===L.chest&&!LB.chestOpen)labChestOpen();
   if(LB.boss)labBossArrive(c,now);
 }
 function labSpark(c,col,n,sp){if(!LAB.ready||LAB.fail||!LAB.X)return;const W=LB.L.W,x=LAB.X(c%W),z=LAB.Z((c/W)|0),k=new THREE.Color(col);for(let i=0;i<n;i++){const a=Math.random()*6.3,v=(sp||2.2)*(.4+Math.random());LAB.parts.push({x,y:.4,z,vx:Math.cos(a)*v,vy:2+Math.random()*3,vz:Math.sin(a)*v,t:0,l:.5+Math.random()*.5,c:k,s:.07+Math.random()*.08})}}
@@ -97,6 +99,8 @@ function labStep(now,dt){
     if(!LB.dead&&!LB.won&&now>LB.safe&&Math.abs(x-LB.bx)<.5&&Math.abs(y-LB.by)<.5)labCaught(now,`Erwischt! ${LB.th.gname||'Die Krähe'} trägt dich zum Start zurück.`)});
   if(LB.boss&&!LB.won&&!LB.dead)labBossStep(now,dt);
   if(LB.dead){LB.fall=Math.min(1,(now-LB.dead)/520);if(LB.fall>=1&&now-LB.dead>760){const b=LB.burn;if(LB.shield){LB.dead=0;LB.fall=0;LB.burn=false;LB.shield=false;labCaught(now,'Dein Schutzschild ist zerplatzt, aber dein Licht bleibt. Zurück zum Start.')}else{LB.deaths++;LB.lost=true;labRestart();toast(b?'Zu nah an der Bombe. Das Level beginnt von vorn und kostet einen Stern.':'In den Schlund gefallen. Das Level beginnt von vorn und kostet einen Stern.',2600)}}return}
+  if(LB.walk){const w=LB.walk,u=Math.max(0,Math.min(1,(now-w.t0)/w.dur)),f=u*(w.path.length-1),k=Math.min(w.path.length-2,Math.floor(f)),a=w.path[k],b=w.path[k+1],e=f-k;
+    LB.bx=a%W+(b%W-a%W)*e;LB.by=((a/W)|0)+(((b/W)|0)-((a/W)|0))*e;LB.spin=u>0&&u<1;LB.tp=u>.88?Math.max(0,1-(u-.88)*8.3):1;return}
   const r=LB.roll;if(!r)return;r.t+=dt;const P=r.plan,st=P.state(Math.min(r.t,P.T));LB.bx=st.x;LB.by=st.y;LB.tp=st.sc;LB.spin=st.sc===1;
   while(r.arr<st.arr){r.arr++;const c=P.pts[r.arr];if(labTp(P.pts[r.arr-1],c)){const pc=labPortCol(L,c);tone(660,.12,'sine',.05);labSpark(P.pts[r.arr-1],pc,8);labSpark(c,pc,10);labArc(P.pts[r.arr-1],c,pc)}labArrive(c,now)}
   if(r.t>=P.T){const n=P.pts.length,a=P.pts[n-2],b=P.pts[n-1];LB.roll=null;LB.pos=r.end;LB.bx=r.end%W;LB.by=(r.end/W)|0;LB.tp=1;LB.spin=false;
@@ -116,29 +120,34 @@ function labHud(){if(!LB)return;const L=LB.L,pct=Math.round((LB.total-LB.left)/L
 function labMini(){const L=LB.L,cv=$('#lMini'),big=L.W>10||L.H>14;cv.hidden=!big;LB.mini=false;if(!big)return;const s=3;cv.width=L.W*s;cv.height=L.H*s;const c=cv.getContext('2d');
   for(let i=0;i<LB.N;i++){const v=L.grid[i];if(v!==1&&v!==4)continue;c.fillStyle=v===4?'#b0372c':LB.painted[i]?LB.th.paint:'rgba(255,255,255,.3)';c.fillRect((i%L.W)*s,((i/L.W)|0)*s,s,s)}
   L.ports.forEach(([a,b],k)=>{c.fillStyle=LPC[k%LPC.length];for(const i of[a,b])c.fillRect((i%L.W)*s-1,((i/L.W)|0)*s-1,s+2,s+2)});
+  if(L.chest>=0&&!LB.chestOpen){c.fillStyle='#ffd84d';c.fillRect((L.chest%L.W)*s-1,((L.chest/L.W)|0)*s-1,s+2,s+2)}
   c.fillStyle='#fff';c.fillRect(Math.round(LB.bx)*s-1,Math.round(LB.by)*s-1,s+2,s+2)}
-function labWin(){LB.won=true;LB.wonAt=performance.now();const r=LB.boss?{goal:0,all:true,s:LB.deaths===0?3:LB.deaths<=2?2:1}:labRate(),d=labData();
+/* Abschlussfahrt: Pia rollt auf kürzestem Weg über den Boden zum Ausgangstor und hindurch */
+function labExitWalk(){const L=LB.L,W=L.W;if(L.exit<0||LB.boss)return;const goal=L.exit+W,prev=new Int32Array(W*L.H).fill(-2),q=[LB.pos];prev[LB.pos]=-1;
+  for(let h=0;h<q.length&&prev[goal]===-2;h++){const p=q[h];for(const n of[p-1,p+1,p-W,p+W])if(n>=0&&n<W*L.H&&prev[n]===-2&&L.grid[n]===1){prev[n]=p;q.push(n)}}
+  if(prev[goal]===-2)return;const path=[L.exit];for(let c=goal;c>=0;c=prev[c])path.push(c);path.reverse();LB.walk={path,t0:performance.now()+350,dur:Math.min(1250,120*path.length)}}
+function labWin(){LB.won=true;LB.wonAt=performance.now();labExitWalk();const r=LB.boss?{goal:0,all:true,s:LB.deaths===0?3:LB.deaths<=2?2:1}:labRate(),d=labData(),coins=labPayout(r);
   if(!LB.rnd){const old=d.st[LB.n]||0;if(r.s>old)d.st[LB.n]=r.s;if(LB.n>=d.max)d.max=LB.n+1;labSave(d)}
   sfx.win();celebrate([LB.th.paint,'#ffffff','#ffc857'],3,250);labHud();if(LB.tut!==undefined){const i=LB.tut;setTimeout(()=>{if(LB&&LB.won&&LB.tut===i)labTut(i+1)},1700);return}const fin=!LB.rnd&&LB.n===LW_N*LW_C,wEnd=!LB.rnd&&LB.n%LW_N===0&&LB.n<LW_N*LW_C;
   const fn=()=>{if(!LB||!LB.won||!$('#lab').classList.contains('on'))return;
     const s=openSheet(`<div class="sh-head"><h2>${LB.boss?LB.L.boss.name+' besiegt':(LB.rnd?'Zufallslevel':'Level '+LB.n)+' geschafft'}</h2></div><div class="stars">${starStr(r.s)}</div>
-    <div class="stats">${LB.boss?`<div><b>${LB.moves}</b><span>Züge</span></div><div><b>3</b><span>Treffer</span></div>`:`<div><b>${LB.moves}</b><span>Züge, Ziel ${r.goal}</span></div><div><b>${LB.stars.filter(x=>x.got).length}/${LB.stars.length}</b><span>Bonussterne</span></div>`}<div><b>${LB.deaths}</b><span>Fehlversuche</span></div></div>
+    <div class="stats">${LB.boss?`<div><b>${LB.moves}</b><span>Züge</span></div><div><b>3</b><span>Treffer</span></div>`:`<div><b>${LB.moves}</b><span>Züge, Ziel ${r.goal}</span></div><div><b>${LB.stars.filter(x=>x.got).length}/${LB.stars.length}</b><span>Bonussterne</span></div>`}<div><b>${LB.deaths}</b><span>Fehlversuche</span></div></div>${coins?`<p class="lwCoin">+${coins} Kronentaler</p>`:''}${LB.L.chest>=0&&!LB.chestOpen&&!LB.boss?'<p class="lwChest">In diesem Level wartet noch eine Schatztruhe.</p>':''}
     ${fin?'<p style="text-align:center">Der Bann ist gebrochen. Pia steht wieder auf zwei Beinen, und Morvan ist nur noch eine sehr kleine, sehr beleidigte Murmel. Die Reise geht in endlosen Leveln weiter.</p>':wEnd?`<p style="text-align:center">${LTH[LB.wi].name} liegt hinter dir.</p>`:r.s<3?`<p style="text-align:center">${LB.moves>r.goal?`Einen Stern gibt es für höchstens ${r.goal} Züge.`:''} ${r.all?'':'Einen weiteren bringen alle Bonussterne, bevor ihre Zeit abläuft.'}</p>`:''}
     <div class="btns"><button class="ghost" id="lwHome">Zur Reise</button><button class="ghost" id="lwAgain">Nochmal</button><button class="primary" id="lwNext">${LB.rnd?'Neues Zufallslevel':'Nächstes Level'}</button></div>`,true);
     s.querySelector('#lwHome').onclick=()=>{closeSheet();LB=null;show('home');show('lcamp')};
     s.querySelector('#lwAgain').onclick=()=>{closeSheet();LB.deaths=0;labRestart()};
     s.querySelector('#lwNext').onclick=()=>{closeSheet();LB.rnd?labRandom():labPlay(LB.n+1)}};
-  setTimeout(()=>{const seen=store.get('lcs',[]);if(fin&&window.gsap&&LB&&LB.won&&!seen.includes('finale')){seen.push('finale');store.set('lcs',seen);cinePlay('finale',fn)}else fn()},1500)}
+  setTimeout(()=>{const seen=store.get('lcs',[]);if(fin&&window.gsap&&LB&&LB.won&&!seen.includes('finale')){seen.push('finale');store.set('lcs',seen);cinePlay('finale',fn)}else fn()},LB&&LB.walk?2000:1500)}
 function labQuit(){LB=null;show('home')}
 function labRandom(){labStart(0,'r'+((Math.random()*1e9)|0))}
-function labHint(){if(!LB||LB.won||LB.roll||LB.dead)return;if(LB.boss){toast(LB.L.boss.tip,3600);return}const p=labNextPath(LB.L,LB.pos,LB.painted,LB.mask);if(!p||!p.length){if(LB.fz.some(v=>v))toast('Die Lunte brennt. Bleib von der Bombe weg und warte auf den Knall.',2400);return}LB.hints++;
+function labHint(){if(!LB||LB.won||LB.roll||LB.dead)return;if(LB.boss){toast(LB.L.boss.tip,3600);return}const pp=LB.painted.slice();for(const c of LB.L.opt||[])pp[c]=1;const p=labNextPath(LB.L,LB.pos,pp,LB.mask);if(!p||!p.length){if(LB.fz.some(v=>v))toast('Die Lunte brennt. Bleib von der Bombe weg und warte auf den Knall.',2400);return}LB.hints++;
   const a=$('#lArrow');a.style.transform=`translate(-50%,-50%) rotate(${[0,180,90,-90][p[0]]}deg)`;a.classList.remove('on');void a.offsetWidth;a.classList.add('on');sfx.tick()}
 function labCamp(){const d=labData(),cur=Math.min(LW_C-1,Math.floor((d.max-1)/LW_N)),box=$('#lcMap'),endless=d.max>LW_N*LW_C,w=box.clientWidth,h=Math.round(Math.max(640,innerHeight-box.getBoundingClientRect().top-scrollY-16-(endless?74:0))),cv=$('#lcCv'),MW=124,MH=Math.round(MW*h/Math.max(1,w));if(w<50)return;
   box.style.height=h+'px';cv.width=MW;cv.height=MH;labMapDraw(cv.getContext('2d'),MW,MH,endless?LW_C:cur);let hh='';
   for(let i=0;i<LW_C;i++){let ws=0;for(let j=0;j<LW_N;j++)ws+=d.st[i*LW_N+j+1]||0;const st=i>cur?'lock':i===cur&&!endless?'cur':'done';
     hh+=`<button class="mn ${st}" data-w="${i}" style="left:${LMAP[i][0]*100}%;top:${LMAP[i][1]*100}%;--pc:${LTH[i].paint}">${st==='cur'?'<u></u>':''}<i>${i+1}</i><span>${LTH[i].name}</span>${st==='lock'?'':`<em>★ ${ws}</em>`}</button>`}
   $('#lcNodes').innerHTML=hh;$('#lcNodes').querySelectorAll('.mn').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(i>cur){toast(`Noch verschlossen. Schließe zuerst ${LTH[i-1].name} ab.`,2000);sfx.bad();return}labWorld(i)});
-  $('#lcStars').textContent='★ '+Object.values(d.st).reduce((a,b)=>a+b,0);
+  $('#lcStars').textContent='★ '+Object.values(d.st).reduce((a,b)=>a+b,0);labCampCoins();
   $('#lcEnd').innerHTML=endless?`<button class="gbtn go" id="lcEndB">Endlose Reise · Level ${d.max}</button>`:'';if(endless)$('#lcEndB').onclick=()=>labPlay(d.max);
   setTimeout(()=>{const el=document.querySelector('.mn.cur')||document.querySelector('.mn.done');if(el&&scrollY<10)scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-innerHeight*.6))},40)}
 function labWorld(w){const d=labData(),th=LTH[w];let g='',ws=0;
@@ -199,7 +208,7 @@ function labHelp(){const s0=openSheet(`<div class="sh-head"><h2>So geht Pias Que
   el.addEventListener('wheel',e=>{if(!LB)return;e.preventDefault();labZoom((LB.zoom?LB.zoom.t:1)*(e.deltaY>0?1.18:1/1.18))},{passive:false});
   addEventListener('keyup',e=>{if(LB&&(e.key==='z'||e.key==='Z'))labZoom(1)});
   addEventListener('keydown',e=>{if(!LB||!el.classList.contains('on')||sheetOpen)return;const d={ArrowRight:0,d:0,ArrowLeft:1,a:1,ArrowDown:2,s:2,ArrowUp:3,w:3}[e.key];if(d!==undefined){e.preventDefault();labMove(d)}else if(e.key==='r')labRestart();else if(e.key==='z'||e.key==='Z')labZoom(9)});
-  $('#lBack').innerHTML=I.back;$('#lBack').onclick=labQuit;$('#lcBack').innerHTML=I.back;$('#lcBack').onclick=()=>show('home');
+  $('#lBack').innerHTML=I.back;$('#lBack').onclick=labQuit;$('#lcBack').innerHTML=I.back;$('#lcBack').onclick=()=>show('home');$('#lcGar').onclick=()=>labWardrobe();
   $('#ltRe').innerHTML=LIC.re+'Neustart';$('#ltHint').innerHTML=LIC.hint+'Tipp';$('#ltLv').innerHTML=LIC.lv+'Reise';$('#ltHelp').innerHTML=svg('<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700"/><path d="M12 17v.01"/>')+'Regeln';
   $('#ltRe').onclick=()=>{if(LB&&!LB.won)labRestart()};$('#ltHint').onclick=labHint;$('#ltLv').onclick=()=>{LB=null;show('home');show('lcamp')};addEventListener('resize',()=>{if($('#lcamp').classList.contains('on'))labCamp()});$('#ltHelp').onclick=labHelp}
 function labNavBack(){ /* Zurück-Geste des Systems: Wischer am Rand gehören zum Spiel */
@@ -221,6 +230,7 @@ function labDraw2D(c,L,th,st,ox,oy,s,now){const{W,H}=L,g=L.grid,ne=i=>{const x=i
     else if(v===3){c.fillStyle='#2a8fb5';c.fillRect(x,y,s+.5,s+.5);c.fillStyle='rgba(255,255,255,.25)';c.fillRect(x+s*(.2+.2*Math.sin(now/700+i)),y+s*.45,s*.4,s*.07)}
     else if(v===4){c.fillStyle='#05080c';c.beginPath();c.arc(x+s/2,y+s/2,s*.4,0,7);c.fill();c.strokeStyle='#ff5a2a';c.lineWidth=Math.max(1,s*.08);c.beginPath();c.arc(x+s/2,y+s/2,s*.34,now/300+i,now/300+i+4);c.stroke()}}
   L.ports.forEach(([a,b],k)=>{for(const i of[a,b]){const px=ox+(i%W+.5)*s,py=oy+(((i/W)|0)+.5)*s;c.fillStyle=LPC[k%LPC.length];c.globalAlpha=.7+.2*Math.sin(now/260+k);c.beginPath();c.arc(px,py,s*.4,0,7);c.fill();c.globalAlpha=1;labRune(c,k%LPC.length,px,py,s*.24,'#ffffff')}});
+  if(L.chest>=0){const cx=ox+(L.chest%W)*s,cy=oy+((L.chest/W)|0)*s;c.fillStyle='#8a5a2e';c.fillRect(cx+s*.18,cy+s*.3,s*.64,s*.46);c.fillStyle='#ffd84d';c.fillRect(cx+s*.18,cy+s*.44,s*.64,s*.07);c.fillRect(cx+s*.46,cy+s*.3,s*.08,s*.46)}
   if(L.gate>=0){const gx=ox+(L.gate%W)*s,gy=oy+((L.gate/W)|0)*s;c.fillStyle='#7a5232';c.fillRect(gx+s*.12,gy+s*.1,s*.76,s*.5);c.fillStyle='#ffd35a';c.fillRect(gx+s*.38,gy+s*.18,s*.24,s*.12)}
   L.locks.forEach((q,k)=>{const col=LKC[k%3],m=st.mask||0;if(!(m>>k&1)){const x=ox+(q.d%W)*s,y=oy+((q.d/W)|0)*s;c.fillStyle=q.bomb?th.wall:col;c.fillRect(x+s*.04,y+s*.04,s*.92,s*.92);if(q.bomb){c.strokeStyle='#000';c.lineWidth=1.5;c.beginPath();c.moveTo(x+s*.2,y+s*.2);c.lineTo(x+s*.55,y+s*.5);c.lineTo(x+s*.4,y+s*.85);c.stroke()}}
     if(!(((st.got||0)|m)>>k&1)){c.fillStyle=q.bomb?'#15151a':col;c.beginPath();c.arc(ox+(q.k%W+.5)*s,oy+(((q.k/W)|0)+.5)*s,s*(q.bomb?.28:.2),0,7);c.fill();c.strokeStyle=q.bomb?'#ff7a2a':'#fff';c.lineWidth=1.5;c.stroke()}});
@@ -323,18 +333,25 @@ function labScene(){
     inst=(geo,mat,n,sh)=>{const m=new T.InstancedMesh(G[geo],mat,Math.max(1,n));m.count=n;m.castShadow=sh!==false;m.receiveShadow=true;m.frustumCulled=false;S.add(m);return m},tint=(hex,j)=>{const c=lc(hex);c.offsetHSL((rng()-.5)*.03,0,(rng()-.5)*j);return c};
   /* Boden, bei Dunkelheit mit leuchtender Spur */
   const fl=[];for(let i=0;i<N;i++)if(g[i]===1)fl.push(i);LB.fi=new Int32Array(N).fill(-1);
-  const fm=inst('box',labMat('#ffffff'),fl.length,false);LAB.floor=fm;LAB.fcol=c=>lc(labFloor(L,th,c));LAB.pc=lc(th.paint).multiplyScalar(dark?1.6:1.05);
-  LAB.glow=dark||dusk?inst('pl',(()=>{const m=new T.MeshBasicMaterial({color:new T.Color(th.paint),transparent:true,opacity:dark?.62:.3,depthWrite:false,fog:false});LAB.disp.push(m);return m})(),fl.length,false):null;if(LAB.glow)LAB.glow.receiveShadow=false;
-  fl.forEach((c,k)=>{LB.fi[c]=k;const x=c%W,y=(c/W)|0;put(fm,k,X(x),.05,Z(y),.94,.1,.94);fm.setColorAt(k,LB.painted[c]?LAB.pc:LAB.fcol(c));if(LAB.glow)put(LAB.glow,k,X(x),.108,Z(y),LB.painted[c]?.9:0,1,LB.painted[c]?.9:0)});fm.instanceColor.needsUpdate=true;
+  const fm=inst('box',labMat('#ffffff'),fl.length,false);LAB.floor=fm;LAB.fcol=c=>lc(labFloor(L,th,c));LAB.farbe=labWear('farbe');LAB.spur=labWear('spur');LAB.pc=lc(labPaintCol(0,th,W)).multiplyScalar(dark?1.6:1.05);LAB.pcAt=c=>LAB.farbe==='regenbogen'?lc(labPaintCol(c,th,W)).multiplyScalar(dark?1.6:1.05):LAB.pc;
+  LAB.glow=dark||dusk?inst('pl',(()=>{const m=new T.MeshBasicMaterial({color:new T.Color(LAB.farbe==='regenbogen'?'#ffffff':labPaintCol(0,th,W)),transparent:true,opacity:dark?.62:.3,depthWrite:false,fog:false});LAB.disp.push(m);return m})(),fl.length,false):null;if(LAB.glow)LAB.glow.receiveShadow=false;
+  fl.forEach((c,k)=>{LB.fi[c]=k;const x=c%W,y=(c/W)|0;put(fm,k,X(x),.05,Z(y),.94,.1,.94);fm.setColorAt(k,LB.painted[c]?LAB.pcAt(c):LAB.fcol(c));if(LAB.glow)put(LAB.glow,k,X(x),.108,Z(y),LB.painted[c]?.9:0,1,LB.painted[c]?.9:0)});fm.instanceColor.needsUpdate=true;
   /* Wände je nach Welt */
-  const ws=[];for(let i=0;i<N;i++){if(g[i]!==0||i===L.gate)continue;const x=i%W,y=(i/W)|0;let n=false;for(let b=-1;b<2&&!n;b++)for(let a=-1;a<2;a++){const p=x+a,q=y+b,v=p>=0&&q>=0&&p<W&&q<H?g[q*W+p]:0;if(v===1||v===2||v===4){n=true;break}}if(n)ws.push(i)}
+  const ws=[];for(let i=0;i<N;i++){if(g[i]!==0||i===L.gate||i===L.exit)continue;const x=i%W,y=(i/W)|0;let n=false;for(let b=-1;b<2&&!n;b++)for(let a=-1;a<2;a++){const p=x+a,q=y+b,v=p>=0&&q>=0&&p<W&&q<H?g[q*W+p]:0;if(v===1||v===2||v===4){n=true;break}}if(n)ws.push(i)}
   /* Boden nur unter dem, was zum Level gehört: so entstehen Inseln statt eines Rechtecks */
-  {const isW=new Uint8Array(N);for(const c of ws)isW[c]=1;const gc=[];for(let i=0;i<N;i++)if(g[i]!==0||isW[i]||i===L.gate)gc.push(i);const gm=inst('box',labMat(th.ground),gc.length,false);gc.forEach((c,k)=>put(gm,k,X(c%W),-.3,Z((c/W)|0),1,.6,1))}
-  /* Eingangstor in der Außenwand hinter dem Start: zwei Pfosten, ein Balken, die Flügel stehen offen */
-  if(L.gate>=0){const gt=new T.Group(),pm=labMat(th.ws==='tree'?'#5a3e28':th.wall),dm=labMat('#7a5232'),bar=(sx,sy,sz,x,y,z,m,ry)=>{const b=new T.Mesh(G.box,m);b.scale.set(sx,sy,sz);b.position.set(x,y,z);if(ry)b.rotation.y=ry;b.castShadow=true;gt.add(b);return b};
-    for(const k of[-1,1]){bar(.18,.86,.2,k*.44,.43,0,pm);const lf=new T.Group();lf.position.set(k*.35,0,.02);lf.rotation.y=k*1.15;gt.add(lf);const d=new T.Mesh(G.box,dm);d.scale.set(.34,.64,.05);d.position.set(-k*.17,.34,0);d.castShadow=true;lf.add(d)}
+  {const isW=new Uint8Array(N);for(const c of ws)isW[c]=1;const gc=[];for(let i=0;i<N;i++)if(g[i]!==0||isW[i]||i===L.gate||i===L.exit)gc.push(i);const gm=inst('box',labMat(th.ground),gc.length,false);gc.forEach((c,k)=>put(gm,k,X(c%W),-.3,Z((c/W)|0),1,.6,1))}
+  /* Tore in der Außenwand: das Eingangstor hinter dem Start steht offen, das Ausgangstor am oberen Rand öffnet sich, wenn alle Felder leuchten */
+  const mkGate=(cell,open,north)=>{const gt=new T.Group(),pm=labMat(th.ws==='tree'?'#5a3e28':th.wall),dm=labMat('#7a5232'),leaves=[],bar=(sx,sy,sz,x,y,z,m)=>{const b=new T.Mesh(G.box,m);b.scale.set(sx,sy,sz);b.position.set(x,y,z);b.castShadow=true;gt.add(b);return b};
+    for(const k of[-1,1]){bar(.18,.86,.2,k*.44,.43,0,pm);const lf=new T.Group();lf.position.set(k*.35,0,.02);lf.rotation.y=open?k*1.15:0;lf.userData.k=k;gt.add(lf);leaves.push(lf);const d=new T.Mesh(G.box,dm);d.scale.set(.34,.64,.05);d.position.set(-k*.17,.34,0);d.castShadow=true;lf.add(d)}
     bar(1.06,.16,.24,0,.92,0,pm);const sg=new T.Mesh(G.box,labMat('#ffd35a',{emissive:'#ffb020',emissiveIntensity:dark?.8:.25}));sg.scale.set(.2,.12,.04);sg.position.set(0,.92,-.13);gt.add(sg);
-    gt.position.set(X(L.gate%W),.1,Z((L.gate/W)|0)-.12);gt.scale.set(1.08,1.15,1.08);S.add(gt)}
+    gt.position.set(X(cell%W),.1,Z((cell/W)|0)+(north?.12:-.12));if(north)gt.rotation.y=Math.PI;gt.scale.set(1.08,1.15,1.08);S.add(gt);return leaves};
+  if(L.gate>=0)mkGate(L.gate,true,false);
+  /* Schatztruhe: Holzkiste mit Goldbeschlag, der Deckel klappt auf, wenn Pia darüberrollt */
+  LAB.chest=null;if(L.chest>=0){const cg=new T.Group(),wd=labMat('#8a5a2e'),gd=labMat('#ffd84d',{emissive:'#ffb000',emissiveIntensity:dark?.9:.3}),b=(geo,m,sx,sy,sz,x,y,z,par)=>{const o=new T.Mesh(G[geo],m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.castShadow=true;(par||cg).add(o);return o};
+    b('box',wd,.62,.34,.42,0,.27,0);b('box',gd,.64,.06,.44,0,.14,0);b('box',gd,.08,.36,.44,-.2,.27,0);b('box',gd,.08,.36,.44,.2,.27,0);
+    const lid=new T.Group();lid.position.set(0,.44,-.21);cg.add(lid);b('box',wd,.62,.14,.42,0,.07,.21,lid);b('box',gd,.08,.15,.43,-.2,.07,.21,lid);b('box',gd,.08,.15,.43,.2,.07,.21,lid);b('box',gd,.1,.1,.04,0,.02,.43,lid);
+    const hl=labHalo('#ffd84d',1.6,dark?.55:.3);hl.position.y=.4;cg.add(hl);cg.position.set(X(L.chest%W),.1,Z((L.chest/W)|0));cg.rotation.y=(rng()-.5)*.5;S.add(cg);LAB.chest={lid,hl}}
+  LAB.exLeaves=L.exit>=0?mkGate(L.exit,false,true):null;if(L.exit>=0){const hl=labHalo('#ffd76a',1.6,0);hl.position.set(X(L.exit),.7,Z(0)+.3);S.add(hl);LAB.exHalo=hl}else LAB.exHalo=null;
   const wn=ws.length,wx=c=>X(c%W),wz=c=>Z((c/W)|0),upd=m=>{if(m.instanceColor)m.instanceColor.needsUpdate=true};LAB.wh=new Float32Array(N);
   const front=c=>c>=W&&(g[c-W]===1||g[c-W]===4);
   if(th.ws==='tree'){const tr=inst('cyl',labMat('#3a281c'),wn),c1=inst('cone',labMat('#ffffff'),wn),c2=inst('cone',labMat('#ffffff'),wn);
@@ -410,13 +427,12 @@ function labScene(){
   /* Partikel */
   {const m=new T.MeshBasicMaterial({color:0xffffff,fog:false});LAB.disp.push(m);LAB.pm=new T.InstancedMesh(G.box,m,120);LAB.pm.count=0;LAB.pm.frustumCulled=false;LAB.pm.setColorAt(0,new T.Color(1,1,1));S.add(LAB.pm)}
   /* Pia: Kugel mit Krone */
-  const tc=document.createElement('canvas');tc.width=128;tc.height=64;const tx=tc.getContext('2d');{const gr=tx.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#ffffff');gr.addColorStop(.18,th.ball);gr.addColorStop(.82,th.ball);gr.addColorStop(1,'#00000066');tx.fillStyle=th.ball;tx.fillRect(0,0,128,64);tx.globalAlpha=.55;tx.fillStyle=gr;tx.fillRect(0,0,128,64);tx.globalAlpha=1}tx.fillStyle='rgba(255,255,255,.95)';tx.fillRect(0,26,128,12);tx.fillStyle='#ffd84d';tx.fillRect(0,24,128,2.5);tx.fillRect(0,37.5,128,2.5);tx.fillStyle='rgba(255,255,255,.75)';for(let k=0;k<8;k++){tx.beginPath();tx.arc(8+k*16,k%2?11:53,4.5,0,7);tx.fill()}
+  const tc=document.createElement('canvas');tc.width=128;tc.height=64;const tx=tc.getContext('2d');labBallPaint(tx,labWear('muster'),th.ball);
   const tex=new T.CanvasTexture(tc);tex.encoding=T.sRGBEncoding;const bm=new T.MeshStandardMaterial({map:tex,roughness:.28,metalness:.05,emissive:lc(th.ball),emissiveMap:tex,emissiveIntensity:dark?1.1:dusk?.6:.2});LAB.disp.push(tex,bm);
   LAB.ball=new T.Mesh(G.ball,bm);LAB.ball.castShadow=true;LAB.bg=new T.Group();LAB.bg.add(LAB.ball);S.add(LAB.bg);LAB.bub=new T.Mesh(G.ball,labMat('#8ae0ff',{emissive:'#4ac8ff',emissiveIntensity:.9,transparent:true,opacity:.3,depthWrite:false}));LAB.bub.visible=false;S.add(LAB.bub);LAB.sq=[1,1,1];LAB.ftex=LAB.ftex||Object.fromEntries(LFACES.map(n=>[n,labFaceTex(n)]));{const fm=new T.SpriteMaterial({map:LAB.ftex.laecheln,transparent:true,depthWrite:false,depthTest:false,fog:false});LAB.disp.push(fm);LAB.face=new T.Sprite(fm);LAB.face.renderOrder=5;S.add(LAB.face);LAB.fname='laecheln'}LAB.bl=new T.PointLight(lc('#ffe9c8'),dark?2.8:dusk?1.3:0,6.5,2);S.add(LAB.bl);LAB.bh=labHalo(th.ball,2.8,dark?.7:dusk?.45:.22);S.add(LAB.bh);
-  {const c=new T.Group(),gm=labMat('#ffd84d',{emissive:'#ffb000',emissiveIntensity:dark?1:.35}),r=new T.Mesh(G.cyl,gm);r.scale.set(.42,.12,.42);c.add(r);for(let k=0;k<5;k++){const p=new T.Mesh(G.cone,gm);p.scale.set(.13,.2,.13);p.position.set(Math.cos(k*1.257)*.16,.14,Math.sin(k*1.257)*.16);c.add(p)}const j=new T.Mesh(G.oct,labMat('#ff4f8b',{emissive:'#ff4f8b',emissiveIntensity:.8}));j.scale.setScalar(.09);j.position.set(0,.02,.2);c.add(j);
-    const rim=new T.Mesh(G.tor,gm);rim.scale.set(.44,.5,.44);rim.position.y=-.05;c.add(rim);for(let k=0;k<5;k++){const p=new T.Mesh(G.sph,labMat('#fffbe8',{emissive:'#fff0b0',emissiveIntensity:.6}));p.scale.setScalar(.07);p.position.set(Math.cos(k*1.257)*.16,.26,Math.sin(k*1.257)*.16);c.add(p)}c.traverse(o=>{if(o.isMesh)o.castShadow=true});S.add(c);LAB.crown=c}
+  {const c=labHat(labWear('kopf'),dark);S.add(c);LAB.crown=c}
   LAB.bo=null;if(L.boss)lab3BossBuild(S,th,rng,wx,wz);
-  LAB.trail=[];LAB.tsp=[];for(let k=0;k<18;k++){const h=labHalo(k%2?th.ball:'#ffffff',1,0);h.visible=false;S.add(h);LAB.tsp.push(h)}
+  LAB.trail=[];LAB.tsp=[];for(let k=0;k<18;k++){const sp=LSPUR[LAB.spur],h=labHalo(sp?sp.c[k%sp.c.length]:k%2?th.ball:'#ffffff',1,0);h.visible=false;S.add(h);LAB.tsp.push(h)}
   LAB.view.tx=X(LB.bx);LAB.view.tz=Z(LB.by);LAB.lt=0;lab3Fit()}
 const LFACES=['laecheln','froh','ueber','schrei','benommen','grinsen'];
 function labFaceTex(name){const T=THREE,cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d'),L='#1b1030';c.lineCap=c.lineJoin='round';
@@ -430,8 +446,8 @@ function labFaceTex(name){const T=THREE,cv=document.createElement('canvas');cv.w
   else if(name==='benommen'){for(const x of[42,86]){line([[x-11,41],[x+11,63]]);line([[x+11,41],[x-11,63]])}line([[44,92],[52,84],[60,92],[68,84],[76,92],[84,84]],5)}
   else{eye(42,13,16,7);eye(86,13,16,7);line([[24,24],[52,36]],7);line([[104,24],[76,36]],7);c.fillStyle='#fff';c.strokeStyle=L;c.lineWidth=5;c.beginPath();c.moveTo(42,80);c.quadraticCurveTo(64,112,86,80);c.closePath();c.fill();c.stroke();line([[50,89],[78,89]],3)}
   const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;return t}
-function lab3Tint(c){const k=LB.fi[c];if(k<0||!LAB.floor)return;LAB.floor.setColorAt(k,LAB.pc);LAB.floor.instanceColor.needsUpdate=true}
-function lab3Paint(){if(!LAB.floor)return;const W=LB.L.W,dm=LAB.dm||(LAB.dm=new THREE.Object3D());for(let c=0;c<LB.N;c++){const k=LB.fi[c];if(k<0)continue;LAB.floor.setColorAt(k,LB.painted[c]?LAB.pc:LAB.fcol(c));
+function lab3Tint(c){const k=LB.fi[c];if(k<0||!LAB.floor)return;LAB.floor.setColorAt(k,LAB.pcAt(c));LAB.floor.instanceColor.needsUpdate=true}
+function lab3Paint(){if(!LAB.floor)return;const W=LB.L.W,dm=LAB.dm||(LAB.dm=new THREE.Object3D());for(let c=0;c<LB.N;c++){const k=LB.fi[c];if(k<0)continue;LAB.floor.setColorAt(k,LB.painted[c]?LAB.pcAt(c):LAB.fcol(c));
     if(LAB.glow){const s=LB.painted[c]?.9:0;dm.position.set(LAB.X(c%W),.108,LAB.Z((c/W)|0));dm.scale.set(s,1,s);dm.rotation.set(0,0,0);dm.updateMatrix();LAB.glow.setMatrixAt(k,dm.matrix)}}
   LAB.floor.instanceColor.needsUpdate=true;if(LAB.glow)LAB.glow.instanceMatrix.needsUpdate=true;LAB.pops=[];if(LAB.ball)LAB.ball.quaternion.identity()}
 function lab3Fit(){if(!LAB.ready||LAB.fail||!LB)return;const cv=$('#lgl'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const L=LB.L,cam=LAB.cam,V=LAB.view,a=V.a=29*Math.PI/180,tf=Math.tan(cam.fov*Math.PI/360),top=96,bot=112,uf=Math.max(.3,(h-top-bot)/h);
@@ -439,6 +455,9 @@ function lab3Fit(){if(!LAB.ready||LAB.fail||!LB)return;const cv=$('#lgl'),w=cv.c
   const dw=(V.eW/2+.25)/(tf*cam.aspect)+V.eH/2*Math.sin(a),dh=(V.eH/2*Math.cos(a)+.75)/(tf*uf)+V.eH/2*Math.sin(a);V.d=Math.max(dw,dh);if(LAB.scene.fog){LAB.scene.fog.near=V.d*1.02;LAB.scene.fog.far=V.d*1.75}cam.setViewOffset(w,h,0,(bot-top)/2,w,h);cam.updateProjectionMatrix()}
 function lab3Frame(now,dt){
   const T=THREE,L=LB.L,W=L.W,X=LAB.X,Z=LAB.Z,t=now/1000,V=LAB.view,cam=LAB.cam;if(!LAB.ball)return;
+  if(LAB.chest){const o=LB.chestOpen?1:0,k=Math.min(1,dt*5);LAB.chest.lid.rotation.x+=(-o*1.9-LAB.chest.lid.rotation.x)*k;LAB.chest.hl.material.opacity=o?Math.max(0,LAB.chest.hl.material.opacity-dt*.6):.35+.15*Math.sin(t*3)}
+  /* Ausgangstor: öffnet sich und leuchtet, sobald alle Felder leuchten */
+  if(LAB.exLeaves){const o=LB.won&&!LB.boss?1:0,k=Math.min(1,dt*3.5);for(const lf of LAB.exLeaves)lf.rotation.y+=(o*lf.userData.k*1.2-lf.rotation.y)*k;if(LAB.exHalo)LAB.exHalo.material.opacity+=(o*.95-LAB.exHalo.material.opacity)*k}
   if(LAB.water)LAB.water.uniforms.uT.value=t;LAB.holeMat.uniforms.uT.value=t;for(const m of LAB.portMats)m.uniforms.uT.value=t;if(LAB.arrMat)LAB.arrTex.offset.x=-(t*.9%1);
   for(const a of LAB.anim){const o=a.o;
     if(a.k==='fish'){const an=a.ph+t*a.sp;o.position.x=a.cx+Math.cos(an)*a.r;o.position.z=a.cz+Math.sin(an)*a.r;o.rotation.y=-an-Math.sign(a.sp)*Math.PI/2}
@@ -474,7 +493,7 @@ function lab3Frame(now,dt){
   if(LB.bump){const u=(now-LB.bump.t)/420;if(u<1){const env=Math.exp(-4.5*u)*Math.cos(u*9.5),k=.4*env,off=.13*env;ox=LB.bump.dx*off;oz=LB.bump.dy*off;if(LB.bump.dx){ex*=1-k;ey*=1+k*.5;ez*=1+k*.5}else{ez*=1-k;ey*=1+k*.5;ex*=1+k*.5}}else LB.bump=null}
   {const q=LAB.sq,kk=LB.bump?1:.4;q[0]+=(ex-q[0])*kk;q[1]+=(ey-q[1])*kk;q[2]+=(ez-q[2])*kk;ex=q[0];ey=q[1];ez=q[2]}
   LAB.lx=x;LAB.lz=z;LAB.bg.position.set(x+ox,y-rad*sc*(1-ey),z+oz);LAB.bg.scale.set(ex,ey,ez);b.scale.setScalar(rad*2*Math.max(.02,sc));if(LB.dead&&!LB.burn)b.rotation.y+=dt*14;LAB.bl.position.set(x,.95,z);LAB.bh.position.set(x,y,z);LAB.bh.scale.setScalar(2.6*sc*(1+.06*Math.sin(t*5)));
-  if(LB.roll&&LB.tp>.9&&(!LAB.trail.length||now-LAB.trail[LAB.trail.length-1].t>22))LAB.trail.push({x,y,z,t:now});while(LAB.trail.length&&(now-LAB.trail[0].t>420||LAB.trail.length>18))LAB.trail.shift();
+  if(LB.roll&&LB.tp>.9&&(!LAB.trail.length||now-LAB.trail[LAB.trail.length-1].t>22))LAB.trail.push({x,y,z,t:now});if((LB.roll||LB.walk)&&LB.tp>.5&&Math.random()<dt*28)labSpurEmit(x,y,z);while(LAB.trail.length&&(now-LAB.trail[0].t>420||LAB.trail.length>18))LAB.trail.shift();
   LAB.tsp.forEach((h,i)=>{const p=LAB.trail[LAB.trail.length-1-i];if(!p){h.visible=false;return}const u=1-(now-p.t)/420;h.visible=true;h.position.set(p.x,p.y,p.z);h.scale.setScalar(.35+1.25*u);h.material.opacity=.6*u*u});
   {const fn=LB.dead?(LB.burn?'benommen':'schrei'):now<LB.safe?'benommen':LB.won?'froh':LB.bump?'ueber':LB.roll?'grinsen':(t+.3)%3.6<.13?'froh':'laecheln';if(fn!==LAB.fname){LAB.fname=fn;LAB.face.material.map=LAB.ftex[fn];LAB.face.material.needsUpdate=true}
     LAB.face.position.set(x+ox,y-rad*sc*(1-ey)+rad*sc*.12*ey,z+oz+rad*sc*.5);LAB.face.scale.set(.62*sc*ex,.62*sc*(ey+ez)/2,1);LAB.face.visible=b.visible&&LB.fall<.95}

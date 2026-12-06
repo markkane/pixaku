@@ -28,3 +28,25 @@ html.k3 .lw,html.k3 .lw-h i{border-radius:0}.lst-w{font:700 12px var(--display);
 /* Aus dem Rahmen übernommen: Regeln, die nur Elemente von Pias Quest treffen */
 .lvg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .lvg{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0}
+
+/* Garderobe, Kronentaler und Truhe */
+.lcTop{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0}
+#lcamp .top h1{white-space:nowrap}
+.lcGar{cursor:pointer;color:#ffe08a;font-size:12px;background:none;border:0;padding:0}
+.lgCoin{font:700 15px var(--display);color:#ffe08a}
+.lgTabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.lgTabs button{padding:7px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font:600 13px var(--body,inherit)}
+.lgTabs button.on{background:rgba(255,224,138,.22);border-color:#ffe08a}
+.lgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.lgIt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);text-align:center}
+.lgIt.on{border-color:#ffe08a;background:rgba(255,224,138,.12)}
+.lgIt b{font-size:14px}.lgIt small{opacity:.7;font-size:11px}
+.lgIt button{min-height:34px;padding:6px 12px;font-size:13px}
+.lgSw{width:46px;height:46px;border-radius:50%;box-shadow:inset 0 -6px 10px rgba(0,0,0,.3),0 2px 6px rgba(0,0,0,.35)}
+.lgOn{color:#ffe08a;font-size:13px;font-weight:700}.lgLock{opacity:.7;font-size:12px}
+.lgRel{display:flex;flex-direction:column;gap:8px}
+.lgRw{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}
+.lgRw span{display:flex;gap:6px;flex-wrap:wrap}.lgRw em{font-style:normal;font-size:13px;padding:3px 8px;border-radius:9px;background:rgba(255,224,138,.18)}.lgRw em.no{background:rgba(255,255,255,.06);opacity:.6}
+.lgNote{opacity:.75;font-size:13px;margin-top:10px}
+.lwCoin{text-align:center;font:700 16px var(--display);color:#ffe08a;margin:6px 0}
+.lwChest{text-align:center;opacity:.8;font-size:13px}
