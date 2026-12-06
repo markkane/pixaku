@@ -8,8 +8,8 @@ function cosmodokuHome(){const cur=cosmodokuSave.get('cur',null),sv=cur&&cur.key
   $('#cosmodokuSkyTag').hidden=!S.skies.length;$('#cosmodokuSkyTag').textContent=S.skies.length}
 $('#cosmodokuCont').onclick=()=>{const cur=cosmodokuSave.get('cur',null);if(cur&&cur.key)cosmodokuOpen(cur.key,cur.key==='sim'?cur.def:null)};
 /* Beim ersten Besuch der Kampagne beginnt die Reise mit der Geschichte des Mars */
-$('#cosmodokuCamp').onclick=()=>{show('cosmodokuMap');const camp=cosmodokuCampGet();if(!Object.keys(camp.lv).length&&!cosmodokuSave.get('seenCamp',0)){cosmodokuSave.set('seenCamp',1);setTimeout(()=>cosmodokuPlaceSheet(0),350)}};
-$('#cosmodokuToday').onclick=cosmodokuTodaySheet;$('#cosmodokuSim').onclick=cosmodokuSimSheet;$('#cosmodokuSky').onclick=cosmodokuSkySheet;
+$('#cosmodokuCamp').onclick=()=>{if(cosmodokuNeedTut()){cosmodokuTutStart();return}show('cosmodokuMap');const camp=cosmodokuCampGet();if(!Object.keys(camp.lv).length&&!cosmodokuSave.get('seenCamp',0)){cosmodokuSave.set('seenCamp',1);setTimeout(()=>cosmodokuPlaceSheet(0),350)}};
+$('#cosmodokuToday').onclick=()=>cosmodokuNeedTut()?cosmodokuTutStart():cosmodokuTodaySheet();$('#cosmodokuSim').onclick=cosmodokuSimSheet;$('#cosmodokuSky').onclick=cosmodokuSkySheet;
 
 function cosmodokuHelp(){openSheet(`<div class="sh-head"><h2>So geht Cosmodoku</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
   <p>Auf einer Basis im All ist etwas passiert. Die Sensoren wissen, wo die Crew in diesem Moment stand, aber nicht, wer wo war. Finde mit den Hinweisen heraus, wer allein beim gesuchten Objekt war.</p>
@@ -17,10 +17,11 @@ function cosmodokuHelp(){openSheet(`<div class="sh-head"><h2>So geht Cosmodoku</
   <li><i>2</i><span>Draußen stand niemand. Objekte mit ✕ sperren ihr Feld, auf Objekten mit ✓ darf man stehen. Welche das sind, zeigt im Spiel der Knopf „Legende“.</span></li>
   <li><i>3</i><span>„Neben“ heißt waagrecht oder senkrecht angrenzend, „schräg neben“ diagonal. „Nördlich“ heißt weiter oben, „westlich“ weiter links.</span></li>
   <li><i>4</i><span>Wähle unten eine Person. Einmal tippen setzt oder entfernt ein ✕, doppelt tippen setzt die Person oder nimmt sie wieder weg.</span></li>
-  <li><i>5</i><span>Über dem Brett blätterst du mit ‹ › durch die Hinweise. Ein Tipp auf den Hinweis zeigt alle auf einmal.</span></li>
-  <li><i>6</i><span>Stehen alle richtig, beschuldigst du die Person, die allein am Tatort war.</span></li><li><i>★</i><span>Am Ende fragt der Fall, wer allein in einem Raum war, zum Beispiel allein im Labor mit dem Probenschrank. Direkt neben dem Objekt muss die Person dafür nicht stehen. Drei Sterne gibt es ohne Tipp und ohne Fehlverdacht innerhalb der Zielzeit.</span></li></ul>
+  <li><i>5</i><span>Unter dem Brett blätterst du mit ‹ › durch die Hinweise. Ein Tipp auf den Hinweis zeigt alle auf einmal.</span></li>
+  <li><i>6</i><span>Stehen alle richtig, beantwortest du die Frage des Falls.</span></li><li><i>★</i><span>Am Ende fragt der Fall, wer allein in einem Raum war, zum Beispiel allein im Labor mit dem Probenschrank. Direkt neben dem Objekt muss die Person dafür nicht stehen. Drei Sterne gibt es ohne Tipp und ohne Fehlverdacht innerhalb der Zielzeit.</span></li></ul>
   <h3>Spielarten</h3><p><b>Kampagne:</b> Die Reise der Ares führt von Ort zu Ort, jeder mit eigener Regel und eigenen Geschichten. <b>Heute:</b> drei Aufgaben, die um Mitternacht wechseln, und ein Sternbild pro Woche. <b>Simulation:</b> neue Fälle von 6×6 bis 10×10.</p>
-  <p>Jedes Rätsel hat genau eine Lösung und lässt sich ohne Raten herleiten. Das prüft der Bordcomputer vor jedem Fall.</p>`)}
+  <p>Jedes Rätsel hat genau eine Lösung und lässt sich ohne Raten herleiten. Das prüft der Bordcomputer vor jedem Fall.</p>
+  <div class="btns"><button class="primary" id="cosmodokuHelpTut">Einführung spielen</button></div>`).querySelector('#cosmodokuHelpTut').onclick=()=>{closeSheet();cosmodokuTutStart()}}
 /* Schriftzug: Name in Pixelbuchstaben mit kleinem Mars davor */
 function cosmodokuLogo(anim,run){const cv=$('#logo'),W=HOME.col,H=Math.round(W*5/28),d=Math.min(3,devicePixelRatio||1);cv.style.width=W+'px';cv.style.height=H+'px';cv.width=W*d;cv.height=H*d;
   const c=cv.getContext('2d'),t0=performance.now(),fs=Math.round(H*.62),r=H*.3;

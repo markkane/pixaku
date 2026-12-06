@@ -68,6 +68,14 @@ const COSMODOKU_DIFFS=['leicht','mittel','knifflig'];
 const COSMODOKU_UNARY={in:1,notin:1,on:1,next:1,shade:1,lit:1,deck:1};
 
 /* Der handgebaute erste Fall. Hinweise mit eigenem Text t nutzen {Name} als Platzhalter. */
+/* Einführung: ein winziger Fall mit vier Leuten, den das Tutorial Schritt für Schritt begleitet */
+const COSMODOKU_TUT={id:'tut',par:120,est:[60,150],title:'Erster Dienst',N:4,map:['LLKK','GGKK','GGWW','GGWW'],
+  mods:{L:'labor',K:'kommando',G:'gewaechshaus',W:'werkstatt'},obj:{'0,0':'mikroskop','0,3':'konsole','1,2':'sitz','3,0':'beet','2,3':'werkbank','3,3':'sauerstoff'},
+  crew:['Vega','Orion','Lyra','Atlas'],culpritMod:'W',goal:'sauerstoff',
+  clues:[{k:'in',a:['Vega','L']},{k:'next',a:['Orion','konsole']},{k:'in',a:['Lyra','G']}],
+  say:{ask:'Wer hat die Sauerstoffanlage gewartet?',rule:'Wer als einzige Person in der Werkstatt mit der Sauerstoffanlage war, hat sie gewartet.',accuse:'Wer war allein in der Werkstatt mit der Sauerstoffanlage?',did:'hat die Sauerstoffanlage gewartet'},
+  story:'Dein erster Dienst in der Missionskontrolle. Auf der Ares-Basis hat jemand die Sauerstoffanlage in der Werkstatt gewartet und vergessen, sich ins Logbuch einzutragen. Die Bewegungsmelder zeigen vier Leute. Wer war allein in der Werkstatt?',
+  epilog:'Atlas hat die Anlage gewartet und das Eintragen vergessen. Er trägt es jetzt nach, mit Datum, Uhrzeit und einer Entschuldigung in Schönschrift. Willkommen in der Missionskontrolle.'};
 const COSMODOKU_FALL1={id:'fall1',par:180,est:[109,283],title:"Ein Ventil hört auf zu pfeifen",N:6,
   map:['QQKKKK','QQKKK#','GGSSLL','GGSSLL','#GWWLL','##WWW#'],
   mods:{Q:'quartiere',K:'kommando',G:'gewaechshaus',S:'schleuse',L:'labor',W:'werkstatt'},
@@ -443,7 +451,7 @@ const COSMODOKU_ACH_ALL=COSMODOKU_ACH.flatMap(g=>g[1]);
 /* Neu erreichte Erfolge: Liste der Kennungen, die s erfüllt und got noch nicht enthält */
 const cosmodokuAchNew=(s,got)=>COSMODOKU_ACH_ALL.filter(([id,,,fn])=>!got[id]&&(([a,b])=>a>=b)(fn(s))).map(a=>a[0]);
 
-if(typeof module!=='undefined')module.exports={cosmodokuEstimate,COSMODOKU_HUMAN,cosmodokuHuman,cosmodokuHumanStats,COSMODOKU_UNARY,COSMODOKU_DECKS,cosmodokuTouch,cosmodokuCompat,COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
+if(typeof module!=='undefined')module.exports={COSMODOKU_TUT,cosmodokuEstimate,COSMODOKU_HUMAN,cosmodokuHuman,cosmodokuHumanStats,COSMODOKU_UNARY,COSMODOKU_DECKS,cosmodokuTouch,cosmodokuCompat,COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
   cosmodokuGoal,cosmodokuTheme,cosmodokuPrep,cosmodokuHolds,cosmodokuLogic,cosmodokuCount,cosmodokuFogOk,cosmodokuCheck,cosmodokuClueText,cosmodokuGenerate,cosmodokuSolved,cosmodokuPar,cosmodokuStars,
   cosmodokuPairStrict,cosmodokuDayNo,cosmodokuDateOf,cosmodokuWeekday,cosmodokuWeekStart,cosmodokuDaily,cosmodokuFunk,cosmodokuSpecialOf,cosmodokuSpecial,cosmodokuStreak,cosmodokuSkyOf,
   cosmodokuPlaceSolved,cosmodokuPlaceOpen,cosmodokuMissionOpen,cosmodokuCampStars,cosmodokuAchNew};
