@@ -129,7 +129,8 @@ function labNextPath(L,pos,painted,mask){
 }
 function labGreedy(L){
   const N=L.W*L.H,painted=new Uint8Array(N),moves=[];let pos=L.start,mask=0,left=0;
-  for(let i=0;i<N;i++)if(L.grid[i]===1)left++;painted[pos]=1;left--;
+  /* Freiwillige Kammern gehören nicht zur Musterlösung: Ihre Felder gelten als schon erleuchtet */
+  for(const c of L.opt||[])painted[c]=1;for(let i=0;i<N;i++)if(L.grid[i]===1&&!painted[i])left++;if(!painted[pos]){painted[pos]=1;left--}
   while(left>0){const path=labNextPath(L,pos,painted,mask);if(!path||moves.length>5000)return null;
     for(const d of path){const s=labSlide(L,pos,d,mask);for(const c of s.cells)if(!painted[c]&&L.grid[c]===1){painted[c]=1;left--}pos=s.end;moves.push(d);mask|=s.keys}}
   return moves;
@@ -149,7 +150,7 @@ function labSpec(n,world){
   /* Vier große Level je Welt mit doppelter Breite und Höhe der Grundmaße, zwei Inselwelten aus Arealen mit Brücken, alle übrigen Level mit etwa doppelt so viel Fläche wie früher.
      Die Zutaten wachsen mit der Spielfläche: A ist die Fläche in Hundert Feldern. */
   const big=[4,7,10,12,14].includes(j),ar=!rm&&!big&&(j===5||j===11),fW=big?2:ar?1.4*LW_GROW:LW_GROW,fH=big?2:ar?1.3*LW_GROW:LW_GROW,A=a*(big?4:LW_GROW*LW_GROW),cap=big?6:4;
-  return{W:Math.round(W*fW),H:Math.round(H*fH),w,j,df,big,areas:ar?Math.min(6,Math.round((2+(u>.6?1:0)+(w>=6?1:0))*1.6)):0,bridge:[3,4,5,7,8,9,10].includes(w),style:big?'cave':ar?'areas':rm?'rooms':'cave',holes:w===0&&j<5?0:w===0&&j===5?1:Math.round(A*(.9+df*.35)*(w<1?.8:1.05)*(F.h||1)*.9),holeSafe:w===0&&j===5,chest:!(w===0&&j<2),relic:[2,6,11].includes(j),ports:F.p?Math.min(cap,1+Math.floor(A/1.6)):0,locks,
+  return{W:Math.round(W*fW),H:Math.round(H*fH),w,j,df,big,areas:ar?Math.min(6,Math.round((2+(u>.6?1:0)+(w>=6?1:0))*1.6)):0,bridge:[3,4,5,7,8,9,10].includes(w),style:big?'cave':ar?'areas':rm?'rooms':'cave',holes:w===0&&j<5?0:w===0&&j===5?1:Math.round(A*(.9+df*.35)*(w<1?.8:1.05)*(F.h||1)*.9),holeSafe:w===0&&j===5,chest:!(w===0&&j<2),relic:[2,6,11].includes(j),skey:!(w===0&&j<2)&&(big||j===9),ports:F.p?Math.min(cap,1+Math.floor(A/1.6)):0,locks,
     arr:F.a?Math.round(A*F.a):0,bmp:F.m?Math.max(1,Math.round(A*F.m)):w>=8?Math.round(A*.5):0,stars:w===0&&j<10?0:Math.min(cap+1,1+Math.floor(A/1.2)),water:rm?0:F.wa||.06,guards:F.g&&j>=({1:5,5:2}[w]||0)?Math.min(cap,1+Math.floor(A/1.4)):0,cand:big?1:[3,1,rm?2:5,rm?2:6][df]};
 }
 function labGenSpec(sp,seedStr,depth){
@@ -204,7 +205,7 @@ function labGenSpec(sp,seedStr,depth){
         /* Wer an der Wand entlangrollt, hält an einem Gegenstand genau vor der Lücke: oben von der einen, unten von der anderen Seite */
         const o=rng()<.5?1:-1;for(const i of [(ln-1)*W+gx-o,(ln+1)*W+gx+o])if(i%W>0&&i%W<W-1){g[i]=2;keep[i]=1}}}}
     /* Portalkammern: kleine, rundum geschlossene Räume, die nur über ein Portal erreichbar sind. Hier wird nur der Platz im Fels reserviert, findet sich im Grundriss keiner, bekommt das Level einen Seitenflügel aus Fels. Ausgehoben wird die Kammer erst nach dem ersten Nacharbeiten. */
-    const cham=[],want=sp.ports?(sp.big?2:1):sp.chest?1:0;
+    const cham=[],want=sp.ports?(sp.big?2:1)+(sp.skey&&!sp.big?1:0):sp.chest?1+(sp.skey?1:0):0;
     for(let t=0;t<150&&cham.length<want;t++){const w=3+ri(2),h=3+ri(2),x=2+ri(Math.max(1,W-3-w)),y=2+ri(Math.max(1,H-3-h));if(x+w>W-2||y+h>H-2)continue;let ok=true;
       for(let b=y-1;b<=y+h&&ok;b++)for(let a=x-1;a<=x+w&&ok;a++)if(g[b*W+a]!==0||keep[b*W+a])ok=false;if(!ok||cham.some(c=>c.cells.some(i=>Math.abs(i%W-x)<w+2&&Math.abs(((i/W)|0)-y)<h+2)))continue;const cells=[];for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++)cells.push(b*W+a);cham.push({cells})}
     if(cham.length<want&&H>=9){const left=rng()<.5,ww=6,W1=W+ww,dl=left?ww:0,re=i=>((i/W)|0)*W1+i%W+dl,grow=(a,f)=>{const o=new a.constructor(W1*H);if(f!==undefined)o.fill(f);for(let y=0;y<H;y++)for(let x=0;x<W;x++)o[y*W1+x+dl]=a[y*W+x];return o};
@@ -220,7 +221,7 @@ function labGenSpec(sp,seedStr,depth){
       const N1=W*(H0+3),grow=(a,f)=>{const o=new a.constructor(N1);if(f!==undefined)o.fill(f);o.set(a);return o};g=grow(g);keep=grow(keep);if(bridge)bridge=grow(bridge);room=grow(room,-1);H=H0+3;N=N1}
     if(!entCols.length)continue;
     const fl=[];for(let i=0;i<N;i++)if(g[i]===1)fl.push(i);if(fl.length<6)continue;
-    const L={W,H,grid:g,start:fl[ri(fl.length)],gate:-1,exit:-1,chest:-1,hidden:-1,opt:[],relic:false,cham:[],locks:[],doorAt:new Int8Array(N).fill(-1),keyAt:new Int8Array(N).fill(-1),port:new Int32Array(N).fill(-1),arr:new Int8Array(N).fill(-1),bmp:new Int8Array(N),ports:[],stars:[],guards:[],gAt:new Int8Array(N).fill(-1),gc:new Map(),room:rm?room:null,rooms:rm?rooms:null,spec:sp,rnd:rng,keep,bridge};
+    const L={W,H,grid:g,start:fl[ri(fl.length)],gate:-1,exit:-1,chest:-1,skey:-1,clover:-1,hidden:-1,opt:[],relic:false,cham:[],locks:[],doorAt:new Int8Array(N).fill(-1),keyAt:new Int8Array(N).fill(-1),port:new Int32Array(N).fill(-1),arr:new Int8Array(N).fill(-1),bmp:new Int8Array(N),ports:[],stars:[],guards:[],gAt:new Int8Array(N).fill(-1),gc:new Map(),room:rm?room:null,rooms:rm?rooms:null,spec:sp,rnd:rng,keep,bridge};
     const roomsOk=()=>{if(!rm)return true;for(const r of rooms){let c=0;for(let b=r.y;b<r.y+r.h;b++)for(let a=r.x;a<r.x+r.w;a++)if(L.grid[b*W+a]===1)c++;if(c<r.w*r.h*.4)return false}return true};
     if(!labSettle(L)||!roomsOk())continue;
     const fN=count(g,1);if(fN<area*(rm?.34:first?.3:.36)*lax)continue;
@@ -229,7 +230,7 @@ function labGenSpec(sp,seedStr,depth){
     /* pre: schnelle Vorprüfung vor dem teuren Nacharbeiten mit labSettle */
     /* Schutzregeln, die jeder spätere Umbau einhalten muss: Start, Ausgangsgang und Truhe bleiben Boden, das Rätselmuster bleibt intakt */
     const hidOk=()=>{if(L.hidden<0)return true;const cs=L.cham[0],pa=L.ports.find(p=>cs.includes(p[0])||cs.includes(p[1]));if(!pa)return false;L.port[pa[0]]=-1;L.port[pa[1]]=-1;const r=labCheck(L);L.port[pa[0]]=pa[1];L.port[pa[1]]=pa[0];return !r.ok||cs.some(i=>r.un.includes(i))};
-    const inv=()=>L.grid[L.start]===1&&(L.exit<0||L.grid[L.exit+W]===1)&&(L.chest<0||L.grid[L.chest]===1)&&(!L.hideH||L.hideH.every(h=>L.grid[h]===4&&labThreatLen(L,h)>=3))&&hidOk();
+    const inv=()=>L.grid[L.start]===1&&(L.exit<0||L.grid[L.exit+W]===1)&&(L.chest<0||L.grid[L.chest]===1)&&(L.skey<0||L.grid[L.skey]===1)&&(L.clover<0||L.grid[L.clover]===1)&&(!L.hideH||L.hideH.every(h=>L.grid[h]===4&&labThreatLen(L,h)>=3))&&hidOk();
     const trial=(apply,valid,pre,most)=>{const bg=L.grid.slice(),bp=L.port.slice(),ba=L.arr.slice(),bm0=L.bmp.slice(),bd=L.doorAt.slice(),bk=L.keyAt.slice(),bn=L.locks.length,bl=L.ports.length;apply();
       if((!pre||pre())&&labSettle(L,most||60)&&count(L.grid,1)>=fN*.75&&valid()&&roomsOk()&&inv())return true;L.grid.set(bg);L.port.set(bp);L.arr.set(ba);L.bmp.set(bm0);L.doorAt.set(bd);L.keyAt.set(bk);L.locks.length=bn;L.ports.length=bl;return false};
     /* Eingang, zweiter Teil: Der Gang führt von unten ins Level, Pia beginnt unten im Gang, hinter ihr das Tor in der Außenwand */
@@ -268,6 +269,10 @@ function labGenSpec(sp,seedStr,depth){
         if(ok){L.hidden=o.mouth;L.hideH=made.slice();break}for(const c of o.cells)keep[c]=0}}
     /* Schatztruhe in der ersten Kammer. Die Kammer ist freiwillig, ihr Boden zählt nicht zur Levelaufgabe. In drei festen Leveln je Welt liegt ein Relikt darin. */
     L.chest=-1;L.opt=[];L.relic=false;if(sp.chest&&L.cham.length){const cs=L.cham[0].filter(i=>L.grid[i]===1&&L.port[i]<0);if(cs.length){L.chest=cs[ri(cs.length)];L.opt=L.cham[0].slice();L.relic=!!sp.relic}}
+    /* Silberschlüssel in einer zweiten freiwilligen Kammer: Ohne ihn bleibt die Truhe verschlossen */
+    L.skey=-1;if(sp.skey&&L.chest>=0&&L.cham.length>1){const ks=L.cham[1].filter(i=>L.grid[i]===1&&L.port[i]<0);if(ks.length){L.skey=ks[ri(ks.length)];L.opt=L.opt.concat(L.cham[1])}}
+    /* Glücksklee, nur in Zufallsleveln: liegt in einer freiwilligen Kammer und verdoppelt die Taler des nächsten Levels */
+    L.clover=-1;if(sp.clover&&L.opt.length){const cl=L.opt.filter(i=>L.grid[i]===1&&L.port[i]<0&&i!==L.chest&&i!==L.skey);if(cl.length)L.clover=cl[ri(cl.length)]}
     if(sp.relic&&L.chest<0&&att<60)continue;
     for(let t=0,made=0;t<sp.holes*8&&made<sp.holes;t++){const c=[],fr=i=>L.grid[i]===1||L.grid[i]===4;for(let i=W+1;i<N-W-1;i++){const x=i%W;if(x<1||x>W-2)continue;if(sp.holeSafe?L.grid[i]===0&&!fr(i-1)&&!fr(i+1)&&!fr(i-W)&&!fr(i+W)&&(fr(i-W-1)||fr(i-W+1)||fr(i+W-1)||fr(i+W+1)||L.grid[i-1]===2||L.grid[i+1]===2)&&!labNearStart(L,i,4):(L.grid[i]===1||L.grid[i]===2)&&!keep[i]&&L.port[i]<0&&!labNearStart(L,i,4)&&!labHoleNear(L,i))c.push(i)}if(!c.length)break;
       /* Ein Schlund ersetzt bevorzugt eine Bande und braucht eine Anlaufbahn von mindestens drei Feldern, sonst rollt man nur aus Versehen hinein */

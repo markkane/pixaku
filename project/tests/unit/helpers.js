@@ -11,7 +11,7 @@ function reach(L,from=L.start,mask=0){const stops=new Map([[from,0]]),pass=new S
       bumps.push({from:p,d,end:s.end,n,target:s.end+dx+dy*L.W,dep:stops.get(p)+1});if(!stops.has(s.end)){stops.set(s.end,stops.get(p)+1);q.push(s.end)}}}
   return{stops,pass,bumps}}
 /* Lösung nachspielen: Anzahl nicht beleuchteter Felder, oder 'dead' */
-function replay(L,moves){const N=L.W*L.H,p=new Uint8Array(N);let pos=L.start,mask=0,left=0;for(let i=0;i<N;i++)if(L.grid[i]===1)left++;p[pos]=1;left--;
+function replay(L,moves){const N=L.W*L.H,p=new Uint8Array(N);let pos=L.start,mask=0,left=0;for(const c of L.opt||[])p[c]=1;for(let i=0;i<N;i++)if(L.grid[i]===1&&!p[i])left++;if(!p[pos]){p[pos]=1;left--}
   for(const d of moves){const s=Q.labSlide(L,pos,d,mask);if(s.dead||s.trap||s.bad)return'dead';for(const c of s.cells)if(!p[c]&&L.grid[c]===1){p[c]=1;left--}pos=s.end;mask|=s.keys}return left}
 const sha=o=>crypto.createHash('sha1').update(typeof o==='string'?o:JSON.stringify(o)).digest('hex').slice(0,16);
 const levelSig=L=>sha([L.W,L.H,L.start,Array.from(L.grid).join(''),Array.from(L.bmp).join(''),Array.from(L.arr).join(','),L.locks,L.ports,L.stars,L.shields||[],L.guards,L.sol.join('')]);
