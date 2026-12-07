@@ -631,7 +631,12 @@ html.k3 #ninjaOwnLine .ninjaOSb,html.k3 #ninjaOwnAdd,html.k3 #ninjaOwnLine .ninj
 #cosmodokuBoard .cosmodokuLbl{position:absolute;top:1px;left:3px;font:800 max(7px,calc(var(--cosmodoku-cs)*.16))/1.15 var(--body);letter-spacing:.02em;text-transform:uppercase;color:rgba(16,34,44,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:2}
 #cosmodokuBoard svg{width:64%;height:64%;pointer-events:none}
 #cosmodokuBoard .cosmodokuWalk>svg{opacity:.42}
-#cosmodokuBoard .cosmodokuOut{background-color:#c8673f;background-image:repeating-linear-gradient(115deg,rgba(255,214,170,.16) 0 5px,transparent 5px 13px)}
+#cosmodokuBoard .cosmodokuOut{background-color:#c8673f}
+#cosmodokuBoard .cosmodokuOut::before{content:"";position:absolute;inset:0;background:var(--cosmodoku-drift,none) 0 0/calc(var(--cosmodoku-cs) * 2) calc(var(--cosmodoku-cs) * 2);animation:cosmodokuDrift var(--cosmodoku-dur,10s) linear infinite var(--cosmodoku-t,0s);pointer-events:none}
+@keyframes cosmodokuDrift{to{background-position:var(--cosmodoku-dx,0) var(--cosmodoku-dy,0)}}
+#cosmodokuBoard.cosmodokuScan::after{content:"";position:absolute;left:0;right:0;top:-22%;height:22%;background:linear-gradient(rgba(140,255,225,0),rgba(140,255,225,.38) 70%,rgba(220,255,245,.7));animation:cosmodokuScanBar 1.1s ease-in-out .15s forwards;pointer-events:none;z-index:6}
+@keyframes cosmodokuScanBar{to{top:105%}}
+@media (prefers-reduced-motion:reduce){#cosmodokuBoard .cosmodokuOut::before,#cosmodokuBoard.cosmodokuScan::after{animation:none}}
 #cosmodokuBoard .cosmodokuX{font:800 calc(var(--cosmodoku-cs)*.44)/1 var(--body);color:rgba(16,34,44,.5);pointer-events:none}
 #cosmodokuBoard .cosmodokuTok{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 calc(var(--cosmodoku-cs)*.4) var(--body);box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 -2px 0 rgba(0,0,0,.14);position:relative;z-index:3;pointer-events:none}
 #cosmodokuBoard .cosmodokuHas>svg{position:absolute;opacity:.22}
@@ -953,7 +958,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='07.12.2026 00:16 · 7f0d1';
+window.PX_VER='07.12.2026 01:03 · 617b1';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -6770,6 +6775,7 @@ function cosmodokuOpen(key,def){def=def||cosmodokuDefOf(key);if(!def){toast('Die
   const P=cosmodokuPrep(def),C=cosmodokuCheck(def);cosmodokuG={key,def,P,C,st,fb:{},glow:-1,par:st.par||(st.par=cosmodokuPar(def)),rules:new Set(def.rules||[])};if(!P.crew.includes(st.sel))st.sel=P.crew[0];
   $('#cosmodokuCoach').hidden=def.mode!=='tut';$('#cosmodoku').classList.remove('cosmodokuPaused');$('#cosmodokuPause small').textContent='⏸ Pause';cosmodokuSave.set('cur',key==='sim'?{key,def}:{key});cosmodokuStore();
   $('#cosmodokuTitle').textContent=cosmodokuHeadline(def);$('#cosmodokuGoal').textContent=cosmodokuGoalText(def,'ask');show('cosmodoku');
+  setTimeout(cosmodokuScanIn,40);
   if(cosmodokuG.rules.has('ohnex'))setTimeout(()=>toast('Heute ohne Notizen: Kreuze lassen sich nicht setzen.'),400);
   if(cosmodokuG.rules.has('stille'))setTimeout(()=>toast('Funkstille: Prüfen und Tipp sind gesperrt.'),400)}
 function cosmodokuHeadline(def){if(def.mode==='camp'){const p=COSMODOKU_PLACES.find(x=>x.id===def.place);return`${p.name} ${def.mi+1} · ${def.title}`}
@@ -6797,17 +6803,30 @@ const cosmodokuCell=i=>{const P=cosmodokuG.P,c=i%P.W;return cosmodokuCols[c%P.N]
 function cosmodokuClashes(){const g=cosmodokuG,P=g.P,bad=new Set(),ids=Object.keys(g.st.place),cnt=(key,v)=>ids.filter(id=>key[g.st.place[id]]===key[v]);
   for(const id of ids){const v=g.st.place[id];for(const key of[P.rowKey,P.colKey]){const l=cnt(key,v);if(l.length>P.cap)l.forEach(x=>bad.add(x))}
     if(P.noTouch)for(const jd of ids)if(jd!==id&&cosmodokuTouch(P,v,g.st.place[jd])){bad.add(id);bad.add(jd)}}return bad}
-function cosmodokuDraw(){const g=cosmodokuG;if(!g)return;const{P,st}=g,N=P.N,W=P.W,bad=cosmodokuClashes(),th=cosmodokuTheme(g.def),edge='2.5px solid #10222c',thin='1px dashed rgba(16,34,44,.22)',gap='7px solid #0b1620';let h=g.vert?`<div class="cosmodokuSep" style="grid-row:${N+1};grid-column:1/-1">${COSMODOKU_DECKS[1]}</div>`:'';
+function cosmodokuDraw(){const g=cosmodokuG;if(!g)return;const{P,st}=g,N=P.N,W=P.W,bad=cosmodokuClashes(),th=cosmodokuTheme(g.def),tk=COSMODOKU_TILES[g.def.theme]?g.def.theme:'mars',T=COSMODOKU_TILES[tk],edge='2.5px solid '+T.wall,thin='1px dashed rgba(16,34,44,.22)',gap='7px solid #0b1620';let h=g.vert?`<div class="cosmodokuSep" style="grid-row:${N+1};grid-column:1/-1">${COSMODOKU_DECKS[1]}</div>`:'';
   for(let i=0;i<N*W;i++){const y=Math.floor(i/W),x=i%W,m=P.map[y][x],out=m==='#',o=P.objAt[i],id=cosmodokuWho(i),cls=['cosmodokuCell'];let css=g.vert?`grid-row:${P.deckOf[i]*(N+1)+y+1};grid-column:${x%N+1};`:'',in_='';
-    if(out){cls.push('cosmodokuOut');css+=`background-color:${th.out};`}else css+=`background-color:${COSMODOKU_MODS[P.mods[m]].col};`;if(P.shadeOf[i])cls.push('cosmodokuShade');
+    if(out){cls.push('cosmodokuOut');css+=`background:${th.out} var(--cosmodoku-out${cosmodokuTileVar(x%N,y)}) 0 0/100% 100%;`}else css+=`background:${COSMODOKU_MODS[P.mods[m]].col} var(--cosmodoku-floor) 0 0/100% 100%;`;if(P.shadeOf[i])cls.push('cosmodokuShade');
     if(y<N-1){const m2=P.map[y+1][x];css+=`border-bottom:${m2!==m&&!(out&&m2==='#')?edge:thin};`}if(x<W-1&&!(g.vert&&x%N===N-1)){const m2=P.map[y][x+1];css+=`border-right:${x%N===N-1?gap:m2!==m&&!(out&&m2==='#')?edge:thin};`}
     const L=g.labels[i];if(L){const nm=COSMODOKU_MODS[P.mods[L.m]].name,room=L.run*g.cs-6,fs=Math.max(7.5,Math.min(g.cs*.18,room/(nm.length*.64)));in_+=`<span class="cosmodokuLbl" style="max-width:${room}px;font-size:${fs.toFixed(1)}px">${nm}</span>`}
-    if(o){in_+=cosmodokuSvg(o);if(!COSMODOKU_OBJS[o].block)cls.push('cosmodokuWalk');else in_+='<b class="cosmodokuNo">✕</b>'}else if(out&&(y*7+x*3)%4===0)in_+=cosmodokuSvg(th.deco||'fels');
+    if(o){in_+=cosmodokuSvg(o);if(!COSMODOKU_OBJS[o].block)cls.push('cosmodokuWalk');else in_+='<b class="cosmodokuNo">✕</b>'}
     if(id){cls.push('cosmodokuHas');const f=g.fb[id]||(bad.has(id)?'cosmodokuClash':'');in_+=`<i class="cosmodokuTok ${f}${g.cs>=40?' cosmodokuFaced':''}" style="background:${cosmodokuCrewBy[id].col}">${g.cs>=40?cosmodokuFace(id):id[0]}</i>`}
     else if(st.marks[i])in_+='<b class="cosmodokuX">✕</b>';
     if(g.glow===i)cls.push('cosmodokuGlow');
     h+=`<div class="${cls.join(' ')}" style="${css}" data-i="${i}" aria-label="${cosmodokuCell(i)} ${out?th.outName:COSMODOKU_MODS[P.mods[m]].name}${P.shadeOf[i]?' Funkschatten':''}${o?' '+COSMODOKU_OBJS[o].name:''}${id?' '+id:''}">${in_}</div>`}
-  $('#cosmodokuBoard').innerHTML=h;if(typeof cosmodokuFocus==='function')cosmodokuFocus();$('#cosmodokuProg').style.width=(Object.keys(st.place).length/P.crew.length*100)+'%'}
+  const B=$('#cosmodokuBoard');cosmodokuDrift(B,tk);B.innerHTML=h;if(typeof cosmodokuFocus==='function')cosmodokuFocus();$('#cosmodokuProg').style.width=(Object.keys(st.place).length/P.crew.length*100)+'%'}
+/* Außenflächen bewegen sich: Staub, Schnee oder Sterne ziehen langsam vorbei. Die Verzögerung hängt an der Uhr, damit ein neues Zeichnen die Bewegung nicht neu startet. */
+const COSMODOKU_DRIFT={mars:[-2,0,2.8],orbit:[-2,0,40],guertel:[0,2,16],europa:[-2,0,6],saturn:[-2,2,22]};
+function cosmodokuDrift(B,tk){const d=COSMODOKU_DRIFT[tk],r=B.style;r.setProperty('--cosmodoku-floor',`url('${cosmodokuTileUrl(tk,'floor')}')`);for(let v=0;v<3;v++)r.setProperty('--cosmodoku-out'+v,`url('${cosmodokuTileUrl(tk,'out',v)}')`);if(!d||!COSMODOKU_TILES[tk].drift){r.removeProperty('--cosmodoku-drift');return}
+  r.setProperty('--cosmodoku-drift',`url('${cosmodokuTileUrl(tk,'drift')}')`);r.setProperty('--cosmodoku-dx',`calc(var(--cosmodoku-cs) * ${d[0]})`);r.setProperty('--cosmodoku-dy',`calc(var(--cosmodoku-cs) * ${d[1]})`);
+  r.setProperty('--cosmodoku-dur',d[2]+'s');r.setProperty('--cosmodoku-t',(-(performance.now()/1000)%d[2]).toFixed(2)+'s')}
+/* Beim Öffnen baut sich der Plan Feld für Feld auf, ein Sensorstrahl läuft darüber */
+function cosmodokuScanIn(){const B=$('#cosmodokuBoard'),g=cosmodokuG;if(reduce||!g||!B.animate)return;const W=g.P.W;
+  B.querySelectorAll('[data-i]').forEach(el=>{const i=+el.dataset.i;el.animate([{opacity:0,transform:'scale(.82)'},{opacity:1,transform:'none'}],{duration:280,delay:(i%W+Math.floor(i/W))*24,easing:'cubic-bezier(.2,.8,.3,1.2)',fill:'backwards'})});
+  B.classList.remove('cosmodokuScan');void B.offsetWidth;B.classList.add('cosmodokuScan');setTimeout(()=>B.classList.remove('cosmodokuScan'),1500)}
+/* Gelöst: der gesuchte Raum leuchtet, die Crew hüpft einmal der Reihe nach */
+function cosmodokuWinWave(){const g=cosmodokuG,B=$('#cosmodokuBoard');if(reduce||!g||!B.animate)return;const room=new Set(g.C.culprits.map(id=>g.P.modOf[g.C.solution[id]]));
+  B.querySelectorAll('[data-i]').forEach(el=>{const i=+el.dataset.i;if(room.has(g.P.modOf[i]))el.animate([{filter:'none'},{filter:'brightness(1.3) saturate(1.3)'},{filter:'none'}],{duration:700,iterations:2,delay:200})});
+  g.P.crew.forEach((id,k)=>{const t=B.querySelector(`[data-i="${g.st.place[id]}"] .cosmodokuTok`);if(t)t.animate([{transform:'none'},{transform:'translateY(-28%) scale(1.12)'},{transform:'none'}],{duration:380,delay:k*60,easing:'ease-out'})})}
 function cosmodokuTray(){const g=cosmodokuG,t=$('#cosmodokuTray');t.classList.toggle('cosmodokuWrap',g.P.crew.length>6);t.classList.toggle('cosmodokuTight',g.P.crew.length>12);
   t.innerHTML=g.P.crew.map(id=>`<button data-id="${id}" class="${g.st.sel===id?'cosmodokuSel':''}"><i style="background:${cosmodokuCrewBy[id].col}">${cosmodokuFace(id)}</i>${id}${g.st.place[id]!=null?` <small>${cosmodokuCell(g.st.place[id])}</small>`:''}</button>`).join('');
   const s=t.querySelector('.cosmodokuSel');if(s)s.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -6841,13 +6860,14 @@ $('#cosmodokuBoard').addEventListener('click',e=>{const el=e.target.closest('[da
   cosmodokuLast={i,t:now,mark:!!g.st.marks[i],sel:g.st.sel};cosmodokuTap(i)});
 function cosmodokuTap(i){const g=cosmodokuG;g.fb={};g.glow=-1;const id=cosmodokuWho(i);
   if(id){g.st.sel=id;cosmodokuTray();cosmodokuDraw();return}
-  if(!g.P.walk[i]||g.rules.has('ohnex'))return;if(g.st.marks[i])delete g.st.marks[i];else g.st.marks[i]=true;sfx.tick();cosmodokuStore();cosmodokuDraw();if(g.def.mode==='tut')cosmodokuTutCheck()}
+  if(!g.P.walk[i]||g.rules.has('ohnex'))return;if(g.st.marks[i])delete g.st.marks[i];else g.st.marks[i]=true;sfx.tick();cosmodokuStore();cosmodokuDraw();if(g.st.marks[i])cosmodokuAnim(`#cosmodokuBoard [data-i="${i}"] .cosmodokuX`,[{transform:'scale(1.9) rotate(-12deg)',opacity:0},{transform:'none',opacity:1}],{duration:170,easing:'ease-out'});if(g.def.mode==='tut')cosmodokuTutCheck()}
 function cosmodokuPlace(i){const g=cosmodokuG,P=g.P,o=P.objAt[i];
   if(P.modOf[i]==='#'){cosmodokuShake(i);toast(cosmodokuTheme(g.def).outToast);cosmodokuDraw();return}
   if(o&&COSMODOKU_OBJS[o].block){cosmodokuShake(i);toast(`Auf ${COSMODOKU_OBJS[o].art} ${COSMODOKU_OBJS[o].name} kann niemand stehen.`);cosmodokuDraw();return}
   const before=cosmodokuVisible(),here=cosmodokuWho(i),sel=g.st.sel;let put=false;if(here===sel)delete g.st.place[sel];else{if(here)delete g.st.place[here];g.st.place[sel]=i;delete g.st.marks[i];sfx.pop();buzz(6);put=true}
   if(put){if(sel===g.st.hint)g.room=null;const next=g.P.crew.find(id=>g.st.place[id]==null&&id!==sel);if(next)g.st.sel=next}
-  cosmodokuStore();cosmodokuDraw();cosmodokuTray();if(put)cosmodokuAnim(`#cosmodokuBoard [data-i="${i}"] .cosmodokuTok`,[{transform:'scale(.4)'},{transform:'scale(1)'}],{duration:200,easing:'ease-out'});
+  cosmodokuStore();cosmodokuDraw();cosmodokuTray();if(put){const col=cosmodokuCrewBy[sel].col,r=Math.round(g.cs*.32);cosmodokuAnim(`#cosmodokuBoard [data-i="${i}"] .cosmodokuTok`,[{transform:'scale(.2)',opacity:0},{transform:'scale(1.16)',opacity:1,offset:.6},{transform:'scale(1)'}],{duration:300,easing:'ease-out'});
+    cosmodokuAnim(`#cosmodokuBoard [data-i="${i}"]`,[{boxShadow:`inset 0 0 0 0 ${col}`},{boxShadow:`inset 0 0 0 ${r}px ${col}55`,offset:.35},{boxShadow:`inset 0 0 0 0 ${col}00`}],{duration:520,easing:'ease-out'})}
   const after=cosmodokuVisible();if(after>before){g.st.cur=after-1;toast('Ein Hinweis wurde entschlüsselt.')}cosmodokuClues();cosmodokuWinCheck()}
 /* Kleine Bewegungen über Web Animations, weil der Stil keine eigenen Keyframes hat */
 function cosmodokuAnim(sel,frames,opt){if(reduce)return;requestAnimationFrame(()=>{const el=$(sel);if(el&&el.animate)el.animate(frames,opt)})}
@@ -6865,7 +6885,7 @@ $('#cosmodokuSideList').onclick=cosmodokuToggle;
 /* ---------- Prüfen, Tipp, Beschuldigen ---------- */
 const cosmodokuRight=id=>cosmodokuG.C.solution&&cosmodokuG.st.place[id]===cosmodokuG.C.solution[id];
 function cosmodokuWinCheck(){const g=cosmodokuG,n=Object.keys(g.st.place).length;if(!g.C.solution||n!==g.P.crew.length)return;
-  if(g.P.crew.every(cosmodokuRight)){if(!g.rules.has('stille'))g.P.crew.forEach(id=>g.fb[id]='cosmodokuGood');cosmodokuDraw();sfx.win();setTimeout(cosmodokuAccuse,550)}
+  if(g.P.crew.every(cosmodokuRight)){if(!g.rules.has('stille'))g.P.crew.forEach(id=>g.fb[id]='cosmodokuGood');cosmodokuDraw();sfx.win();cosmodokuWinWave();setTimeout(cosmodokuAccuse,900)}
   else if(g.rules.has('stille')){if(!cosmodokuClashes().size)setTimeout(cosmodokuAccuse,450)}
   else if(!cosmodokuClashes().size)toast('Alle stehen. Passt alles zu den Hinweisen? Tippe auf Prüfen.')}
 $('#cosmodokuCheckB').onclick=()=>{const g=cosmodokuG;if(!g||g.st.won)return;if(g.rules.has('stille')){toast('Funkstille: Prüfen ist heute gesperrt.');return}const ids=Object.keys(g.st.place);
@@ -6956,6 +6976,63 @@ if(window.ResizeObserver){let h0=0;const ro=new ResizeObserver(()=>{const h=$('#
 $('#cosmodokuLegIc').innerHTML=cosmodokuIc('<rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="7" rx="1.5"/><path d="M14 16h6M14 19.5h4"/>');$('#cosmodokuCaseIc').innerHTML=cosmodokuIc('<path d="M4 5.5A2 2 0 016 4h5v16H6a2 2 0 01-2-2zM20 5.5A2 2 0 0018 4h-5v16h5a2 2 0 002-2z"/>');
 /* Uhr: läuft nur, solange das Spielfeld sichtbar ist und kein Blatt offen ist */
 setInterval(()=>{const g=cosmodokuG;if(!g||g.st.won||g.paused||document.hidden||!$('#cosmodoku').classList.contains('on'))return;if(sheetOpen&&(g.st.time===0||document.querySelector('#sheet #cosmodokuAccuse')))return;g.st.time++;$('#cosmodokuTime').textContent=fmt(g.st.time);if(g.st.time%10===0)cosmodokuStore()},1000);
+/* ================= Cosmodoku: Böden, Außenflächen und Wände je Ort =================
+   Jeder Ort hat einen eigenen Boden, der über der Farbe des Moduls liegt, drei Varianten der Außenfläche
+   und eine eigene Wandfarbe. Eine Kachel ist 40 × 40 groß. Der Plan im Spiel nutzt die Kacheln als Hintergrundbild,
+   das Rätselbuch setzt sie als Bild in den Plan. drift ist eine Schicht, die im Spiel langsam über die Außenflächen zieht. */
+const COSMODOKU_TILES={
+  /* Mars, Ares-Basis: verschraubte Fertigplatten */
+  mars:{wall:'#2b1a14',
+    floor:`<path d="M1 39V1h38" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/><path d="M39 1v38H1" fill="none" stroke="rgba(60,30,20,.2)" stroke-width="1.4"/>
+      <g fill="rgba(60,30,20,.22)"><circle cx="5" cy="5" r="1.3"/><circle cx="35" cy="5" r="1.3"/><circle cx="5" cy="35" r="1.3"/><circle cx="35" cy="35" r="1.3"/></g>
+      <path d="M20 14v12M14 20h12" stroke="rgba(60,30,20,.06)" stroke-width="1"/>`,
+    out:[`<rect width="40" height="40" fill="#c8673f"/><path d="M0 12q10-6 20 0t20 0M0 27q10-6 20 0t20 0" fill="none" stroke="#e08a5c" stroke-width="2"/><path d="M0 15q10-6 20 0t20 0M0 30q10-6 20 0t20 0" fill="none" stroke="#a9512f" stroke-width="1.2" opacity=".7"/>`,
+      `<rect width="40" height="40" fill="#c46340"/><path d="M0 8q10-5 20 0t20 0M0 34q10-5 20 0t20 0" fill="none" stroke="#dd8558" stroke-width="1.6"/><path d="M11 25l5-7 6-1 5 4 3 5z" fill="#8f4128"/><path d="M16 18l6-1 5 4" fill="none" stroke="#e7a079" stroke-width="1.2"/><circle cx="31" cy="12" r="1.4" fill="#8f4128"/>`,
+      `<rect width="40" height="40" fill="#cb6b42"/><path d="M0 20q10-6 20 0t20 0" fill="none" stroke="#e38f60" stroke-width="2.2"/><path d="M0 23q10-6 20 0t20 0" fill="none" stroke="#a9512f" stroke-width="1.2" opacity=".7"/><g fill="#9c4a2d"><circle cx="8" cy="33" r="1.5"/><circle cx="29" cy="7" r="1.1"/><circle cx="33" cy="32" r="2"/></g>`],
+    drift:`<g stroke="rgba(255,226,196,.5)" stroke-width="1.1" stroke-linecap="round"><path d="M2 6h9M22 14h12M8 25h7M27 33h9M15 38h5"/></g>`},
+  /* Mond, Kraterstation Selene: gedruckter Regolithbeton in Schichten */
+  mond:{wall:'#1f222b',
+    floor:`<g stroke="rgba(40,44,60,.09)" stroke-width="1"><path d="M0 5h40M0 10h40M0 15h40M0 20h40M0 25h40M0 30h40M0 35h40"/></g><path d="M0 .7h40" stroke="rgba(255,255,255,.5)" stroke-width="1.4"/>
+      <g fill="rgba(40,44,60,.14)"><circle cx="9" cy="13" r=".8"/><circle cx="27" cy="7" r=".7"/><circle cx="31" cy="27" r=".9"/><circle cx="14" cy="32" r=".7"/></g>`,
+    out:[`<rect width="40" height="40" fill="#7d8090"/><circle cx="22" cy="21" r="10" fill="#6c6f7e"/><path d="M13 26a10 10 0 0 0 18-1" fill="none" stroke="#9fa2b0" stroke-width="2"/><path d="M14 15a10 10 0 0 1 15-2" fill="none" stroke="#5d606d" stroke-width="1.6"/><g fill="#6f7282"><circle cx="5" cy="6" r="1.2"/><circle cx="35" cy="36" r="1"/></g>`,
+      `<rect width="40" height="40" fill="#7a7d8c"/><g fill="#8b8e9c"><circle cx="8" cy="9" r="1"/><circle cx="30" cy="16" r="1.3"/><circle cx="17" cy="31" r=".9"/><circle cx="34" cy="33" r="1.1"/></g><circle cx="11" cy="24" r="4.5" fill="#6a6d7b"/><path d="M7.5 26.5a4.5 4.5 0 0 0 8-.5" fill="none" stroke="#9ea1ae" stroke-width="1.3"/>`,
+      `<rect width="40" height="40" fill="#80838f"/><circle cx="29" cy="11" r="6" fill="#6d707e"/><path d="M23.5 13a6 6 0 0 0 11 1" fill="none" stroke="#a0a3b0" stroke-width="1.5"/><circle cx="12" cy="30" r="3" fill="#6d707e"/><path d="M9.5 31.5a3 3 0 0 0 5.2 0" fill="none" stroke="#a0a3b0" stroke-width="1.1"/><circle cx="6" cy="10" r="1" fill="#6f7282"/>`]},
+  /* Erdorbit, Station Hestia: Gitterroste über Leitungen */
+  orbit:{wall:'#0e1630',
+    floor:`<rect x="3" y="3" width="34" height="34" rx="2" fill="none" stroke="rgba(30,40,80,.18)" stroke-width="1.2"/><g fill="rgba(30,40,80,.1)">${[8,14,20,26,32].map(y=>[8,14,20,26,32].map(x=>`<rect x="${x-1.6}" y="${y-1.6}" width="3.2" height="3.2" rx=".6"/>`).join('')).join('')}</g><path d="M3 3h34" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>`,
+    out:[`<rect width="40" height="40" fill="#232a55"/><g fill="#fff"><circle cx="7" cy="9" r=".8" opacity=".8"/><circle cx="26" cy="5" r=".6" opacity=".6"/><circle cx="33" cy="22" r=".9"/><circle cx="14" cy="28" r=".6" opacity=".7"/><circle cx="22" cy="36" r=".7" opacity=".5"/></g>`,
+      `<rect width="40" height="40" fill="#262e5c"/><path d="M20 12l1.6 6.4L28 20l-6.4 1.6L20 28l-1.6-6.4L12 20l6.4-1.6z" fill="#e9ecff" opacity=".85"/><g fill="#fff" opacity=".6"><circle cx="6" cy="33" r=".7"/><circle cx="34" cy="7" r=".6"/></g>`,
+      `<rect width="40" height="40" fill="#212851"/><circle cx="12" cy="14" r="11" fill="#3c3f7d" opacity=".35"/><g fill="#fff"><circle cx="30" cy="12" r=".7" opacity=".7"/><circle cx="9" cy="31" r=".9"/><circle cx="31" cy="33" r=".6" opacity=".6"/></g>`],
+    drift:`<g fill="#fff" opacity=".55"><circle cx="5" cy="31" r=".6"/><circle cx="19" cy="11" r=".5"/><circle cx="33" cy="25" r=".7"/></g>`},
+  /* Asteroidengürtel, Bergbauschiff Pallas: Riffelblech */
+  guertel:{wall:'#24190f',
+    floor:`${[[5,5,45],[15,15,-45],[25,5,-45],[35,15,45],[5,25,-45],[15,35,45],[25,25,45],[35,35,-45]].map(([x,y,a])=>`<rect x="${x-4}" y="${y-1.3}" width="8" height="2.6" rx="1.3" fill="rgba(70,50,30,.16)" transform="rotate(${a} ${x} ${y})"/><path d="M${x-3} ${y-1}h6" stroke="rgba(255,255,255,.4)" stroke-width=".7" transform="rotate(${a} ${x} ${y})"/>`).join('')}<path d="M1 39V1h38" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><path d="M39 1v38H1" fill="none" stroke="rgba(70,50,30,.2)" stroke-width="1.2"/>`,
+    out:[`<rect width="40" height="40" fill="#6f5c49"/><path d="M0 14l12-5 10 6 18-4V0H0z" fill="#7d6a55"/><path d="M0 30l14 3 9-7 17 4v10H0z" fill="#5f4e3d"/><path d="M12 9l10 6 18-4M14 33l9-7 17 4" fill="none" stroke="#8f7a62" stroke-width="1.1"/>`,
+      `<rect width="40" height="40" fill="#75614d"/><path d="M5 0l6 12-4 9 9 8-3 11M28 0l-3 10 9 7" fill="none" stroke="#4d3f31" stroke-width="1.4"/><circle cx="29" cy="30" r="3.2" fill="#4d3f31"/><circle cx="29" cy="30" r="1.4" fill="#2f261d"/>`,
+      `<rect width="40" height="40" fill="#7a6652"/><path d="M0 22l9-4 8 3 9-6 14 2v23H0z" fill="#6a5643"/><path d="M0 22l9-4 8 3 9-6 14 2" fill="none" stroke="#927c63" stroke-width="1.2"/><g fill="#5a4938"><circle cx="9" cy="8" r="1.6"/><circle cx="30" cy="31" r="1.2"/></g>`],
+    drift:`<g fill="rgba(240,220,190,.4)"><circle cx="6" cy="9" r=".9"/><circle cx="25" cy="22" r=".7"/><circle cx="14" cy="35" r=".8"/></g>`},
+  /* Europa, Eisbohrstation Thera: gesteppte Isolierung */
+  europa:{wall:'#0f2d3c',
+    floor:`<path d="M0 10L10 0M0 30L30 0M10 40L40 10M30 40L40 30M0 10l30 30M0 30l10 10M10 0l30 30M30 0l10 10" stroke="rgba(30,60,80,.13)" stroke-width="1.1" fill="none"/><g fill="rgba(30,60,80,.18)"><circle cx="20" cy="0" r="1.1"/><circle cx="0" cy="20" r="1.1"/><circle cx="20" cy="20" r="1.1"/><circle cx="40" cy="20" r="1.1"/><circle cx="20" cy="40" r="1.1"/></g>`,
+    out:[`<rect width="40" height="40" fill="#8fb9d0"/><path d="M0 14l9-2 6 7 9-3 7 6 9-1" fill="none" stroke="#f3fbff" stroke-width="1.3"/><path d="M15 19l-2 9 6 12M24 16l3-16" fill="none" stroke="#d8eef8" stroke-width=".9"/>`,
+      `<rect width="40" height="40" fill="#93bed4"/><path d="M0 0h18L8 16 0 12z" fill="#a9cfe1"/><path d="M40 40H22l9-14 9 3z" fill="#7fadc5"/><path d="M8 16l10-16M22 40l9-14 9 3" fill="none" stroke="#f3fbff" stroke-width="1.1"/>`,
+      `<rect width="40" height="40" fill="#8cb6cd"/><path d="M6 40l8-15 13-3 7-22" fill="none" stroke="#f3fbff" stroke-width="1.2"/><path d="M14 25l-14-5M27 22l13 6" fill="none" stroke="#d8eef8" stroke-width=".9"/><circle cx="32" cy="35" r="1.6" fill="#b9dbea"/>`],
+    drift:`<g stroke="rgba(255,255,255,.75)" stroke-width="1" stroke-linecap="round"><path d="M3 8h5M20 18h7M9 29h4M30 35h6M31 6h3"/></g>`},
+  /* Saturn, Ringobservatorium: helle Sechseckplatten mit Leuchtpunkten */
+  saturn:{wall:'#1b1430',
+    floor:`<path d="M10 2.7h20l10 17.3-10 17.3H10L0 20z" fill="none" stroke="rgba(40,30,80,.13)" stroke-width="1.1"/><circle cx="20" cy="20" r="1.4" fill="rgba(255,200,87,.55)"/><path d="M10 2.7h20" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>`,
+    out:[`<rect width="40" height="40" fill="#463a66"/><path d="M-4 30L44 6M-4 38L44 14" stroke="#5d4f82" stroke-width="3"/><g fill="#d9cfee"><circle cx="9" cy="10" r=".8"/><circle cx="31" cy="31" r="1"/><circle cx="21" cy="21" r=".6"/></g>`,
+      `<rect width="40" height="40" fill="#4b3f6b"/><path d="M-4 22L44 -2M-4 46L44 22" stroke="#5f5185" stroke-width="2.4"/><g fill="#a99ac9"><circle cx="13" cy="27" r="1.6"/><circle cx="30" cy="12" r="1.1"/><circle cx="34" cy="35" r=".8"/></g>`,
+      `<rect width="40" height="40" fill="#483c68"/><path d="M-4 34L44 10" stroke="#615387" stroke-width="5" opacity=".7"/><g fill="#e9e1ff"><circle cx="7" cy="30" r=".7"/><circle cx="28" cy="7" r=".9"/></g><circle cx="22" cy="24" r="2.2" fill="#8b7db3"/>`],
+    drift:`<g fill="rgba(233,225,255,.6)"><circle cx="4" cy="26" r=".8"/><circle cx="17" cy="19" r=".6"/><circle cx="31" cy="12" r=".9"/><circle cx="38" cy="8" r=".5"/></g>`}};
+const cosmodokuTileCache={};
+/* Kachel als SVG-Text. kind: floor, out (mit Variante v) oder drift */
+function cosmodokuTileSvg(theme,kind,v){const T=COSMODOKU_TILES[theme]||COSMODOKU_TILES.mars,b=kind==='out'?T.out[(v||0)%T.out.length]:T[kind];
+  return b?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">${b}</svg>`:''}
+/* Kachel als Adresse für CSS-Hintergründe und Bilder */
+function cosmodokuTileUrl(theme,kind,v){const k=theme+kind+(v||0);if(!(k in cosmodokuTileCache)){const s=cosmodokuTileSvg(theme,kind,v);cosmodokuTileCache[k]=s?'data:image/svg+xml,'+encodeURIComponent(s).replace(/'/g,'%27'):''}return cosmodokuTileCache[k]}
+/* Welche Variante der Außenfläche ein Feld bekommt: gleichmäßig verteilt, aber ohne erkennbares Muster */
+const cosmodokuTileVar=(x,y)=>(x*7+y*13+((x*y)>>1))%3;
 /* ================= Cosmodoku: Porträts der Crew =================
    Einfache Gesichter aus wenigen Formen, Blickfeld 40 × 40, Hintergrund in der Farbe der Person.
    Jede Person: Hautton, Frisur, Haarfarbe, ein Erkennungszeichen und auf Wunsch dessen Farbe. Vorlage sind die Beschreibungen aus der Geschichte der Kampagne. */

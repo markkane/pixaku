@@ -17,7 +17,12 @@
 #cosmodokuBoard .cosmodokuLbl{position:absolute;top:1px;left:3px;font:800 max(7px,calc(var(--cosmodoku-cs)*.16))/1.15 var(--body);letter-spacing:.02em;text-transform:uppercase;color:rgba(16,34,44,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:2}
 #cosmodokuBoard svg{width:64%;height:64%;pointer-events:none}
 #cosmodokuBoard .cosmodokuWalk>svg{opacity:.42}
-#cosmodokuBoard .cosmodokuOut{background-color:#c8673f;background-image:repeating-linear-gradient(115deg,rgba(255,214,170,.16) 0 5px,transparent 5px 13px)}
+#cosmodokuBoard .cosmodokuOut{background-color:#c8673f}
+#cosmodokuBoard .cosmodokuOut::before{content:"";position:absolute;inset:0;background:var(--cosmodoku-drift,none) 0 0/calc(var(--cosmodoku-cs) * 2) calc(var(--cosmodoku-cs) * 2);animation:cosmodokuDrift var(--cosmodoku-dur,10s) linear infinite var(--cosmodoku-t,0s);pointer-events:none}
+@keyframes cosmodokuDrift{to{background-position:var(--cosmodoku-dx,0) var(--cosmodoku-dy,0)}}
+#cosmodokuBoard.cosmodokuScan::after{content:"";position:absolute;left:0;right:0;top:-22%;height:22%;background:linear-gradient(rgba(140,255,225,0),rgba(140,255,225,.38) 70%,rgba(220,255,245,.7));animation:cosmodokuScanBar 1.1s ease-in-out .15s forwards;pointer-events:none;z-index:6}
+@keyframes cosmodokuScanBar{to{top:105%}}
+@media (prefers-reduced-motion:reduce){#cosmodokuBoard .cosmodokuOut::before,#cosmodokuBoard.cosmodokuScan::after{animation:none}}
 #cosmodokuBoard .cosmodokuX{font:800 calc(var(--cosmodoku-cs)*.44)/1 var(--body);color:rgba(16,34,44,.5);pointer-events:none}
 #cosmodokuBoard .cosmodokuTok{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 calc(var(--cosmodoku-cs)*.4) var(--body);box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 -2px 0 rgba(0,0,0,.14);position:relative;z-index:3;pointer-events:none}
 #cosmodokuBoard .cosmodokuHas>svg{position:absolute;opacity:.22}
