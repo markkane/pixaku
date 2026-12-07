@@ -62,16 +62,18 @@ function cosmodokuSkyInfo(id){const{cur,lit,seen}=cosmodokuSkyNow(),k=COSMODOKU_
      :`<p>${cosmodokuTH(id===cur.id?'ui.sky_jetzt':'ui.sky_spaeter')}</p>`}`);
   cosmodokuSkyDraw(s.querySelector('#cosmodokuSkyCv'),k,on,true);s.querySelector('#cosmodokuSkyBack').onclick=cosmodokuSkySheet}
 /* Simulation: Größe und Stufe wählen, der Bordcomputer erzeugt ein geprüftes Rätsel */
-function cosmodokuSimSheet(){const pick=Object.assign({N:8,d:'mittel'},cosmodokuSave.get('sim',{})),best=cosmodokuStats().best;
+function cosmodokuSimSheet(){const pick=Object.assign({N:8,d:'mittel',l:0},cosmodokuSave.get('sim',{})),best=cosmodokuStats().best;
   const s=openSheet(`<div class="sh-head"><h2>${cosmodokuTH('ui.simulation')}</h2><button class="ib" data-x aria-label="${cosmodokuTH('ui.schliessen')}">${I.x}</button></div>
   <p>${cosmodokuTH('ui.sim_text')}</p>
   <h3>${cosmodokuTH('ui.groesse_titel')}</h3><div class="seg" id="cosmodokuSegN">${[6,7,8,9,10].map(n=>`<button data-n="${n}">${n}×${n}</button>`).join('')}</div>
   <h3>${cosmodokuTH('ui.schwierigkeit')}<output id="cosmodokuBestOut"></output></h3><div class="seg" id="cosmodokuSegD">${COSMODOKU_DIFFS.map(d=>`<button data-d="${d}">${cosmodokuDiffName[d]}</button>`).join('')}</div>
+  <h3>${cosmodokuTH('ui.luegner_titel')}</h3><div class="seg" id="cosmodokuSegL"><button data-l="0">${cosmodokuTH('ui.luegner_ohne')}</button><button data-l="1">${cosmodokuTH('ui.luegner_mit')}</button></div>
   <button class="primary" id="cosmodokuGen">${cosmodokuTH('ui.sim_starten')}</button>`);
-  const sync=()=>{for(const b of s.querySelectorAll('#cosmodokuSegN button'))b.classList.toggle('sel',+b.dataset.n===pick.N);for(const b of s.querySelectorAll('#cosmodokuSegD button'))b.classList.toggle('sel',b.dataset.d===pick.d);
+  const sync=()=>{for(const b of s.querySelectorAll('#cosmodokuSegN button'))b.classList.toggle('sel',+b.dataset.n===pick.N);for(const b of s.querySelectorAll('#cosmodokuSegD button'))b.classList.toggle('sel',b.dataset.d===pick.d);for(const b of s.querySelectorAll('#cosmodokuSegL button'))b.classList.toggle('sel',+b.dataset.l===pick.l);
     const t=best[pick.N+'-'+pick.d];s.querySelector('#cosmodokuBestOut').textContent=t?cosmodokuT('ui.bestzeit_kurz',{zeit:fmt(t)}):''};sync();
   s.querySelector('#cosmodokuSegN').onclick=e=>{const b=e.target.closest('[data-n]');if(b){pick.N=+b.dataset.n;sync()}};
   s.querySelector('#cosmodokuSegD').onclick=e=>{const b=e.target.closest('[data-d]');if(b){pick.d=b.dataset.d;sync()}};
+  s.querySelector('#cosmodokuSegL').onclick=e=>{const b=e.target.closest('[data-l]');if(b){pick.l=+b.dataset.l;sync()}};
   s.querySelector('#cosmodokuGen').onclick=()=>{cosmodokuSave.set('sim',pick);cosmodokuSave.del('sv.sim');closeSheet();loader(true,cosmodokuT('ui.rechnet'));
-    setTimeout(()=>{const def=cosmodokuGenerate(pick.N,pick.d,(Math.random()*2**32)>>>0);loader(false);if(!def){toast(cosmodokuT('ui.sim_fehler'));return}
+    setTimeout(()=>{const def=cosmodokuGenerate(pick.N,pick.d,(Math.random()*2**32)>>>0,pick.l?{liar:1}:undefined);loader(false);if(!def){toast(cosmodokuT('ui.sim_fehler'));return}
       cosmodokuOpen('sim',Object.assign(def,{key:'sim',mode:'sim'}))},30)}}

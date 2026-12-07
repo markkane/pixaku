@@ -66,6 +66,7 @@ function cosmodokuOpen(key,def){def=def||cosmodokuDefOf(key);if(!def){toast(cosm
   $('#cosmodokuTitle').textContent=cosmodokuHeadline(def);$('#cosmodokuGoal').textContent=cosmodokuGoalText(def,'ask');show('cosmodoku');
   setTimeout(cosmodokuScanIn,40);
   if(cosmodokuG.rules.has('ohnex'))setTimeout(()=>toast(cosmodokuT('ui.ohnex_start')),400);
+  if(def.liar&&!st.won)setTimeout(()=>toast(cosmodokuT('ui.luege_start'),3600),400);
   if(cosmodokuG.rules.has('stille'))setTimeout(()=>toast(cosmodokuT('ui.stille_start')),400)}
 function cosmodokuHeadline(def){if(def.mode==='camp'){const p=COSMODOKU_PLACES.find(x=>x.id===def.place);return cosmodokuT('ui.kopf_kampagne',{ort:p.name,nr:def.mi+1,titel:def.title})}
   if(def.mode==='day')return cosmodokuT('ui.kopf_tag',{tag:def.date.slice(8),monat:def.date.slice(5,7)});if(def.mode==='sim')return cosmodokuT('ui.kopf_sim',{n:def.N,stufe:cosmodokuDiffName[def.diff]});return def.title}
@@ -136,8 +137,9 @@ function cosmodokuFocus(){const g=cosmodokuG;if(!g)return;const n=g.P.clues.leng
   document.querySelectorAll('#cosmodokuBoard [data-i]').forEach(el=>el.classList.toggle('cosmodokuHi',on.has(+el.dataset.i)))}
 const cosmodokuFogText=`<span class="cosmodokuFog">${cosmodokuTH('ui.verschluesselt')}</span>`;
 function cosmodokuClues(){const g=cosmodokuG,n=g.P.clues.length,vis=cosmodokuVisible(),i=((g.st.cur%n)+n)%n,line=(cl,k)=>k<vis?cosmodokuText(cl):cosmodokuFogText,
-    list=g.P.clues.map((cl,k)=>`<li data-k="${k}" class="${g.st.done[k]?'cosmodokuDone':''}${k===i?' cosmodokuCur':''}"><span>${line(cl,k)}</span></li>`).join('');
-  $('#cosmodokuClue').className='glass'+(g.st.done[i]?' cosmodokuDone':'');$('#cosmodokuClue').innerHTML=`<em>${i+1}/${n}</em><span>${line(g.P.clues[i],i)}</span>`;
+    lie=k=>g.def.liar&&k===g.def.lie&&(g.st.won||g.st.lieShown)?' cosmodokuLie':'',
+    list=g.P.clues.map((cl,k)=>`<li data-k="${k}" class="${g.st.done[k]?'cosmodokuDone':''}${k===i?' cosmodokuCur':''}${lie(k)}"><span>${line(cl,k)}</span></li>`).join('');
+  $('#cosmodokuClue').className='glass'+(g.st.done[i]?' cosmodokuDone':'')+lie(i);$('#cosmodokuClue').innerHTML=`<em>${i+1}/${n}</em><span>${line(g.P.clues[i],i)}</span>`;
   $('#cosmodokuSideList').innerHTML=list;const sl=$('#sheet #cosmodokuList');if(sl)sl.innerHTML=list;
   $('#cosmodokuHintsIc').innerHTML=cosmodokuIc('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>')+`<em>${g.def.fog?vis+'/'+n:n}</em>`;
   for(const id of['#cosmodokuCheckB','#cosmodokuTip'])$(id).disabled=g.rules.has('stille');cosmodokuFocus()}
@@ -218,7 +220,7 @@ function cosmodokuShareBtn(s,r){const b=s.querySelector('.btns');if(!b)return;b.
 function cosmodokuAchShow(s,res){if(!res.ach||!res.ach.length)return;const b=s.querySelector('.btns');if(!b)return;
   b.insertAdjacentHTML('beforebegin',`<div id="cosmodokuAchNew">${res.ach.map(a=>`<span>★ <span><b>${cosmodokuTH('ui.erfolg',{name:a[1]})}</b><br><small>${I18n.esc(a[2])}</small></span></span>`).join('')}</div>`)}
 function cosmodokuFinish(s){const g=cosmodokuG,res=g.def.mode==='tut'?{}:cosmodokuRecord(g);celebrate(COSMODOKU_CREW.map(c=>c.col),3,0);
-  const mode=g.def.mode,ep=g.def.epilog||cosmodokuT('ui.bordbericht_standard',{person:cosmodokuNames(g.C.culprits),tat:cosmodokuGoalText(g.def,'did')});
+  const mode=g.def.mode,ep=(g.def.epilog||cosmodokuT('ui.bordbericht_standard',{person:cosmodokuNames(g.C.culprits),tat:cosmodokuGoalText(g.def,'did')}))+(g.def.liar?' '+cosmodokuT('ui.luege_bericht',{person:cosmodokuName(g.C.liar)}):'');
   if(mode==='tut'){cosmodokuTutWin(s,ep);return}
   if(mode==='camp'){cosmodokuCampWin(s,res,ep);cosmodokuAchShow(s,res);cosmodokuShareBtn(s,{mode:'camp',place:COSMODOKU_PLACES.find(x=>x.id===g.def.place).name,mi:g.def.mi+1,title:g.def.title,time:g.st.time,stars:res.stars,comet:res.comet});return}if(mode==='day'||mode==='funk'||mode==='rule'){cosmodokuDayWin(s,res,ep);cosmodokuAchShow(s,res);return}
   s.innerHTML=`<div class="sh-head"><h2>${cosmodokuTH('ui.fall_geloest')}</h2></div><p class="story">${I18n.esc(ep)}</p>
@@ -229,14 +231,20 @@ function cosmodokuFinish(s){const g=cosmodokuG,res=g.def.mode==='tut'?{}:cosmodo
 
 /* ---------- Blätter im Spiel ---------- */
 function cosmodokuHintSheet(){if(!cosmodokuG)return;const s=openSheet(`<div class="sh-head"><h2>${cosmodokuTH('ui.hinweise')}</h2><button class="ib" data-x aria-label="${cosmodokuTH('ui.schliessen')}">${I.x}</button></div>
-  <p><small>${cosmodokuTH('ui.hinweise_abhaken')}</small></p><ol id="cosmodokuList"></ol><div class="btns" id="cosmodokuListBtns"><button class="primary" id="cosmodokuListBack">${cosmodokuTH('ui.zurueck_plan')}</button></div>`);s.querySelector('#cosmodokuList').onclick=cosmodokuToggle;s.querySelector('#cosmodokuListBack').onclick=closeSheet;cosmodokuClues()}
+  <p><small>${cosmodokuTH('ui.hinweise_abhaken')}</small></p><ol id="cosmodokuList"></ol><div class="btns" id="cosmodokuListBtns">${cosmodokuG.def.liar&&!cosmodokuG.st.won&&!cosmodokuG.st.lieShown?`<button class="ghost" id="cosmodokuAskPc">${cosmodokuTH('ui.luege_fragen')}</button>`:''}<button class="primary" id="cosmodokuListBack">${cosmodokuTH('ui.zurueck_plan')}</button></div>`);s.querySelector('#cosmodokuList').onclick=cosmodokuToggle;s.querySelector('#cosmodokuListBack').onclick=closeSheet;
+  const ask=s.querySelector('#cosmodokuAskPc');if(ask)ask.onclick=cosmodokuAskPc;cosmodokuClues()}
+/* Lügner: Der Bordcomputer kann nicht lügen und sagt, wer es tut. Das zählt wie ein Tipp. */
+function cosmodokuAskPc(){const g=cosmodokuG;if(!g||g.st.won||g.st.lieShown||!g.def.liar)return;if(g.rules.has('stille')){toast(cosmodokuT('ui.stille_tipp'));return}
+  if(g.def.mode==='camp'&&!g.st.tips&&!(g.tipArm>Date.now()-4000)){g.tipArm=Date.now();toast(cosmodokuT('ui.tipp_kostet'),3200);return}
+  g.st.lieShown=true;g.st.tips++;g.st.cur=g.def.lie;cosmodokuStore();const b=$('#sheet #cosmodokuAskPc');if(b)b.remove();cosmodokuClues();sfx.tick();
+  toast(cosmodokuT('ui.luege_verraten',{person:cosmodokuName(g.C.liar)}),4200)}
 $('#cosmodokuHints').onclick=cosmodokuHintSheet;
 function cosmodokuRulesHtml(def){const th=cosmodokuTheme(def),R=new Set(def.rules||[]);let n=0;const li=t=>`<li><i>${++n}</i><span>${t}</span></li>`;
   const base=cosmodokuTH(def.decks?'ui.regel_decks':def.cap>1?'ui.regel_voll':'ui.regel_basis');
   return`<ul class="rules">${li(base)}${li(I18n.esc(th.outRule)+' '+cosmodokuTH('ui.regel_sperren'))}${def.two?li(cosmodokuTH('ui.regel_komplizen')):''}
   ${def.shade?li(cosmodokuTH('ui.regel_funkschatten')):''}
   ${li(cosmodokuTH('ui.regel_neben'))}
-  ${COSMODOKU_SPECIAL.filter(x=>R.has(x.id)).map(x=>li(cosmodokuTH('ui.regel_sonder',{name:x.name,text:x.desc}))).join('')}${def.fog&&!R.has('nebel')?li(cosmodokuTH('ui.regel_nebel')):''}</ul>`}
+  ${COSMODOKU_SPECIAL.filter(x=>R.has(x.id)).map(x=>li(cosmodokuTH('ui.regel_sonder',{name:x.name,text:x.desc}))).join('')}${def.fog&&!R.has('nebel')?li(cosmodokuTH('ui.regel_nebel')):''}${def.liar?li(cosmodokuTH('ui.regel_luege')):''}</ul>`}
 /* Legende des aktuellen Plans: Modulfarben und Objekte, ✕ sperrt, ✓ begehbar */
 function cosmodokuLegendHtml(){const g=cosmodokuG,P=g.P,def=g.def,mods=[...new Set(Object.values(P.mods))],objs=[...new Set(Object.values(P.obj))];
   return`<div id="cosmodokuLegend">${mods.map(t=>`<span><i style="background:${COSMODOKU_MODS[t].col}"></i>${COSMODOKU_MODS[t].name}</span>`).join('')}<span><i style="background:${cosmodokuTheme(def).out}"></i>${cosmodokuTheme(def).outName}</span>

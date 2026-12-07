@@ -147,9 +147,11 @@ function cosmodokuCount(P,clues,limit){limit=limit||2;const K=P.crew.length,cap=
 function cosmodokuFogOk(P,clues,fog){const m=clues.length;if(fog<1||fog>m)return false;for(let k=0;fog+k<=m;k++){const L=cosmodokuLogic(P,clues.slice(0,fog+k));if(L.dead||L.fixed<Math.min(k+1,P.crew.length))return false;if(fog+k===m&&!L.solved)return false}return true}
 
 /* Prüft ein Rätsel vollständig: eindeutig, ohne Raten lösbar, Täter eindeutig, Nebel tragfähig. solution ist das Feld je Name. */
-function cosmodokuCheck(def){const P=cosmodokuPrep(def),C=cosmodokuCount(P,P.clues,2),L=cosmodokuLogic(P,P.clues);let solution=null,culprit=null;
+function cosmodokuCheck(def){const P=cosmodokuPrep(def),lie=def.liar?def.lie:-1,truth=lie<0?P.clues:P.clues.filter((_,i)=>i!==lie),C=cosmodokuCount(P,truth,2),L=cosmodokuLogic(P,truth);let solution=null,culprit=null;
   let culprits=[];if(C.count===1){solution={};P.crew.forEach((id,k)=>solution[id]=C.sols[0][k]);culprits=P.crew.filter(id=>P.modOf[solution[id]]===P.culpritMod);if(culprits.length===(def.two?2:1))culprit=culprits.join(' und ');else culprits=[]}
-  return{unique:C.count===1,logical:L.solved,rounds:L.rounds,nodes:C.nodes,order:L.order.map(k=>P.crew[k]),solution,culprit,culprits,fogOk:def.fog?cosmodokuFogOk(P,P.clues,def.fog):true}}
+  /* Lügner: Nimmt man irgendeine andere Aussage als die Lüge heraus, bricht die Logik ohne Raten zusammen. So steht der Lügner eindeutig fest. */
+  const liar=lie<0?null:P.clues[lie].a[0],liarOk=lie<0||P.clues.every((_,i)=>i===lie||cosmodokuLogic(P,P.clues.filter((_,j)=>j!==i)).dead);
+  return{unique:C.count===1,logical:L.solved,rounds:L.rounds,nodes:C.nodes,order:L.order.map(k=>P.crew[k]),solution,culprit,culprits,liar,liarOk,fogOk:def.fog?cosmodokuFogOk(P,truth,def.fog):true}}
 
 /* Hinweistext. nm formatiert einen Namen, zum Beispiel farbig. */
 /* Text eines Hinweises aus der Sprachdatei. Ohne nm kommt reiner Text heraus. Mit nm kommt HTML heraus: nm(id) zeichnet einen Namen,
@@ -158,10 +160,13 @@ const COSMODOKU_HINT={in:'im_modul',notin:'nicht_im_modul',on:'auf_objekt',next:
 function cosmodokuClueText(P,cl,nm,ich){const[p,q]=cl.a,M=x=>COSMODOKU_MODS[P.mods[x]],v={person:p};let sub=null;
   if(cl.k==='in'||cl.k==='notin'){v.modul=M(q).in;sub=P.mods[q]}else if(cl.k==='on'){v.objekt=COSMODOKU_OBJS[q].on;sub=q}else if(cl.k==='next'){v.objekt=COSMODOKU_OBJS[q].next;sub=q}
   else if(cl.k==='deck')v.deck=cosmodokuT(`deck.${COSMODOKU_DECK_KEYS[q]}.auf`);else if(q!=null)v.person2=q;
-  const key=cl.own||'cosmodoku.hinweis.'+(ich?'ich.':'')+COSMODOKU_HINT[cl.k],
+  if(ich==null)ich=!!P.liar;const key=cl.own||'cosmodoku.hinweis.'+(ich?'ich.':'')+COSMODOKU_HINT[cl.k],
     who=part=>'ref'in part?cosmodokuRefCrew(part.ref):(part.name==='person'||part.name==='person2')?part.value:null,
-    render=part=>{const id=who(part);return id?(nm?nm(id):cosmodokuName(id)):null};
-  return nm?I18n.html(key,v,render,sub):I18n.parts(key,v,sub).map(x=>typeof x==='string'?x:render(x)??('ref'in x?x.text:String(x.value))).join('')}
+    render=part=>{const id=who(part);return id?(nm?nm(id):cosmodokuName(id)):null},
+    say=(k,vv)=>nm?I18n.html(k,vv,render,sub):I18n.parts(k,vv,sub).map(x=>typeof x==='string'?x:render(x)??('ref'in x?x.text:String(x.value))).join(''),t=say(key,v);
+  if(!ich||cl.own)return t;
+  /* Ich-Form: Die erste Person im Hinweis spricht selbst, vorn steht ihr Name */
+  const w={person:p,aussage:t};return nm?I18n.html('cosmodoku.hinweis.aussage',w,part=>part.name==='aussage'?t:render(part)):I18n.parts('cosmodoku.hinweis.aussage',w).map(x=>typeof x==='string'?x:render(x)??String(x.value)).join('')}
 
 /* ---------- Generator ---------- */
 const COSMODOKU_WEIGHTS={leicht:{in:4,notin:1,on:3,next:3,same:1,diff:.5,north:1,west:1,diag:.5,alone:.5,shade:3,lit:2,deck:3},
@@ -251,13 +256,40 @@ function cosmodokuFogOrder(P,clues){const rest=clues.slice(),ord=[];
 /* Erzeugt ein Rätsel N×N (6 bis 10) in einer Schwierigkeit. Gleicher Startwert, gleiches Rätsel.
    opt: goal (Zielschlüssel), theme (Ort), funk (Funkschatten), fog (Nebel), weights (eigene Gewichtung, etwa 'knapp'), rules (Sonderregeln der Oberfläche),
    decks (zwei Decks), cap (zwei pro Zeile und Spalte), two (zwei Täter), crew (eigene Namensliste statt der ersten Crewmitglieder) */
+/* Lügner Stufe 1, direkter Widerspruch. Alle Hinweise sind Aussagen der ersten Person darin, in der Ich-Form. Zu einer wahren Paaraussage T kommt
+   die Gegenrede F der zweiten Person, die genau das Gegenteil behauptet. Man sieht also, dass einer von beiden lügt, und probiert eine Seite aus:
+   Die übrigen Hinweise R mit T lösen den Fall ohne Raten, R mit F bricht ohne Raten zusammen. T wird gebraucht, R allein reicht nicht.
+   (Würde R allein schon zeigen, dass F nicht passt, wäre T nach der Logikprüfung immer überflüssig.)
+   Der Lügner ist nie der Täter, damit die Auskunft des Bordcomputers den Fall nicht verrät. */
+const COSMODOKU_LIE={same:'diff',diff:'same',north:'north',west:'west'};
+const cosmodokuLieOf=cl=>({k:COSMODOKU_LIE[cl.k],a:[cl.a[1],cl.a[0]]});
+function cosmodokuPickLiar(P,A,W,rng,culprits){const cands=cosmodokuCandidates(P,A),
+    pairs=cands.filter(cl=>COSMODOKU_LIE[cl.k]&&!culprits.includes(cl.a[1])&&!(P.cap>1&&(cl.k==='north'||cl.k==='west')));if(!pairs.length)return null;
+  const T=cosmodokuPick(rng,pairs),F=cosmodokuLieOf(T),clues=[T],rest=cs=>cs.filter(x=>x!==T),
+    ok=cs=>cosmodokuLogic(P,cs).solved&&cosmodokuLogic(P,rest(cs).concat([F])).dead&&!cosmodokuLogic(P,rest(cs)).solved;
+  for(let it=0;it<80&&!ok(clues);it++){const L=cosmodokuLogic(P,clues),D=L.solved?cosmodokuLogic(P,rest(clues).concat([F])).D:L.D,fp=P.pidx[F.a[0]],fq=P.pidx[F.a[1]],sc=[];
+    if(cosmodokuLogic(P,rest(clues)).solved)return null;
+    for(const cl of cosmodokuShuffle(rng,cands.slice()).slice(0,70)){if(clues.includes(cl)||cl===T)continue;const p=P.pidx[cl.a[0]];let elim=0,tot=D[p].length;
+      if(COSMODOKU_UNARY[cl.k])elim=D[p].filter(v=>!cosmodokuUnary(P,cl,v)).length;else if(cl.k==='alone')elim=.3*D[p].length;
+      else{const q=P.pidx[cl.a[1]],dp=D[p],dq=D[q],fit=(v,w)=>cosmodokuCompat(P,v,w)&&cosmodokuBinary(P,cl,v,w);tot+=dq.length;
+        elim=dp.filter(v=>!dq.some(w=>fit(v,w))).length+dq.filter(w=>!dp.some(v=>fit(v,w))).length}
+      const fr=elim/Math.max(1,tot);if(fr>0)sc.push([(fr+.05)*W[cl.k]*(.6+rng()*.8)*(L.solved&&(p===fp||p===fq)?3:1),cl])}
+    /* Sobald T mit R alles löst, nur noch Hinweise nehmen, die R allein nicht fertig machen. Sonst wäre T überflüssig. */
+    sc.sort((x,y)=>y[0]-x[0]);const best=(L.solved?sc.slice(0,12).find(([,cl])=>!cosmodokuLogic(P,rest(clues).concat([cl])).solved):sc[0]);if(!best)return null;clues.push(best[1])}
+  if(!ok(clues))return null;
+  for(const cl of cosmodokuShuffle(rng,rest(clues))){const cs=clues.filter(x=>x!==cl);if(ok(cs))clues.splice(clues.indexOf(cl),1)}
+  return{clues,T,F}}
 function cosmodokuGenerate(N,diff,seed,opt){opt=opt||{};const X=!!(opt.decks||opt.cap||opt.two);N=Math.max(X?5:6,Math.min(10,N|0));const rng=mulberry32(seed>>>0),W=COSMODOKU_WEIGHTS[opt.weights||diff]||COSMODOKU_WEIGHTS.mittel;
   for(let a=0;a<200;a++){const L=X?cosmodokuFloorplanX(N,rng,opt.goal,{dk:opt.decks||1,cap:opt.cap||1,two:opt.two}):cosmodokuFloorplan(N,rng,opt.goal);if(!L)continue;
     if(opt.decks)L.def.decks=opt.decks;if(opt.cap){L.def.cap=opt.cap;L.def.noTouch=true}if(opt.two)L.def.two=true;if(opt.crew)L.def.crew=opt.crew.slice(0,L.def.crew.length);
     if(opt.goal&&opt.goal!=='sauerstoff')L.def.goal=opt.goal;if(opt.theme&&opt.theme!=='mars')L.def.theme=opt.theme;if(opt.funk)L.def.shade=cosmodokuShadeOf(N,L.hab,rng);
-    const P=cosmodokuPrep(L.def),clues=cosmodokuPickClues(P,L.target,W,rng,!opt.fog);if(!clues)continue;
+    const fog=opt.fog&&!opt.liar,P=cosmodokuPrep(L.def);let clues;
+    if(opt.liar){const cul=P.crew.filter((id,k)=>P.modOf[L.target[k]]===P.culpritMod),o=cosmodokuPickLiar(P,L.target,W,rng,cul);if(!o)continue;
+      clues=o.clues.concat([o.F]).sort((x,y)=>P.pidx[x.a[0]]-P.pidx[y.a[0]]||(x.k<y.k?-1:1)||(x.a[1]<y.a[1]?-1:1));L.def.liar=1;L.def.lie=clues.indexOf(o.F)}
+    else clues=cosmodokuPickClues(P,L.target,W,rng,!fog);if(!clues)continue;
     if(opt.funk&&!clues.some(cl=>cl.k==='shade'||cl.k==='lit'))continue;
-    if(opt.fog){const f=cosmodokuFogOrder(P,clues);if(!f)continue;L.def.fog=f}
+    if(fog){const f=cosmodokuFogOrder(P,clues);if(!f)continue;L.def.fog=f}
+
     const def=Object.assign(L.def,{clues,seed:seed>>>0,diff});if(opt.rules)def.rules=opt.rules.slice();return def}
   return null}
 /* Prüft, ob eine gesetzte Aufstellung (Name → Feld) die Lösung ist */
@@ -275,9 +307,11 @@ const COSMODOKU_HUMAN={
   normal:{think:1,place:1.6,misread:.015,slip:.01},
   gruendlich:{think:1.6,place:2,misread:.006,slip:.004}};
 function cosmodokuHuman(def,profile,seed){const pr=COSMODOKU_HUMAN[profile||'normal'],rng=mulberry32(seed==null?7:seed),P=cosmodokuPrep(def),K=P.crew.length,cap=P.cap,
-    sol=cosmodokuCheck(def).solution,truth=P.crew.map(id=>sol[id]),m=P.clues.length,alone=new Array(K).fill(false);
-  const st={time:0,steps:{lesen:0,direkt:0,linie:0,paar:0,probe:0},errors:0,checks:0};
+    sol=cosmodokuCheck(def).solution,truth=P.crew.map(id=>sol[id]),all=P.clues.length;if(def.liar)P.clues=P.clues.filter((_,i)=>i!==def.lie);const m=P.clues.length,alone=new Array(K).fill(false);
+  const st={time:0,steps:{lesen:0,direkt:0,linie:0,paar:0,probe:0,luege:0},errors:0,checks:0};
   const add=(s,kind)=>{st.time+=s*pr.think;if(kind)st.steps[kind]++};
+  /* Lügner: Widerspruch finden (Paare vergleichen) und mit den übrigen Hinweisen entscheiden, welche Seite nicht stimmen kann */
+  if(def.liar){add(3.5);add(10+all*.8+(rng()<.5?0:20),'luege')}
   let D=P.crew.map(()=>P.free.slice()),A=new Array(K).fill(-1);
   const vis=()=>def.fog?Math.min(m,def.fog+A.filter(v=>v>=0).length):m;
   const rowN=k=>A.filter(v=>v>=0&&P.rowKey[v]===k).length,colN=k=>A.filter(v=>v>=0&&P.colKey[v]===k).length;
@@ -455,6 +489,6 @@ function cosmodokuTexts(places){const T=cosmodokuT,has=k=>I18n.has('cosmodoku.'+
     p.intro=T(`ort.${p.id}.einleitung`);p.outro=T(`ort.${p.id}.abschluss`);for(const m of p.missions)fall(m.id,m)}}
 cosmodokuTexts();
 if(typeof module!=='undefined')module.exports={cosmodokuShareText,cosmodokuTexts,cosmodokuT,cosmodokuTH,cosmodokuName,cosmodokuRefCrew,COSMODOKU_HINT,COSMODOKU_DECK_KEYS,COSMODOKU_TUT,cosmodokuEstimate,COSMODOKU_HUMAN,cosmodokuHuman,cosmodokuHumanStats,COSMODOKU_UNARY,COSMODOKU_DECKS,cosmodokuTouch,cosmodokuCompat,COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
-  cosmodokuGoal,cosmodokuTheme,cosmodokuPrep,cosmodokuHolds,cosmodokuLogic,cosmodokuCount,cosmodokuFogOk,cosmodokuCheck,cosmodokuClueText,cosmodokuGenerate,cosmodokuSolved,cosmodokuPar,cosmodokuStars,
+  cosmodokuGoal,cosmodokuTheme,cosmodokuPrep,cosmodokuHolds,cosmodokuLogic,cosmodokuCount,cosmodokuFogOk,cosmodokuCheck,cosmodokuClueText,cosmodokuGenerate,cosmodokuPickLiar,cosmodokuLieOf,COSMODOKU_LIE,cosmodokuBinary,cosmodokuCompat,cosmodokuSolved,cosmodokuPar,cosmodokuStars,
   cosmodokuPairStrict,cosmodokuDayNo,cosmodokuDateOf,cosmodokuWeekday,cosmodokuWeekStart,cosmodokuDaily,cosmodokuFunk,cosmodokuSpecialOf,cosmodokuSpecial,cosmodokuStreak,cosmodokuSkyOf,
   cosmodokuPlaceSolved,cosmodokuPlaceOpen,cosmodokuMissionOpen,cosmodokuCampStars,cosmodokuAchNew};
