@@ -1,0 +1,15 @@
+{
+  "cosmodoku.ort.mars.regel": "Staubspuren",
+  "cosmodoku.ort.mars.aussen_hinweis": "Draußen tobt der Staubsturm. Gerade war dort niemand.",
+  "cosmodoku.ort.mars.aussen_regel": "Staubsturm: In diesem Moment war niemand draußen. Die rostroten Felder bleiben leer.",
+  "cosmodoku.ort.mond.aussen_regel": "Vakuum: Draußen war niemand, auch nicht im Anzug. Die grauen Felder bleiben leer.",
+  "cosmodoku.ort.orbit.aussen_hinweis": "Draußen ist der Weltraum. Dort war niemand.",
+  "cosmodoku.ort.orbit.aussen_regel": "Weltraum: Es lief kein Außeneinsatz, draußen war niemand. Die dunkelblauen Felder bleiben leer.",
+  "cosmodoku.ort.europa.aussen_hinweis": "Draußen auf dem Eis sind Vakuum und Strahlung. Dort war niemand.",
+  "cosmodoku.ort.europa.aussen_regel": "Vakuum und Strahlung: Draußen auf dem Eis war niemand. Die eisblauen Felder bleiben leer.",
+  "cosmodoku.ort.europa.regeltext": "Eisnebel: Zu Beginn ist nur ein Teil der Hinweise lesbar. Jeder verdeckte Hinweis nennt, was du vorher wissen musst, zum Beispiel wer im Labor war. Sobald du das sicher weißt, darfst du ihn lesen. Die lesbaren Hinweise reichen immer bis zur nächsten Erkenntnis, du musst nie raten. Draußen herrschen Vakuum und Strahlung, die eisblauen Felder bleiben leer.",
+  "cosmodoku.ort.saturn.aussen_name": "Ringeis",
+  "cosmodoku.ort.saturn.aussen_hinweis": "Draußen treiben die Eisbrocken der Ringe. Dort war niemand.",
+  "cosmodoku.ort.saturn.aussen_regel": "Ringeis: Außerhalb der Station war niemand. Die violetten Felder bleiben leer.",
+  "cosmodoku.ort.saturn.regeltext": "Volle Besatzung: In jeder Zeile und jeder Spalte standen zwei Personen, und niemand berührte einen anderen, auch nicht schräg. Draußen treiben die Eisbrocken der Ringe, die violetten Felder bleiben leer."
+}
