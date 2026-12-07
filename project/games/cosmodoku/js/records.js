@@ -28,15 +28,15 @@ function cosmodokuAchState(){const S=cosmodokuStats(),camp=cosmodokuCampGet(),sk
 /* Neue Erfolge eintragen. Still: nur die Namen zurückgeben, das Ergebnisblatt zeigt sie an. */
 function cosmodokuAchCheck(quiet){const got=cosmodokuSave.get('ach',{}),fresh=cosmodokuAchNew(cosmodokuAchState(),got);if(!fresh.length)return[];
   for(const id of fresh)got[id]=today();cosmodokuSave.set('ach',got);if(quiet){tone(784,.18,'triangle',.06);tone(1047,.3,'triangle',.06,.12);return fresh.map(id=>COSMODOKU_ACH_ALL.find(x=>x[0]===id))}
-  fresh.forEach((id,i)=>setTimeout(()=>{const a=COSMODOKU_ACH_ALL.find(x=>x[0]===id);toast('Erfolg freigeschaltet: '+a[1],2600);tone(784,.18,'triangle',.06);tone(1047,.3,'triangle',.06,.12)},i*2800))}
+  fresh.forEach((id,i)=>setTimeout(()=>{const a=COSMODOKU_ACH_ALL.find(x=>x[0]===id);toast(cosmodokuT('ui.erfolg_frei',{name:a[1]}),2600);tone(784,.18,'triangle',.06);tone(1047,.3,'triangle',.06,.12)},i*2800))}
 /* Logbuch: Zahlen, Bestzeiten, Missionsabzeichen und Erfolge */
 function cosmodokuRecRender(){const s=cosmodokuAchState(),S=cosmodokuStats(),got=cosmodokuSave.get('ach',{}),camp=cosmodokuCampGet();
   $('#cosmodokuRecCount').textContent=`${Object.keys(got).filter(k=>COSMODOKU_ACH_ALL.some(a=>a[0]===k)).length} / ${COSMODOKU_ACH_ALL.length}`;
-  $('#cosmodokuRecStats').innerHTML=[[s.solved,'Fälle gelöst'],[s.clean,'ohne Tipp und Fehlverdacht'],[`${s.streak} / ${s.streakBest}`,'Serie, aktuell und beste'],[s.funkBest?fmt(s.funkBest):'–','bester Funkspruch'],
-    ['★ '+s.campStars,'Kampagne'],[s.skies,'Sternbilder']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#cosmodokuRecStats').innerHTML=[[s.solved,'stat_geloest'],[s.clean,'stat_sauber'],[`${s.streak} / ${s.streakBest}`,'stat_serie'],[s.funkBest?fmt(s.funkBest):'–','stat_funk'],
+    ['★ '+s.campStars,'stat_kampagne'],[s.skies,'stat_sternbilder']].map(([v,l])=>`<div><b>${v}</b><span>${cosmodokuTH('ui.'+l)}</span></div>`).join('');
   const best=Object.entries(S.best).sort((a,b)=>parseInt(a[0])-parseInt(b[0])||COSMODOKU_DIFFS.indexOf(a[0].split('-')[1])-COSMODOKU_DIFFS.indexOf(b[0].split('-')[1]));
-  const badges=COSMODOKU_PLACES.map((p,i)=>`<span class="${cosmodokuPlaceDone(i,camp)?'cosmodokuGot':''}"><i>${i+1}</i>${p.name}</span>`).join('');
-  $('#cosmodokuRecBest').innerHTML=`<h3>Missionsabzeichen</h3><div id="cosmodokuBadges">${badges}</div>`+(best.length?`<h3>Bestzeiten der Simulationen</h3><div id="cosmodokuBestT">${best.map(([k,t])=>{const[n,d]=k.split('-');return`<span><b>${fmt(t)}</b>${n}×${n} ${cosmodokuDiffName[d]}</span>`}).join('')}</div>`:'');
-  $('#cosmodokuRecList').innerHTML=COSMODOKU_ACH.map(([grp,list])=>`<h3>${grp}</h3>`+list.map(([id,name,desc,fn])=>{const[a,b]=fn(s),ok=!!got[id];
-    return`<div class="glass cosmodokuAch${ok?' cosmodokuGot':''}"><i>${I.trophy}</i><div><b>${name}</b><span>${desc}${ok?', erreicht am '+got[id].split('-').reverse().join('.'):b>1?` (${Math.min(a,b)} von ${b})`:''}</span>${ok||b<=1?'':`<u><s style="width:${Math.min(100,a/b*100)}%"></s></u>`}</div></div>`}).join('')).join('')}
+  const badges=COSMODOKU_PLACES.map((p,i)=>`<span class="${cosmodokuPlaceDone(i,camp)?'cosmodokuGot':''}"><i>${i+1}</i>${I18n.esc(p.name)}</span>`).join('');
+  $('#cosmodokuRecBest').innerHTML=`<h3>${cosmodokuTH('ui.missionsabzeichen')}</h3><div id="cosmodokuBadges">${badges}</div>`+(best.length?`<h3>${cosmodokuTH('ui.bestzeiten_sim')}</h3><div id="cosmodokuBestT">${best.map(([k,t])=>{const[n,d]=k.split('-');return`<span><b>${fmt(t)}</b>${cosmodokuTH('ui.groesse_stufe',{n,stufe:cosmodokuDiffName[d]})}</span>`}).join('')}</div>`:'');
+  $('#cosmodokuRecList').innerHTML=COSMODOKU_ACH.map(([grp,list])=>`<h3>${cosmodokuTH('erfolg.gruppe.'+grp)}</h3>`+list.map(([id,name,desc,fn])=>{const[a,b]=fn(s),ok=!!got[id];
+    return`<div class="glass cosmodokuAch${ok?' cosmodokuGot':''}"><i>${I.trophy}</i><div><b>${I18n.esc(name)}</b><span>${ok?cosmodokuTH('ui.erreicht_am',{text:desc,datum:got[id].split('-').reverse().join('.')}):b>1?cosmodokuTH('ui.fortschritt',{text:desc,a:Math.min(a,b),b}):I18n.esc(desc)}</span>${ok||b<=1?'':`<u><s style="width:${Math.min(100,a/b*100)}%"></s></u>`}</div></div>`}).join('')).join('')}
 $('#cosmodokuRecBack').innerHTML=I.back;$('#cosmodokuRecBack').onclick=()=>show('home');

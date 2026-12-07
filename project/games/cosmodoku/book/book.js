@@ -75,7 +75,7 @@ html,body.cosmodokuBook{background:#fff!important;color:#17222c!important;height
 .cosmodokuBook .bkStarBox svg{width:6.5mm;height:6.5mm}
 /* Kapitel */
 .cosmodokuBook .bkHuge{font:700 46pt/0.95 'Oxanium',sans-serif;letter-spacing:.01em}
-.cosmodokuBook .bkNum{font:700 13pt/1 'IBM Plex Mono',monospace;color:var(--ac);letter-spacing:.12em}
+.cosmodokuBook .bkNum{font:700 13pt/1 'IBM Plex Mono',monospace;color:var(--ac);letter-spacing:.12em;text-transform:uppercase}
 .cosmodokuBook .bkScreen{position:relative;border:.3mm solid rgba(220,230,255,.35);padding:2.5mm;margin:6mm 0 5mm}
 .cosmodokuBook .bkScreen img{width:100%;display:block;image-rendering:pixelated}
 .cosmodokuBook .bkScreen i{position:absolute;width:5mm;height:5mm;border:0 solid var(--ac)}
@@ -113,16 +113,17 @@ html,body.cosmodokuBook{background:#fff!important;color:#17222c!important;height
 .cosmodokuBook .bkSols .bkBoard{float:left;margin:0 3mm 1mm 0;padding:0}
 .cosmodokuBook .bkSols .bkAns{font-weight:700;color:var(--ac);margin-bottom:1.2mm}
 `;
+const cosmodokuBookT=(k,v)=>cosmodokuT('buch.'+k,v),cosmodokuBookH=(k,v)=>cosmodokuTH('buch.'+k,v);
 const cosmodokuBookEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const cosmodokuBookTime=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const cosmodokuBookPad=n=>String(n).padStart(2,'0');
 /* Hinweistext mit Objektbild und Modulfarbe, Namen fett */
-function cosmodokuBookClue(P,cl){const nm=x=>`<b>${x}</b>`,t=cosmodokuClueText(P,cl,nm),q=cl.a&&cl.a[1];
+function cosmodokuBookClue(P,cl){const nm=x=>`<b>${I18n.esc(cosmodokuName(x))}</b>`,t=cosmodokuClueText(P,cl,nm),q=cl.a&&cl.a[1];
   const mark=(name,pre)=>t.includes(name)?t.replace(name,`<span class="bkRef">${pre}${name}</span>`):t;
-  if(!cl.t&&(cl.k==='next'||cl.k==='on'))return mark(COSMODOKU_OBJS[q].name,cosmodokuSvg(q));
-  if(!cl.t&&(cl.k==='in'||cl.k==='notin'))return mark(COSMODOKU_MODS[P.mods[q]].name,`<i style="background:${COSMODOKU_MODS[P.mods[q]].col}"></i>`);return t}
+  if(!cl.own&&(cl.k==='next'||cl.k==='on'))return mark(COSMODOKU_OBJS[q].name,cosmodokuSvg(q));
+  if(!cl.own&&(cl.k==='in'||cl.k==='notin'))return mark(COSMODOKU_MODS[P.mods[q]].name,`<i style="background:${COSMODOKU_MODS[P.mods[q]].col}"></i>`);return t}
 /* Über wen spricht ein Hinweis: die erste Person darin */
-function cosmodokuBookOwner(P,cl){if(cl.t){const m=cl.t.match(/\{(\w+)\}/);if(m&&P.crew.includes(m[1]))return m[1]}return cl.a&&P.crew.includes(cl.a[0])?cl.a[0]:P.crew[0]}
+function cosmodokuBookOwner(P,cl){if(cl.own){const r=I18n.parts(cl.own).find(x=>x.ref&&cosmodokuRefCrew(x.ref));if(r)return cosmodokuRefCrew(r.ref)}return cl.a&&P.crew.includes(cl.a[0])?cl.a[0]:P.crew[0]}
 /* Stationsplan als SVG, 10 Einheiten je Feld. mode: plan (Kacheln, Objekte, Raumschilder), blank (Notizraster) oder solved (Lösung mit Marken) */
 function cosmodokuBookBoard(def,maxW,maxH,mode,solution){const P=cosmodokuPrep(def),N=P.N,W=P.W,decks=W/N,tk=COSMODOKU_TILES[def.theme]?def.theme:'mars',T=COSMODOKU_TILES[tk];
   const small=mode!=='plan',top=decks>1?(small?9:12):(small?6:8),left=small?6:8,gapD=small?8:12,dw=left+N*10,bw=decks*dw+(decks-1)*gapD+3,bh=top+N*10+(mode==='plan'?5:3),scale=Math.min(maxW/bw,maxH/bh);
@@ -142,7 +143,7 @@ function cosmodokuBookBoard(def,maxW,maxH,mode,solution){const P=cosmodokuPrep(d
       if(P.shadeOf[c])s+=`<rect x="${X}" y="${Y}" width="10" height="10" fill="url(#${uid}h)"/>`;
       if(o){const fade=mode==='solved'?.35:1;s+=`<svg x="${X+1.4}" y="${Y+1.4}" width="7.2" height="7.2" viewBox="0 0 24 24" opacity="${fade}">${cosmodokuArt[o]}</svg>`;
         if(COSMODOKU_OBJS[o].block&&mode==='plan')s+=`<circle cx="${X+8.5}" cy="${Y+8.5}" r="1.1" fill="#fff" stroke="#b8392b" stroke-width=".3"/><path d="M${X+8.05} ${Y+8.05}l.9 .9m0-.9l-.9 .9" stroke="#b8392b" stroke-width=".4" stroke-linecap="round"/>`}
-      if(mode==='solved'&&who[c]){const id=who[c];s+=`<circle cx="${X+5}" cy="${Y+5}" r="3.7" fill="${cosmodokuCrewBy[id].col}" stroke="#fff" stroke-width=".7"/><text x="${X+5}" y="${Y+6.45}" font-size="4.1" text-anchor="middle" fill="#fff" font-family="Oxanium,sans-serif" font-weight="700">${id[0]}</text>`}}
+      if(mode==='solved'&&who[c]){const id=who[c];s+=`<circle cx="${X+5}" cy="${Y+5}" r="3.7" fill="${cosmodokuCrewBy[id].col}" stroke="#fff" stroke-width=".7"/><text x="${X+5}" y="${Y+6.45}" font-size="4.1" text-anchor="middle" fill="#fff" font-family="Oxanium,sans-serif" font-weight="700">${I18n.esc(cosmodokuName(id)[0])}</text>`}}
     /* feine Linien zwischen Feldern, kräftige Wände zwischen Räumen */
     const wall=mode==='blank'?'#17222c':T.wall,thin=mode==='blank'?'rgba(23,34,44,.28)':'rgba(16,34,44,.2)';let walls='';
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=X0+x*10,Y=top+y*10,m=P.map[y][d*N+x];
@@ -161,7 +162,7 @@ function cosmodokuBookImg(paint){const cv=document.createElement('canvas');paint
 function cosmodokuBookSky(seed){return cosmodokuBookImg(cv=>{cv.width=210;cv.height=297;const x=cv.getContext('2d');let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
   for(let i=0;i<190;i++){const v=rnd();x.fillStyle=v>.94?'#ffc857':v>.8?'#9fb8ff':'#e9e1cf';x.globalAlpha=.2+rnd()*.7;x.fillRect(Math.floor(rnd()*210),Math.floor(rnd()*297),1,1)}})}
 const cosmodokuBookStar=`<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z" fill="none" stroke="#17222c" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
-/* Flugroute der Ares, der aktuelle Ort hervorgehoben */
+/* ${cosmodokuBookH('flugroute')}, der aktuelle Ort hervorgehoben */
 function cosmodokuBookRoute(cur){const P=COSMODOKU_PLACES,w=170,step=w/(P.length-1);let s=`<svg viewBox="-8 -6 ${w+16} 24" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M0 4H${w}" stroke="rgba(220,230,255,.35)" stroke-width=".5" stroke-dasharray="1.5 1.5"/>`;
   P.forEach((p,i)=>{const x=i*step,on=i===cur,done=i<cur;s+=`<circle cx="${x}" cy="4" r="${on?3:1.8}" fill="${on?COSMODOKU_BOOK_ACCENT[p.id]:done?'#9aa6ba':'#0b1322'}" stroke="${on?'#fff':'#9aa6ba'}" stroke-width=".5"/>`+
     `<text x="${x}" y="14" font-size="3.4" text-anchor="middle" font-family="IBM Plex Mono,monospace" letter-spacing=".4" fill="${on?'#e9e4d8':'#7d889c'}">${p.name.toUpperCase()}</text>`});return s+'</svg>'}
@@ -179,77 +180,77 @@ function cosmodokuBookHtml(){const pages=[];let n=0;const ac=pid=>COSMODOKU_BOOK
   const chapStart=i=>6+i*14,solStart=6+COSMODOKU_PLACES.length*14;
   /* 1 Umschlag */
   page({dark:true,style:';padding:0',body:`<div style="position:absolute;inset:8mm;border:.3mm solid rgba(220,230,255,.25)"></div>
-    <div style="padding:26mm 20mm 0"><div class="bkMono" style="color:#ffc857;font-size:8pt;margin-bottom:5mm">Ein Rätselbuch aus der Missionskontrolle</div>
-      <h1 style="font-size:60pt;letter-spacing:.06em;color:#f3ecdd">COSMODOKU</h1><h2 style="font-size:17pt;font-weight:500;margin-top:4mm;color:#ffc857">Die lange Reise der Ares</h2></div>
+    <div style="padding:26mm 20mm 0"><div class="bkMono" style="color:#ffc857;font-size:8pt;margin-bottom:5mm">${cosmodokuBookH('umschlag_ueber')}</div>
+      <h1 style="font-size:60pt;letter-spacing:.06em;color:#f3ecdd">COSMODOKU</h1><h2 style="font-size:17pt;font-weight:500;margin-top:4mm;color:#ffc857">${cosmodokuBookH('untertitel')}</h2></div>
     <div class="bkScreen" style="margin:18mm 14mm 0;--ac:#ffc857"><i></i><i></i><i></i><i></i><img src="${cosmodokuBookImg(cv=>cosmodokuScene(cv,'saturn'))}"></div>
-    <div style="padding:10mm 20mm 0;max-width:165mm;font-size:11pt;line-height:1.55;color:#cfd6e2">Sechs Orte, sechzehn Leute an Bord und ein leises Piepen, alle elf Minuten. Die Bewegungsmelder wissen, wo jemand stand, aber nicht, wer. Das findest du heraus.</div>
-    <div class="bkMono" style="position:absolute;left:20mm;right:20mm;bottom:18mm;display:flex;justify-content:space-between;color:#8f9bb0;font-size:7pt"><span>36 Aufträge</span><span>6 Orte</span><span>16 Crewmitglieder</span><span>1 Bleistift</span></div>`});
+    <div style="padding:10mm 20mm 0;max-width:165mm;font-size:11pt;line-height:1.55;color:#cfd6e2">${cosmodokuBookH('umschlag_text')}</div>
+    <div class="bkMono" style="position:absolute;left:20mm;right:20mm;bottom:18mm;display:flex;justify-content:space-between;color:#8f9bb0;font-size:7pt"><span>${cosmodokuBookH('umschlag_1')}</span><span>${cosmodokuBookH('umschlag_2')}</span><span>${cosmodokuBookH('umschlag_3')}</span><span>${cosmodokuBookH('umschlag_4')}</span></div>`});
   /* 2 Willkommen und Regeln */
-  page({hd:['Cosmodoku','Missionskontrolle'],ft:'Willkommen',body:`<div class="bkKick bkMono">Willkommen an Bord</div><h1 class="bkTitle" style="font-size:26pt">Du sitzt in der Missionskontrolle.</h1>
-    <p class="bkStory" style="margin-bottom:5mm;font-size:10.4pt">Die Ares fliegt zum Saturn, um an der Ringkante eine Messung zu machen, für die man sechzehn Fachleute braucht. Unterwegs sammelt sie die Crew ein, und unterwegs passiert eine Menge. Jedes Mal, wenn etwas schiefgeht oder jemand etwas heimlich erledigt hat, schicken dir die Stationen ihre Sensordaten. Die Bewegungsmelder haben gespeichert, auf welchen Feldern in diesem Moment jemand stand, aber keine Namen. Mit den Aussagen der Crew findest du heraus, wer wo war, und am Ende beantwortest du die Frage des Auftrags.</p>
-    ${panel('So löst du einen Auftrag',`<ol class="bkSteps" style="font-size:9.4pt;gap:2.4mm">
-      <li><b>1</b><span>In jeder Zeile und in jeder Spalte steht genau eine Person. Gibt es zwei Decks, gilt das auf jedem Deck. Am Saturn ist die Crew vollzählig: Dort stehen zwei Personen in jeder Zeile und Spalte, und sie berühren sich nicht, auch nicht schräg.</span></li>
-      <li><b>2</b><span>Auf den Außenflächen steht niemand. Objekte mit <b style="color:#b8392b">✕</b> sperren ihr Feld, auf allen anderen Objekten kann jemand stehen, sitzen oder liegen.</span></li>
-      <li><b>3</b><span>„Neben“ heißt waagerecht oder senkrecht angrenzend, „schräg neben“ diagonal. „Nördlich“ heißt weiter oben, „westlich“ weiter links. Ein Modul ist ein Raum mit dickem Rand.</span></li>
-      <li><b>4</b><span>Lies alle Aussagen und trag Personen mit ihrem Anfangsbuchstaben ins Notizraster ein. Streich Felder, auf denen niemand stehen kann.</span></li>
-      <li><b>5</b><span>Jeder Auftrag hat genau eine Lösung, und sie lässt sich ohne Raten finden. Die Auflösungen stehen ab Seite ${solStart}.</span></li></ol>`,'','Grundregeln')}
-    ${panel('Bordhandbuch',`<ul class="bkRules" style="font-size:8.8pt"><li><span><b>Zielzeit:</b> Der Bordcomputer hat jeden Auftrag von einem gewissenhaften Testspieler lösen lassen. Schaffst du ihn schneller, verdienst du dir den dritten Stern.</span></li>
-      <li><span><b>Sterne:</b> einer fürs Lösen, einer ohne falschen Verdacht, einer für die Zielzeit. Ausmalen ist ausdrücklich erlaubt.</span></li>
-      <li><span><b>Hilfe:</b> Hängst du fest, such die Person mit den meisten Aussagen. Oft verrät sie den ersten Raum.</span></li></ul>`,'','Für Fortgeschrittene')}
-    ${(()=>{const T=Object.assign({},COSMODOKU_TUT,{theme:'mars'}),TP=cosmodokuPrep(T);return panel('Probeauftrag · Erster Dienst',`<div style="display:flex;gap:5mm;align-items:flex-start"><div class="bkBoard" style="flex:none">${cosmodokuBookBoard(T,58,58,'plan')}</div>
-      <div style="flex:1"><p style="font-size:9pt">${T.story}</p>${TP.clues.map((cl,i)=>`<div class="bkSay" style="--c:${cosmodokuCrewBy[cl.a[0]].col};margin-bottom:1.4mm"><em>${cosmodokuBookPad(i+1)}</em>${cosmodokuBookClue(TP,cl)}</div>`).join('')}
-      <p style="font-size:8.6pt;margin-top:2mm">Atlas steht in keiner Aussage. Wo bleibt für ihn noch Platz?</p><div class="bkMono" style="transform:rotate(180deg);text-align:right;color:#6a7785;margin-top:2mm">Auflösung: Atlas war allein in der Werkstatt.</div></div></div>`,'','Zum Warmwerden')})()}`});
+  page({hd:['Cosmodoku',cosmodokuBookT('missionskontrolle')],ft:cosmodokuBookT('willkommen'),body:`<div class="bkKick bkMono">${cosmodokuBookH('willkommen_kick')}</div><h1 class="bkTitle" style="font-size:26pt">${cosmodokuBookH('willkommen_titel')}</h1>
+    <p class="bkStory" style="margin-bottom:5mm;font-size:10.4pt">${cosmodokuBookH('willkommen_text')}</p>
+    ${panel(cosmodokuBookT('so_loesen'),`<ol class="bkSteps" style="font-size:9.4pt;gap:2.4mm">
+      <li><b>1</b><span>${cosmodokuBookH('regel_1')}</span></li>
+      <li><b>2</b><span>${cosmodokuBookH('regel_2')}</span></li>
+      <li><b>3</b><span>${cosmodokuBookH('regel_3')}</span></li>
+      <li><b>4</b><span>${cosmodokuBookH('regel_4')}</span></li>
+      <li><b>5</b><span>${cosmodokuBookH('regel_5',{seite:solStart})}</span></li></ol>`,'',cosmodokuBookT('grundregeln'))}
+    ${panel(cosmodokuBookT('bordhandbuch'),`<ul class="bkRules" style="font-size:8.8pt"><li><span>${cosmodokuBookH('tipp_zielzeit')}</span></li>
+      <li><span>${cosmodokuBookH('tipp_sterne')}</span></li>
+      <li><span>${cosmodokuBookH('tipp_hilfe')}</span></li></ul>`,'',cosmodokuBookT('fortgeschrittene'))}
+    ${(()=>{const T=Object.assign({},COSMODOKU_TUT,{theme:'mars'}),TP=cosmodokuPrep(T);return panel(cosmodokuBookT('probeauftrag',{titel:T.title}),`<div style="display:flex;gap:5mm;align-items:flex-start"><div class="bkBoard" style="flex:none">${cosmodokuBookBoard(T,58,58,'plan')}</div>
+      <div style="flex:1"><p style="font-size:9pt">${I18n.esc(T.story)}</p>${TP.clues.map((cl,i)=>`<div class="bkSay" style="--c:${cosmodokuCrewBy[cl.a[0]].col};margin-bottom:1.4mm"><em>${cosmodokuBookPad(i+1)}</em>${cosmodokuBookClue(TP,cl)}</div>`).join('')}
+      <p style="font-size:8.6pt;margin-top:2mm">${cosmodokuBookH('probe_frage')}</p><div class="bkMono" style="transform:rotate(180deg);text-align:right;color:#6a7785;margin-top:2mm">${cosmodokuBookH('probe_loesung')}</div></div></div>`,'',cosmodokuBookT('warmwerden'))})()}`});
   /* 3 Objekte, Außenflächen, Inhalt */
-  page({hd:['Cosmodoku','Bordhandbuch'],ft:'Legende',body:`
-    ${panel('Objekte an Bord',`<div class="bkLegend">${Object.entries(COSMODOKU_OBJS).map(([k,o])=>`<span>${cosmodokuSvg(k)}<span>${o.name}<small>${o.block?'✕ sperrt das Feld':'begehbar'}</small></span></span>`).join('')}</div>`,'',`${Object.keys(COSMODOKU_OBJS).length} Typen`)}
-    ${panel('Außenflächen',`<div class="bkLegend">${COSMODOKU_PLACES.map(p=>{const tk=COSMODOKU_TILES[p.id]?p.id:'mars';return`<span><img src="${cosmodokuTileUrl(tk,'out',0)}" style="width:8mm;height:8mm;border:.25mm solid var(--ln)"><span>${COSMODOKU_THEMES[tk].outName}<small>${p.name}</small></span></span>`}).join('')}</div>`,'','Dort steht niemand')}
-    ${panel('Inhalt',`<ul class="bkToc"><li><b>Die Crew</b><span>Sechzehn Leute und ihre Eigenheiten</span><em>04</em></li>${COSMODOKU_PLACES.map((p,i)=>`<li><b>${p.name}</b><span>${p.base} · ${p.rule}</span><em>${cosmodokuBookPad(chapStart(i))}</em></li>`).join('')}<li><b>Auflösungen</b><span>Erst nachsehen, wenn du fertig bist</span><em>${solStart}</em></li></ul>`,'','Kurs der Ares')}`});
+  page({hd:['Cosmodoku',cosmodokuBookT('bordhandbuch')],ft:cosmodokuBookT('legende'),body:`
+    ${panel(cosmodokuBookT('objekte'),`<div class="bkLegend">${Object.entries(COSMODOKU_OBJS).map(([k,o])=>`<span>${cosmodokuSvg(k)}<span>${I18n.esc(o.name)}<small>${cosmodokuBookH(o.block?'sperrt':'begehbar')}</small></span></span>`).join('')}</div>`,'',cosmodokuBookT('typen',{n:Object.keys(COSMODOKU_OBJS).length}))}
+    ${panel(cosmodokuBookT('aussenflaechen'),`<div class="bkLegend">${COSMODOKU_PLACES.map(p=>{const tk=COSMODOKU_TILES[p.id]?p.id:'mars';return`<span><img src="${cosmodokuTileUrl(tk,'out',0)}" style="width:8mm;height:8mm;border:.25mm solid var(--ln)"><span>${COSMODOKU_THEMES[tk].outName}<small>${p.name}</small></span></span>`}).join('')}</div>`,'',cosmodokuBookT('dort_niemand'))}
+    ${panel(cosmodokuBookT('inhalt'),`<ul class="bkToc"><li><b>${cosmodokuBookH('die_crew')}</b><span>${cosmodokuBookH('crew_unter')}</span><em>04</em></li>${COSMODOKU_PLACES.map((p,i)=>`<li><b>${p.name}</b><span>${p.base} · ${p.rule}</span><em>${cosmodokuBookPad(chapStart(i))}</em></li>`).join('')}<li><b>${cosmodokuBookH('aufloesungen')}</b><span>${cosmodokuBookH('erst_fertig')}</span><em>${solStart}</em></li></ul>`,'',cosmodokuBookT('kurs'))}`});
   /* 4 und 5 Die Crew */
   const all=newc.flat();
-  for(let h=0;h<2;h++)page({hd:['Cosmodoku','Crew-Manifest'],ft:'Die Crew',body:`${h?'':`<div class="bkKick bkMono">Crew-Manifest der Ares</div><h1 class="bkTitle" style="font-size:26pt">Die Crew</h1>`}
-    <div class="bkRoster">${all.slice(h*8,h*8+8).map(id=>{const c=cosmodokuCrewBy[id];return`<div class="bkP">${cosmodokuBookPor(id,26)}<div><div class="bkName">${id}</div><div class="bkRole bkMono">${c.role} · an Bord ab ${COSMODOKU_PLACES[firstAt[id]].name}</div><p>${c.quirk}.</p></div></div>`}).join('')}</div>`});
+  for(let h=0;h<2;h++)page({hd:['Cosmodoku',cosmodokuBookT('manifest')],ft:cosmodokuBookT('die_crew'),body:`${h?'':`<div class="bkKick bkMono">${cosmodokuBookH('manifest_kick')}</div><h1 class="bkTitle" style="font-size:26pt">${cosmodokuBookH('die_crew')}</h1>`}
+    <div class="bkRoster">${all.slice(h*8,h*8+8).map(id=>{const c=cosmodokuCrewBy[id];return`<div class="bkP">${cosmodokuBookPor(id,26)}<div><div class="bkName">${I18n.esc(c.name)}</div><div class="bkRole bkMono">${cosmodokuBookH('an_bord_ab',{rolle:c.role,ort:COSMODOKU_PLACES[firstAt[id]].name})}</div><p>${I18n.esc(c.quirk)}.</p></div></div>`}).join('')}</div>`});
   /* Kapitel und Aufträge */
   const sols=[];
   COSMODOKU_PLACES.forEach((p,pi)=>{const A=ac(p.id),tk=COSMODOKU_TILES[p.id]?p.id:'mars',crewAll=new Set(p.missions.flatMap(m=>m.def.crew));
-    page({dark:true,ac:A,hd:['Cosmodoku',`Kapitel ${cosmodokuBookPad(pi+1)}`],ft:p.name,body:`<div class="bkNum">KAPITEL ${cosmodokuBookPad(pi+1)}</div><div class="bkHuge" style="margin-top:3mm">${p.name}</div>
+    page({dark:true,ac:A,hd:['Cosmodoku',cosmodokuBookT('kapitel',{nr:cosmodokuBookPad(pi+1)})],ft:p.name,body:`<div class="bkNum">${cosmodokuBookH('kapitel',{nr:cosmodokuBookPad(pi+1)})}</div><div class="bkHuge" style="margin-top:3mm">${p.name}</div>
       <div style="font:500 15pt 'Oxanium',sans-serif;color:${A};margin-top:2mm;filter:brightness(1.4)">${p.base}</div>
       <div class="bkScreen"><i></i><i></i><i></i><i></i><img src="${cosmodokuBookImg(cv=>cosmodokuScene(cv,p.id))}"></div>
-      <div class="bkData bkMono"><span>Station<b>${p.base}</b></span><span>Aufträge<b>${p.missions.length}</b></span><span>Crew an Bord<b>${crewAll.size}</b></span><span>Bordregel<b>${p.rule}</b></span></div>
-      <div class="bkRoute"><div class="bkMono" style="color:#8f9bb0;margin-bottom:2mm">Flugroute der Ares</div>${cosmodokuBookRoute(pi)}</div>`});
-    page({ac:A,hd:['Cosmodoku',`${p.name} · ${p.base}`],ft:'Einsatzbriefing',body:`<div class="bkKick bkMono">Einsatzbriefing · Kapitel ${cosmodokuBookPad(pi+1)}</div><h1 class="bkTitle">Ankunft: ${p.base}</h1>
-      ${panel('Lagebericht',`<p class="bkStory" style="font-size:10.6pt">${p.intro}</p>`,'',p.name)}
-      ${panel(`Bordregel · ${p.rule}`,`<div style="display:flex;gap:4mm;align-items:flex-start"><div class="bkTiles">${[0,1,2].map(v=>`<img src="${cosmodokuTileUrl(tk,'out',v)}">`).join('')}</div><p style="margin:0;font-size:9pt">${p.ruleText}</p></div>`,'','Gilt in diesem Kapitel')}
-      ${newc[pi].length?panel('Neu an Bord',`<div class="bkNew">${newc[pi].map(id=>`<div>${cosmodokuBookPor(id,13)}<div><div class="bkName">${id}</div><div class="bkRole bkMono">${cosmodokuCrewBy[id].role}</div><div style="margin-top:.8mm">${cosmodokuCrewBy[id].quirk}.</div></div></div>`).join('')}</div>`,'',`${newc[pi].length} ${newc[pi].length>1?'Personen':'Person'}`):''}
-      ${panel('Aufträge in diesem Kapitel',`<ul class="bkToc bkTocS">${p.missions.map((m,mi)=>`<li><b style="min-width:9mm;color:${A}">${cosmodokuBookPad(mi+1)}</b><span><span style="color:#17222c;font-weight:600">${cosmodokuBookEsc(m.title)}</span> · ${cosmodokuSize(m.def)} · ${cosmodokuDiffName[m.def.diff]||'Leicht'} · Zielzeit ${cosmodokuBookTime(m.def.par)}</span><em>${cosmodokuBookPad(chapStart(pi)+2+mi*2)}</em></li>`).join('')}</ul>`,'','Missionsplan')}`});
+      <div class="bkData bkMono"><span>${cosmodokuBookH('station')}<b>${I18n.esc(p.base)}</b></span><span>${cosmodokuBookH('auftraege')}<b>${p.missions.length}</b></span><span>${cosmodokuBookH('crew_an_bord')}<b>${crewAll.size}</b></span><span>${cosmodokuBookH('bordregel')}<b>${I18n.esc(p.rule)}</b></span></div>
+      <div class="bkRoute"><div class="bkMono" style="color:#8f9bb0;margin-bottom:2mm">${cosmodokuBookH('flugroute')}</div>${cosmodokuBookRoute(pi)}</div>`});
+    page({ac:A,hd:['Cosmodoku',`${p.name} · ${p.base}`],ft:cosmodokuBookT('briefing'),body:`<div class="bkKick bkMono">${cosmodokuBookH('briefing_kick',{nr:cosmodokuBookPad(pi+1)})}</div><h1 class="bkTitle">${cosmodokuBookH('ankunft',{station:p.base})}</h1>
+      ${panel(cosmodokuBookT('lagebericht'),`<p class="bkStory" style="font-size:10.6pt">${I18n.esc(p.intro)}</p>`,'',p.name)}
+      ${panel(cosmodokuBookT('bordregel_titel',{regel:p.rule}),`<div style="display:flex;gap:4mm;align-items:flex-start"><div class="bkTiles">${[0,1,2].map(v=>`<img src="${cosmodokuTileUrl(tk,'out',v)}">`).join('')}</div><p style="margin:0;font-size:9pt">${I18n.esc(p.ruleText)}</p></div>`,'',cosmodokuBookT('gilt_kapitel'))}
+      ${newc[pi].length?panel(cosmodokuBookT('neu_an_bord'),`<div class="bkNew">${newc[pi].map(id=>`<div>${cosmodokuBookPor(id,13)}<div><div class="bkName">${I18n.esc(cosmodokuName(id))}</div><div class="bkRole bkMono">${I18n.esc(cosmodokuCrewBy[id].role)}</div><div style="margin-top:.8mm">${I18n.esc(cosmodokuCrewBy[id].quirk)}.</div></div></div>`).join('')}</div>`,'',I18n.tn('cosmodoku.buch.personen',newc[pi].length)):''}
+      ${panel(cosmodokuBookT('auftraege_kapitel'),`<ul class="bkToc bkTocS">${p.missions.map((m,mi)=>`<li><b style="min-width:9mm;color:${A}">${cosmodokuBookPad(mi+1)}</b><span><span style="color:#17222c;font-weight:600">${cosmodokuBookEsc(m.title)}</span> · ${cosmodokuBookH('auftrag_daten',{groesse:cosmodokuSize(m.def),stufe:cosmodokuDiffName[m.def.diff||'leicht'],zeit:cosmodokuBookTime(m.def.par)})}</span><em>${cosmodokuBookPad(chapStart(pi)+2+mi*2)}</em></li>`).join('')}</ul>`,'',cosmodokuBookT('missionsplan'))}`});
     p.missions.forEach((m,mi)=>{const def=Object.assign({},m.def,{id:m.id,theme:m.def.theme||'mars'}),P=cosmodokuPrep(def),C=cosmodokuCheck(def),ask=cosmodokuGoalText(def,'ask');
       const k=P.crew.length,cols=k<=6?3:k<=8?4:k<=12?3:4,side=k>8,ps=k<=6?27:k<=8?21:k<=12?12:10.5,own={};P.crew.forEach(id=>own[id]=[]);
       P.clues.forEach((cl,i)=>own[cosmodokuBookOwner(P,cl)].push(i));
-      const say=i=>{const need=def.fog&&i>=def.fog?i-def.fog+1:0;return`<div class="bkSay" style="--c:${cosmodokuCrewBy[cosmodokuBookOwner(P,P.clues[i])].col}"><em>${cosmodokuBookPad(i+1)}</em>${cosmodokuBookClue(P,P.clues[i])}${need?`<small>Eisnebel · lesbar, wenn ${need} ${need>1?'Personen stehen':'Person steht'}</small>`:''}</div>`};
-      const cards=P.crew.map(id=>`<div class="bkCard${side?' bkSide':''}"><div class="bkWho">${cosmodokuBookPor(id,ps)}<div><div class="bkName">${id}</div><div class="bkRole bkMono">${cosmodokuCrewBy[id].role}</div></div></div>${own[id].map(say).join('')}</div>`).join('');
-      const tag=`${p.name} ${mi+1}`,lbl=`Auftrag ${cosmodokuBookPad(mi+1)} / ${cosmodokuBookPad(p.missions.length)}`;
-      page({ac:A,hd:['Cosmodoku · Missionslog',`${p.name} · ${p.base}`],ft:tag,body:`<div class="bkKick bkMono">${lbl} · ${p.base}</div><h1 class="bkTitle">${cosmodokuBookEsc(m.title)}</h1>
-        <div class="bkChips bkMono"><span>Plan <b>${cosmodokuSize(def)}</b></span><span>Crew <b>${k}</b></span><span>Aussagen <b>${P.clues.length}</b></span><span>Stufe <b>${cosmodokuDiffName[def.diff]||'Leicht'}</b></span><span>Zielzeit <b>${cosmodokuBookTime(def.par)}</b></span></div>
-        ${panel('Logbuch',`<p class="bkStory">${m.story}</p>`,'',`Eintrag ${p.id.slice(0,3).toUpperCase()}-${cosmodokuBookPad(mi+1)}`)}
-        ${panel('Crew-Manifest · Aussagen',`<div class="bkCrew${k<=8?' bkBig':''}" style="grid-template-columns:repeat(${cols},1fr)">${cards}</div>`,'',`${k} Personen`,'flex:1;display:flex;flex-direction:column;margin-bottom:0')}`});
-      const rule=def.cap===2?'Zwei Personen pro Zeile und Spalte. Sie berühren sich nicht, auch nicht schräg.':def.decks?'Auf jedem Deck eine Person pro Zeile und Spalte.':'Eine Person pro Zeile und Spalte.';
-      const fogRule=def.fog?`<li><span>Eisnebel: Zu Beginn sind ${def.fog} Aussagen lesbar. Jede gesetzte Person schaltet die nächste frei.</span></li>`:'';
+      const say=i=>{const need=def.fog&&i>=def.fog?i-def.fog+1:0;return`<div class="bkSay" style="--c:${cosmodokuCrewBy[cosmodokuBookOwner(P,P.clues[i])].col}"><em>${cosmodokuBookPad(i+1)}</em>${cosmodokuBookClue(P,P.clues[i])}${need?`<small>${I18n.esc(I18n.tn('cosmodoku.buch.eisnebel',need))}</small>`:''}</div>`};
+      const cards=P.crew.map(id=>`<div class="bkCard${side?' bkSide':''}"><div class="bkWho">${cosmodokuBookPor(id,ps)}<div><div class="bkName">${I18n.esc(cosmodokuName(id))}</div><div class="bkRole bkMono">${I18n.esc(cosmodokuCrewBy[id].role)}</div></div></div>${own[id].map(say).join('')}</div>`).join('');
+      const tag=cosmodokuBookT('fall_tag',{ort:p.name,nr:mi+1}),lbl=cosmodokuBookT('auftrag_nr',{nr:cosmodokuBookPad(mi+1),n:cosmodokuBookPad(p.missions.length)});
+      page({ac:A,hd:[cosmodokuBookT('missionslog'),`${p.name} · ${p.base}`],ft:tag,body:`<div class="bkKick bkMono">${I18n.esc(lbl)} · ${I18n.esc(p.base)}</div><h1 class="bkTitle">${cosmodokuBookEsc(m.title)}</h1>
+        <div class="bkChips bkMono">${[['plan',cosmodokuSize(def)],['crew',k],['aussagen',P.clues.length],['stufe',cosmodokuDiffName[def.diff||'leicht']],['zielzeit',cosmodokuBookTime(def.par)]].map(([c,v])=>`<span>${cosmodokuBookH('chip_'+c)} <b>${I18n.esc(v)}</b></span>`).join('')}</div>
+        ${panel(cosmodokuBookT('logbuch'),`<p class="bkStory">${I18n.esc(m.story)}</p>`,'',cosmodokuBookT('eintrag',{code:p.id.slice(0,3).toUpperCase()+'-'+cosmodokuBookPad(mi+1)}))}
+        ${panel(cosmodokuBookT('crew_aussagen'),`<div class="bkCrew${k<=8?' bkBig':''}" style="grid-template-columns:repeat(${cols},1fr)">${cards}</div>`,'',I18n.tn('cosmodoku.buch.personen',k),'flex:1;display:flex;flex-direction:column;margin-bottom:0')}`});
+      const rule=cosmodokuBookH(def.cap===2?'regel_voll':def.decks?'regel_decks':'regel_basis');
+      const fogRule=def.fog?`<li><span>${cosmodokuBookH('regel_nebel',{n:def.fog})}</span></li>`:'';
       const bh=def.decks?92:def.N>=9?138:132,notes=def.decks?[150,58]:[86,92];
-      const report=panel('Bericht an Quast',`<div class="bkAsk">${ask}</div><div class="bkLine"></div><div class="bkFields bkMono"><span>Zielzeit<b>${cosmodokuBookTime(def.par)}</b></span><span>Deine Zeit<b>__:__</b></span><span>Sterne<span class="bkStarBox">${cosmodokuBookStar.repeat(3)}</span></span></div>`,'','Antwort');
-      const rules=panel('Bordregeln',`<ul class="bkRules"><li><span>${rule}</span></li><li><span>${COSMODOKU_THEMES[tk].outName}: Dort stand niemand.</span></li><li><span>Objekte mit ✕ sperren ihr Feld.</span></li>${fogRule}${def.shade?'<li><span>Schraffiert: Funkschatten, dort gab es keinen Funkkontakt.</span></li>':''}</ul>`,'',p.rule);
-      const notesP=panel('Notizraster',`<div class="bkBoard" style="flex:1;align-items:center">${cosmodokuBookBoard(def,notes[0],notes[1],'blank')}</div>`,'','Bleistift','display:flex;flex-direction:column');
-      page({ac:A,hd:['Cosmodoku · Missionslog',`${p.name} · ${p.base}`],ft:tag,body:`${panel(`Stationsplan · ${p.base}`,`<div class="bkBoard">${cosmodokuBookBoard(def,170,bh,'plan')}</div>`,'bkBoardP',`Sensordaten ${tag}`)}
+      const report=panel(cosmodokuBookT('bericht'),`<div class="bkAsk">${I18n.esc(ask)}</div><div class="bkLine"></div><div class="bkFields bkMono"><span>${cosmodokuBookH('chip_zielzeit')}<b>${cosmodokuBookTime(def.par)}</b></span><span>${cosmodokuBookH('deine_zeit')}<b>__:__</b></span><span>${cosmodokuBookH('sterne')}<span class="bkStarBox">${cosmodokuBookStar.repeat(3)}</span></span></div>`,'',cosmodokuBookT('antwort'));
+      const rules=panel(cosmodokuBookT('bordregeln'),`<ul class="bkRules"><li><span>${rule}</span></li><li><span>${cosmodokuBookH('aussen_leer',{aussen:COSMODOKU_THEMES[tk].outName})}</span></li><li><span>${cosmodokuBookH('regel_sperren')}</span></li>${fogRule}${def.shade?`<li><span>${cosmodokuBookH('regel_schatten')}</span></li>`:''}</ul>`,'',p.rule);
+      const notesP=panel(cosmodokuBookT('notizraster'),`<div class="bkBoard" style="flex:1;align-items:center">${cosmodokuBookBoard(def,notes[0],notes[1],'blank')}</div>`,'',cosmodokuBookT('bleistift'),'display:flex;flex-direction:column');
+      page({ac:A,hd:[cosmodokuBookT('missionslog'),`${p.name} · ${p.base}`],ft:tag,body:`${panel(cosmodokuBookT('stationsplan',{station:p.base}),`<div class="bkBoard">${cosmodokuBookBoard(def,170,bh,'plan')}</div>`,'bkBoardP',cosmodokuBookT('sensordaten',{fall:tag}))}
         ${def.decks?`${notesP}<div class="bkRow">${rules}${report}</div>`:`<div class="bkRow" style="flex:1;min-height:0;margin-bottom:4.5mm">${notesP}<div style="flex:1;display:flex;flex-direction:column;gap:4.5mm">${rules}${report}</div></div>`}`});
       sols.push({p,mi,m,def,C,A})})});
   /* Auflösungen, sechs je Seite */
-  for(let i=0;i<sols.length;i+=6)page({hd:['Cosmodoku','Auflösungen'],ft:'Auflösungen',body:`${i?'':'<div class="bkKick bkMono">Erst nachsehen, wenn du fertig bist</div><h1 class="bkTitle">Auflösungen</h1>'}<div class="bkSols">${sols.slice(i,i+6).map(x=>{
-    const did=cosmodokuGoalText(x.def,'did'),cul=x.C.culprits.join(' und ');
-    return`<div class="bkP" style="--ac:${x.A}"><div class="bkPH bkMono"><span>${x.p.name} ${x.mi+1}</span><span>${cosmodokuBookEsc(x.m.title)}</span></div><div class="bkBoard">${cosmodokuBookBoard(x.def,40,x.def.decks?30:40,'solved',x.C.solution)}</div><div class="bkAns">${cul} ${did}.</div>${x.m.epilog}</div>`}).join('')}</div>`});
+  for(let i=0;i<sols.length;i+=6)page({hd:['Cosmodoku',cosmodokuBookT('aufloesungen')],ft:cosmodokuBookT('aufloesungen'),body:`${i?'':`<div class="bkKick bkMono">${cosmodokuBookH('erst_fertig')}</div><h1 class="bkTitle">${cosmodokuBookH('aufloesungen')}</h1>`}<div class="bkSols">${sols.slice(i,i+6).map(x=>{
+    const did=cosmodokuGoalText(x.def,'did'),cul=cosmodokuNames(x.C.culprits);
+    return`<div class="bkP" style="--ac:${x.A}"><div class="bkPH bkMono"><span>${cosmodokuBookH('fall_tag',{ort:x.p.name,nr:x.mi+1})}</span><span>${cosmodokuBookEsc(x.m.title)}</span></div><div class="bkBoard">${cosmodokuBookBoard(x.def,40,x.def.decks?30:40,'solved',x.C.solution)}</div><div class="bkAns">${cosmodokuBookH('loesung',{person:cul,tat:did})}</div>${I18n.esc(x.m.epilog)}</div>`}).join('')}</div>`});
   /* Rückseite, davor Notizseiten, bis die Seitenzahl durch vier teilbar ist */
   const last=COSMODOKU_PLACES[COSMODOKU_PLACES.length-1];
-  while((n+1)%4)page({hd:['Cosmodoku','Notizen'],ft:'Notizen',body:panel('Notizen','','','Missionskontrolle','flex:1')});
-  page({dark:true,ac:'#ffc857',body:`<div style="margin-top:50mm;max-width:150mm"><div class="bkMono" style="color:#ffc857;margin-bottom:4mm">Letzter Logbucheintrag</div><h1 style="font-size:28pt;color:#f3ecdd">Hier ist jemand.</h1>
-    <p class="bkStory" style="margin-top:6mm;color:#cfd6e2">${last.outro}</p></div>
-    <div style="margin-top:auto;max-width:150mm;color:#8f9bb0;font-size:8.6pt">Cosmodoku gehört zum Pixaku-Spielepaket. Jeder Auftrag in diesem Buch wurde vom Bordcomputer auf genau eine Lösung geprüft und von einem KI-Spieler bis zum Ende gelöst, daher stammen die Zielzeiten.</div>`});
+  while((n+1)%4)page({hd:['Cosmodoku',cosmodokuBookT('notizen')],ft:cosmodokuBookT('notizen'),body:panel(cosmodokuBookT('notizen'),'','',cosmodokuBookT('missionskontrolle'),'flex:1')});
+  page({dark:true,ac:'#ffc857',body:`<div style="margin-top:50mm;max-width:150mm"><div class="bkMono" style="color:#ffc857;margin-bottom:4mm">${cosmodokuBookH('letzter_eintrag')}</div><h1 style="font-size:28pt;color:#f3ecdd">${cosmodokuBookH('schluss_titel')}</h1>
+    <p class="bkStory" style="margin-top:6mm;color:#cfd6e2">${I18n.esc(last.outro)}</p></div>
+    <div style="margin-top:auto;max-width:150mm;color:#8f9bb0;font-size:8.6pt">${cosmodokuBookH('impressum')}</div>`});
   return pages.join('')}
 function cosmodokuBookRender(){document.body.className='cosmodokuBook';const st=document.createElement('style');st.textContent=COSMODOKU_BOOK_CSS;document.head.appendChild(st);
   document.body.innerHTML=cosmodokuBookHtml();window.scrollTo(0,0);return document.querySelectorAll('.bkPage').length}

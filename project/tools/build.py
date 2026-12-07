@@ -14,4 +14,11 @@ assert '%%INCLUDE' not in t
 lib=lambda p:rd(p).split("if(typeof module!=='undefined')module.exports")[0]
 core=rd('games/pixaku/core.js');head,rest=core.split('\n',1)
 t=t.replace('/*__CORE__*/',head+'\n'+lib('shell/lib/rng.js')+lib('shell/lib/color.js')+rest).replace('/*__R3__*/',rd('games/pixaku/r3.js')).replace('__PIXNUM__',rd('shell/pixnum.b64')).replace('/*__GSAP__*/',rd('node_modules/gsap/dist/gsap.min.js')).replace('/*__LAB__*/',quest)
+# Texte: games/<kennung>/i18n/<sprache>.json aller Spiele werden je Sprache zu einem JSON-Block in der Seite zusammengeführt
+import glob,json
+langs={}
+for f in sorted(glob.glob('games/*/i18n/*.json')):
+    if os.path.basename(os.path.dirname(os.path.dirname(f))).startswith('_'):continue
+    langs.setdefault(os.path.splitext(os.path.basename(f))[0],{}).update(json.load(open(f,encoding='utf-8')))
+t=t.replace('/*__I18N__*/',''.join('<script type="application/json" data-i18n="%s">%s</script>'%(l,json.dumps(d,ensure_ascii=False).replace('</','<\\/')) for l,d in sorted(langs.items())))
 os.makedirs('dist',exist_ok=True);open('dist/index.html','w',encoding='utf-8').write(t);print('dist/index.html',len(t)//1024,'kB')

@@ -1,5 +1,5 @@
 /* ---------- Start der App: Spiele anmelden lassen, Startseite zeichnen, auf Größe und Pausen reagieren ---------- */
-Shell.init();drawLogo(true);let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{Shell.each('onResize');if($('#home').classList.contains('on')){drawLogo(false);heroStart()}},200)});
+I18n.apply();Shell.init();drawLogo(true);let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{Shell.each('onResize');if($('#home').classList.contains('on')){drawLogo(false);heroStart()}},200)});
 /* Nach einer Pause wirft Android gezeichnete Flächen weg: beim Zurückkehren alles neu zeichnen */
 function refreshVisuals(){
   try{Shell.each('onWake');

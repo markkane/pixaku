@@ -39,40 +39,39 @@ function cosmodokuMapRender(){const camp=cosmodokuCampGet(),box=$('#cosmodokuSpa
   $('#cosmodokuMapStars').textContent='★ '+cosmodokuCampStars(camp)+' / '+COSMODOKU_PLACES.reduce((a,p)=>a+p.missions.length*3,0);
   $('#cosmodokuNodes').innerHTML=COSMODOKU_PLACES.map((p,i)=>{const open=cosmodokuPlaceOpen(COSMODOKU_PLACES,i,camp),soon=!p.missions.length,done=cosmodokuPlaceDone(i,camp),
       st=p.missions.reduce((a,m)=>a+((camp.lv[m.id]||{}).s||0),0),cls=!open?'cosmodokuLock':soon?'cosmodokuSoon':done?'cosmodokuDoneP':i===cur?'cosmodokuCurP':'',[,,x,y]=COSMODOKU_MAPPOS[p.id];
-    return`<button class="cosmodokuNode ${cls}" data-p="${i}" style="left:${x}%;top:${y}%"><i>${open?i+1:I.lock}</i><span><b>${p.name}</b><small>${!open?'verschlossen':soon?'bald':`★ ${st}/${p.missions.length*3}`}</small></span></button>`}).join('')}
+    return`<button class="cosmodokuNode ${cls}" data-p="${i}" style="left:${x}%;top:${y}%"><i>${open?i+1:I.lock}</i><span><b>${I18n.esc(p.name)}</b><small>${!open?cosmodokuTH('ui.verschlossen'):soon?cosmodokuTH('ui.bald'):`★ ${st}/${p.missions.length*3}`}</small></span></button>`}).join('')}
 $('#cosmodokuNodes').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const i=+b.dataset.p,camp=cosmodokuCampGet();
-  if(!cosmodokuPlaceOpen(COSMODOKU_PLACES,i,camp)){sfx.bad();toast(`Noch verschlossen. Löse zuerst fünf Aufträge auf dem Ort davor: ${COSMODOKU_PLACES[i-1].name}.`,2600);return}sfx.tick();cosmodokuPlaceSheet(i)};
+  if(!cosmodokuPlaceOpen(COSMODOKU_PLACES,i,camp)){sfx.bad();toast(cosmodokuT('ui.ort_verschlossen',{ort:COSMODOKU_PLACES[i-1].name}),2600);return}sfx.tick();cosmodokuPlaceSheet(i)};
 $('#cosmodokuMapBack').innerHTML=I.back;$('#cosmodokuMapBack').onclick=()=>show('home');
 
 /* ---------- Ort und Aufträge ---------- */
 function cosmodokuPlaceSheet(pi){const p=COSMODOKU_PLACES[pi],camp=cosmodokuCampGet(),done=cosmodokuPlaceDone(pi,camp),st=p.missions.reduce((a,m)=>a+((camp.lv[m.id]||{}).s||0),0);
   const tiles=p.missions.map((m,mi)=>{const r=camp.lv[m.id],open=cosmodokuMissionOpen(COSMODOKU_PLACES,pi,mi,camp),next=open&&!r;
-    return`<button class="lvb${open?'':' lock'}${next?' cur':''}" data-m="${m.id}"${open?'':' disabled'}><b>${mi+1}</b><span class="st">${r?starStr(r.s):open?'':I.lock}</span><small>${open?m.title:'verschlossen'}</small></button>`}).join('');
-  const s=openSheet(`<div class="sh-head"><h2>${pi+1}. ${p.name}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-   <canvas id="cosmodokuScene"></canvas><p class="story">${done&&p.outro?p.outro:p.intro}</p><div id="cosmodokuRuleBox"><b>${p.base} · ${p.rule}</b><span>${p.ruleText}</span></div>
-   ${p.missions.length?`<h3>Aufträge<output>★ ${st} / ${p.missions.length*3}</output></h3><div id="cosmodokuMissions">${tiles}</div>`:
-     '<p>Die Funkverbindung zu diesem Ort wird noch aufgebaut. Seine Aufträge kommen mit einem der nächsten Updates.</p>'}`);
+    return`<button class="lvb${open?'':' lock'}${next?' cur':''}" data-m="${m.id}"${open?'':' disabled'}><b>${mi+1}</b><span class="st">${r?starStr(r.s):open?'':I.lock}</span><small>${open?I18n.esc(m.title):cosmodokuTH('ui.verschlossen')}</small></button>`}).join('');
+  const s=openSheet(`<div class="sh-head"><h2>${cosmodokuTH('ui.ort_kopf',{nr:pi+1,ort:p.name})}</h2><button class="ib" data-x aria-label="${cosmodokuTH('ui.schliessen')}">${I.x}</button></div>
+   <canvas id="cosmodokuScene"></canvas><p class="story">${I18n.esc(done&&p.outro?p.outro:p.intro)}</p><div id="cosmodokuRuleBox"><b>${I18n.esc(p.base)} · ${I18n.esc(p.rule)}</b><span>${I18n.esc(p.ruleText)}</span></div>
+   ${p.missions.length?`<h3>${cosmodokuTH('ui.auftraege')}<output>★ ${st} / ${p.missions.length*3}</output></h3><div id="cosmodokuMissions">${tiles}</div>`:
+     `<p>${cosmodokuTH('ui.ort_bald_text')}</p>`}`);
   cosmodokuScene(s.querySelector('#cosmodokuScene'),p.id);  const box=s.querySelector('#cosmodokuMissions');if(box)box.onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled)cosmodokuBrief(b.dataset.m)}}
 /* Einsatzbesprechung vor einem Auftrag */
 function cosmodokuBrief(id){const def=cosmodokuDefOf(id),camp=cosmodokuCampGet(),r=camp.lv[id],sv=cosmodokuSave.get('sv.'+id,null),going=sv&&!sv.won&&Object.keys(sv.place).length>0,par=cosmodokuPar(def),p=COSMODOKU_PLACES.find(x=>x.id===def.place);
-  const s=openSheet(`<div class="sh-head"><h2>${def.title}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-   <p class="story">${def.story}</p><div id="cosmodokuBriefCrew">${def.crew.map(id=>`<span title="${id}">${cosmodokuFace(id)}<small>${id}</small></span>`).join('')}</div><div id="cosmodokuGoalBox">${cosmodokuGoalText(def,'rule')}</div>
-   <div class="stats"><div><b>${cosmodokuSize(def)}</b><span>${def.crew.length} Personen</span></div><div><b>${fmt(par)}</b><span>Zielzeit</span></div><div><b class="stars">${r?starStr(r.s):starStr(0)}</b><span>${r?'Bestwertung':'noch offen'}</span></div></div>
-   ${def.est?`<p>Der Bordcomputer schätzt ${fmt(def.est[0])} bis ${fmt(def.est[1])}, je nachdem, wie zügig du vorgehst. ☄ Kometenzeit: unter ${fmt(def.est[0])} ohne Tipp und Fehlverdacht${r&&r.c?', schon geschafft':''}.</p>`:''}
-   <p>${cosmodokuBasicRule(def)}</p><p>${p.rule}: ${p.ruleText}</p><p>★★★ ohne Tipp und ohne Fehlverdacht in ${fmt(par)}, ★★ mit höchstens einem Tipp und einem Fehlverdacht in ${fmt(par*2)}.</p><div class="btns" id="cosmodokuBriefBtns"><button class="ghost" id="cosmodokuBriefBack">Zum Ort</button><button class="primary" id="cosmodokuBriefGo">${going?'Weiter ermitteln':'Ermittlung starten'}</button></div>`);
+  const s=openSheet(`<div class="sh-head"><h2>${I18n.esc(def.title)}</h2><button class="ib" data-x aria-label="${cosmodokuTH('ui.schliessen')}">${I.x}</button></div>
+   <p class="story">${I18n.esc(def.story)}</p><div id="cosmodokuBriefCrew">${def.crew.map(id=>`<span title="${cosmodokuNameH(id)}">${cosmodokuFace(id)}<small>${cosmodokuNameH(id)}</small></span>`).join('')}</div><div id="cosmodokuGoalBox">${I18n.esc(cosmodokuGoalText(def,'rule'))}</div>
+   <div class="stats"><div><b>${cosmodokuSize(def)}</b><span>${cosmodokuTH('ui.personen',{n:def.crew.length})}</span></div><div><b>${fmt(par)}</b><span>${cosmodokuTH('ui.zielzeit_kurz')}</span></div><div><b class="stars">${r?starStr(r.s):starStr(0)}</b><span>${cosmodokuTH(r?'ui.bestwertung':'ui.noch_offen')}</span></div></div>
+   ${def.est?`<p>${cosmodokuTH(r&&r.c?'ui.schaetzung_geschafft':'ui.schaetzung',{von:fmt(def.est[0]),bis:fmt(def.est[1])})}</p>`:''}
+   <p>${cosmodokuBasicRule(def)}</p><p>${cosmodokuTH('ui.ortsregel',{regel:p.rule,text:p.ruleText})}</p><p>${cosmodokuTH('ui.sterne_regel',{zeit:fmt(par),zeit2:fmt(par*2)})}</p><div class="btns" id="cosmodokuBriefBtns"><button class="ghost" id="cosmodokuBriefBack">${cosmodokuTH('ui.zum_ort')}</button><button class="primary" id="cosmodokuBriefGo">${cosmodokuTH(going?'ui.weiter_ermitteln':'ui.ermittlung_starten')}</button></div>`);
   s.querySelector('#cosmodokuBriefBack').onclick=()=>cosmodokuPlaceSheet(COSMODOKU_PLACES.indexOf(p));s.querySelector('#cosmodokuBriefGo').onclick=()=>{closeSheet();cosmodokuOpen(id)}}
 /* Ergebnis eines Auftrags: Sterne, Epilog, Abschluss des Orts und der nächste Schritt */
 /* Grundregel in einem Satz, passend zu Decks und voller Besatzung */
-function cosmodokuBasicRule(def){return def.cap===2?'Grundregel: In jeder Zeile und jeder Spalte stehen genau zwei Personen, und niemand berührt einen anderen, auch nicht schräg.'
-  :def.decks?'Grundregel: Auf jedem Deck steht in jeder Zeile und jeder Spalte genau eine Person.':'Grundregel: In jeder Zeile und jeder Spalte steht genau eine Person.'}
+function cosmodokuBasicRule(def){return cosmodokuTH(def.cap===2?'ui.grundregel_voll':def.decks?'ui.grundregel_decks':'ui.grundregel_basis')}
 function cosmodokuCampWin(s,res,ep){const g=cosmodokuG,def=g.def,pi=COSMODOKU_PLACES.findIndex(x=>x.id===def.place),p=COSMODOKU_PLACES[pi],camp=cosmodokuCampGet(),
     nextM=p.missions[def.mi+1],nextP=COSMODOKU_PLACES[pi+1],nextId=nextM?nextM.id:(res.opened&&nextP&&nextP.missions.length?nextP.missions[0].id:null);
-  s.innerHTML=`<div class="sh-head"><h2>${def.title}</h2></div><div class="stars">${starStr(res.stars)}</div><p class="story">${ep}</p>
-   <div class="stats"><div><b>${fmt(g.st.time)}</b><span>Zeit, Ziel ${fmt(g.par)}</span></div><div><b>${g.st.tips}</b><span>Tipps</span></div><div><b>${g.st.wrong}</b><span>Fehlverdacht</span></div></div>
-   ${res.comet?`<p id="cosmodokuComet">☄ Kometenzeit! Schneller als der schnellste Testpilot des Bordcomputers.</p>`:''}
-   ${res.stars<3?`<p style="text-align:center">Drei Sterne gibt es ohne Tipp und Fehlverdacht in ${fmt(g.par)}, zwei mit höchstens einem Tipp und einem Fehlverdacht in ${fmt(g.par*2)}.</p>`:''}
-   ${res.placeDone?`<p class="story">${p.outro}</p><div id="cosmodokuBadge"><i>${pi+1}</i><span><b>Missionsabzeichen ${p.name}</b><small>Ab jetzt in deinem Logbuch.</small></span></div>`:''}
-   ${res.opened&&nextP?`<p style="text-align:center;color:var(--amber)">Neuer Ort offen: ${nextP.name}</p>`:''}
-   ${res.placeDone&&!nextP?'<p id="cosmodokuAfter">Die Reise ist zu Ende, die Arbeit nicht. Jeden Tag wartet ein neuer Fall des Tages, der ein Sternbild leuchten lässt, und in der Simulation baust du dir Fälle in jeder Größe selbst.</p>':''}
-   <div class="btns"><button class="ghost" id="cosmodokuToMap">Zur Karte</button>${nextId&&!camp.lv[nextId]?'<button class="primary" id="cosmodokuNextM">Nächster Auftrag</button>':''}</div>`;
+  s.innerHTML=`<div class="sh-head"><h2>${I18n.esc(def.title)}</h2></div><div class="stars">${starStr(res.stars)}</div><p class="story">${I18n.esc(ep)}</p>
+   <div class="stats"><div><b>${fmt(g.st.time)}</b><span>${cosmodokuTH('ui.zeit_ziel',{ziel:fmt(g.par)})}</span></div><div><b>${g.st.tips}</b><span>${cosmodokuTH('ui.tipps')}</span></div><div><b>${g.st.wrong}</b><span>${cosmodokuTH('ui.fehlverdacht')}</span></div></div>
+   ${res.comet?`<p id="cosmodokuComet">${cosmodokuTH('ui.kometenzeit')}</p>`:''}
+   ${res.stars<3?`<p style="text-align:center">${cosmodokuTH('ui.sterne_hinweis',{zeit:fmt(g.par),zeit2:fmt(g.par*2)})}</p>`:''}
+   ${res.placeDone?`<p class="story">${I18n.esc(p.outro)}</p><div id="cosmodokuBadge"><i>${pi+1}</i><span><b>${cosmodokuTH('ui.abzeichen',{ort:p.name})}</b><small>${cosmodokuTH('ui.abzeichen_text')}</small></span></div>`:''}
+   ${res.opened&&nextP?`<p style="text-align:center;color:var(--amber)">${cosmodokuTH('ui.neuer_ort',{ort:nextP.name})}</p>`:''}
+   ${res.placeDone&&!nextP?`<p id="cosmodokuAfter">${cosmodokuTH('ui.reise_ende')}</p>`:''}
+   <div class="btns"><button class="ghost" id="cosmodokuToMap">${cosmodokuTH('ui.zur_karte')}</button>${nextId&&!camp.lv[nextId]?`<button class="primary" id="cosmodokuNextM">${cosmodokuTH('ui.naechster_auftrag')}</button>`:''}</div>`;
   s.querySelector('#cosmodokuToMap').onclick=()=>{closeSheet();cosmodokuG=null;show('cosmodokuMap')};const nx=s.querySelector('#cosmodokuNextM');if(nx)nx.onclick=()=>{closeSheet();cosmodokuG=null;show('cosmodokuMap');cosmodokuBrief(nextId)}}

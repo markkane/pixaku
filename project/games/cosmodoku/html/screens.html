@@ -1,28 +1,28 @@
 <section id="cosmodoku" class="screen">
-  <div class="bar glass"><button class="ib" id="cosmodokuBack" aria-label="Zurück"></button><div class="t"><b id="cosmodokuTitle">Cosmodoku</b><span id="cosmodokuGoal"></span></div><button class="n" id="cosmodokuPause" aria-label="Pause"><span id="cosmodokuTime">0:00</span><small>⏸ Pause</small></button><i class="prog" id="cosmodokuProg"></i></div>
-  <div id="cosmodokuCoach" class="glass" hidden><div><b id="cosmodokuCoachStep"></b><button id="cosmodokuCoachSkip">Überspringen</button></div><p id="cosmodokuCoachTxt"></p></div>
+  <div class="bar glass"><button class="ib" id="cosmodokuBack" data-i18n-label="cosmodoku.ui.zurueck"></button><div class="t"><b id="cosmodokuTitle" data-i18n="cosmodoku.ui.cosmodoku"></b><span id="cosmodokuGoal"></span></div><button class="n" id="cosmodokuPause" data-i18n-label="cosmodoku.ui.pause_titel"><span id="cosmodokuTime">0:00</span><small data-i18n="cosmodoku.ui.pause"></small></button><i class="prog" id="cosmodokuProg"></i></div>
+  <div id="cosmodokuCoach" class="glass" hidden><div><b id="cosmodokuCoachStep"></b><button id="cosmodokuCoachSkip" data-i18n="cosmodoku.ui.ueberspringen"></button></div><p id="cosmodokuCoachTxt"></p></div>
   <div id="cosmodokuMain">
-    <div id="cosmodokuStage"><button id="cosmodokuPauseLayer" class="glass"><b>Pause</b><span>Die Uhr steht. Tippe hier, um weiterzumachen.</span></button><div id="cosmodokuFrame"><div id="cosmodokuGrid"><i></i><div id="cosmodokuColH"></div><div id="cosmodokuRowH"></div><div id="cosmodokuBoard"></div></div></div></div>
-    <aside id="cosmodokuSide" class="glass"><h3>Hinweise</h3><ol id="cosmodokuSideList"></ol><small>Tippe einen Hinweis an, um ihn abzuhaken.</small></aside>
+    <div id="cosmodokuStage"><button id="cosmodokuPauseLayer" class="glass"><b data-i18n="cosmodoku.ui.pause_titel"></b><span data-i18n="cosmodoku.ui.pause_text"></span></button><div id="cosmodokuFrame"><div id="cosmodokuGrid"><i></i><div id="cosmodokuColH"></div><div id="cosmodokuRowH"></div><div id="cosmodokuBoard"></div></div></div></div>
+    <aside id="cosmodokuSide" class="glass"><h3 data-i18n="cosmodoku.ui.hinweise"></h3><ol id="cosmodokuSideList"></ol><small data-i18n="cosmodoku.ui.hinweise_tippen"></small></aside>
   </div>
-  <div id="cosmodokuTicker"><button id="cosmodokuPrev" aria-label="Vorheriger Hinweis">‹</button><div id="cosmodokuClue" class="glass" role="button" tabindex="0"></div><button id="cosmodokuNext" aria-label="Nächster Hinweis">›</button></div>
+  <div id="cosmodokuTicker"><button id="cosmodokuPrev" data-i18n-label="cosmodoku.ui.hinweis_vor">‹</button><div id="cosmodokuClue" class="glass" role="button" tabindex="0"></div><button id="cosmodokuNext" data-i18n-label="cosmodoku.ui.hinweis_nach">›</button></div>
   <div id="cosmodokuTray"></div>
   <p id="cosmodokuHow"></p>
   <div class="tools glass" id="cosmodokuTools">
-    <button class="tb" id="cosmodokuHints"><span id="cosmodokuHintsIc"></span>Hinweise</button>
-    <button class="tb" id="cosmodokuCheckB"><span id="cosmodokuCheckIc"></span>Prüfen</button>
-    <button class="tb" id="cosmodokuTip"><span id="cosmodokuTipIc"></span>Tipp</button>
-    <button class="tb" id="cosmodokuLeg"><span id="cosmodokuLegIc"></span>Legende</button>
-    <button class="tb" id="cosmodokuCase"><span id="cosmodokuCaseIc"></span>Fall</button>
+    <button class="tb" id="cosmodokuHints" data-i18n="cosmodoku.ui.hinweise"><span id="cosmodokuHintsIc"></span><!----></button>
+    <button class="tb" id="cosmodokuCheckB" data-i18n="cosmodoku.ui.pruefen"><span id="cosmodokuCheckIc"></span><!----></button>
+    <button class="tb" id="cosmodokuTip" data-i18n="cosmodoku.ui.tipp"><span id="cosmodokuTipIc"></span><!----></button>
+    <button class="tb" id="cosmodokuLeg" data-i18n="cosmodoku.ui.legende"><span id="cosmodokuLegIc"></span><!----></button>
+    <button class="tb" id="cosmodokuCase" data-i18n="cosmodoku.ui.fall"><span id="cosmodokuCaseIc"></span><!----></button>
   </div>
 </section>
 <section id="cosmodokuMap" class="screen"><div class="wrap">
-  <header class="top"><div class="row"><button class="ib" id="cosmodokuMapBack" aria-label="Zurück"></button><h1 id="cosmodokuMapH">Die Reise der Ares</h1></div><b class="ws" id="cosmodokuMapStars"></b></header>
+  <header class="top"><div class="row"><button class="ib" id="cosmodokuMapBack" data-i18n-label="cosmodoku.ui.zurueck"></button><h1 id="cosmodokuMapH" data-i18n="cosmodoku.ui.reise"></h1></div><b class="ws" id="cosmodokuMapStars"></b></header>
   <div id="cosmodokuSpace"><canvas id="cosmodokuSpaceCv" class="px"></canvas><div id="cosmodokuNodes"></div></div>
-  <p id="cosmodokuMapNote">Tippe einen Ort an. Jeder Ort öffnet, sobald im vorigen fünf von sechs Aufträgen gelöst sind.</p>
+  <p id="cosmodokuMapNote" data-i18n="cosmodoku.ui.karte_text"></p>
 </div></section>
 <section id="cosmodokuRec" class="screen"><div class="wrap">
-  <header class="top"><div class="row"><button class="ib" id="cosmodokuRecBack" aria-label="Zurück"></button><h1 id="cosmodokuRecH">Logbuch</h1></div><b class="ws" id="cosmodokuRecCount"></b></header>
+  <header class="top"><div class="row"><button class="ib" id="cosmodokuRecBack" data-i18n-label="cosmodoku.ui.zurueck"></button><h1 id="cosmodokuRecH" data-i18n="cosmodoku.ui.logbuch"></h1></div><b class="ws" id="cosmodokuRecCount"></b></header>
   <div id="cosmodokuRecStats"></div>
   <div id="cosmodokuRecBest"></div>
   <div id="cosmodokuRecList"></div>

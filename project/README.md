@@ -70,6 +70,10 @@ npm run release            # Tests, Bau, Spieltest, dann Kopie ins Wurzelverzeic
 
 Ändert sich der Levelgenerator absichtlich, wird der festgehaltene Stand mit `UPDATE_GOLDEN=1 npm test` erneuert.
 
+## Texte und Sprachen
+
+Texte stehen nicht im Code, sondern je Spiel und Sprache in einer flachen JSON-Datei: `games/<kennung>/i18n/de.json`. Schlüssel beginnen mit der Kennung, ein Schlüssel ist ein ganzer Satz. Der Bau führt alle Dateien je Sprache zusammen und schreibt sie in die Seite; `shell/js/i18n.js` liefert `t(schlüssel, werte)`, `tn()` für Mehrzahl, `I18n.html()` für maskiertes HTML mit `**fett**` und `I18n.apply()` für Elemente mit `data-i18n`. Platzhalter: `{name}` für Werte aus dem Code, `{@schlüssel}` für Verweise auf andere Texte, bei Cosmodoku kurz `{@vega}` für den Namen einer Person. Für einen Sonderfall darf eine Sprache einen spezielleren Schlüssel anlegen (`…neben_objekt.koje`), der den allgemeinen überschreibt. Cosmodoku ist umgestellt; `tests/unit/cosmodoku-texts.test.js` meldet fehlende und ungenutzte Schlüssel und Texte mit Markup. Die übrigen Spiele ziehen in ihren eigenen Chats nach.
+
 Die Cosmodoku-Kampagne lässt sich als Rätselbuch im Format A4 drucken. Nach `npm run build` erzeugt `python3 tools/cosmodoku-book.py` die Datei `dist/cosmodoku-buch.pdf`; der Aufbau des Buchs steht in `games/cosmodoku/book/book.js`. Ändern sich Aufträge, werden vorher mit `node tools/cosmodoku-par.js` die Zielzeiten neu berechnet.
 
 ## Motivpakete und Lizenzen (Pixaku)

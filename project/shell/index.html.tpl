@@ -38,10 +38,12 @@
 <div id="cdn" hidden><b>3</b><small></small></div>
 <canvas id="fx"></canvas>
 
+/*__I18N__*/
 <script>
 /*__CORE__*/
 </script>
 <script>
+%%INCLUDE shell/js/i18n.js%%
 %%INCLUDE shell/js/app.js%%
 %%INCLUDE shell/js/games.js%%
 %%INCLUDE shell/js/settings.js%%
