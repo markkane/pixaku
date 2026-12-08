@@ -52,7 +52,7 @@ function cosmodokuPlaceSheet(pi){const p=COSMODOKU_PLACES[pi],camp=cosmodokuCamp
    <canvas id="cosmodokuScene"></canvas><p class="story">${I18n.esc(done&&p.outro?p.outro:p.intro)}</p><div id="cosmodokuRuleBox"><b>${I18n.esc(p.base)} · ${I18n.esc(p.rule)}</b><span>${I18n.esc(p.ruleText)}</span></div>
    ${p.missions.length?`<h3>${cosmodokuTH('ui.auftraege')}<output>★ ${st} / ${p.missions.length*3}</output></h3><div id="cosmodokuMissions">${tiles}</div>`:
      `<p>${cosmodokuTH('ui.ort_bald_text')}</p>`}`);
-  cosmodokuScene(s.querySelector('#cosmodokuScene'),p.id);  const box=s.querySelector('#cosmodokuMissions');if(box)box.onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled)cosmodokuBrief(b.dataset.m)}}
+  cosmodokuSceneArt(s.querySelector('#cosmodokuScene'),p.id);  const box=s.querySelector('#cosmodokuMissions');if(box)box.onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled)cosmodokuBrief(b.dataset.m)}}
 /* Einsatzbesprechung vor einem Auftrag */
 function cosmodokuBrief(id){const def=cosmodokuDefOf(id),camp=cosmodokuCampGet(),r=camp.lv[id],sv=cosmodokuSave.get('sv.'+id,null),going=sv&&!sv.won&&Object.keys(sv.place).length>0,par=cosmodokuPar(def),p=COSMODOKU_PLACES.find(x=>x.id===def.place);
   const s=openSheet(`<div class="sh-head"><h2>${I18n.esc(def.title)}</h2><button class="ib" data-x aria-label="${cosmodokuTH('ui.schliessen')}">${I.x}</button></div>

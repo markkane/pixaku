@@ -35,3 +35,34 @@ function cosmodokuScene(cv,id){const W=120,H=56;cv.width=W;cv.height=H;const c=c
     for(let a=0;a<90;a++){const t=a/90*Math.PI*2;put(88+Math.cos(t)*16,34+Math.sin(t)*16,'#eef1f6');put(88+Math.cos(t)*15,34+Math.sin(t)*15,'#d6dbe6');if(a%6===0)put(88+Math.cos(t)*15.5,34+Math.sin(t)*15.5,'#ffc857')}
     for(let k=-14;k<=14;k++){put(88+k,34,'#c9ced9');put(88,34+k,'#c9ced9')}ball(88,34,3,'#eef1f6','#c9ced9','#8d929e');crew(76,54,C.slice(0,6))}
   c.putImageData(img,0,0)}
+
+/* ================= Cosmodoku: Illustrationen im Vektorstil =================
+   COSMODOKU_ART (js/art.js, erzeugt aus art/illustrationen.vex) liefert jede Szene in Ebenen. Jede Ebene wird einmal
+   in der passenden Größe gerastert und danach nur noch verschoben oder ein- und ausgeblendet. Das hält das Zeichnen billig. */
+const COSMODOKU_ART_OF={mars:'mars',mond:'mond',saturn:'titel'};
+const cosmodokuArtImgs={};
+function cosmodokuArtLoad(id){return cosmodokuArtImgs[id]||(cosmodokuArtImgs[id]=Promise.all(COSMODOKU_ART[id].layers.map(([tag,m,svg])=>new Promise(ok=>{
+  const im=new Image();im.onload=()=>ok({tag,m,im});im.onerror=()=>ok(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}))).then(L=>L.filter(Boolean)))}
+/* Bewegung je Art der Ebene, t in Sekunden. dx/dy in Einheiten der Szene. */
+function cosmodokuArtMove(tag,t){const s=Math.sin;
+  if(tag==='tw1')return{a:.55+.45*s(t*1.1)};
+  if(tag==='tw2')return{a:.55-.45*s(t*1.1+.6)};
+  if(tag==='drift')return{dx:14*s(t*.12),dy:2*s(t*.21)};
+  if(tag==='blink')return{a:.25+.75*Math.max(0,s(t*2.4))**6};
+  if(tag==='bob')return{dx:3*s(t*.35),dy:5*s(t*.5)};
+  if(tag==='fly'){const k=12*s(t*.45);return{dx:k*Math.cos(-.49),dy:k*Math.sin(-.49),a:.9+.1*s(t*9)}}
+  return{}}
+/* Spielt die Szene id in cv ab, solange alive() wahr ist. fx/fy: welcher Teil sichtbar bleibt, wenn das Format abweicht (0..1). */
+function cosmodokuArtPlay(cv,id,alive,fx=.5,fy=.5){const A=COSMODOKU_ART[id];if(!A)return false;const c0=cv.getContext('2d');if(c0)c0.clearRect(0,0,cv.width,cv.height);
+  cosmodokuArtLoad(id).then(L=>{if(!alive())return;const cw=cv.clientWidth||cv.width,ch=cv.clientHeight||cv.height,d=Math.min(2.5,devicePixelRatio||1);
+    cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);const c=cv.getContext('2d'),s=Math.max(cw/A.w,ch/A.h),ox=(cw-A.w*s)*fx,oy=(ch-A.h*s)*fy;
+    const R=L.map(({tag,m,im})=>{const w=(A.w+2*m)*s,h=(A.h+2*m)*s,o=document.createElement('canvas');o.width=Math.ceil(w*d);o.height=Math.ceil(h*d);o.getContext('2d').drawImage(im,0,0,o.width,o.height);return{tag,m,o,w,h}});
+    const t0=performance.now();
+    /* 30 Bilder je Sekunde reichen für langsame Bewegung und schonen den Akku */
+    let last=-1e9;(function f(now){if(!alive())return;if(now-last<31){requestAnimationFrame(f);return}last=now;const t=(now-t0)/1000;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,cw,ch);
+      for(const{tag,m,o,w,h}of R){const mv=reduce?{}:cosmodokuArtMove(tag,t);c.globalAlpha=mv.a==null?1:mv.a;c.drawImage(o,ox+(-m+(mv.dx||0))*s,oy+(-m+(mv.dy||0))*s,w,h)}
+      c.globalAlpha=1;if(!reduce)requestAnimationFrame(f)})(t0)});
+  return true}
+/* Ortsblatt: Illustration, wo es eine gibt, sonst die Pixel-Szene */
+function cosmodokuSceneArt(cv,id){const a=COSMODOKU_ART_OF[id];if(!a)return cosmodokuScene(cv,id);cv.classList.add('cosmodokuArt');
+  cosmodokuArtPlay(cv,a,()=>cv.isConnected,.5,a==='titel'?.5:.62)}

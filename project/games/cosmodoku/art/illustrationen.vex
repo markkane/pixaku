@@ -1,0 +1,314 @@
+// Cosmodoku: Illustrationen im Retro-Poster-Stil. Flache Farbflächen, geschwungene Bänder, harte Schatten, Punktraster als Körnung.
+pal({
+  k: "#121521", k2: "#1b2130", ink: "#0b0e18",
+  t0: "#0a2a31", t1: "#0c3f47", t2: "#0f5a62", t3: "#2c8583", t4: "#7cc3b2",
+  cr: "#f3e9cf", cr2: "#dcd2b6",
+  y0: "#e8a93a", y1: "#fdd96b", y2: "#ffeaa0",
+  o0: "#c2401f", o1: "#f65731", o2: "#ff8a4c",
+  re: "#a12034", re2: "#6e1528",
+  b0: "#0f0a24", b1: "#231742", b2: "#371b55", b3: "#18387d", b4: "#4964a5", b5: "#94aed3",
+  pk: "#d86aa8", pk2: "#f2a7c8",
+  ru0: "#5e2a1a", ru1: "#8c3d22", ru2: "#ba7848", ru3: "#d99a62",
+  g0: "#1f4a3a", g1: "#3d8a5c", g2: "#8fd08a",
+  st0: "#3a3f52", st1: "#5d6478", st2: "#9aa1b4", st3: "#cdd2dd",
+})
+const W = 1200, H = 800
+function rnd(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+
+// Catmull-Rom durch die Punkte, gleichmäßig abgetastet
+function spline(pts, n = 16) {
+  const P = []; for (let i = 0; i < pts.length; i += 2) P.push([pts[i], pts[i + 1]])
+  const out = []
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)]
+    for (let j = 0; j < n; j++) {
+      const t = j / n, t2 = t * t, t3 = t2 * t
+      out.push([0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+        0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)])
+    }
+  }
+  out.push(P[P.length - 1]); return out
+}
+// Band mit wechselnder Breite entlang einer Kurve: die geschwungenen Pinselbänder der Vorlagen
+function ribbon(pts, widths, style) {
+  const s = spline(pts), L = [], R = [], n = s.length
+  const wAt = t => { const k = (widths.length - 1) * t, i = Math.min(widths.length - 2, Math.floor(k)), f = k - i; return widths[i] * (1 - f) + widths[i + 1] * f }
+  for (let i = 0; i < n; i++) {
+    const a = s[Math.max(0, i - 1)], b = s[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, w = wAt(i / (n - 1)) / 2
+    L.push(s[i][0] - dy / d * w, s[i][1] + dx / d * w); R.push(s[i][0] + dy / d * w, s[i][1] - dx / d * w)
+  }
+  const pr = []; for (let i = R.length - 2; i >= 0; i -= 2) pr.push(R[i], R[i + 1])
+  return poly(L.concat(pr), style)
+}
+// Sterne: Punkte, ein paar Funkelsterne mit vier Zacken
+function sky(seed, n, x, y, w, h, cols = ["cr", "cr", "y1", "cr2", "o2"], part = -1) {
+  const r = rnd(seed), out = []
+  for (let i = 0; i < n; i++) {
+    const px = x + r() * w, py = y + r() * h, c = cols[Math.floor(r() * cols.length)], s = r()
+    if (part >= 0 && i % 2 !== part) { r(); r(); r(); continue }
+    if (s < 0.04) out.push(star(px, py, 4, 9 + r() * 8, 1.6, { fill: c }))
+    else if (s < 0.07) out.push(star(px, py, 4, 5, 1.2, { fill: c }), circle(px, py, 1.4, c))
+    else out.push(circle(px, py, s < 0.75 ? 1.2 + r() * 1.2 : 2.4 + r() * 2.6, { fill: c, opacity: 0.55 + r() * 0.45 }))
+  }
+  return out
+}
+// Planet mit flachen Bändern, hartem Schatten und Punktraster am Schattenrand. Licht von links oben.
+function planet(cx, cy, r, base, bands, shadow, opt = {}) {
+  const tilt = opt.tilt || 0, rr = rnd(opt.seed || 1), items = [circle(cx, cy, r, base)]
+  const bandItems = bands.map(([y, h, c, amp]) => { const pts = [], pb = []; for (let x = -r * 1.3; x <= r * 1.3; x += r / 6) { pts.push(cx + x, cy + y * r + Math.sin(x / r * 4 + y * 9) * (amp || 0) * r) }
+    return ribbon(pts, [h * r, h * r * (0.6 + rr()), h * r], c) })
+  items.push(tf({ rot: tilt, origin: [cx, cy] }, ...bandItems))
+  if (opt.swirl) items.push(...opt.swirl)
+  const sh = opt.sh || [0.42, 0.36]
+  return [clip(circle(cx, cy, r, "k"), ...items,
+    // Nachtseite: alles außerhalb des verschobenen Lichtkreises
+    // Nachtseite: dicker Ring um den verschobenen Lichtkreis, sein Innenrand ist die Schattengrenze
+    circle(cx - sh[0] * r, cy - sh[1] * r, r * 1.08 + r, { stroke: shadow, sw: 2 * r, fill: "none", opacity: 0.85 }),
+    circle(cx, cy, r, { fill: "#00000000", tone: { c: shadow, gap: Math.max(4, r / 26), dot: 0.5, angle: 45 }, opacity: 0.3 }))]
+}
+// Fläche: Kreis A ohne Kreis B, als Vieleck (der Kreis B wird rückwärts umlaufen)
+function ringPoly(ax, ay, ar, bx, by, br) {
+  const out = [], n = 72
+  // Schnittpunkte grob über Abtastung: Punkte von A außerhalb B, dann Punkte von B innerhalb A
+  const inB = (x, y) => (x - bx) ** 2 + (y - by) ** 2 < br * br, inA = (x, y) => (x - ax) ** 2 + (y - ay) ** 2 < ar * ar
+  const a = [], b = []
+  for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2, x = ax + Math.cos(t) * ar, y = ay + Math.sin(t) * ar; a.push([x, y, !inB(x, y)]) }
+  for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2, x = bx + Math.cos(t) * br, y = by + Math.sin(t) * br; b.push([x, y, inA(x, y)]) }
+  // Bogen von A außerhalb B
+  let s = a.findIndex((p, i) => p[2] && !a[(i - 1 + n) % n][2]); if (s < 0) return a.flatMap(p => [p[0], p[1]])
+  for (let k = 0; k < n; k++) { const p = a[(s + k) % n]; if (!p[2]) break; out.push(p[0], p[1]) }
+  // Bogen von B innerhalb A, rückwärts
+  let e = b.findIndex((p, i) => p[2] && !b[(i + 1) % n][2])
+  for (let k = 0; k < n; k++) { const p = b[(e - k + n) % n]; if (!p[2]) break; out.push(p[0], p[1]) }
+  return out
+}
+// Wolkenbank: eine Oberkante aus Bögen, unten gerade
+function bank(x0, x1, y, bottom, seed, rmin, rmax, style) {
+  const r = rnd(seed), pts = [x0, bottom]
+  let x = x0
+  while (x < x1) { const ramp = Math.min(1, (x - x0) / 220), rr = (rmin + r() * (rmax - rmin)) * (0.35 + 0.65 * ramp), cx = x + rr,
+      cy = y + (r() - 0.5) * rmax * 0.8 * ramp + (1 - ramp) * (bottom - y) * 0.85
+    for (let k = 0; k <= 8; k++) { const a = Math.PI - k / 8 * Math.PI; pts.push(cx + Math.cos(a) * rr, cy - Math.sin(a) * rr * 0.8) }
+    x += rr * 1.6 }
+  pts.push(x1, bottom); return poly(pts, style)
+}
+// Fahrtstreifen
+function streaks(seed, n, x, y, w, h, ang, cols) {
+  const r = rnd(seed), out = [], dx = Math.cos(ang * Math.PI / 180), dy = Math.sin(ang * Math.PI / 180)
+  for (let i = 0; i < n; i++) { const px = x + r() * w, py = y + r() * h, l = 30 + r() * 120
+    out.push(line([px, py, px + dx * l, py + dy * l], { stroke: cols[i % cols.length], sw: 1.5 + r() * 3, opacity: 0.85, cap: "round" })) }
+  return out
+}
+// Person im Raumanzug, flach
+function astro(x, y, s, col, flip) {
+  return tf({ x, y, scale: flip ? [-s, s] : s },
+    rect(-3.4, -20, 6.8, 11, { fill: "cr", r: 2.5 }), rect(-3.6, -12.5, 7.2, 2.2, { fill: col }),
+    rect(-3.1, -10, 2.7, 10, { fill: "cr", r: 1.2 }), rect(0.4, -10, 2.7, 10, { fill: "cr2", r: 1.2 }),
+    rect(2.8, -19, 2.6, 8, { fill: "cr2", r: 1.3 }), rect(-6, -19, 3, 7, { fill: "cr2", r: 1.3 }),
+    rect(-6.4, -21, 3, 9, { fill: col, r: 1 }),
+    circle(0, -24.5, 5, "cr"), ellipse(1.2, -24.5, 3.2, 2.6, "y0"), circle(0.2, -25.6, 0.9, "cr"))
+}
+// Grundsatz-Körnung über allem
+const grain = (c = "cr", op = 0.06) => rect(0, 0, W, H, { fill: "#00000000", tone: { c, gap: 5, dot: 0.35, angle: 30 }, opacity: op })
+
+
+/* ---------- Ebenen: jede Szene gibt es als Ganzes (Buch) und in Ebenen (App, einzeln bewegt) ---------- */
+function layered(name, bg, layers) {
+  scene(name, { w: W, h: H, bg }, ...layers.flatMap(l => l.slice(1)))
+  layers.forEach(([tag, ...items], i) => scene(name + "-" + i + "-" + tag, i === 0 ? { w: W, h: H, bg } : { w: W, h: H }, ...items))
+}
+// Fuge im Gelände: ein spitz auslaufendes Band statt einer Linie
+const seam = (pts, w, c, op = 1) => ribbon(pts, [0.4, w, w * 0.6, w, 0.4], { fill: c, opacity: op })
+// Zackiger Fels: dunkle Masse, die linken Flanken im Licht
+function crag(base, pts, lit, dark) {
+  const all = [pts[0], base].concat(pts, [pts[pts.length - 2], base]), out = [poly(all, dark)]
+  const lits = []
+  for (let i = 2; i < pts.length - 2; i += 2) if (pts[i + 1] < pts[i - 1] && pts[i + 1] < pts[i + 3]) {
+    const px = pts[i], py = pts[i + 1], vx = pts[i - 2], vy = pts[i - 1]
+    lits.push(poly([vx + (px - vx) * 0.35, vy + (py - vy) * 0.35, px, py, px + (base - py) * 0.1, py + (base - py) * 0.6], lit))
+  }
+  out.push(clip(poly(all, "k"), ...lits)); return out
+}
+// Fenster ohne Rahmen: Licht, unten etwas dunkler, mit Schein
+const win = (x, y, r) => [circle(x, y, r * 2, { fill: "y1", opacity: 0.16 }), circle(x, y, r, "y1"), clip(circle(x, y, r, "k"), rect(x - r, y + r * 0.15, 2 * r, r, "y0"))]
+const winR = (x, y, w, h) => [rect(x - 6, y - 6, w + 12, h + 12, { fill: "y1", opacity: 0.16, r: h }), rect(x, y, w, h, { fill: "y1", r: h / 2 }), rect(x, y + h * 0.55, w, h * 0.45, { fill: "y0", r: h / 4 })]
+// Glaskuppel ohne Kontur: Licht links, Schatten rechts, Scheiben als Farbstreifen
+function dome(cx, by, rx, ry, plants, seed) {
+  const d = `M ${cx - rx} ${by} A ${rx} ${ry} 0 0 1 ${cx + rx} ${by} Z`, r = rnd(seed), n = Math.round(rx / 18)
+  return [path(d, "t3"), clip(path(d, "k"),
+    ...Array.from({ length: n }, (_, i) => i % 2 ? [] : rect(cx - rx + i * (2 * rx / n), by - ry, 2 * rx / n, ry, { fill: "t4", opacity: 0.16 })),
+    ellipse(cx, by + ry * 0.35, rx * 1.05, ry * 0.75, { fill: "t2", opacity: 0.35 }),
+    ...(plants ? Array.from({ length: Math.round(rx / 20) }, (_, i) => { const x = cx - rx * 0.82 + i * 36; return blob([x, by + 2, x + 14, by - 34 - r() * 12, x + 28, by - 46 - r() * 10, x + 42, by - 34, x + 54, by + 2], i % 2 ? "g1" : "g2") }) : []),
+    ellipse(cx + rx * 0.62, by - ry * 0.2, rx * 0.7, ry * 1.2, { fill: "t0", opacity: 0.32 }),
+    ribbon([cx - rx * 0.75, by - ry * 0.55, cx - rx * 0.4, by - ry * 0.84, cx + rx * 0.05, by - ry * 0.97], [3, 14, 3], { fill: "cr", opacity: 0.7 }))]
+}
+
+/* ================= Titel: Saturn, Ringstation, die Ares ================= */
+const SX = 430, SY = 440, SR = 205
+function saturnRing(front) {
+  const back = (rx, ry, w, c, op = 1) => ellipse(0, 0, rx, ry, { stroke: c, sw: w, fill: "none", opacity: op })
+  const items = [back(330, 70, 26, "cr2"), back(330, 70, 8, "y0"), back(372, 80, 30, "cr"), back(372, 80, 3, "o2"), back(412, 90, 12, "y1"), back(440, 96, 5, "o1", 0.9), back(462, 101, 2, "cr", 0.8)]
+  return tf({ x: SX, y: SY, rot: -14 }, clip(rect(-520, front ? 0 : -220, 1040, 220, "k"), ...items))
+}
+const TSKY = ["cr", "cr", "y1", "b5", "pk2"]
+layered("titel", "b0", [
+  ["static",
+    ribbon([-50, 120, 250, 40, 600, 90, 900, 20, 1260, 60], [10, 70, 40, 90, 20], { fill: "b2" }),
+    ribbon([-50, 700, 300, 760, 700, 690, 1000, 740, 1260, 640], [20, 90, 60, 110, 30], { fill: "b1" }),
+    ribbon([600, 820, 820, 700, 1050, 690, 1250, 560], [10, 60, 40, 10], { fill: "b3" }),
+    ribbon([700, 805, 900, 715, 1100, 700, 1250, 610], [4, 18, 10, 2], { fill: "b4" }),
+    ribbon([-40, 160, 200, 80, 520, 120, 840, 60], [2, 18, 6, 1], { fill: "b3" }),
+    ribbon([-40, 168, 200, 92, 520, 128, 840, 66], [1, 6, 2, 1], { fill: "pk", opacity: 0.8 }),
+    ribbon([-60, 420, 80, 300, 200, 200, 380, 120, 640, 100], [10, 50, 70, 40, 4], { fill: "b1" }),
+    ribbon([-60, 430, 90, 310, 210, 212, 390, 132, 640, 110], [2, 10, 14, 8, 1], { fill: "b4", opacity: 0.8 }),
+    ribbon([700, 460, 820, 400, 1000, 420, 1100, 520, 1260, 560], [4, 30, 50, 40, 10], { fill: "b1" }),
+    ribbon([700, 466, 830, 410, 1000, 430, 1100, 528, 1260, 570], [1, 8, 10, 8, 2], { fill: "pk", opacity: 0.7 })],
+  ["tw1", sky(31, 300, 0, 0, W, H, TSKY, 0)],
+  ["tw2", sky(31, 300, 0, 0, W, H, TSKY, 1)],
+  ["static",
+    planet(640, 700, 16, "cr", [[0.2, 0.2, "cr2", 0.02]], "b4", { seed: 7 }),
+    circle(120, 690, 46, { fill: "y0", opacity: 0.35 }),
+    planet(120, 690, 38, "o2", [[-0.3, 0.25, "y1", 0.02], [0.25, 0.3, "o1", 0.03]], "re2", { seed: 3 }),
+    saturnRing(false),
+    planet(SX, SY, SR, "y1", [[-0.78, 0.16, "y2", 0.02], [-0.55, 0.12, "o2", 0.03], [-0.3, 0.2, "cr", 0.02], [-0.05, 0.1, "y0", 0.04], [0.12, 0.16, "o1", 0.03],
+      [0.34, 0.08, "cr", 0.02], [0.5, 0.18, "o2", 0.03], [0.72, 0.12, "y0", 0.02], [0.9, 0.14, "re", 0.02]], "re2", { tilt: -14, seed: 5 }),
+    clip(circle(SX, SY, SR, "k"), tf({ x: SX, y: SY, rot: -14 }, ellipse(0, -22, 345, 64, { stroke: "re2", sw: 12, fill: "none", opacity: 0.6 }))),
+    saturnRing(true)],
+  // Ringstation: zweifarbiger Ring statt Kontur, die Unterseite liegt im Schatten
+  ["bob", tf({ x: 955, y: 265, rot: 16 },
+    radial(6, 0, 0, rect(-3, 0, 6, 120, "st1")),
+    ellipse(0, 0, 152, 54, { stroke: "cr", sw: 26, fill: "none" }),
+    clip(rect(-170, 0, 340, 80, "k"), ellipse(0, 0, 152, 54, { stroke: "cr2", sw: 26, fill: "none" })),
+    clip(rect(60, -80, 120, 160, "k"), ellipse(0, 0, 152, 54, { stroke: "st2", sw: 26, fill: "none", opacity: 0.5 })),
+    ellipse(0, 4, 152, 54, { stroke: "o1", sw: 4, fill: "none", dash: [10, 14] }),
+    ellipse(0, -7, 152, 54, { stroke: "y1", sw: 3, fill: "none", dash: [3, 9] }),
+    rect(-16, -46, 32, 92, { fill: "cr", r: 14 }), rect(2, -46, 14, 92, { fill: "cr2", r: 7 }),
+    circle(0, 0, 20, "o1"), circle(0, 0, 9, "y1"),
+    rect(-5, -140, 10, 94, "st2"), rect(-5, 46, 10, 94, "st2"),
+    (f) => [-1, 1].flatMap(sgn => Array.from({ length: 6 }, (_, i) => rect(-66 + i * 22.4, sgn < 0 ? -176 : 136, 20, 40, { fill: i % 2 ? "t2" : "t3", r: 1 }))))],
+  // Die Ares mit Fahrtstreifen
+  ["fly", streaks(8, 16, 780, 560, 260, 200, 152, ["y1", "o1", "cr"]),
+    tf({ x: 1000, y: 610, rot: -28 },
+      ribbon([-40, 0, -110, -4, -200, 3], [16, 22, 2], { fill: "o1" }),
+      ribbon([-40, 0, -100, -2, -160, 2], [9, 12, 1], { fill: "y1" }),
+      ellipse(-30, 0, 14, 12, "st2"),
+      rect(-28, -10, 60, 20, { fill: "cr", r: 8 }), rect(-28, 2, 60, 8, { fill: "cr2", r: 4 }),
+      circle(10, 0, 18, "cr"), clip(circle(10, 0, 18, "k"), rect(-8, 4, 36, 16, "cr2")), circle(10, -2, 7, "t3"),
+      rect(28, -7, 70, 14, { fill: "cr", r: 7 }), rect(28, 1, 70, 6, { fill: "cr2", r: 3 }), poly([96, -7, 130, 0, 96, 7], "o1"), poly([96, 1, 130, 0, 96, 7], "o0"),
+      rect(40, -7, 14, 14, "re"),
+      rect(-6, -40, 8, 80, "st1"), rect(-22, -58, 40, 20, { fill: "t2", r: 2 }), rect(-22, 38, 40, 20, { fill: "t2", r: 2 }),
+      circle(60, -1, 2.5, "y1"), circle(72, -1, 2.5, "y1"))],
+  ["static", grain("cr", 0.05)]])
+
+/* ================= Mars: Abend vor der Basis, der Sturm bleibt draußen am Horizont ================= */
+layered("mars", "t0", [
+  ["static", rect(0, 170, W, 120, "t1"), rect(0, 290, W, 80, "t2"),
+    ribbon([-40, 380, 300, 366, 700, 386, 1240, 360], [40, 60, 40, 50], { fill: "t3" }),
+    ribbon([-40, 420, 400, 404, 800, 426, 1240, 400], [50, 60, 44, 56], { fill: "t4" }),
+    ribbon([-40, 458, 400, 448, 800, 462, 1240, 444], [50, 50, 40, 50], { fill: "cr" })],
+  ["tw1", sky(11, 140, 0, 0, W, 300, undefined, 0)],
+  ["tw2", sky(11, 140, 0, 0, W, 300, undefined, 1)],
+  ["static", planet(930, 110, 16, "st2", [], "st0", { seed: 2 }), planet(780, 70, 7, "st2", [], "st0"),
+    circle(250, 400, 120, { fill: "b5", opacity: 0.25 }), circle(250, 400, 82, { fill: "b5", opacity: 0.35 }), circle(250, 400, 48, { fill: "cr", opacity: 0.5 }),
+    circle(250, 400, 17, "#ffffff")],
+  // Staubsturm weit draußen
+  ["drift", bank(560, 1240, 330, 500, 4, 26, 60, "y1"),
+    bank(600, 1240, 360, 500, 5, 22, 50, "o2"),
+    bank(660, 1240, 400, 500, 6, 20, 44, "ru3"),
+    bank(720, 1240, 432, 500, 7, 16, 36, "ru2"),
+    bank(-40, 300, 440, 500, 9, 14, 28, { fill: "cr", opacity: 0.6 })],
+  ["static",
+    // Tafelberge, die linken Hänge im Licht
+    poly([0, 480, 80, 470, 120, 430, 240, 425, 270, 470, 410, 474, 450, 446, 580, 446, 610, 478, 800, 480, 1200, 470, 1200, 540, 0, 540], "re"),
+    poly([80, 470, 120, 430, 132, 430, 100, 472], "o0"), poly([410, 474, 450, 446, 464, 446, 434, 476], "o0"),
+    poly([120, 430, 240, 425, 240, 432, 124, 436], { fill: "o0", opacity: 0.6 }), poly([450, 446, 580, 446, 580, 452, 454, 452], { fill: "o0", opacity: 0.6 }),
+    poly([0, 520, 150, 508, 200, 482, 330, 482, 360, 512, 700, 518, 860, 506, 900, 484, 1020, 484, 1060, 512, 1200, 508, 1200, 600, 0, 600], "o0"),
+    poly([150, 508, 200, 482, 216, 482, 176, 512], "o1"), poly([860, 506, 900, 484, 916, 484, 884, 508], "o1"),
+    poly([200, 482, 330, 482, 330, 490, 204, 490], { fill: "o1", opacity: 0.55 }), poly([900, 484, 1020, 484, 1020, 492, 904, 492], { fill: "o1", opacity: 0.55 }),
+    rect(0, 560, W, 240, "ru1"),
+    ribbon([-40, 600, 300, 590, 640, 610, 1000, 592, 1240, 604], [20, 30, 18, 26, 14], { fill: "ru2" }),
+    ribbon([-40, 690, 300, 676, 700, 700, 1240, 680], [30, 50, 30, 40], { fill: "ru0", opacity: 0.6 }),
+    seam([-20, 588, 300, 578, 640, 598, 1000, 580, 1220, 592], 4, "ru3"),
+    seam([-20, 668, 300, 652, 560, 674], 3, "o2", 0.8), seam([760, 690, 1000, 664, 1220, 672], 3, "y1", 0.6),
+    // Schlagschatten der Bauten, Licht von links
+    ellipse(420, 597, 175, 9, { fill: "ru0", opacity: 0.55 }), ellipse(700, 597, 210, 8, { fill: "ru0", opacity: 0.55 }), ellipse(930, 598, 70, 6, { fill: "ru0", opacity: 0.55 }),
+    dome(370, 590, 135, 112, true, 3),
+    rect(228, 586, 284, 10, { fill: "st1", r: 3 }), rect(228, 591, 284, 5, { fill: "st0", r: 2 }),
+    // Wohnmodul
+    rect(495, 526, 300, 66, { fill: "cr", r: 33 }), rect(495, 562, 300, 30, { fill: "cr2", r: 15 }), rect(510, 534, 270, 6, { fill: "#ffffff", opacity: 0.5, r: 3 }),
+    rect(495, 574, 300, 5, "o1"),
+    (f) => Array.from({ length: 7 }, (_, i) => win(535 + i * 37, 551, 8)),
+    rect(790, 544, 90, 48, { fill: "cr", r: 24 }), rect(790, 568, 90, 24, { fill: "cr2", r: 12 }), circle(822, 560, 8, "t3"), clip(circle(822, 560, 8, "k"), rect(812, 562, 20, 8, "t2")),
+    rect(880, 540, 46, 54, { fill: "st2", r: 8 }), rect(906, 540, 20, 54, { fill: "st1", r: 6 }), rect(892, 550, 22, 40, { fill: "y1", r: 4 }), rect(892, 572, 22, 18, { fill: "y0", r: 3 }),
+    // Antenne
+    line([660, 526, 660, 410], { stroke: "cr", sw: 4 }), line([636, 450, 684, 450], { stroke: "cr", sw: 3 }), line([644, 428, 676, 428], { stroke: "cr", sw: 3 }),
+    // Rover und Paneele
+    tf({ x: 980, y: 602 }, ellipse(40, 2, 44, 4, { fill: "ru0", opacity: 0.55 }), rect(0, -28, 66, 24, { fill: "cr", r: 8 }), rect(0, -14, 66, 10, { fill: "cr2", r: 4 }), rect(8, -24, 22, 9, { fill: "t3", r: 2 }),
+      circle(13, -2, 8, "k2"), circle(53, -2, 8, "k2"), circle(13, -2, 3, "st2"), circle(53, -2, 3, "st2")),
+    (f) => Array.from({ length: 3 }, (_, i) => [line([1080 + i * 44, 590, 1080 + i * 44, 572], { stroke: "st2", sw: 3 }), poly([1060 + i * 44, 572, 1100 + i * 44, 566, 1102 + i * 44, 578, 1062 + i * 44, 584], "t2"), poly([1060 + i * 44, 572, 1100 + i * 44, 566, 1101 + i * 44, 572, 1061 + i * 44, 578], "t3")]),
+    // Fußspuren zur Schleuse
+    (f) => { const out = []; for (let i = 0; i < 16; i++) { const t = i / 15, x = 620 + t * 280 + Math.sin(t * 3) * 18, y = 770 - t * 150; out.push(ellipse(x + (i % 2 ? 9 : -9), y, 8 - t * 4, 3.4 - t * 1.6, "ru0")) } return out },
+    astro(842, 640, 1.7, "pk"), astro(878, 652, 1.7, "t4", true), astro(815, 670, 1.8, "y1"),
+    crag(800, [-20, 700, 30, 640, 70, 690, 120, 610, 170, 700, 230, 720, 300, 800], "re2", "ink"),
+    crag(800, [960, 800, 1030, 720, 1080, 740, 1140, 650, 1190, 700, 1220, 690], "re2", "ink"),
+    poly([180, 800, 230, 760, 280, 770, 330, 800], "re2")],
+  ["blink", circle(660, 404, 14, { fill: "o1", opacity: 0.35 }), circle(660, 404, 7, "o1")],
+  ["static", grain("cr", 0.06)]])
+
+/* ================= Mond: Nacht im Licht der vollen Erde ================= */
+function earth(cx, cy, r) {
+  const sw = [], rr = rnd(12)
+  for (let i = 0; i < 5; i++) { const y = cy - r + rr() * 2 * r, pts = []; for (let x = cx - r * 1.2; x <= cx + r * 1.2; x += r / 4) pts.push(x, y + Math.sin((x - cx) / r * 3 + i) * r * 0.25)
+    sw.push(ribbon(pts, [1, 4 + rr() * 8, 3, 6 + rr() * 8, 1], { fill: ["cr", "b5", "cr"][i % 3], opacity: 0.85 })) }
+  return planet(cx, cy, r, "b3", [], "b0", {
+    swirl: [blob([cx - r * 0.7, cy - r * 0.4, cx - r * 0.3, cy - r * 0.6, cx - r * 0.1, cy - r * 0.2, cx - r * 0.4, cy + r * 0.2, cx - r * 0.75, cy + r * 0.05], "g1"),
+      blob([cx + r * 0.1, cy + r * 0.05, cx + r * 0.5, cy - r * 0.05, cx + r * 0.6, cy + r * 0.35, cx + r * 0.3, cy + r * 0.7, cx + r * 0.05, cy + r * 0.45], "ru3"),
+      ...sw, ribbon([cx - r, cy + r * 0.85, cx, cy + r * 0.7, cx + r, cy + r * 0.85], [20, 30, 20], "cr")],
+    sh: [0.1, 0.07] })
+}
+const MSKY = ["cr", "cr", "b5", "y1", "pk2"]
+layered("mond", "b0", [
+  ["static",
+    ribbon([-60, 540, 160, 400, 420, 330, 640, 300, 820, 200, 1000, 110, 1260, 80], [40, 170, 140, 120, 160, 100, 40], { fill: "b1" }),
+    ribbon([-60, 520, 180, 392, 440, 326, 660, 296, 840, 196, 1260, 90], [10, 90, 60, 50, 70, 10], { fill: "b2" }),
+    ribbon([-40, 500, 200, 380, 460, 322, 680, 290, 860, 190, 1260, 100], [2, 34, 22, 18, 28, 2], { fill: "b3" }),
+    ribbon([-20, 482, 220, 370, 480, 318, 700, 286, 880, 186, 1100, 120], [1, 12, 8, 6, 10, 1], { fill: "b4" }),
+    ribbon([40, 456, 260, 360, 500, 314, 720, 282, 900, 182], [1, 5, 3, 4, 1], { fill: "pk", opacity: 0.9 }),
+    ribbon([300, 420, 520, 360, 700, 340, 900, 250, 1100, 200], [1, 4, 6, 3, 1], { fill: "b5", opacity: 0.6 })],
+  ["tw1", sky(21, 300, 0, 0, W, 520, MSKY, 0)],
+  ["tw2", sky(21, 300, 0, 0, W, 520, MSKY, 1)],
+  ["static",
+    circle(910, 200, 136, { fill: "b4", opacity: 0.18 }), circle(910, 200, 122, { fill: "b4", opacity: 0.25 }),
+    earth(910, 200, 108),
+    poly([0, 500, 120, 470, 230, 452, 330, 478, 470, 468, 600, 488, 760, 460, 880, 448, 1000, 472, 1200, 466, 1200, 540, 0, 540], "st0"),
+    poly([0, 500, 120, 470, 230, 452, 236, 460, 130, 480, 0, 508], { fill: "st1", opacity: 0.7 }), poly([600, 488, 760, 460, 880, 448, 886, 456, 770, 470, 610, 496], { fill: "st1", opacity: 0.7 }),
+    poly([0, 526, 200, 512, 420, 520, 560, 504, 720, 514, 900, 504, 1200, 514, 1200, 600, 0, 600], "st1"),
+    rect(0, 560, W, 240, "st1"),
+    ribbon([-40, 600, 300, 588, 700, 606, 1240, 590], [24, 34, 22, 30], { fill: "st2" }),
+    seam([-40, 600, 300, 588, 700, 606, 1240, 590], 4, "b5"),
+    ribbon([-40, 690, 400, 672, 800, 696, 1240, 674], [50, 70, 50, 70], { fill: "st0" }),
+    rect(0, 740, W, 60, "k2"),
+    seam([-20, 676, 400, 656, 800, 680, 1220, 658], 4, "b4"),
+    seam([-20, 742, 500, 736, 1220, 744], 3, "b5", 0.5),
+    // Krater: dunkler Boden, die Innenwand gegenüber dem Licht hell
+    (f) => { const r = rnd(8), out = []; for (let i = 0; i < 13; i++) { const x = r() * W, y = 600 + r() * 180, s = 10 + r() * 40 * ((y - 560) / 240)
+        out.push(ellipse(x + s * 0.06, y + s * 0.03, s, s * 0.3, "st3"), ellipse(x - s * 0.06, y - s * 0.02, s * 0.9, s * 0.26, "st0")) } return out },
+    // Basis unter Regolithwällen, mit Schlagschatten
+    ellipse(640, 598, 240, 10, { fill: "k2", opacity: 0.6 }),
+    blob([330, 594, 380, 548, 480, 534, 640, 532, 760, 538, 830, 556, 862, 594], { fill: "st2", smooth: 0.6 }),
+    clip(blob([330, 594, 380, 548, 480, 534, 640, 532, 760, 538, 830, 556, 862, 594], { fill: "k", smooth: 0.6 }), ellipse(800, 600, 220, 60, { fill: "st1", opacity: 0.7 }), ellipse(420, 540, 160, 14, { fill: "st3", opacity: 0.5 })),
+    (f) => Array.from({ length: 6 }, (_, i) => winR(409 + i * 62, 561, 24, 10)),
+    dome(600, 540, 70, 58, false, 5),
+    blob([582, 542, 592, 520, 600, 512, 610, 522, 620, 542], "y1"),
+    rect(845, 558, 44, 38, { fill: "st2", r: 6 }), rect(869, 558, 20, 38, { fill: "st1", r: 5 }), rect(857, 566, 20, 28, { fill: "y1", r: 4 }), rect(857, 581, 20, 13, { fill: "y0", r: 3 }),
+    line([300, 594, 300, 470], { stroke: "cr", sw: 4 }),
+    tf({ x: 300, y: 466, rot: -35 }, path("M -28 0 A 28 13 0 0 0 28 0 Z", "cr"), path("M -28 0 A 28 13 0 0 0 0 13 Z", "cr2"), line([0, 0, 0, -12], { stroke: "cr", sw: 2 })),
+    astro(700, 652, 1.9, "o1"), astro(736, 662, 1.9, "pk", true), astro(985, 642, 1.7, "y1"),
+    (f) => { const out = []; for (let i = 0; i < 18; i++) { const t = i / 17; out.push(ellipse(1090 - t * 160, 790 - t * 160, 3.5, 2, "st0")) } return out },
+    tf({ x: 900, y: 630 }, ellipse(44, 3, 48, 4, { fill: "k2", opacity: 0.6 }), rect(0, -26, 74, 22, { fill: "cr", r: 7 }), rect(0, -12, 74, 8, { fill: "cr2", r: 3 }), circle(13, -2, 9, "k2"), circle(61, -2, 9, "k2"),
+      circle(13, -2, 3.5, "st2"), circle(61, -2, 3.5, "st2"), rect(56, -34, 4, 10, "st2")),
+    crag(800, [-20, 720, 60, 690, 120, 700, 190, 660, 260, 700, 340, 720, 400, 800], "st0", "ink"),
+    crag(800, [1050, 800, 1100, 755, 1150, 762, 1190, 740, 1220, 760], "st0", "ink")],
+  ["blink", circle(300 - 12 * Math.sin(-35 * Math.PI / 180), 466 - 12 * Math.cos(-35 * Math.PI / 180), 7, { fill: "o1", opacity: 0.35 }), circle(300 - 13 * Math.sin(-35 * Math.PI / 180), 466 - 13 * Math.cos(-35 * Math.PI / 180), 3.2, "o1"),
+    poly([972, 610, 1040, 590, 1040, 634], { fill: "y2", opacity: 0.25 }), circle(972, 612, 5, "y1")],
+  ["static", grain("cr", 0.05)]])

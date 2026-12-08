@@ -206,3 +206,5 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 /* Lügner: die gelogene Aussage nach dem Lösen oder nach der Auskunft des Bordcomputers */
 #cosmodokuClue.cosmodokuLie span,#sheet #cosmodokuList li.cosmodokuLie span,#cosmodokuSideList li.cosmodokuLie span{text-decoration:line-through;text-decoration-color:#ff7a59;text-decoration-thickness:2px;opacity:.75}
 #sheet #cosmodokuList li.cosmodokuLie,#cosmodokuSideList li.cosmodokuLie{box-shadow:inset 3px 0 0 #ff7a59}
+/* Ortsblatt mit Vektorillustration: weich skaliert, etwas höher als die Pixel-Szene */
+#sheet #cosmodokuScene.cosmodokuArt{image-rendering:auto;aspect-ratio:2/1}

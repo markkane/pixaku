@@ -26,20 +26,9 @@ function cosmodokuLogo(anim,run){const cv=$('#logo'),W=HOME.col,H=Math.round(W*5
     c.globalAlpha=e;c.fillStyle=gr;c.beginPath();c.arc(cx,cy+(1-e)*8,r,0,7);c.fill();c.fillStyle='rgba(150,60,30,.6)';c.beginPath();c.arc(cx-r*.3,cy-r*.2,r*.22,0,7);c.arc(cx+r*.35,cy+r*.35,r*.16,0,7);c.fill();
     c.fillStyle='#2a0f3a';c.fillText('COSMODOKU',x0+2,cy+3);const tg=c.createLinearGradient(x0,0,x0+tw,0);tg.addColorStop(0,'#ffdc80');tg.addColorStop(1,'#ff8a5c');c.fillStyle=tg;c.fillText('COSMODOKU',x0,cy);c.globalAlpha=1;
     if(k<1)requestAnimationFrame(f)})(t0)}
-/* Vorschau: der Grundriss von Fall 1, die Crew taucht nacheinander auf, darüber funkeln Sterne. Die Prüfung von Fall 1 wird nur einmal gerechnet. */
-let cosmodokuHeroC=null;
-function cosmodokuHero(){const run=++heroRun,cv=$('#hero'),c=cv.getContext('2d'),w=HOME.col,h=HOME.hh,d=Math.min(3,devicePixelRatio||1);cv.width=w*d;cv.height=h*d;
-  const F=COSMODOKU_FALL1,P=cosmodokuPrep(F),C=cosmodokuHeroC||(cosmodokuHeroC=cosmodokuCheck(F)),N=6,s=Math.floor(Math.min(w,h)*.8/N),x0=(w-N*s)/2,y0=(h-N*s)/2,stars=[...Array(40)].map(()=>[Math.random()*w,Math.random()*h,Math.random()*6]),t0=performance.now();
-  (function f(now){if(run!==heroRun||!$('#home').classList.contains('on'))return;const t=(now-t0)/1000;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
-    for(const[x,y,p]of stars){c.fillStyle=`rgba(255,255,255,${.2+.5*Math.abs(Math.sin(t*.8+p))})`;c.fillRect(x,y,1.6,1.6)}
-    for(let i=0;i<N*N;i++){const y=Math.floor(i/N),x=i%N,m=F.map[y][x];c.fillStyle=m==='#'?'#c8673f':COSMODOKU_MODS[F.mods[m]].col;c.fillRect(x0+x*s,y0+y*s,s,s);
-      if(P.objAt[i]&&COSMODOKU_OBJS[P.objAt[i]].block){c.fillStyle='rgba(16,34,44,.25)';c.fillRect(x0+x*s+s*.3,y0+y*s+s*.3,s*.4,s*.4)}}
-    c.strokeStyle='#10222c';c.lineWidth=2;for(let i=0;i<N*N;i++){const y=Math.floor(i/N),x=i%N,m=F.map[y][x];c.beginPath();
-      if(x<N-1&&F.map[y][x+1]!==m){c.moveTo(x0+(x+1)*s,y0+y*s);c.lineTo(x0+(x+1)*s,y0+(y+1)*s)}if(y<N-1&&F.map[y+1][x]!==m){c.moveTo(x0+x*s,y0+(y+1)*s);c.lineTo(x0+(x+1)*s,y0+(y+1)*s)}c.stroke()}
-    c.strokeRect(x0,y0,N*s,N*s);const cyc=reduce?99:t%9;
-    C.order.forEach((id,k)=>{const age=cyc-.6-k*.7;if(age<0||cyc>8)return;const v=C.solution[id],cx=x0+(v%N+.5)*s,cy=y0+(Math.floor(v/N)+.5)*s,sc=Math.min(1,age*4);
-      c.fillStyle=cosmodokuCrewBy[id].col;c.beginPath();c.arc(cx,cy,s*.38*sc,0,7);c.fill();c.fillStyle='#fff';c.font=`700 ${Math.round(s*.36*sc)}px Figtree,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(cosmodokuName(id)[0],cx,cy+1)});
-    if(!reduce)requestAnimationFrame(f)})(t0)}
+/* Vorschau: die Titelillustration mit Saturn, Ringstation und der Ares, in Bewegung */
+function cosmodokuHero(){const run=++heroRun,cv=$('#hero');
+  cosmodokuArtPlay(cv,'titel',()=>run===heroRun&&$('#home').classList.contains('on'),.42,.5)}
 /* Alte Stände des Tagesdienstes aufräumen, damit der Speicher nicht wächst. Die Schlüssel stehen in 'svDays'. */
 function cosmodokuTidy(){const keep=cosmodokuDayNo(today())-14,list=cosmodokuSave.get('svDays',[]),rest=list.filter(k=>{const d=k.slice(-10);if(cosmodokuDayNo(d)>=keep)return true;cosmodokuSave.del('sv.'+k);return false});if(rest.length!==list.length)cosmodokuSave.set('svDays',rest)}
 
