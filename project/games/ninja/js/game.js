@@ -37,6 +37,10 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   rtower:'Zwanzig Meter Seil. Jede Leertaste zieht dich hoch, zu schnell kostet viel Kraft. Kurze Pausen bringen sie zurück, aber die Zeit läuft.',
   combo:'Erst zwanzig Meter Seil, dann oben die Himmelsleiter. Kraft einteilen!',
   flybar:'Am Seil hoch an die lose Stange. Mit den Pfeiltasten schaukeln, Pfeil hoch springt mit der Stange zur nächsten Auflage. Nicht zu wild, sonst rutscht sie ab. Wer eine Auflage verfehlt, fällt ins Wasser. Von der letzten Auflage schwingst du dich ebenfalls mit Pfeil hoch zur Plattform, am besten ganz vorn im Schwung. Liegen die Auflagen versetzt, brauchst du nach oben vollen Schwung und springst nach unten weiter. Beim Aufstieg landest du am Ende auf einem Podest.',
+  saber:'Spring an den Griff des ersten Säbelzahns und halte die Leertaste. Mit Pfeil links und rechts holst du Schwung, der Zahn dreht sich mit, auch ganz herum. Lass im Vorwärtsschwung los und greif den nächsten. Vom letzten springst du aufs Podest.',
+  hlab:'Leertaste halten und Pfeil rechts hangelt die schräge Stange entlang, bergauf kostet mehr Kraft. Am Ende greift die Leertaste zur nächsten Stange. Ist sie weit weg, pendle mit Pfeil links und rechts und greif im Vorwärtsschwung. Am letzten Ende springt die Leertaste ab.',
+  rodeo:'Spring an den Ring, dann an das Seil über der Kuh. Halte die Leertaste und Pfeil rechts, bis die Kuh herum ist. Dann mit Pfeilen schwingen und mit Pfeil hoch samt Seil abspringen. Drück die Leertaste, wenn das Seil am Haken der nächsten Kuh ist. Zum Schluss mit dem Seil an die Stange.',
+  rjagd:'Spring an den Ring am ersten Haken. Mit Pfeilen schwingen, mit Pfeil hoch samt Ring abspringen und die Leertaste drücken, wenn der Ring am nächsten Haken ist. Hängt dort schon ein Ring, greifst du ihn mit der Leertaste. Vom letzten Haken auf die Plattform.',
   pizza:'Seil, Stange, dann oben an den Rand des Pizzastücks. Leertaste halten holt Schwung, loslassen schleudert dich hoch. Im Flug drehst du das Stück mit Pfeil links oder rechts: je länger gedrückt, desto schneller dreht es. Steht es unten genau umgedreht, greifst du mit der Leertaste an den Seiten am leichtesten, schief wird es schwer, quer unmöglich. Dann springt die Leertaste zur nächsten Stange, gedrückt halten greift sie.',
   stamp:'Spring an den Block, er sackt sofort ab. Genau wenn er stoppt Pfeil hoch, um den Ruck abzufangen. Dann schaukeln, loslassen und den nächsten Block greifen.',
   drip:'Pfeil rechts schiebt den vorderen Griff durch den Schlitz, Pfeil links holt den hinteren nach. Am Plattenende Leertaste zum Umstecken. Hände nicht zu weit auseinander, das kostet Kraft.',
@@ -75,6 +79,10 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   rtower:'Zwanzig Meter Seil. Jeder Tipp zieht dich hoch, zu schnell kostet viel Kraft. Kurze Pausen bringen sie zurück, aber die Zeit läuft.',
   combo:'Erst zwanzig Meter Seil, dann oben die Himmelsleiter. Kraft einteilen!',
   flybar:'Am Seil hoch an die lose Stange. Ziehen schaukelt, nach oben wischen springt mit der Stange zur nächsten Auflage. Nicht zu wild, sonst rutscht sie ab. Wer eine Auflage verfehlt, fällt ins Wasser. Von der letzten Auflage schwingst du dich ebenfalls mit Wischen nach oben zur Plattform, am besten ganz vorn im Schwung. Liegen die Auflagen versetzt, brauchst du nach oben vollen Schwung und springst nach unten weiter. Beim Aufstieg landest du am Ende auf einem Podest.',
+  saber:'Spring an den Griff des ersten Säbelzahns und halte fest. Hin und her ziehen holt Schwung, der Zahn dreht sich mit, auch ganz herum. Lass im Vorwärtsschwung los und greif den nächsten. Vom letzten springst du aufs Podest.',
+  hlab:'Halten und nach rechts ziehen hangelt die schräge Stange entlang, bergauf kostet mehr Kraft. Am Ende tippen greift zur nächsten Stange. Ist sie weit weg, pendle mit Ziehen hin und her und tippe im Vorwärtsschwung. Am letzten Ende springt ein Tipp ab.',
+  rodeo:'Spring an den Ring, dann an das Seil über der Kuh. Halten und nach rechts ziehen dreht die Kuh herum. Dann hin und her ziehen zum Schwingen und nach oben wischen, um samt Seil abzuspringen. Tippe, wenn das Seil am Haken der nächsten Kuh ist. Zum Schluss mit dem Seil an die Stange.',
+  rjagd:'Spring an den Ring am ersten Haken. Hin und her ziehen zum Schwingen, nach oben wischen springt samt Ring ab. Tippe, wenn der Ring am nächsten Haken ist. Hängt dort schon ein Ring, greifst du ihn mit einem Tipp. Vom letzten Haken auf die Plattform.',
   pizza:'Seil, Stange, dann oben an den Rand des Pizzastücks. Halten holt Schwung, loslassen schleudert dich hoch. Im Flug wischst du zur Seite und drehst das Stück: je schneller du wischst, desto schneller dreht es. Steht es unten genau umgedreht, greifst du mit einem Tipp an den Seiten am leichtesten, schief wird es schwer, quer unmöglich. Dann springt ein Tipp zur nächsten Stange, Finger liegen lassen greift sie.',
   stamp:'Spring an den Block, er sackt sofort ab. Genau wenn er stoppt nach oben wischen, um den Ruck abzufangen. Dann schaukeln, loslassen und den nächsten Block greifen.',
   drip:'Nach rechts ziehen schiebt den vorderen Griff durch den Schlitz, nach links ziehen holt den hinteren nach. Am Plattenende tippen zum Umstecken. Hände nicht zu weit auseinander, das kostet Kraft.',
@@ -127,6 +135,10 @@ function ninjaEvents(S){for(const e of S.ev){
     else if(e==='launchx'){tone(300,.12,'triangle',.05)}
     else if(e==='reseat'){tone(200,.06,'square',.04);if(!ninjaAuto)ninjaWord(S,'Zu wenig Schwung','#cfd8e0')}
     else if(e==='miss'){if(!ninjaAuto)ninjaWord(S,'Daneben!','#ff7a6a')}
+    else if(e==='hooked'){tone(760,.06,'square',.04);buzz(6);if(!ninjaAuto)ninjaWord(S,'Eingehängt!','#7dffb0')}
+    else if(e==='cowturn'){tone(520,.08,'triangle',.05);if(!ninjaAuto)ninjaWord(S,'Kuh gedreht!','#ffc857')}
+    else if(e==='cowno'){if(!ninjaAuto)ninjaWord(S,'Erst die Kuh drehen!','#cfd8e0')}
+    else if(e==='short'){tone(200,.06,'square',.04);if(!ninjaAuto)ninjaWord(S,'Zu kurz!','#ff7a6a')}
     else if(e==='pzlow'){if(!ninjaAuto)ninjaWord(S,'Zu wenig gedreht','#cfd8e0')}
     else if(e==='pzhigh'){if(!ninjaAuto)ninjaWord(S,'Zu weit gedreht','#cfd8e0')}
     else if(e==='pzspin'){tone(520,.05,'triangle',.04)}
@@ -257,8 +269,8 @@ function ninjaTimeUp(S){if(ninjaOver)return;if(ninjaLife(S,'Zeit'))return;ninjaO
 /* ---------- Training: ein Hindernis üben oder den Trainingsparcours laufen ---------- */
 /* Hindernisse im Training nach Art gruppiert, mit Farbe und Schnellfilter, innerhalb der Gruppe alphabetisch */
 const NINJA_CATS=[{id:'bal',name:'Sprung & Balance',col:'#7dffb0',ks:['beam','chaos','domino','log','planks','qsteps','rlog','roll','stairs','steps','surf','tpole','tramp','whirl']},
-  {id:'swing',name:'Schwingen',col:'#58e6ff',ks:['bag','bars','curve','flybar','pizza','rings','rope','sling','stamp','trapeze','wheels']},
-  {id:'hang',name:'Hangeln & Kraft',col:'#ffc857',ks:['drip','drums','glasses','ladx','ledges','lgrip','maze','mikado','monkey','window']},
+  {id:'swing',name:'Schwingen',col:'#58e6ff',ks:['bag','bars','curve','flybar','pizza','rings','rjagd','rodeo','rope','saber','sling','stamp','trapeze','wheels']},
+  {id:'hang',name:'Hangeln & Kraft',col:'#ffc857',ks:['drip','drums','glasses','hlab','ladx','ledges','lgrip','maze','mikado','monkey','window']},
   {id:'spec',name:'Spezial & Finale',col:'#ff7a6a',ks:['combo','kamin','ladder','ropeend','rtower','split','tower','wall']}];
 function ninjaTrainSheet(){const f0=ninjaSave.get('pracF','all'),seen=ninjaSave.get('seen',{});
   const s=openSheet(`<div class="sh-head"><h2>Training</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Wähle ein Hindernis zum Üben. Danach geht es direkt zum Buzzer. Unter Eigener Parcours stellst du dir mehrere Hindernisse in deiner Reihenfolge zusammen.</p>
@@ -341,7 +353,7 @@ function ninjaDraw(c,W,H,S,cam,t,fx,full,camY){const C=S.C,N=NINJA,u=Math.max(22
   for(const p of fx){const a=1-p.t/p.T;c.globalAlpha=Math.max(0,a)*(p.text?1:p.smoke?.55:.9);c.fillStyle=p.col;
     if(p.text){c.font=`700 ${Math.round(u*.6)}px 'Pixelify Sans',sans-serif`;c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(10,14,26,.8)';c.strokeText(p.text,X(p.x),Y(p.y));c.fillText(p.text,X(p.x),Y(p.y))}
     else{c.beginPath();c.arc(X(p.x),Y(p.y),u*p.r*(p.smoke?1+p.t*1.6:1),0,7);c.fill()}}c.globalAlpha=1;
-  const look=ninjaLook();if(full)ninjaGhostDraw(c,u,X,Y,S,t);ninjaCosmetic(c,u,X,Y,S,t,look);ninjaMan(c,u,X,Y,S,t,look);for(const p of S.C.plat)if(p.qs>0&&p.x1>S.x-12&&p.x0<S.x+14)ninjaQsWall(c,u,X,Y,p,wy);if(full)ninjaGhostRec(S);ninjaGauges(c,u,X,Y,S);if(full)ninjaBoomDraw(c,u,X,Y,W,H);if(full&&S.fm!==undefined)ninjaFormHud(c,u,W,H,X,Y,S,t)}
+  const look=ninjaLook();if(full)ninjaGhostDraw(c,u,X,Y,S,t);ninjaCosmetic(c,u,X,Y,S,t,look);ninjaMan(c,u,X,Y,S,t,look);ninjaCarryDraw(c,u,X,Y,S);for(const p of S.C.plat)if(p.qs>0&&p.x1>S.x-12&&p.x0<S.x+14)ninjaQsWall(c,u,X,Y,p,wy);if(full)ninjaGhostRec(S);ninjaGauges(c,u,X,Y,S);if(full)ninjaBoomDraw(c,u,X,Y,W,H);if(full&&S.fm!==undefined)ninjaFormHud(c,u,W,H,X,Y,S,t)}
 /* Sichtbarkeit: Teile des nicht gewählten Wegs verschwinden, vor der Wahl sind beide Wege angedeutet */
 function ninjaVz(S,o){if(o.alt){if(S.alt===null||S.alt===undefined)return .32;return o.alt===S.alt?1:0}if(o.wt){const w=S.wallType;if(o.wt==='mega')return w==='mega'?1:w?0:.35;return w==='mega'?0:1}return 1}
 /* Anzeigen über der Figur: Balance, Kraft und Tempo an den Fingerleisten, Schwung an der Himmelsleiter */
@@ -351,7 +363,7 @@ function ninjaGauges(c,u,X,Y,S){const hx=X(S.x),hy=Y(S.y+2.75);if(S.mode==='rlog
   if(S.mode==='monkey'){const b=S.C.bars[S.bar],ok=S.rk<b.n-1&&S.om>0&&S.th>-S.D.mk&&S.t-S.mkT>=.35;c.fillStyle=ok?'#7dffb0':'rgba(255,255,255,.25)';c.beginPath();c.arc(X(ninjaRungX(S,b,S.rk)),Y(b.y+.55),u*.16,0,7);c.fill()}
   if(S.mode==='sling'){const w=u*1.6,x0=hx-w/2,y0=Y(S.y+2.35)-u*.6;c.fillStyle='rgba(6,16,24,.75)';c.fillRect(x0-3,y0-3,w+6,u*.26+6);c.fillStyle=S.sg>.7?'#ff7a2a':'#58e6ff';c.fillRect(x0,y0,w*S.sg,u*.26)}
   if(S.mode==='chim'){const ok=!S.cbr&&S.cstep&&S.t-S.crel<=S.D.chim,x=X(S.x),y=Y(S.y+2.1);c.fillStyle=S.cbr?'rgba(255,255,255,.25)':ok?'#7dffb0':'#ff5a4e';c.beginPath();c.arc(x+u*1.1,y,u*.16,0,7);c.fill()}
-  if(S.mode==='ledge'||S.mode==='net'||S.mode==='crope'||S.mode==='chim'||S.mode==='drip'||S.mode==='glass'||S.mode==='pizza'||(S.mode==='ladder'&&S.C.bars[S.bar].stam)){const w=u*1.6,x0=hx-w/2,y0=Y(S.y+2.35)-u*.9;c.fillStyle='rgba(6,16,24,.75)';c.fillRect(x0-3,y0-3,w+6,u*.62+6);c.fillStyle=S.st<.3?'#ff5a4e':S.st<.6?'#ffc857':'#7dffb0';c.fillRect(x0,y0,w*Math.max(0,S.st),u*.2);
+  if(S.mode==='ledge'||S.mode==='net'||S.mode==='crope'||S.mode==='chim'||S.mode==='drip'||S.mode==='glass'||S.mode==='pizza'||S.mode==='hlab'||S.mode==='hook'||(S.mode==='ladder'&&S.C.bars[S.bar].stam)){const w=u*1.6,x0=hx-w/2,y0=Y(S.y+2.35)-u*.9;c.fillStyle='rgba(6,16,24,.75)';c.fillRect(x0-3,y0-3,w+6,u*.62+6);c.fillStyle=S.st<.3?'#ff5a4e':S.st<.6?'#ffc857':'#7dffb0';c.fillRect(x0,y0,w*Math.max(0,S.st),u*.2);
     if(S.mode==='ledge'){const v=S.lsv/NINJA.LEDGE_V,gy=y0+u*.32;c.fillStyle='rgba(255,255,255,.18)';c.fillRect(x0,gy,w,u*.22);c.fillStyle='rgba(125,255,176,.55)';c.fillRect(x0+w*.33,gy,w*.4,u*.22);c.fillStyle='#fff';c.fillRect(x0+w*Math.min(1,v)-2,gy-2,4,u*.22+4)}}
   if(S.mode==='run'&&S.zone==='wall'&&S.wallType&&S.y<.05){const w=u*1.6,x0=hx-w/2,y0=hy-u*.4,k=Math.max(0,Math.min(1,(S.vx-NINJA.RUN)/(NINJA.SPRINT-NINJA.RUN)));c.fillStyle='rgba(6,16,24,.75)';c.fillRect(x0-3,y0-3,w+6,u*.26+6);
     c.fillStyle=k>.7?'#7dffb0':k>.4?'#ffc857':'#ff7a2a';c.fillRect(x0,y0,w*k,u*.26)}
