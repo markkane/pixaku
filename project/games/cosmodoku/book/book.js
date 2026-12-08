@@ -77,7 +77,7 @@ html,body.cosmodokuBook{background:#fff!important;color:#17222c!important;height
 .cosmodokuBook .bkHuge{font:700 46pt/0.95 'Oxanium',sans-serif;letter-spacing:.01em}
 .cosmodokuBook .bkNum{font:700 13pt/1 'IBM Plex Mono',monospace;color:var(--ac);letter-spacing:.12em;text-transform:uppercase}
 .cosmodokuBook .bkScreen{position:relative;border:.3mm solid rgba(220,230,255,.35);padding:2.5mm;margin:6mm 0 5mm}
-.cosmodokuBook .bkScreen img{width:100%;display:block;image-rendering:pixelated}
+.cosmodokuBook .bkScreen img{width:100%;display:block}
 .cosmodokuBook .bkScreen i{position:absolute;width:5mm;height:5mm;border:0 solid var(--ac)}
 .cosmodokuBook .bkScreen i:nth-child(1){left:-1.2mm;top:-1.2mm;border-left-width:.7mm;border-top-width:.7mm}.cosmodokuBook .bkScreen i:nth-child(2){right:-1.2mm;top:-1.2mm;border-right-width:.7mm;border-top-width:.7mm}
 .cosmodokuBook .bkScreen i:nth-child(3){left:-1.2mm;bottom:-1.2mm;border-left-width:.7mm;border-bottom-width:.7mm}.cosmodokuBook .bkScreen i:nth-child(4){right:-1.2mm;bottom:-1.2mm;border-right-width:.7mm;border-bottom-width:.7mm}
@@ -182,7 +182,7 @@ function cosmodokuBookHtml(){const pages=[];let n=0;const ac=pid=>COSMODOKU_BOOK
   page({dark:true,style:';padding:0',body:`<div style="position:absolute;inset:8mm;border:.3mm solid rgba(220,230,255,.25)"></div>
     <div style="padding:26mm 20mm 0"><div class="bkMono" style="color:#ffc857;font-size:8pt;margin-bottom:5mm">${cosmodokuBookH('umschlag_ueber')}</div>
       <h1 style="font-size:60pt;letter-spacing:.06em;color:#f3ecdd">COSMODOKU</h1><h2 style="font-size:17pt;font-weight:500;margin-top:4mm;color:#ffc857">${cosmodokuBookH('untertitel')}</h2></div>
-    <div class="bkScreen" style="margin:18mm 14mm 0;--ac:#ffc857"><i></i><i></i><i></i><i></i><img src="${cosmodokuBookImg(cv=>cosmodokuScene(cv,'saturn'))}"></div>
+    <div class="bkScreen" style="margin:18mm 14mm 0;--ac:#ffc857"><i></i><i></i><i></i><i></i><img src="${cosmodokuArtUrl('titel')}"></div>
     <div style="padding:10mm 20mm 0;max-width:165mm;font-size:11pt;line-height:1.55;color:#cfd6e2">${cosmodokuBookH('umschlag_text')}</div>
     <div class="bkMono" style="position:absolute;left:20mm;right:20mm;bottom:18mm;display:flex;justify-content:space-between;color:#8f9bb0;font-size:7pt"><span>${cosmodokuBookH('umschlag_1')}</span><span>${cosmodokuBookH('umschlag_2')}</span><span>${cosmodokuBookH('umschlag_3')}</span><span>${cosmodokuBookH('umschlag_4')}</span></div>`});
   /* 2 Willkommen und Regeln */
@@ -214,7 +214,7 @@ function cosmodokuBookHtml(){const pages=[];let n=0;const ac=pid=>COSMODOKU_BOOK
   COSMODOKU_PLACES.forEach((p,pi)=>{const A=ac(p.id),tk=COSMODOKU_TILES[p.id]?p.id:'mars',crewAll=new Set(p.missions.flatMap(m=>m.def.crew));
     page({dark:true,ac:A,hd:['Cosmodoku',cosmodokuBookT('kapitel',{nr:cosmodokuBookPad(pi+1)})],ft:p.name,body:`<div class="bkNum">${cosmodokuBookH('kapitel',{nr:cosmodokuBookPad(pi+1)})}</div><div class="bkHuge" style="margin-top:3mm">${p.name}</div>
       <div style="font:500 15pt 'Oxanium',sans-serif;color:${A};margin-top:2mm;filter:brightness(1.4)">${p.base}</div>
-      <div class="bkScreen"><i></i><i></i><i></i><i></i><img src="${cosmodokuBookImg(cv=>cosmodokuScene(cv,p.id))}"></div>
+      <div class="bkScreen"><i></i><i></i><i></i><i></i><img src="${cosmodokuArtUrl(COSMODOKU_ART_OF[p.id])}"></div>
       <div class="bkData bkMono"><span>${cosmodokuBookH('station')}<b>${I18n.esc(p.base)}</b></span><span>${cosmodokuBookH('auftraege')}<b>${p.missions.length}</b></span><span>${cosmodokuBookH('crew_an_bord')}<b>${crewAll.size}</b></span><span>${cosmodokuBookH('bordregel')}<b>${I18n.esc(p.rule)}</b></span></div>
       <div class="bkRoute"><div class="bkMono" style="color:#8f9bb0;margin-bottom:2mm">${cosmodokuBookH('flugroute')}</div>${cosmodokuBookRoute(pi)}</div>`});
     page({ac:A,hd:['Cosmodoku',`${p.name} · ${p.base}`],ft:cosmodokuBookT('briefing'),body:`<div class="bkKick bkMono">${cosmodokuBookH('briefing_kick',{nr:cosmodokuBookPad(pi+1)})}</div><h1 class="bkTitle">${cosmodokuBookH('ankunft',{station:p.base})}</h1>

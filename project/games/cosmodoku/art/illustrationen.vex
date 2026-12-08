@@ -109,14 +109,14 @@ function astro(x, y, s, col, flip) {
     circle(0, -24.5, 5, "cr"), ellipse(1.2, -24.5, 3.2, 2.6, "y0"), circle(0.2, -25.6, 0.9, "cr"))
 }
 // Grundsatz-Körnung über allem
-const grain = (c = "cr", op = 0.06) => rect(0, 0, W, H, { fill: "#00000000", tone: { c, gap: 5, dot: 0.35, angle: 30 }, opacity: op })
+const grain = (c = "cr", op = 0.06, w = W, h = H) => rect(0, 0, w, h, { fill: "#00000000", tone: { c, gap: 5, dot: 0.35, angle: 30 }, opacity: op })
 
 
 /* ---------- Ebenen: jede Szene gibt es als Ganzes (Buch) und in Ebenen (App, einzeln bewegt) ---------- */
-function layered(name, bg, layers) {
-  scene(name, { w: W, h: H, bg }, ...layers.flatMap(l => l.slice(1)))
+function layered(name, bg, layers, w = W, h = H) {
+  scene(name, { w, h, bg }, ...layers.flatMap(l => l.slice(1)))
   // Dateiname <name>-<nr>-<Art>@<Tiefe>@<Wert>: Tiefe 100 bewegt sich mit der Kamera, kleiner liegt weiter hinten, größer davor
-  layers.forEach(([tag, ...items], i) => scene(name + "-" + i + "-" + tag.replace(/[.,]/g, "_"), i === 0 ? { w: W, h: H, bg } : { w: W, h: H }, ...items))
+  layers.forEach(([tag, ...items], i) => scene(name + "-" + i + "-" + tag.replace(/[.,]/g, "_"), i === 0 ? { w, h, bg } : { w, h }, ...items))
 }
 // Fuge im Gelände: ein spitz auslaufendes Band statt einer Linie
 const seam = (pts, w, c, op = 1) => ribbon(pts, [0.4, w, w * 0.6, w, 0.4], { fill: c, opacity: op })
@@ -499,3 +499,51 @@ layered("saturn", "b0", [
   ["blink@85", circle(420 - 330, 330 - 56, 5, "re"), circle(420 + 330, 330 - 56, 5, "g2"), circle(420, 330 - 108, 4, "y1")],
   ["drift@125@40", (f) => { const r = rnd(9), out = []; for (let i = 0; i < 7; i++) { const x = -100 + r() * 1400, y = 640 + r() * 160, s = 14 + r() * 26; out.push(rock(x, y, s, i + 60, "#ffffff", "b4", "cr2")) } return out }],
   ["static@0", grain("cr", 0.05)]])
+
+/* ================= Karte der Reise: hochkant, die Sonne glüht unten links =================
+   Die Abstände zur Sonne stimmen in der Reihenfolge: Erde und Mond liegen innen, dann Mars, Gürtel, Jupiter mit Europa, ganz außen Saturn.
+   Die Lage der Orte (in Prozent) steht auch in COSMODOKU_MAPPOS in js/camp.js, beide müssen zusammenpassen. */
+const KW = 600, KH = 1050, KS = [90, 1050]
+const kp = (x, y) => [x / 100 * KW, y / 100 * KH]
+const orbitArc = (r, c, op, w = 2) => circle(KS[0], KS[1], r, { stroke: c, sw: w, fill: "none", opacity: op })
+layered("karte", "b0", [
+  ["static@100",
+    circle(KS[0], KS[1], 700, { fill: "b1", opacity: 0.6 }),
+    ribbon([-60, 300, 160, 220, 380, 260, 660, 120], [10, 90, 60, 20], { fill: "b2" }),
+    ribbon([-60, 306, 160, 228, 380, 266, 660, 126], [1, 10, 6, 1], { fill: "pk", opacity: 0.7 }),
+    ribbon([660, 700, 480, 640, 300, 760, 120, 700, -60, 820], [20, 80, 110, 70, 20], { fill: "b2", opacity: 0.8 }),
+    ribbon([660, 706, 480, 646, 300, 766, 120, 706, -60, 826], [1, 8, 12, 6, 1], { fill: "b4", opacity: 0.6 }),
+    // Bahnen um die Sonne
+    orbitArc(307, "cr", 0.16), orbitArc(394, "cr", 0.16), orbitArc(580, "cr", 0.1, 50), orbitArc(793, "cr", 0.16), orbitArc(988, "cr", 0.16)],
+  ["tw1@100", sky(91, 220, 0, 0, KW, KH, ["cr", "cr", "y1", "b5", "pk2"], 0)],
+  ["tw2@100", sky(91, 220, 0, 0, KW, KH, ["cr", "cr", "y1", "b5", "pk2"], 1)],
+  // Die Sonne
+  ["pulse@100", circle(KS[0], KS[1], 300, { fill: "y1", opacity: 0.08 }), circle(KS[0], KS[1], 230, { fill: "y1", opacity: 0.12 }), circle(KS[0], KS[1], 170, { fill: "o2", opacity: 0.18 })],
+  ["static@100", circle(KS[0], KS[1], 120, "o1"), circle(KS[0], KS[1], 100, "o2"), circle(KS[0], KS[1], 78, "y1"), circle(KS[0] - 20, KS[1] - 20, 40, "y2"),
+    // Gürtel: viele kleine Brocken auf der Bahn
+    (f) => { const r = rnd(17), out = []; for (let i = 0; i < 170; i++) { const a = -Math.PI / 2 + r() * Math.PI * 0.55, d = 580 + (r() - 0.5) * 50; const x = KS[0] + Math.cos(a) * d, y = KS[1] + Math.sin(a) * d
+        if (x > -10 && x < KW + 10 && y > -10) out.push(ellipse(x, y, 1.5 + r() * 3.5, 1 + r() * 2.4, r() < 0.5 ? "ru3" : "st2")) } return out },
+    // Mars
+    ...(() => { const [x, y] = kp(76, 86); return [circle(x, y, 30, { fill: "o2", opacity: 0.2 }), planet(x, y, 24, "o1", [[-0.3, 0.2, "o2", 0.03], [0.3, 0.25, "o0", 0.03]], "re2", { seed: 2, swirl: [ellipse(x - 2, y - 21, 10, 4, "cr")] })] })(),
+    // Erde und Mond
+    ...(() => { const [x, y] = kp(30, 72); return [circle(x, y, 36, { fill: "b4", opacity: 0.25 }), planet(x, y, 27, "b3", [[-0.4, 0.2, "cr", 0.05], [0.2, 0.15, "cr", 0.05]], "b0", { seed: 3,
+        swirl: [blob([x - 18, y - 6, x - 6, y - 16, x + 4, y - 4, x - 8, y + 10], "g1"), blob([x + 6, y + 6, x + 16, y, x + 20, y + 14, x + 8, y + 20], "ru3")] })] })(),
+    ...(() => { const [x, y] = kp(46, 64); return [planet(x, y, 11, "st3", [[0.1, 0.3, "st2", 0.05]], "st0", { seed: 4 })] })(),
+    // Jupiter mit Europa
+    ...(() => { const [x, y] = kp(60, 29); return [circle(x, y, 66, { fill: "o2", opacity: 0.12 }), planet(x, y, 56, "cr", [[-0.6, 0.18, "ru3", 0.03], [-0.25, 0.2, "o2", 0.03], [0.1, 0.16, "ru2", 0.03], [0.45, 0.2, "cr2", 0.02], [0.75, 0.14, "ru3", 0.02]], "b1",
+        { seed: 9, swirl: [ellipse(x - 12, y + 18, 11, 6, "o0")] })] })(),
+    ...(() => { const [x, y] = kp(37, 33); return [planet(x, y, 10, "cr", [[0.1, 0.2, "ru3", 0.05]], "b3", { seed: 5 })] })(),
+    // Saturn mit Ringen
+    ...(() => { const [x, y] = kp(50, 8); const ring = (front) => tf({ x, y, rot: -12 }, clip(rect(-120, front ? 0 : -60, 240, 60, "k"), ellipse(0, 0, 76, 18, { stroke: "cr2", sw: 10, fill: "none" }), ellipse(0, 0, 90, 22, { stroke: "y0", sw: 6, fill: "none" }), ellipse(0, 0, 100, 25, { stroke: "cr", sw: 2, fill: "none" })))
+      return [ring(false), planet(x, y, 40, "y1", [[-0.5, 0.2, "o2", 0.03], [-0.1, 0.16, "cr", 0.02], [0.3, 0.2, "o2", 0.03], [0.65, 0.14, "y0", 0.02]], "re2", { tilt: -12, seed: 6 }), ring(true)] })()],
+  ["drift@100@8", (f) => { const r = rnd(23), out = []; for (let i = 0; i < 40; i++) { const a = -Math.PI / 2 + r() * Math.PI * 0.55, d = 580 + (r() - 0.5) * 70; const x = KS[0] + Math.cos(a) * d, y = KS[1] + Math.sin(a) * d
+      if (x > 0 && x < KW && y > 0) out.push(ellipse(x, y, 2 + r() * 4, 1.5 + r() * 2.5, r() < 0.5 ? "ru2" : "st3")) } return out }],
+  ["static@100", grain("cr", 0.05, KW, KH)]], KW, KH)
+
+/* Die Ares als kleines Bild für die Karte, Bug nach rechts */
+layered("ares", undefined, [["static@100", tf({ x: 110, y: 40 },
+  ribbon([-40, 0, -70, -2, -100, 2], [12, 14, 2], { fill: "o1" }), ribbon([-40, 0, -64, -1, -86, 1], [7, 8, 1], { fill: "y1" }),
+  ellipse(-30, 0, 14, 12, "st2"), rect(-28, -10, 60, 20, { fill: "cr", r: 8 }), rect(-28, 2, 60, 8, { fill: "cr2", r: 4 }),
+  circle(10, 0, 18, "cr"), clip(circle(10, 0, 18, "k"), rect(-8, 4, 36, 16, "cr2")), circle(10, -2, 7, "t3"),
+  rect(28, -7, 60, 14, { fill: "cr", r: 7 }), rect(28, 1, 60, 6, { fill: "cr2", r: 3 }), poly([86, -7, 104, 0, 86, 7], "o1"),
+  rect(40, -7, 14, 14, "re"), rect(-6, -34, 8, 68, "st1"), rect(-20, -40, 36, 14, { fill: "t2", r: 2 }), rect(-20, 26, 36, 14, { fill: "t2", r: 2 }))]], 220, 80)
