@@ -16,7 +16,7 @@ const W = 1200, H = 800
 function rnd(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
 
 // Catmull-Rom durch die Punkte, gleichmäßig abgetastet
-function spline(pts, n = 16) {
+function spline(pts, n = 8) {
   const P = []; for (let i = 0; i < pts.length; i += 2) P.push([pts[i], pts[i + 1]])
   const out = []
   for (let i = 0; i < P.length - 1; i++) {
@@ -115,7 +115,8 @@ const grain = (c = "cr", op = 0.06) => rect(0, 0, W, H, { fill: "#00000000", ton
 /* ---------- Ebenen: jede Szene gibt es als Ganzes (Buch) und in Ebenen (App, einzeln bewegt) ---------- */
 function layered(name, bg, layers) {
   scene(name, { w: W, h: H, bg }, ...layers.flatMap(l => l.slice(1)))
-  layers.forEach(([tag, ...items], i) => scene(name + "-" + i + "-" + tag, i === 0 ? { w: W, h: H, bg } : { w: W, h: H }, ...items))
+  // Dateiname <name>-<nr>-<Art>@<Tiefe>@<Wert>: Tiefe 100 bewegt sich mit der Kamera, kleiner liegt weiter hinten, größer davor
+  layers.forEach(([tag, ...items], i) => scene(name + "-" + i + "-" + tag.replace(/[.,]/g, "_"), i === 0 ? { w: W, h: H, bg } : { w: W, h: H }, ...items))
 }
 // Fuge im Gelände: ein spitz auslaufendes Band statt einer Linie
 const seam = (pts, w, c, op = 1) => ribbon(pts, [0.4, w, w * 0.6, w, 0.4], { fill: c, opacity: op })
@@ -152,7 +153,7 @@ function saturnRing(front) {
 }
 const TSKY = ["cr", "cr", "y1", "b5", "pk2"]
 layered("titel", "b0", [
-  ["static",
+  ["static@20",
     ribbon([-50, 120, 250, 40, 600, 90, 900, 20, 1260, 60], [10, 70, 40, 90, 20], { fill: "b2" }),
     ribbon([-50, 700, 300, 760, 700, 690, 1000, 740, 1260, 640], [20, 90, 60, 110, 30], { fill: "b1" }),
     ribbon([600, 820, 820, 700, 1050, 690, 1250, 560], [10, 60, 40, 10], { fill: "b3" }),
@@ -163,9 +164,9 @@ layered("titel", "b0", [
     ribbon([-60, 430, 90, 310, 210, 212, 390, 132, 640, 110], [2, 10, 14, 8, 1], { fill: "b4", opacity: 0.8 }),
     ribbon([700, 460, 820, 400, 1000, 420, 1100, 520, 1260, 560], [4, 30, 50, 40, 10], { fill: "b1" }),
     ribbon([700, 466, 830, 410, 1000, 430, 1100, 528, 1260, 570], [1, 8, 10, 8, 2], { fill: "pk", opacity: 0.7 })],
-  ["tw1", sky(31, 300, 0, 0, W, H, TSKY, 0)],
-  ["tw2", sky(31, 300, 0, 0, W, H, TSKY, 1)],
-  ["static",
+  ["tw1@12", sky(31, 300, 0, 0, W, H, TSKY, 0)],
+  ["tw2@12", sky(31, 300, 0, 0, W, H, TSKY, 1)],
+  ["static@55",
     planet(640, 700, 16, "cr", [[0.2, 0.2, "cr2", 0.02]], "b4", { seed: 7 }),
     circle(120, 690, 46, { fill: "y0", opacity: 0.35 }),
     planet(120, 690, 38, "o2", [[-0.3, 0.25, "y1", 0.02], [0.25, 0.3, "o1", 0.03]], "re2", { seed: 3 }),
@@ -175,7 +176,7 @@ layered("titel", "b0", [
     clip(circle(SX, SY, SR, "k"), tf({ x: SX, y: SY, rot: -14 }, ellipse(0, -22, 345, 64, { stroke: "re2", sw: 12, fill: "none", opacity: 0.6 }))),
     saturnRing(true)],
   // Ringstation: zweifarbiger Ring statt Kontur, die Unterseite liegt im Schatten
-  ["bob", tf({ x: 955, y: 265, rot: 16 },
+  ["bob@80", tf({ x: 955, y: 265, rot: 16 },
     radial(6, 0, 0, rect(-3, 0, 6, 120, "st1")),
     ellipse(0, 0, 152, 54, { stroke: "cr", sw: 26, fill: "none" }),
     clip(rect(-170, 0, 340, 80, "k"), ellipse(0, 0, 152, 54, { stroke: "cr2", sw: 26, fill: "none" })),
@@ -187,7 +188,7 @@ layered("titel", "b0", [
     rect(-5, -140, 10, 94, "st2"), rect(-5, 46, 10, 94, "st2"),
     (f) => [-1, 1].flatMap(sgn => Array.from({ length: 6 }, (_, i) => rect(-66 + i * 22.4, sgn < 0 ? -176 : 136, 20, 40, { fill: i % 2 ? "t2" : "t3", r: 1 }))))],
   // Die Ares mit Fahrtstreifen
-  ["fly", streaks(8, 16, 780, 560, 260, 200, 152, ["y1", "o1", "cr"]),
+  ["fly@100@-28", streaks(8, 16, 780, 560, 260, 200, 152, ["y1", "o1", "cr"]),
     tf({ x: 1000, y: 610, rot: -28 },
       ribbon([-40, 0, -110, -4, -200, 3], [16, 22, 2], { fill: "o1" }),
       ribbon([-40, 0, -100, -2, -160, 2], [9, 12, 1], { fill: "y1" }),
@@ -198,26 +199,27 @@ layered("titel", "b0", [
       rect(40, -7, 14, 14, "re"),
       rect(-6, -40, 8, 80, "st1"), rect(-22, -58, 40, 20, { fill: "t2", r: 2 }), rect(-22, 38, 40, 20, { fill: "t2", r: 2 }),
       circle(60, -1, 2.5, "y1"), circle(72, -1, 2.5, "y1"))],
-  ["static", grain("cr", 0.05)]])
+  ["static@0", grain("cr", 0.05)]])
 
 /* ================= Mars: Abend vor der Basis, der Sturm bleibt draußen am Horizont ================= */
 layered("mars", "t0", [
-  ["static", rect(0, 170, W, 120, "t1"), rect(0, 290, W, 80, "t2"),
+  ["static@8", rect(0, 170, W, 120, "t1"), rect(0, 290, W, 80, "t2"),
     ribbon([-40, 380, 300, 366, 700, 386, 1240, 360], [40, 60, 40, 50], { fill: "t3" }),
     ribbon([-40, 420, 400, 404, 800, 426, 1240, 400], [50, 60, 44, 56], { fill: "t4" }),
     ribbon([-40, 458, 400, 448, 800, 462, 1240, 444], [50, 50, 40, 50], { fill: "cr" })],
-  ["tw1", sky(11, 140, 0, 0, W, 300, undefined, 0)],
-  ["tw2", sky(11, 140, 0, 0, W, 300, undefined, 1)],
-  ["static", planet(930, 110, 16, "st2", [], "st0", { seed: 2 }), planet(780, 70, 7, "st2", [], "st0"),
+  ["tw1@8", sky(11, 140, 0, 0, W, 300, undefined, 0)],
+  ["tw2@8", sky(11, 140, 0, 0, W, 300, undefined, 1)],
+  ["meteor@8"],
+  ["static@18", planet(930, 110, 16, "st2", [], "st0", { seed: 2 }), planet(780, 70, 7, "st2", [], "st0"),
     circle(250, 400, 120, { fill: "b5", opacity: 0.25 }), circle(250, 400, 82, { fill: "b5", opacity: 0.35 }), circle(250, 400, 48, { fill: "cr", opacity: 0.5 }),
     circle(250, 400, 17, "#ffffff")],
   // Staubsturm weit draußen
-  ["drift", bank(560, 1240, 330, 500, 4, 26, 60, "y1"),
+  ["drift@40@18", bank(560, 1240, 330, 500, 4, 26, 60, "y1"),
     bank(600, 1240, 360, 500, 5, 22, 50, "o2"),
     bank(660, 1240, 400, 500, 6, 20, 44, "ru3"),
     bank(720, 1240, 432, 500, 7, 16, 36, "ru2"),
     bank(-40, 300, 440, 500, 9, 14, 28, { fill: "cr", opacity: 0.6 })],
-  ["static",
+  ["static@100",
     // Tafelberge, die linken Hänge im Licht
     poly([0, 480, 80, 470, 120, 430, 240, 425, 270, 470, 410, 474, 450, 446, 580, 446, 610, 478, 800, 480, 1200, 470, 1200, 540, 0, 540], "re"),
     poly([80, 470, 120, 430, 132, 430, 100, 472], "o0"), poly([410, 474, 450, 446, 464, 446, 434, 476], "o0"),
@@ -242,18 +244,20 @@ layered("mars", "t0", [
     rect(880, 540, 46, 54, { fill: "st2", r: 8 }), rect(906, 540, 20, 54, { fill: "st1", r: 6 }), rect(892, 550, 22, 40, { fill: "y1", r: 4 }), rect(892, 572, 22, 18, { fill: "y0", r: 3 }),
     // Antenne
     line([660, 526, 660, 410], { stroke: "cr", sw: 4 }), line([636, 450, 684, 450], { stroke: "cr", sw: 3 }), line([644, 428, 676, 428], { stroke: "cr", sw: 3 }),
-    // Rover und Paneele
-    tf({ x: 980, y: 602 }, ellipse(40, 2, 44, 4, { fill: "ru0", opacity: 0.55 }), rect(0, -28, 66, 24, { fill: "cr", r: 8 }), rect(0, -14, 66, 10, { fill: "cr2", r: 4 }), rect(8, -24, 22, 9, { fill: "t3", r: 2 }),
-      circle(13, -2, 8, "k2"), circle(53, -2, 8, "k2"), circle(13, -2, 3, "st2"), circle(53, -2, 3, "st2")),
+    // Paneele
     (f) => Array.from({ length: 3 }, (_, i) => [line([1080 + i * 44, 590, 1080 + i * 44, 572], { stroke: "st2", sw: 3 }), poly([1060 + i * 44, 572, 1100 + i * 44, 566, 1102 + i * 44, 578, 1062 + i * 44, 584], "t2"), poly([1060 + i * 44, 572, 1100 + i * 44, 566, 1101 + i * 44, 572, 1061 + i * 44, 578], "t3")]),
     // Fußspuren zur Schleuse
     (f) => { const out = []; for (let i = 0; i < 16; i++) { const t = i / 15, x = 620 + t * 280 + Math.sin(t * 3) * 18, y = 770 - t * 150; out.push(ellipse(x + (i % 2 ? 9 : -9), y, 8 - t * 4, 3.4 - t * 1.6, "ru0")) } return out },
-    astro(842, 640, 1.7, "pk"), astro(878, 652, 1.7, "t4", true), astro(815, 670, 1.8, "y1"),
-    crag(800, [-20, 700, 30, 640, 70, 690, 120, 610, 170, 700, 230, 720, 300, 800], "re2", "ink"),
-    crag(800, [960, 800, 1030, 720, 1080, 740, 1140, 650, 1190, 700, 1220, 690], "re2", "ink"),
     poly([180, 800, 230, 760, 280, 770, 330, 800], "re2")],
-  ["blink", circle(660, 404, 14, { fill: "o1", opacity: 0.35 }), circle(660, 404, 7, "o1")],
-  ["static", grain("cr", 0.06)]])
+  // Der Rover pendelt vor der Basis, die Crew stapft zur Schleuse
+  ["roll@100", tf({ x: 980, y: 602 }, ellipse(40, 2, 44, 4, { fill: "ru0", opacity: 0.55 }), rect(0, -28, 66, 24, { fill: "cr", r: 8 }), rect(0, -14, 66, 10, { fill: "cr2", r: 4 }), rect(8, -24, 22, 9, { fill: "t3", r: 2 }),
+      circle(13, -2, 8, "k2"), circle(53, -2, 8, "k2"), circle(13, -2, 3, "st2"), circle(53, -2, 3, "st2"))],
+  ["hop@100@3", astro(842, 640, 1.7, "pk"), astro(815, 670, 1.8, "y1")],
+  ["hop@100@2", astro(878, 652, 1.7, "t4", true)],
+  ["blink@100", circle(660, 404, 14, { fill: "o1", opacity: 0.35 }), circle(660, 404, 7, "o1")],
+  ["static@125", crag(800, [-160, 700, -60, 660, 30, 640, 70, 690, 120, 610, 170, 700, 230, 720, 300, 800], "re2", "ink"),
+    crag(800, [960, 800, 1030, 720, 1080, 740, 1140, 650, 1190, 700, 1260, 680, 1360, 720], "re2", "ink")],
+  ["static@0", grain("cr", 0.06)]])
 
 /* ================= Mond: Nacht im Licht der vollen Erde ================= */
 function earth(cx, cy, r) {
@@ -268,18 +272,19 @@ function earth(cx, cy, r) {
 }
 const MSKY = ["cr", "cr", "b5", "y1", "pk2"]
 layered("mond", "b0", [
-  ["static",
+  ["static@10",
     ribbon([-60, 540, 160, 400, 420, 330, 640, 300, 820, 200, 1000, 110, 1260, 80], [40, 170, 140, 120, 160, 100, 40], { fill: "b1" }),
     ribbon([-60, 520, 180, 392, 440, 326, 660, 296, 840, 196, 1260, 90], [10, 90, 60, 50, 70, 10], { fill: "b2" }),
     ribbon([-40, 500, 200, 380, 460, 322, 680, 290, 860, 190, 1260, 100], [2, 34, 22, 18, 28, 2], { fill: "b3" }),
     ribbon([-20, 482, 220, 370, 480, 318, 700, 286, 880, 186, 1100, 120], [1, 12, 8, 6, 10, 1], { fill: "b4" }),
     ribbon([40, 456, 260, 360, 500, 314, 720, 282, 900, 182], [1, 5, 3, 4, 1], { fill: "pk", opacity: 0.9 }),
     ribbon([300, 420, 520, 360, 700, 340, 900, 250, 1100, 200], [1, 4, 6, 3, 1], { fill: "b5", opacity: 0.6 })],
-  ["tw1", sky(21, 300, 0, 0, W, 520, MSKY, 0)],
-  ["tw2", sky(21, 300, 0, 0, W, 520, MSKY, 1)],
-  ["static",
+  ["tw1@8", sky(21, 300, 0, 0, W, 520, MSKY, 0)],
+  ["tw2@8", sky(21, 300, 0, 0, W, 520, MSKY, 1)],
+  ["static@30",
     circle(910, 200, 136, { fill: "b4", opacity: 0.18 }), circle(910, 200, 122, { fill: "b4", opacity: 0.25 }),
-    earth(910, 200, 108),
+    earth(910, 200, 108)],
+  ["static@100",
     poly([0, 500, 120, 470, 230, 452, 330, 478, 470, 468, 600, 488, 760, 460, 880, 448, 1000, 472, 1200, 466, 1200, 540, 0, 540], "st0"),
     poly([0, 500, 120, 470, 230, 452, 236, 460, 130, 480, 0, 508], { fill: "st1", opacity: 0.7 }), poly([600, 488, 760, 460, 880, 448, 886, 456, 770, 470, 610, 496], { fill: "st1", opacity: 0.7 }),
     poly([0, 526, 200, 512, 420, 520, 560, 504, 720, 514, 900, 504, 1200, 514, 1200, 600, 0, 600], "st1"),
@@ -303,12 +308,194 @@ layered("mond", "b0", [
     rect(845, 558, 44, 38, { fill: "st2", r: 6 }), rect(869, 558, 20, 38, { fill: "st1", r: 5 }), rect(857, 566, 20, 28, { fill: "y1", r: 4 }), rect(857, 581, 20, 13, { fill: "y0", r: 3 }),
     line([300, 594, 300, 470], { stroke: "cr", sw: 4 }),
     tf({ x: 300, y: 466, rot: -35 }, path("M -28 0 A 28 13 0 0 0 28 0 Z", "cr"), path("M -28 0 A 28 13 0 0 0 0 13 Z", "cr2"), line([0, 0, 0, -12], { stroke: "cr", sw: 2 })),
-    astro(700, 652, 1.9, "o1"), astro(736, 662, 1.9, "pk", true), astro(985, 642, 1.7, "y1"),
     (f) => { const out = []; for (let i = 0; i < 18; i++) { const t = i / 17; out.push(ellipse(1090 - t * 160, 790 - t * 160, 3.5, 2, "st0")) } return out },
-    tf({ x: 900, y: 630 }, ellipse(44, 3, 48, 4, { fill: "k2", opacity: 0.6 }), rect(0, -26, 74, 22, { fill: "cr", r: 7 }), rect(0, -12, 74, 8, { fill: "cr2", r: 3 }), circle(13, -2, 9, "k2"), circle(61, -2, 9, "k2"),
-      circle(13, -2, 3.5, "st2"), circle(61, -2, 3.5, "st2"), rect(56, -34, 4, 10, "st2")),
-    crag(800, [-20, 720, 60, 690, 120, 700, 190, 660, 260, 700, 340, 720, 400, 800], "st0", "ink"),
-    crag(800, [1050, 800, 1100, 755, 1150, 762, 1190, 740, 1220, 760], "st0", "ink")],
-  ["blink", circle(300 - 12 * Math.sin(-35 * Math.PI / 180), 466 - 12 * Math.cos(-35 * Math.PI / 180), 7, { fill: "o1", opacity: 0.35 }), circle(300 - 13 * Math.sin(-35 * Math.PI / 180), 466 - 13 * Math.cos(-35 * Math.PI / 180), 3.2, "o1"),
-    poly([972, 610, 1040, 590, 1040, 634], { fill: "y2", opacity: 0.25 }), circle(972, 612, 5, "y1")],
-  ["static", grain("cr", 0.05)]])
+  ],
+  // Mondhüpfer: Bei einem Sechstel der Erdschwere springt man weit
+  ["hop@100@9", astro(700, 652, 1.9, "o1"), astro(985, 642, 1.7, "y1")],
+  ["hop@100@7", astro(736, 662, 1.9, "pk", true)],
+  ["roll@100@2", tf({ x: 900, y: 630 }, ellipse(44, 3, 48, 4, { fill: "k2", opacity: 0.6 }), rect(0, -26, 74, 22, { fill: "cr", r: 7 }), rect(0, -12, 74, 8, { fill: "cr2", r: 3 }), circle(13, -2, 9, "k2"), circle(61, -2, 9, "k2"),
+      circle(13, -2, 3.5, "st2"), circle(61, -2, 3.5, "st2"), rect(56, -34, 4, 10, "st2"), poly([72, -20, 150, -44, 150, 6], { fill: "y2", opacity: 0.25 }), circle(72, -18, 5, "y1"))],
+  ["blink@100", circle(300 - 12 * Math.sin(-35 * Math.PI / 180), 466 - 12 * Math.cos(-35 * Math.PI / 180), 7, { fill: "o1", opacity: 0.35 }), circle(300 - 13 * Math.sin(-35 * Math.PI / 180), 466 - 13 * Math.cos(-35 * Math.PI / 180), 3.2, "o1")],
+  ["static@125", crag(800, [-160, 730, -60, 700, 60, 690, 120, 700, 190, 660, 260, 700, 340, 720, 400, 800], "st0", "ink"),
+    crag(800, [1050, 800, 1100, 755, 1150, 762, 1190, 740, 1260, 750, 1360, 770], "st0", "ink")],
+  ["static@0", grain("cr", 0.05)]])
+
+/* ================= Erdorbit: Station Hestia über der Tag-Nacht-Grenze ================= */
+// Erde als riesiger Bogen unten. Links Tag, rechts Nacht mit Stadtlichtern und Polarlicht am Rand.
+const EX = 600, EY = 2060, ER = 1500
+const limb = x => EY - Math.sqrt(ER * ER - (x - EX) ** 2)
+// Ein Band, das dem Erdbogen folgt: von x0 bis x1, Abstand d unter dem Horizont
+const arcBand = (x0, x1, d, w, style) => { const pts = []; for (let x = x0; x <= x1; x += (x1 - x0) / 6) pts.push(x, limb(x) + d); return ribbon(pts, w, style) }
+function earthDay() {
+  return [arcBand(-80, 380, 60, [4, 50, 70, 40, 60, 30, 4], "g1"), arcBand(40, 300, 70, [2, 14, 30, 20, 26, 10, 2], "ru3"),
+    arcBand(460, 760, 110, [4, 60, 90, 50, 80, 30, 4], "g1"), arcBand(520, 720, 130, [2, 20, 40, 30, 20, 10, 2], "g0"),
+    arcBand(860, 1260, 70, [4, 40, 60, 70, 40, 20, 4], "ru3"), arcBand(880, 1100, 90, [2, 20, 30, 20, 10, 6, 2], "g1"),
+    arcBand(-80, 1280, 210, [80, 80, 80, 80, 80, 80, 80], "g1")]
+}
+layered("orbit", "b0", [
+  ["static@6", ribbon([-60, 160, 300, 60, 700, 120, 1260, 20], [20, 110, 70, 30], { fill: "b1" }), ribbon([-60, 166, 300, 70, 700, 126, 1260, 26], [2, 14, 8, 2], { fill: "b3", opacity: 0.8 })],
+  ["tw1@6", sky(51, 220, 0, 0, W, 520, ["cr", "cr", "b5", "y1"], 0)],
+  ["tw2@6", sky(51, 220, 0, 0, W, 520, ["cr", "cr", "b5", "y1"], 1)],
+  ["static@12", circle(1060, 120, 30, { fill: "st3", opacity: 0.2 }), planet(1060, 120, 22, "st3", [[-0.2, 0.3, "st2", 0.05]], "st0", { seed: 4 })],
+  ["static@35",
+    // Lufthülle als Saum über dem Bogen
+    circle(EX, EY, ER + 46, { fill: "b3", opacity: 0.35 }), circle(EX, EY, ER + 24, { fill: "b4", opacity: 0.55 }), circle(EX, EY, ER + 9, "b5"),
+    clip(circle(EX, EY, ER, "k"), rect(0, 500, W, 300, "t2"), rect(0, 560, W, 240, "t1"), ...earthDay(),
+      // Nacht rechts: die Grenze ist ein weicher Bogen
+      poly([760, 500, 840, 560, 880, 700, 900, 820, 1300, 820, 1300, 500], { fill: "b0", opacity: 0.4 }),
+      poly([800, 500, 880, 560, 920, 700, 940, 820, 1300, 820, 1300, 500], { fill: "b0", opacity: 0.45 }),
+      poly([840, 500, 920, 560, 960, 700, 980, 820, 1300, 820, 1300, 500], { fill: "b0", opacity: 0.5 }),
+      // Stadtlichter auf der Nachtseite
+      (f) => { const r = rnd(7), out = []; for (let i = 0; i < 160; i++) { const x = 940 + r() * 280, y = limb(Math.min(1200, 940 + r() * 280)) + 40 + r() * 150; if (r() < 0.7) out.push(circle(x, y, 0.8 + r() * 1.6, { fill: r() < 0.7 ? "y1" : "y2", opacity: 0.5 + r() * 0.5 })) } return out })],
+  // Wolken treiben über der Erde
+  ["drift@35@10", clip(circle(EX, EY, ER, "k"),
+    (f) => { const r = rnd(9), out = []; for (let i = 0; i < 14; i++) { const x = -80 + i * 95 + r() * 40, d = 30 + r() * 150, l = 80 + r() * 120; out.push(arcBand(x, x + l, d, [1, 6 + r() * 10, 12 + r() * 10, 6, 1, 1, 1], { fill: "cr", opacity: x > 860 ? 0.12 : 0.85 })) } return out })],
+  // Polarlicht über dem Nachtrand
+  ["pulse@35", ribbon([900, limb(900) - 18, 1000, limb(1000) - 24, 1100, limb(1100) - 20, 1240, limb(1240) - 26], [2, 26, 18, 30], { fill: "g2", opacity: 0.4 }),
+    ribbon([910, limb(910) - 14, 1010, limb(1010) - 18, 1110, limb(1110) - 15, 1240, limb(1240) - 20], [1, 7, 5, 8], { fill: "t4", opacity: 0.7 })],
+  // Hestia: zwei Decks übereinander, dazwischen der Schacht, seitlich die Sonnensegel
+  ["bob@80", tf({ x: 560, y: 300 },
+    rect(-330, -6, 660, 12, "st1"), rect(-330, 2, 660, 4, "st0"),
+    (f) => [-1, 1].map(sg => [rect(sg < 0 ? -470 : 250, -70, 220, 140, { fill: "t2" }),
+      ...Array.from({ length: 8 }, (_, i) => rect((sg < 0 ? -466 : 254) + i * 27, -66, 24, 132, { fill: i % 2 ? "t3" : "t2" })),
+      rect(sg < 0 ? -470 : 250, -70, 220, 70, { fill: "t4", opacity: 0.2 }), rect(sg < 0 ? -470 : 250, 0, 220, 70, { fill: "t0", opacity: 0.25 })]),
+    (f) => [-1, 1].map(sg => [rect(sg * 200 - 30, -150, 60, 70, { fill: "cr" }), rect(sg * 200, -150, 30, 70, { fill: "cr2" }), rect(sg * 200 - 3, -80, 6, 74, "st1")]),
+    rect(-14, -60, 28, 120, "st2"), rect(2, -60, 12, 120, "st1"),
+    rect(-130, -96, 260, 64, { fill: "cr", r: 30 }), rect(-130, -62, 260, 30, { fill: "cr2", r: 15 }), rect(-118, -90, 236, 5, { fill: "#ffffff", opacity: 0.5, r: 2 }),
+    (f) => Array.from({ length: 6 }, (_, i) => win(-92 + i * 37, -66, 7)),
+    rect(-110, 30, 220, 60, { fill: "cr", r: 28 }), rect(-110, 62, 220, 28, { fill: "cr2", r: 14 }),
+    (f) => Array.from({ length: 5 }, (_, i) => win(-74 + i * 37, 58, 7)),
+    rect(130, -76, 40, 24, { fill: "st2", r: 6 }), circle(176, -64, 10, "st1"), circle(176, -64, 5, "y1"),
+    rect(-150, 46, 40, 28, { fill: "o1", r: 4 }), rect(-150, 60, 40, 14, { fill: "o0", r: 3 }))],
+  ["blink@80", circle(560 - 470, 300 - 76, 5, "re"), circle(560 - 470, 300 - 76, 12, { fill: "re", opacity: 0.3 })],
+  ["blink@80@3", circle(560 + 470, 300 - 76, 5, "g2"), circle(560 + 470, 300 - 76, 12, { fill: "g2", opacity: 0.3 })],
+  // Außeneinsatz an der Leine
+  ["bob@85@2", curve([300, 210, 330, 240, 380, 232, 432, 250], { stroke: "cr2", sw: 1.5 }), tf({ x: 290, y: 214, rot: -25 }, astro(0, 0, 1.6, "t4"))],
+  // Das zweite Shuttle nähert sich, kleine Steuerdüsen statt Flamme
+  ["fly@100@172", tf({ x: 960, y: 440, rot: 8 },
+    poly([-60, 0, -20, -16, 60, -14, 80, 0, 60, 12, -20, 14], "cr"), poly([-60, 0, 80, 0, 60, 12, -20, 14], "cr2"),
+    poly([10, -14, 40, -36, 56, -36, 44, -14], "st2"), poly([10, 12, 40, 30, 56, 30, 44, 12], "st1"),
+    rect(-44, -6, 22, 8, { fill: "t3", r: 3 }), circle(84, 0, 6, { fill: "cr", opacity: 0.5 }), circle(-64, -10, 4, { fill: "cr", opacity: 0.6 }))],
+  ["static@0", grain("cr", 0.05)]])
+
+/* ================= Asteroidengürtel: das Bergbauschiff Pallas am Felsen ================= */
+// Unregelmäßiger Fels mit Lichtseite links oben
+function rock(cx, cy, r, seed, lit, dark, base) {
+  const rr = rnd(seed), pts = []
+  for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2, k = r * (0.75 + rr() * 0.35); pts.push(cx + Math.cos(a) * k, cy + Math.sin(a) * k * 0.82) }
+  return [blob(pts, base), clip(blob(pts, "k"), ellipse(cx - r * 0.35, cy - r * 0.35, r * 0.9, r * 0.7, lit), ellipse(cx + r * 0.55, cy + r * 0.5, r * 0.9, r * 0.8, dark),
+    ...Array.from({ length: Math.round(r / 18) }, () => { const x = cx + (rr() - 0.5) * r * 1.2, y = cy + (rr() - 0.5) * r, s = 3 + rr() * r * 0.12; return [ellipse(x + s * 0.12, y + s * 0.08, s, s * 0.7, lit), ellipse(x - s * 0.08, y - s * 0.05, s * 0.85, s * 0.6, dark)] }))]
+}
+layered("guertel", "b0", [
+  ["static@10", ribbon([-60, 640, 300, 560, 700, 600, 1260, 500], [30, 140, 90, 40], { fill: "b1" }), ribbon([-60, 646, 300, 568, 700, 606, 1260, 506], [3, 16, 10, 3], { fill: "pk", opacity: 0.6 })],
+  ["tw1@8", sky(61, 280, 0, 0, W, H, ["cr", "cr", "y1", "pk2"], 0)],
+  ["tw2@8", sky(61, 280, 0, 0, W, H, ["cr", "cr", "y1", "pk2"], 1)],
+  // Die Sonne, fast dreimal so weit weg wie von der Erde aus, also klein und grell
+  ["static@10", circle(200, 140, 70, { fill: "y1", opacity: 0.1 }), circle(200, 140, 40, { fill: "y2", opacity: 0.2 }), circle(200, 140, 9, "#ffffff"), star(200, 140, 4, 34, 1.5, { fill: "y2", opacity: 0.8 })],
+  // Ferne Brocken: wenige, weit verstreut, wie es im Gürtel wirklich ist
+  ["static@25", rock(1000, 140, 14, 3, "st3", "st0", "st2"), rock(640, 90, 7, 4, "st3", "st0", "st2"), rock(1120, 380, 10, 5, "ru3", "ru0", "ru2")],
+  ["static@60", rock(260, 680, 300, 7, "ru3", "ru0", "ru2"),
+    // Abbaukante: freigelegtes Metall glänzt
+    // Abbaugrube in Terrassen, darin glänzende Metalladern
+    blob([140, 470, 260, 430, 400, 450, 420, 500, 300, 520, 150, 520], "ru0"),
+    blob([180, 480, 270, 452, 370, 466, 380, 498, 290, 510, 190, 506], "ru1"),
+    seam([170, 500, 240, 478, 300, 490, 370, 474], 5, "y0"), seam([210, 494, 260, 470, 330, 462], 3, "y1"), seam([150, 470, 260, 432, 400, 452], 4, "ru3")],
+  // Sprengung: im Vakuum gibt es keinen Feuerball, nur eine Wolke aus Staub und Splittern
+  ["puff@60@290_470", bank(200, 400, 420, 474, 12, 16, 34, { fill: "ru3", opacity: 0.55 }), bank(220, 380, 430, 470, 13, 10, 22, { fill: "cr", opacity: 0.45 }),
+    (f) => { const r = rnd(5), out = []; for (let i = 0; i < 14; i++) { const a = -Math.PI * (0.15 + r() * 0.7), l = 60 + r() * 120; out.push(rect(330 + Math.cos(a) * l, 470 + Math.sin(a) * l, 4 + r() * 6, 3 + r() * 4, "ru2")) } return out }],
+  // Die Pallas: Rumpf, Container, Ausleger mit Bohrkopf, Triebwerk mit Kühlflächen
+  ["bob@85@1", tf({ x: 720, y: 370, rot: -6, scale: 0.85 },
+    rect(-60, -12, 520, 24, "st1"),
+    (f) => Array.from({ length: 4 }, (_, i) => [rect(320 + i * 34, -80, 26, 60, { fill: "cr", r: 2 }), rect(320 + i * 34, 20, 26, 60, { fill: "cr2", r: 2 })]),
+    rect(-140, -46, 240, 92, { fill: "cr", r: 22 }), rect(-140, 4, 240, 42, { fill: "cr2", r: 14 }),
+    (f) => Array.from({ length: 5 }, (_, i) => win(-108 + i * 42, -14, 7)),
+    (f) => Array.from({ length: 6 }, (_, i) => [rect(110 + i * 34, -42, 30, 34, { fill: ["o1", "y1", "t3", "o2", "re", "y0"][i], r: 3 }), rect(110 + i * 34, 8, 30, 34, { fill: ["t3", "o1", "y0", "re", "t4", "o2"][i], r: 3 }),
+      rect(110 + i * 34, -25, 30, 17, { fill: "k", opacity: 0.18 }), rect(110 + i * 34, 25, 30, 17, { fill: "k", opacity: 0.18 })]),
+    poly([460, -30, 520, -40, 520, 40, 460, 30], "st2"), poly([460, 0, 520, 0, 520, 40, 460, 30], "st1"),
+    // Ausleger mit Bohrkopf zum Felsen hin
+    poly([-140, -10, -330, 60, -326, 70, -140, 6], "st2"), poly([-140, 0, -330, 66, -326, 70, -140, 6], "st1"),
+    circle(-334, 68, 16, "o1"), poly([-346, 74, -372, 98, -340, 84], "y1"),
+    rect(-120, -70, 60, 24, { fill: "st2", r: 4 }), circle(-90, -76, 8, "cr"))],
+  ["blink@85", circle(720 + 440, 370 - 84, 6, "re"), circle(720 - 128, 370 - 44, 4, "y1")],
+  // Schlepper mit Steuerdüsen
+  ["fly@100@200", tf({ x: 620, y: 600 }, rect(-22, -12, 44, 24, { fill: "cr", r: 10 }), rect(-22, 0, 44, 12, { fill: "cr2", r: 6 }), circle(-4, -2, 5, "t3"),
+    rect(-30, -4, 8, 8, "st1"), circle(-36, 0, 5, { fill: "b5", opacity: 0.7 }))],
+  // Splitter treiben vor der Kamera vorbei
+  ["drift@120@30", rock(980, 650, 42, 21, "st3", "st0", "st2"), rock(1110, 720, 22, 22, "ru3", "ru0", "ru2"), rock(560, 760, 18, 23, "st3", "st0", "st2")],
+  ["static@0", grain("cr", 0.06)]])
+
+/* ================= Europa: Eisbohrstation Thera unter Jupiter ================= */
+const JX = 930, JY = 230, JR = 280
+layered("europa", "b0", [
+  ["tw1@6", sky(71, 260, 0, 0, W, 470, ["cr", "cr", "b5", "y1"], 0)],
+  ["tw2@6", sky(71, 260, 0, 0, W, 470, ["cr", "cr", "b5", "y1"], 1)],
+  // Jupiter steht riesig und fest am Himmel, Europa zeigt ihm immer dieselbe Seite
+  ["static@18", planet(JX, JY, JR, "cr", [[-0.8, 0.12, "ru3", 0.02], [-0.55, 0.16, "cr2", 0.02], [-0.32, 0.2, "o2", 0.03], [-0.1, 0.1, "cr", 0.02], [0.08, 0.18, "ru2", 0.03],
+      [0.3, 0.12, "cr2", 0.02], [0.48, 0.16, "ru3", 0.03], [0.7, 0.14, "y0", 0.02], [0.88, 0.12, "ru2", 0.02]], "b1", { tilt: 4, seed: 9,
+      swirl: [ellipse(JX - 60, JY + 120, 46, 24, "o0"), ellipse(JX - 62, JY + 118, 30, 14, "o1")] }),
+    planet(260, 120, 16, "y1", [[0.1, 0.3, "o2", 0.05]], "ru0", { seed: 3 })],
+  // Fernes Eisgebirge, Chaos-Gelände
+  ["static@45", poly([0, 470, 90, 430, 150, 450, 240, 400, 330, 440, 420, 420, 520, 450, 640, 410, 760, 440, 880, 420, 1000, 450, 1100, 430, 1200, 446, 1200, 520, 0, 520], "b4"),
+    poly([90, 430, 150, 450, 120, 470, 60, 460], "b5"), poly([240, 400, 330, 440, 290, 460, 220, 440], "b5"), poly([640, 410, 760, 440, 700, 462, 620, 440], "b5"), poly([1000, 450, 1100, 430, 1080, 468, 990, 470], "b5")],
+  // Eisfontäne in der Ferne: Wasserdampf schießt aus einem Riss
+  ["puff@45@180_470", ribbon([180, 470, 178, 380, 180, 290, 180, 230], [4, 18, 34, 60], { fill: "#ffffff", opacity: 0.45 }),
+    bank(80, 290, 250, 300, 41, 18, 36, { fill: "#ffffff", opacity: 0.22 }), bank(110, 260, 236, 270, 42, 12, 24, { fill: "#ffffff", opacity: 0.3 }),
+    ribbon([180, 470, 179, 400, 181, 320], [2, 8, 14], { fill: "#ffffff", opacity: 0.7 })],
+  ["static@100",
+    rect(0, 500, W, 300, "cr2"), ribbon([-40, 520, 400, 506, 800, 526, 1240, 504], [30, 40, 30, 40], { fill: "b5" }),
+    ribbon([-40, 620, 400, 600, 800, 626, 1240, 598], [40, 60, 40, 60], { fill: "cr" }),
+    // Lineae: rötlich-braune Risse im Eis
+    seam([-40, 700, 200, 650, 500, 690, 760, 640, 1240, 670], 7, "ru2", 0.8), seam([300, 800, 420, 700, 560, 610, 640, 540], 5, "ru3", 0.8),
+    seam([820, 800, 900, 700, 1020, 620, 1240, 580], 6, "ru2", 0.7), seam([-40, 560, 300, 548, 600, 566], 4, "ru3", 0.6),
+    // Station Thera: Wohnteil unter Eis begraben, das schützt vor Jupiters Strahlung
+    ellipse(720, 556, 250, 10, { fill: "b4", opacity: 0.6 }),
+    blob([470, 560, 520, 520, 640, 506, 780, 508, 900, 520, 960, 560], { fill: "cr", smooth: 0.6 }),
+    clip(blob([470, 560, 520, 520, 640, 506, 780, 508, 900, 520, 960, 560], { fill: "k", smooth: 0.6 }), ellipse(920, 570, 200, 60, { fill: "b5", opacity: 0.8 })),
+    (f) => Array.from({ length: 5 }, (_, i) => winR(560 + i * 64, 532, 26, 11)),
+    // Bohrturm
+    poly([380, 560, 410, 300, 430, 300, 460, 560], "st2"), poly([420, 300, 430, 300, 460, 560, 436, 560], "st1"),
+    (f) => Array.from({ length: 6 }, (_, i) => rect(398 + i * 3, 520 - i * 40, 50 - i * 7, 5, "st1")),
+    rect(370, 552, 100, 14, { fill: "st1", r: 3 }), rect(404, 286, 32, 18, { fill: "o1", r: 3 }),
+    ellipse(420, 566, 40, 8, "k2")],
+  // Dampf aus dem Bohrloch
+  ["puff@100@420_560", bank(380, 470, 540, 566, 31, 10, 20, { fill: "#ffffff", opacity: 0.7 })],
+  ["blink@100", circle(420, 280, 6, "re"), circle(420, 280, 14, { fill: "re", opacity: 0.3 })],
+  ["hop@100@8", astro(1010, 620, 1.8, "t4"), astro(1060, 640, 1.8, "y1", true)],
+  ["roll@100@1", tf({ x: 200, y: 600 }, ellipse(44, 4, 50, 5, { fill: "b4", opacity: 0.6 }), rect(0, -30, 84, 26, { fill: "o1", r: 6 }), rect(0, -14, 84, 10, { fill: "o0", r: 3 }), rect(10, -26, 24, 10, { fill: "t3", r: 2 }),
+    rect(-4, -6, 92, 10, { fill: "k2", r: 5 }), (f) => Array.from({ length: 6 }, (_, i) => circle(6 + i * 16, -1, 3, "st2")))],
+  ["static@125", crag(800, [-160, 760, -60, 730, 40, 700, 120, 730, 200, 690, 280, 740, 360, 800], "#ffffff", "b4"),
+    crag(800, [900, 800, 980, 740, 1060, 760, 1140, 700, 1220, 740, 1360, 720], "#ffffff", "b4")],
+  ["static@0", grain("b3", 0.06)]])
+
+/* ================= Saturn: das Ringobservatorium über der Ringebene ================= */
+const QX = 760, QY = 60
+layered("saturn", "b0", [
+  ["tw1@6", sky(81, 260, 0, 0, W, 420, ["cr", "cr", "y1", "pk2"], 0)],
+  ["tw2@6", sky(81, 260, 0, 0, W, 420, ["cr", "cr", "y1", "pk2"], 1)],
+  // Saturn ragt oben ins Bild, wir schweben knapp über der Ringebene
+  ["static@15", planet(QX, QY - 60, 420, "y1", [[-0.2, 0.14, "o2", 0.02], [0.05, 0.16, "cr", 0.02], [0.25, 0.12, "y0", 0.03], [0.42, 0.18, "o2", 0.02], [0.62, 0.12, "cr", 0.02], [0.8, 0.14, "re", 0.02]], "re2", { tilt: -4, seed: 2 })],
+  // Die Ringebene: Bänder werden zum Horizont hin schmaler, die Cassini-Teilung ist die dunkle Lücke
+  ["static@45",
+    (f) => { const out = [], B = [[900, "cr2", 50], [960, "cr", 60], [1030, "y0", 40], [1080, "cr", 70], [1150, "b1", 22], [1185, "cr2", 50], [1250, "y1", 70], [1340, "cr", 80], [1440, "y0", 60], [1530, "cr2", 90], [1650, "cr", 140], [1800, "y1", 160]]
+      for (const [rx, c, w] of B) out.push(ellipse(QX, QY, rx, rx * 0.46, { stroke: c, sw: w * 0.62, fill: "none" }))
+      // Schatten des Planeten fällt auf die Ringe, auf der sonnenabgewandten Seite
+      out.push(clip(rect(0, 380, W, 420, "k"), poly([QX + 120, 380, QX + 420, 380, QX + 760, 800, QX + 360, 800], { fill: "b0", opacity: 0.5 })))
+      return out },
+    ellipse(QX, QY, 905, 905 * 0.46, { stroke: "#ffffff", sw: 4, fill: "none", opacity: 0.6 })],
+  // Eisbrocken der Ringe ziehen langsam vorbei
+  ["drift@70@24", (f) => { const r = rnd(5), out = []; for (let i = 0; i < 30; i++) { const x = r() * W, y = 500 + r() * 200, s = 2 + r() * 7 * (y - 440) / 200; out.push(rock(x, y, s, i + 30, "#ffffff", "b5", "cr")) } return out }],
+  // Das Observatorium: Teleskopkuppel mit Spalt, Wohnring, angedockte Ares
+  ["bob@85@1", tf({ x: 420, y: 330 },
+    rect(-260, -4, 520, 8, "st1"),
+    (f) => [-1, 1].map(sg => [rect(sg < 0 ? -330 : 230, -50, 100, 100, "t2"), ...Array.from({ length: 4 }, (_, i) => rect((sg < 0 ? -326 : 234) + i * 24, -46, 22, 92, { fill: i % 2 ? "t3" : "t2" }))]),
+    rect(-120, -40, 240, 80, { fill: "cr", r: 36 }), rect(-120, 2, 240, 38, { fill: "cr2", r: 18 }),
+    (f) => Array.from({ length: 5 }, (_, i) => [win(-84 + i * 42, -6, 8), rect(-92 + i * 42, 10, 16, 7, { fill: ["pk", "y1", "t4", "o2", "g2"][i], r: 2 })]),
+    path("M -70 -40 A 70 62 0 0 1 70 -40 Z", "cr"), clip(path("M -70 -40 A 70 62 0 0 1 70 -40 Z", "k"), ellipse(40, -40, 60, 70, { fill: "cr2" }), rect(-10, -110, 20, 70, "k2")),
+    // Ares angedockt
+    tf({ x: 200, y: 70, rot: 8 }, rect(-28, -10, 60, 20, { fill: "cr", r: 8 }), rect(-28, 2, 60, 8, { fill: "cr2", r: 4 }), circle(10, 0, 18, "cr"),
+      clip(circle(10, 0, 18, "k"), rect(-8, 4, 36, 16, "cr2")), circle(10, -2, 7, "t3"), rect(28, -7, 70, 14, { fill: "cr", r: 7 }), rect(28, 1, 70, 6, { fill: "cr2", r: 3 }),
+      poly([96, -7, 130, 0, 96, 7], "o1"), rect(40, -7, 14, 14, "re"), ellipse(-30, 0, 14, 12, "st2")),
+    line([120, 20, 180, 62], { stroke: "st2", sw: 6 }))],
+  ["blink@85", circle(420 - 330, 330 - 56, 5, "re"), circle(420 + 330, 330 - 56, 5, "g2"), circle(420, 330 - 108, 4, "y1")],
+  ["drift@125@40", (f) => { const r = rnd(9), out = []; for (let i = 0; i < 7; i++) { const x = -100 + r() * 1400, y = 640 + r() * 160, s = 14 + r() * 26; out.push(rock(x, y, s, i + 60, "#ffffff", "b4", "cr2")) } return out }],
+  ["static@0", grain("cr", 0.05)]])
