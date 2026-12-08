@@ -314,10 +314,27 @@ test('ninja: neue Hindernisse: Testläufer schafft Säbelzahn-Flieger, Hangel-La
   for(const k of['saber','hlab','rodeo','rjagd']){assert.ok(N.NINJA_KINDS[k]&&N.NINJA_ALL.includes(k));for(const d of[0,1,2])for(const s of[1,2,3,4]){const C=N.ninjaPractice(k,s);assert.strictEqual(C.kinds[0],k);assert.ok(N.ninjaSolve(C,d)>0,k+' Stufe '+d+' Start '+s)}
     const X=N.ninjaBuild([N.ninjaHarder(N.ninjaParts(k,R2.mulberry32(5)),R2.mulberry32(6)),{k:'goal'}]);assert.ok(N.ninjaSolve(X,1)>0,k+' XL')}
   assert.strictEqual(N.NINJA_KINDS.maze,'Rohr-Labyrinth');assert.strictEqual(N.NINJA_KINDS.hlab,'Hangel-Labyrinth')});
-test('ninja: Säbelzahn-Flieger: der Zahn dreht frei, auch über Kopf, loslassen fliegt zum nächsten Griff',()=>{const C=N.ninjaPractice('saber',3),S=N.ninjaNew(1,{course:C});S.freeze=0;
-  assert.ok(ninjaUntil(S,S=>S.mode==='hang'&&C.bars[S.bar].kind==='saber'));const b=C.bars[S.bar],[hx,hy]=N.ninjaHands(S);assert.ok(Math.hypot(hx-b.x,hy-b.y)-b.Lb<.01,'Hände am Griff');
-  S.om=7;for(let i=0;i<120;i++)N.ninjaTick(S,{down:true,ix:0});assert.ok(Math.abs(S.th)>Math.PI,'ganz herum gedreht: '+S.th);
-  const T=N.ninjaNew(1,{course:C});T.freeze=0;ninjaUntil(T,S=>S.mode==='hang'&&C.bars[S.bar].kind==='saber');const k0=T.bar;assert.ok(ninjaUntil(T,S=>S.mode==='hang'&&S.bar!==k0));assert.strictEqual(C.bars[T.bar].kind,'saber')});
+test('ninja: Säbelzahn-Flieger: Zähne drehen waagrecht wie Propeller, erst nach dem Greifen und gegenläufig; mitfahren, loslassen, den nächsten fassen',()=>{
+  const C=N.ninjaPractice('saber',3),Z=C.bars.filter(b=>b.kind==='saber');assert.ok(Z.length>=3);
+  Z.forEach((b,j)=>{if(j){assert.strictEqual(b.s,-Z[j-1].s,'gegenläufig');assert.ok(b.gy<Z[j-1].gy-.25,'jeder Griff tiefer');assert.ok(Math.abs(b.x-Z[j-1].x-2*b.R)<.3,'Abstand etwa zwei Zahnlängen')}});
+  const S=N.ninjaNew(1,{course:C});S.freeze=0;const[x0,,z0]=N.ninjaSabPt(S,Z[0]);assert.ok(Math.abs(x0-(Z[0].x-Z[0].R))<.01&&Math.abs(z0)<.01,'erster Zahn zeigt zum Start');
+  {const P=N.ninjaNew(1,{course:C});P.freeze=0;for(let i=0;i<240;i++)N.ninjaTick(P,{down:false,ix:0});assert.ok(Math.abs(N.ninjaSabPt(P,Z[0])[0]-x0)<.01,'steht still, bis man greift')}
+  assert.ok(ninjaUntil(S,S=>S.mode==='sab'));const k0=S.bar,b=C.bars[k0];let[hx,hy]=N.ninjaHands(S),[gx,gy]=N.ninjaSabPt(S,b);assert.ok(Math.hypot(hx-gx,hy-gy)<.01,'Hände am Griff');
+  let zmax=0,xmax=-9;for(let i=0;i<Math.round(Math.PI/b.w*120);i++){N.ninjaTick(S,{down:true,ix:i%20<10?1:-1});zmax=Math.max(zmax,Math.abs(S.sbz));xmax=Math.max(xmax,S.x)}
+  assert.strictEqual(S.mode,'sab');assert.ok(zmax>b.R*.95,'fährt durch die Tiefe: '+zmax);assert.ok(xmax>b.x+b.R*.95,'bis ans andere Ende: '+xmax);assert.ok(Math.abs(S.y-(b.gy-N.NINJA.REACH))<.01,'pendelt nicht');
+  const F=N.ninjaNew(1,{course:C});F.freeze=0;ninjaUntil(F,S=>S.mode==='sab');N.ninjaTick(F,{down:false,ix:0});assert.strictEqual(F.mode,'air');for(let i=0;i<240&&!F.falls;i++)N.ninjaTick(F,{down:false,tap:i%6===0,ix:0});assert.strictEqual(F.falls,1,'gleich losgelassen: ins Wasser');
+  const W=N.ninjaNew(1,{course:C});W.freeze=0;ninjaUntil(W,S=>S.mode==='sab');let n=0;while(W.mode==='sab'&&n++<120*12)N.ninjaTick(W,{down:true,ix:0});assert.ok(n>120*4&&n<120*8,'Kraft reicht für gut eine Runde mehr: '+n);
+  const T=N.ninjaNew(1,{course:C});T.freeze=0;ninjaUntil(T,S=>S.mode==='sab');assert.ok(ninjaUntil(T,S=>S.mode==='sab'&&S.bar===k0+1),'zum nächsten');assert.ok(ninjaUntil(T,S=>S.done)&&!T.falls,'bis ins Ziel')});
+/* Schwunggrenze: an einem Griff hängen, voll aufschaukeln, dann in jedem Moment loslassen oder abspringen: erreichbar ist höchstens der nächste Griff */
+function ninjaReach(C,k,stride){const S=N.ninjaNew(1,{course:C});S.freeze=0;const b=C.bars[k];S.mode='run';
+  if(b.kind==='hook'){S.hkt=',';for(let j=0;j<k;j++)S.hkt+=j+',';S.x=b.x;S.y=b.y-b.L-.4;N.ninjaGrab(S,k);if(!S.carry)S.carry=b.cow?'rope':'ring';S.cowA=1}else{const[gx,gy]=N.ninjaGrabPt(b,b.x,0,S);S.x=gx;S.y=gy-N.NINJA.REACH;N.ninjaGrab(S,k)}
+  for(let i=0;i<720;i++)N.ninjaTick(S,{down:true,ix:S.om>=0?1:-1});let far=-1,end=false;const last=C.bars[C.bars.length-1].x;
+  for(let i=0;i<500;i+=stride){for(let q=0;q<stride;q++)N.ninjaTick(S,{down:true,ix:S.om>=0?1:-1});const T=N.ninjaClone(S);if(T.mode==='hook')N.ninjaTick(T,{down:true,up:true,ix:0});else N.ninjaTick(T,{down:false,ix:0});
+    for(let q=0;q<400;q++){if(T.mode==='air')far=Math.max(far,T.carry?N.ninjaHookNear(T,1):-1,N.ninjaBarInReach(T,1));N.ninjaTick(T,{down:false,ix:0});if(T.falls)break;if(T.mode==='run'){if(T.x>last)end=true;break}}}
+  return{far,end}}
+test('ninja: Schwunggrenze: an Ringen, Ringjagd und Rodeo erreicht man aus vollem Schwung nur den nächsten Griff, die Plattform nur vom letzten',()=>{
+  for(const k of['rings','rjagd','rodeo'])for(const s of[1,2]){const C=N.ninjaPractice(k,s),idx=C.bars.map((b,i)=>i);
+    for(const i of idx){const r=ninjaReach(C,i,3);assert.ok(r.far<=i+1,k+' '+s+': von Griff '+i+' bis '+r.far);if(i<idx.length-1)assert.ok(!r.end,k+' '+s+': von Griff '+i+' bis zur Plattform')}}});
 test('ninja: Hangel-Labyrinth: nach vorn ziehen hangelt, bergauf teurer, weite Lücke nur mit Pendeln, zu kurz kostet Kraft',()=>{
   const b={kind:'hlab',segs:[[10,3.3,11.2,3.3],[11.95,3.3,13.1,3.9],[13.4,3.9,14.5,3.6]],x:10,y:3.3},C=N.ninjaBuild([{k:'goal'}]);C.bars.push(b);b.i=C.bars.length-1;const S=N.ninjaNew(1,{course:C});S.freeze=0;
   N.ninjaGrab(S,b.i);assert.strictEqual(S.mode,'hlab');S.hs=0;S.th=0;S.om=0;let n=0;while(S.hs<.995&&n++<600)N.ninjaTick(S,{down:true,ix:1});const flat=n;S.st=1;

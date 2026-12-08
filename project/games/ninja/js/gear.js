@@ -8,12 +8,16 @@ function ninjaGripDraw(c,u,X,Y,grip,hx,hy,gx,gy){if(grip==='rope'){c.strokeStyle
 function ninjaCarryDraw(c,u,X,Y,S){if(!S.carry||S.mode!=='air')return;const[hx,hy]=ninjaHands(S),[cx,cy]=ninjaCarryPt(S);ninjaGripDraw(c,u,X,Y,S.carry,cx,cy,hx,hy)}
 function ninjaGear(c,u,X,Y,S,t,b,k,near,ring,wy){const N=NINJA,T=Y(N.TRUSS),on=S.bar===k,line=(x0,y0,x1,y1,col,w)=>{c.strokeStyle=col;c.lineWidth=u*w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()};
   if(b.kind==='rlog'||b.kind==='whirl'){ninjaSpinDraw(c,u,X,Y,S,t,b,k,near,ring,wy);return true}
-  if(b.kind==='saber'){/* Säbelzahn-Flieger: Stange von der Decke, unten ein Säbelzahn, der frei um seinen Drehpunkt dreht, am Ende ein Griff */
-    const a=S.mode==='hang'&&on?S.th:0,px=X(b.x),py=Y(b.y),Lb=b.Lb*u;line(px,T,px,py,'#8a94a4',.12);
-    c.save();c.translate(px,py);c.rotate(a);c.fillStyle='#f1ead2';c.strokeStyle='#b9ae8e';c.lineWidth=u*.05;c.beginPath();c.moveTo(-u*.2,0);c.quadraticCurveTo(-u*.05,Lb*.55,u*.04,Lb);c.quadraticCurveTo(u*.5,Lb*.5,u*.2,0);c.closePath();c.fill();c.stroke();
-    c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.moveTo(u*.02,u*.05);c.quadraticCurveTo(u*.3,Lb*.5,u*.04,Lb*.9);c.quadraticCurveTo(u*.12,Lb*.5,u*.02,u*.05);c.fill();
-    line(-u*.17,Lb,u*.21,Lb,'#30364f',.13);c.restore();c.fillStyle='#8a94a4';c.beginPath();c.arc(px,py,u*.11,0,7);c.fill();
-    if(near===k)ring(X(b.x),Y(b.y-b.Lb),k);return true}
+  if(b.kind==='saber'){/* Säbelzahn-Flieger: Achse von der Decke, daran ein waagrechter Säbelzahn, der sich wie ein Propeller dreht. Von der Seite sieht man ihn mal lang, mal kurz,
+     vorn hell, hinten dunkler. Die gestrichelte Ellipse zeigt die Bahn der Spitze, an der Spitze hängt der Griff. */
+    const[gx,gy,gz]=ninjaSabPt(S,b),hx=X(b.x),hy=Y(b.hy),tx=X(gx),ex=tx-hx,front=gz<=0;line(hx,T,hx,hy,'#8a94a4',.12);
+    c.save();c.setLineDash([u*.08,u*.1]);c.strokeStyle='rgba(201,209,222,.35)';c.lineWidth=u*.03;c.beginPath();c.ellipse(hx,hy,b.R*u,u*.16,0,0,7);c.stroke();c.restore();
+    const grip=()=>{c.globalAlpha=front?1:.75;line(tx,hy,tx,Y(gy),'#c9d1de',.07);line(tx-u*.17,Y(gy),tx+u*.17,Y(gy),on?'#ffe08a':'#ffc857',.13);c.globalAlpha=1};
+    if(!front)grip();
+    c.fillStyle=front?'#f1ead2':'#bdb393';c.strokeStyle='#9d9275';c.lineWidth=u*.04;c.beginPath();c.moveTo(hx,hy-u*.17);c.quadraticCurveTo(hx+ex*.55,hy-u*.16,tx,hy+u*.1);c.quadraticCurveTo(hx+ex*.5,hy+u*.22,hx,hy+u*.17);c.closePath();c.fill();c.stroke();
+    if(front){c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=u*.03;c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo(hx+ex*.55,hy+u*.02,tx,hy+u*.08);c.stroke()}
+    c.fillStyle='#8a94a4';c.beginPath();c.arc(hx,hy,u*.12,0,7);c.fill();if(front)grip();
+    if(near===k)ring(tx,Y(gy),k);return true}
   if(b.kind==='hlab'){/* Hangel-Labyrinth: kurze Stangen in verschiedenen Winkeln, jede an einer Stange von der Decke */
     b.segs.forEach(([x0,y0,x1,y1],j)=>{const mx=X((x0+x1)/2),my=Y((y0+y1)/2);line(mx,T,mx,my,'#5a6488',.07);line(X(x0),Y(y0),X(x1),Y(y1),on&&S.hj===j?'#ffe08a':'#c9d1de',.14);
       line(X(x0),Y(y0),X(x0+(x1-x0)*.12),Y(y0+(y1-y0)*.12),'#ffc857',.15);line(X(x1),Y(y1),X(x1-(x1-x0)*.12),Y(y1-(y1-y0)*.12),'#ffc857',.15)});
@@ -131,6 +135,7 @@ function ninjaGearPose(S,t){const N=NINJA;if(S.mode==='qs'){/* an der schrägen 
   if(S.mode==='rlog'||S.mode==='whirl')return ninjaSpinPose(S,b);
   /* Am Haken oder im Hangel-Labyrinth: der Körper pendelt unter den Händen */
   const swing=(hd,a,sp,dir)=>{const g=(o,q,l)=>[o[0]+Math.sin(q)*l,o[1]-Math.cos(q)*l],sh=g(hd,a,.5),hip=g(sh,a,.62);return{hl:[hd[0]-sp*dir[0],hd[1]-sp*dir[1]],hr:[hd[0]+sp*dir[0],hd[1]+sp*dir[1]],sh,hip,head:[sh[0]-.04,sh[1]+.2],fl:g(hip,a+.1,.86),fr:g(hip,a+.25,.84)}};
+  if(S.mode==='sab'){/* am Säbelzahn: ruhig hängen, der Körper neigt sich leicht gegen die Fahrtrichtung */const p=hangAt(ninjaHands(S),Math.max(-.35,Math.min(.35,-S.vx*.12)),.2);p.hl=[p.hl[0]-.08,p.hl[1]];p.hr=[p.hr[0]+.08,p.hr[1]];return p}
   if(S.mode==='hook')return swing(ninjaHands(S),S.th,S.carry==='rope'?.18:.04,[1,0]);
   if(S.mode==='hlab'){const[x0,y0,x1,y1]=b.segs[S.hj],l=Math.hypot(x1-x0,y1-y0);return swing(ninjaHands(S),S.th,.14,[(x1-x0)/l,(y1-y0)/l])}
   if(S.mode==='pizza'){/* oben am Rand: beim Schwungholen Knie hoch. Im Flug gestreckt. Nach der Drehung links und rechts an den Seiten des umgedrehten Stücks */
