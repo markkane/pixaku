@@ -342,6 +342,16 @@ function cosmodokuPickLiar3(P,K,A,rng,culprits,o){const cands=cosmodokuCandidate
       if(cosmodokuLogic(P,shown).dead&&others.every(x=>cosmodokuLogic(P,cosmodokuTruth(P,shown,shown.map((c,i)=>cosmodokuSpeaker(c)===x?i:-1).filter(i=>i>=0))).dead))return{clues:shown,lies:own.map(i=>shown[i])}}}
   return null}
 const cosmodokuBySpeaker=P=>(x,y)=>P.pidx[cosmodokuSpeaker(x)]-P.pidx[cosmodokuSpeaker(y)]||(x.k<y.k?-1:1)||(String(x.a[1])<String(y.a[1])?-1:1);
+/* Lösungswort fürs Buch: Jedes Feld der Station bekommt einen Buchstaben. Die Felder der Lösung tragen das Wort, gelesen Deck für Deck,
+   Zeile für Zeile von oben und in jeder Zeile von links. Die übrigen Felder bekommen Ablenkbuchstaben aus denselben und häufigen Buchstaben,
+   damit das Wort nicht aus dem Raster springt. Gibt ein Feld-Array zurück, null für Außenfelder. Im Spiel prüft die App, im Buch das Wort. */
+function cosmodokuWordCells(P,solution){return Object.values(solution).slice().sort((a,b)=>P.deckOf[a]-P.deckOf[b]||Math.floor(a/P.W)-Math.floor(b/P.W)||a%P.W-b%P.W)}
+function cosmodokuLetters(P,solution,word,seed){word=String(word).toUpperCase();const cells=cosmodokuWordCells(P,solution);
+  if(!/^[A-Z]+$/.test(word)||word.length!==cells.length)throw new Error('Lösungswort passt nicht: '+word+' für '+cells.length+' Personen');
+  const rng=mulberry32(hashStr('wort-'+seed+'-'+word)),pool=word+word+'EEENNIIRRSSTTAADHULCGMOB',out=[];
+  for(let y=0;y<P.N;y++)for(let x=0;x<P.W;x++)out[y*P.W+x]=P.map[y][x]==='#'?null:pool[Math.floor(rng()*pool.length)];
+  cells.forEach((c,i)=>out[c]=word[i]);return out}
+const cosmodokuReadWord=(P,letters,solution)=>cosmodokuWordCells(P,solution).map(c=>letters[c]).join('');
 function cosmodokuGenerate(N,diff,seed,opt){opt=opt||{};const X=!!(opt.decks||opt.cap||opt.two);N=Math.max(X?5:6,Math.min(10,N|0));const rng=mulberry32(seed>>>0),W=COSMODOKU_WEIGHTS[opt.weights||diff]||COSMODOKU_WEIGHTS.mittel;
   for(let a=0;a<(opt.tries||200);a++){const L=X?cosmodokuFloorplanX(N,rng,opt.goal,{dk:opt.decks||1,cap:opt.cap||1,two:opt.two,theme:opt.theme}):cosmodokuFloorplan(N,rng,opt.goal,{theme:opt.theme,garden:opt.garden});if(!L)continue;
     if(opt.decks)L.def.decks=opt.decks;if(opt.cap){L.def.cap=opt.cap;L.def.noTouch=true}if(opt.two)L.def.two=true;if(opt.crew)L.def.crew=opt.crew.slice(0,L.def.crew.length);
@@ -553,13 +563,13 @@ function cosmodokuTexts(places){const T=cosmodokuT,has=k=>I18n.has('cosmodoku.'+
   for(const s of COSMODOKU_SKY){s.name=T(`sternbild.${s.id}.name`);s.see=T(`sternbild.${s.id}.sichtbar`);s.myth=T(`sternbild.${s.id}.sage`);s.fact=T(`sternbild.${s.id}.fakt`)}
   for(const g of COSMODOKU_ACH)for(const a of g[1]){a[1]=T(`erfolg.${a[0]}.name`);a[2]=T(`erfolg.${a[0]}.text`)}
   for(const s of COSMODOKU_SPECIAL){s.name=T(`sonderregel.${s.id}.name`);s.desc=T(`sonderregel.${s.id}.text`)}
-  const fall=(id,m)=>{m.title=T(`fall.${id}.titel`);m.story=T(`fall.${id}.logbuch`);m.epilog=T(`fall.${id}.bordbericht`);const say=cosmodokuSayOf('fall.'+id);
+  const fall=(id,m)=>{m.title=T(`fall.${id}.titel`);m.story=T(`fall.${id}.logbuch`);m.epilog=T(`fall.${id}.bordbericht`);if(has(`fall.${id}.wort`))m.word=T(`fall.${id}.wort`);const say=cosmodokuSayOf('fall.'+id);
     if(Object.keys(say).length){m.say=say;if(m.def)m.def.say=say}};
   fall('tut',COSMODOKU_TUT);fall('mars-1',COSMODOKU_FALL1);
   for(const p of places||[]){p.name=T(`ort.${p.id}.name`);p.base=T(`ort.${p.id}.station`);p.rule=T(`ort.${p.id}.regel`);p.ruleText=T(`ort.${p.id}.regeltext`);
     p.intro=T(`ort.${p.id}.einleitung`);p.outro=T(`ort.${p.id}.abschluss`);p.crawl=T(`ort.${p.id}.vorspann`).split("\n");for(const m of p.missions)fall(m.id,m)}}
 cosmodokuTexts();
-if(typeof module!=='undefined')module.exports={cosmodokuShareText,cosmodokuTexts,cosmodokuT,cosmodokuTH,cosmodokuName,cosmodokuRefCrew,COSMODOKU_HINT,COSMODOKU_DECK_KEYS,COSMODOKU_TUT,cosmodokuEstimate,COSMODOKU_HUMAN,cosmodokuHuman,cosmodokuHumanStats,COSMODOKU_UNARY,COSMODOKU_DECKS,cosmodokuTouch,cosmodokuCompat,COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
+if(typeof module!=='undefined')module.exports={cosmodokuLetters,cosmodokuWordCells,cosmodokuReadWord,cosmodokuShareText,cosmodokuTexts,cosmodokuT,cosmodokuTH,cosmodokuName,cosmodokuRefCrew,COSMODOKU_HINT,COSMODOKU_DECK_KEYS,COSMODOKU_TUT,cosmodokuEstimate,COSMODOKU_HUMAN,cosmodokuHuman,cosmodokuHumanStats,COSMODOKU_UNARY,COSMODOKU_DECKS,cosmodokuTouch,cosmodokuCompat,COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
   cosmodokuGoal,cosmodokuTheme,cosmodokuPrep,cosmodokuHolds,cosmodokuLogic,cosmodokuCount,cosmodokuFogOk,cosmodokuCheck,cosmodokuClueText,cosmodokuGenerate,cosmodokuPickLiar,cosmodokuPickLiar2,cosmodokuPickLiar3,cosmodokuFalseOf,cosmodokuNeg,cosmodokuTruth,cosmodokuLies,cosmodokuSpeaker,cosmodokuModPool,cosmodokuLieOf,COSMODOKU_LIE,cosmodokuBinary,cosmodokuCompat,cosmodokuSolved,cosmodokuPar,cosmodokuStars,
   cosmodokuPairStrict,cosmodokuDayNo,cosmodokuDateOf,cosmodokuWeekday,cosmodokuWeekStart,cosmodokuDaily,cosmodokuFunk,cosmodokuSpecialOf,cosmodokuSpecial,cosmodokuStreak,cosmodokuSkyOf,
   cosmodokuPlaceSolved,cosmodokuPlaceOpen,cosmodokuMissionOpen,cosmodokuCampStars,cosmodokuAchNew};
