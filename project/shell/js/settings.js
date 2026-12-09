@@ -3,7 +3,7 @@ function openSettings(){const g=Shell.game;
   const s=openSheet(`<div class="sh-head"><h2>Optionen</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
   <button class="opt" id="oSound" role="switch"><span><b>Ton</b><small>Klänge beim Setzen und Lösen</small></span><i class="tg"></i></button>
   ${g.settingsRows?g.settingsRows():''}
-  <div class="opt col"><span><b>Look</b><small id="oSkinTxt"></small></span><div class="seg s3" id="oSkin"><button data-s="rund">Klassisch</button><button data-s="k3">3D</button><button data-s="arc">Retro</button></div></div>
+  <div class="opt col"${BRAND.skin?' hidden':''}><span><b>Look</b><small id="oSkinTxt"></small></span><div class="seg s3" id="oSkin"><button data-s="rund">Klassisch</button><button data-s="k3">3D</button><button data-s="arc">Retro</button></div></div>
   <div class="btns">${g.help?'<button class="ghost" id="oHelp">Spielregeln</button>':''}${g.settingsButtons?g.settingsButtons():''}${window.PX_CHECK?'<button class="ghost" id="oUpd">Update suchen</button>':''}</div>
   <p style="text-align:center;font-size:12px">Version ${window.PX_VER||'Vorschau in Claude'}</p>`);
   const up=s.querySelector('#oUpd');if(up)up.onclick=()=>{toast('Suche nach einer neuen Version. Sie wird beim nächsten Besuch der Startseite geladen.',3200);window.PX_CHECK()};

@@ -28,7 +28,7 @@ function cosmodokuLogo(anim,run){const cv=$('#logo'),W=HOME.col,H=Math.round(W*5
     if(k<1)requestAnimationFrame(f)})(t0)}
 /* Vorschau: die Titelillustration mit Saturn, Ringstation und der Ares, in Bewegung */
 function cosmodokuHero(){const run=++heroRun,cv=$('#hero');
-  cosmodokuArtPlay(cv,'titel',()=>run===heroRun&&$('#home').classList.contains('on'),{fx:.42,cam:true})}
+  cosmodokuArtPlay(cv,'titel',()=>run===heroRun&&!!$('#home')&&$('#home').classList.contains('on'),{fx:.42,cam:true})}
 /* Alte Stände des Tagesdienstes aufräumen, damit der Speicher nicht wächst. Die Schlüssel stehen in 'svDays'. */
 function cosmodokuTidy(){const keep=cosmodokuDayNo(today())-14,list=cosmodokuSave.get('svDays',[]),rest=list.filter(k=>{const d=k.slice(-10);if(cosmodokuDayNo(d)>=keep)return true;cosmodokuSave.del('sv.'+k);return false});if(rest.length!==list.length)cosmodokuSave.set('svDays',rest)}
 

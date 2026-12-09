@@ -1,8 +1,11 @@
 /* ================= APP ================= */
 const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const store={get(k,d){try{const v=localStorage.getItem('pixaku.'+k);return v?JSON.parse(v):d}catch(e){return d}},
-  set(k,v){try{localStorage.setItem('pixaku.'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem('pixaku.'+k)}catch(e){}}};
+/* Marke: Eine eigenständige App aus diesem Rahmen setzt vor dem Rahmen window.SHELL_BRAND={store:'präfix.',skin:'rund'}.
+   store trennt ihre Spielstände von anderen Apps derselben Adresse, skin legt den Look fest und blendet die Wahl in den Optionen aus. */
+const BRAND=window.SHELL_BRAND||{},STORE_PRE=BRAND.store||'pixaku.';
+const store={get(k,d){try{const v=localStorage.getItem(STORE_PRE+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(STORE_PRE+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(STORE_PRE+k)}catch(e){}}};
 const svg=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 const I={back:svg('<path d="M15 5l-7 7 7 7"/>'),undo:svg('<path d="M8 5L3 10l5 5"/><path d="M3 10h11a6 6 0 010 12h-3"/>'),
   hint:svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/>'),
@@ -54,5 +57,5 @@ const frame=()=>new Promise(r=>setTimeout(r,16));
 let RND=1;
 let SKIN='k3';
 function setSkin(k,user){if(!['rund','k3','arc'].includes(k))k='k3';SKIN=k;const d=document.documentElement.classList;d.toggle('k3',k!=='rund');d.toggle('arc',k==='arc');RND=k==='rund'?1:0;if(user){store.set('skin',k);drawLogo(false);if($('#home').classList.contains('on'))heroStart();Shell.each('onSkin')}}
-setSkin(store.get('skin','k3'));
+setSkin(BRAND.skin||store.get('skin','k3'));
 document.addEventListener('pointerdown',e=>{if(SKIN==='arc'&&e.target.closest&&e.target.closest('.gbtn,.primary,.ghost,.ib'))tone(190,.05,'square',.03)});

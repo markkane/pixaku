@@ -186,7 +186,7 @@ function cosmodokuBookHtml(){const pages=[];let n=0;const ac=pid=>COSMODOKU_BOOK
       <h1 style="font-size:60pt;letter-spacing:.06em;color:#f3ecdd">COSMODOKU</h1><h2 style="font-size:17pt;font-weight:500;margin-top:4mm;color:#ffc857">${cosmodokuBookH('untertitel')}</h2></div>
     <div class="bkScreen" style="margin:18mm 14mm 0;--ac:#ffc857"><i></i><i></i><i></i><i></i><img src="${cosmodokuArtUrl('titel')}"></div>
     <div style="padding:10mm 20mm 0;max-width:165mm;font-size:11pt;line-height:1.55;color:#cfd6e2">${cosmodokuBookH('umschlag_text')}</div>
-    <div class="bkMono" style="position:absolute;left:20mm;right:20mm;bottom:18mm;display:flex;justify-content:space-between;color:#8f9bb0;font-size:7pt"><span>${cosmodokuBookH('umschlag_1')}</span><span>${cosmodokuBookH('umschlag_2')}</span><span>${cosmodokuBookH('umschlag_3')}</span><span>${cosmodokuBookH('umschlag_4')}</span></div>`});
+    <div class="bkMono" style="position:absolute;left:20mm;right:20mm;bottom:18mm;display:flex;justify-content:space-between;color:#8f9bb0;font-size:7pt"><span>${cosmodokuBookH('umschlag_1',{n:COSMODOKU_PLACES.reduce((a,p)=>a+p.missions.length,0)})}</span><span>${cosmodokuBookH('umschlag_2',{n:COSMODOKU_PLACES.length})}</span><span>${cosmodokuBookH('umschlag_3',{n:COSMODOKU_CREW.length})}</span><span>${cosmodokuBookH('umschlag_4')}</span></div>`});
   /* 2 Willkommen und Regeln */
   page({hd:['Cosmodoku',cosmodokuBookT('missionskontrolle')],ft:cosmodokuBookT('willkommen'),body:`<div class="bkKick bkMono">${cosmodokuBookH('willkommen_kick')}</div><h1 class="bkTitle" style="font-size:26pt">${cosmodokuBookH('willkommen_titel')}</h1>
     <p class="bkStory" style="margin-bottom:5mm;font-size:10.4pt">${cosmodokuBookH('willkommen_text')}</p>
