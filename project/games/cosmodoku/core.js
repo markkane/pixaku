@@ -76,7 +76,7 @@ const COSMODOKU_CREW=[
   {id:'Vega',col:'#7b6cf6'},{id:'Orion',col:'#3fa57a'},{id:'Lyra',col:'#e3a33a'},
   {id:'Atlas',col:'#d9534f'},{id:'Nova',col:'#3b8ed0'},{id:'Kepler',col:'#b061c7'},
   {id:'Juno',col:'#e0679a'},{id:'Sirius',col:'#5b6d92'},{id:'Ida',col:'#2fa3a3'},{id:'Rigel',col:'#a3843f'},
-  {id:'Castor',col:'#8a5a3c'},{id:'Mira',col:'#6d8f2e'},{id:'Elara',col:'#e2733a'},{id:'Pollux',col:'#3f4fb5'},{id:'Theia',col:'#b54a8a'},{id:'Deneb',col:'#4a4a4a'}];
+  {id:'Castor',col:'#8a5a3c'},{id:'Mira',col:'#6d8f2e'},{id:'Elara',col:'#e2733a'},{id:'Pollux',col:'#3f4fb5'},{id:'Theia',col:'#b54a8a'},{id:'Deneb',col:'#7a8794'}];
 const COSMODOKU_DIFFS=['leicht','mittel','knifflig'];
 const COSMODOKU_UNARY={in:1,notin:1,on:1,next:1,shade:1,lit:1,deck:1};
 

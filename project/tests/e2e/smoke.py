@@ -221,7 +221,7 @@ async def main():
         await pg.click('#bAch');await wait(600);check('Cosmodoku: Logbuch mit Zahlen und erreichten Erfolgen',await ev("$('#cosmodokuRec').classList.contains('on')&&document.querySelectorAll('#cosmodokuRecList .cosmodokuAch').length===COSMODOKU_ACH_ALL.length&&document.querySelectorAll('#cosmodokuRecList .cosmodokuGot').length>=2"))
         await pg.click('#cosmodokuRecBack');await wait(400);await pg.click('#cosmodokuSim');await wait(500);await pg.click('#cosmodokuSegN [data-n="10"]');await pg.click('#cosmodokuGen');await wait(2000)
         check('Cosmodoku: Simulation 10×10 entsteht mit zehn Personen',await ev("cosmodokuG.def.mode==='sim'&&cosmodokuG.P.N===10&&cosmodokuG.P.crew.length===10&&cosmodokuG.C.unique"))
-        await pg.click('#cosmodokuTip');await wait(300);check('Cosmodoku: erster Tipp nennt nur den Raum',await ev("cosmodokuG.st.tips===1&&cosmodokuG.room!=null&&document.querySelectorAll('#cosmodokuBoard .cosmodokuHi').length>0"))
+        await pg.click('#cosmodokuTip');await wait(300);check('Cosmodoku: erster Tipp nennt den Raum, oder gleich das Feld, wenn ein Hinweis den Raum schon verrät',await ev("cosmodokuG.st.tips===1&&((cosmodokuG.room!=null&&document.querySelectorAll('#cosmodokuBoard .cosmodokuHi').length>0)||cosmodokuG.glow>=0)"))
         await pg.click('#cosmodokuTip');await wait(300);check('Cosmodoku: zweiter Tipp zeigt das Feld ohne weiteren Abzug',await ev("cosmodokuG.st.tips===1&&cosmodokuG.glow>=0&&cosmodokuG.room==null"))
         await pg.click('#cosmodokuBack');await wait(400);check('Cosmodoku: Zurück aus der Simulation führt zur Startseite',await ev("$('#home').classList.contains('on')"));noerr('Cosmodoku')
         await ev("Shell.select('pixaku',true)");await wait(400)

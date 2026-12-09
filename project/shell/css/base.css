@@ -63,6 +63,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 /* Tasten */
 .primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;font:700 19px var(--display);letter-spacing:.05em;text-transform:uppercase;color:#2a1206;background:linear-gradient(180deg,#ffdc80,#ff8a5c);box-shadow:0 5px 0 #a3421d,0 12px 24px rgba(255,122,89,.35),inset 0 2px 0 rgba(255,255,255,.6);transition:transform .07s}
 .primary:active{transform:translateY(3px)!important}
+.primary:disabled{opacity:.45;filter:saturate(.35);cursor:default}.primary:disabled:active{transform:none!important}
 .ghost{min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));font:700 15px var(--display);letter-spacing:.04em;text-transform:uppercase;box-shadow:0 4px 0 rgba(3,12,18,.55),inset 0 1px 0 rgba(255,255,255,.3)}
 .ghost:active{transform:translateY(3px)}
 /* Spiel */

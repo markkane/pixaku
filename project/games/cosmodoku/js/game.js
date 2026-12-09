@@ -125,6 +125,8 @@ function cosmodokuWinWave(){const g=cosmodokuG,B=$('#cosmodokuBoard');if(reduce|
   g.P.crew.forEach((id,k)=>{const t=B.querySelector(`[data-i="${g.st.place[id]}"] .cosmodokuTok`);if(t)t.animate([{transform:'none'},{transform:'translateY(-28%) scale(1.12)'},{transform:'none'}],{duration:380,delay:k*60,easing:'ease-out'})})}
 function cosmodokuTray(){const g=cosmodokuG,t=$('#cosmodokuTray');t.classList.toggle('cosmodokuWrap',g.P.crew.length>6);t.classList.toggle('cosmodokuTight',g.P.crew.length>12);
   t.innerHTML=g.P.crew.map(id=>`<button data-id="${id}" class="${g.st.sel===id?'cosmodokuSel':''}"><i style="background:${cosmodokuCrewBy[id].col}">${cosmodokuFace(id)}</i>${cosmodokuNameH(id)}${g.st.place[id]!=null?` <small>${cosmodokuCell(g.st.place[id])}</small>`:''}</button>`).join('');
+  /* Passt die Crew nicht in eine Reihe, kommt sie ins Raster, damit niemand angeschnitten ist */
+  if(!t.classList.contains('cosmodokuWrap')&&t.scrollWidth>t.clientWidth+2)t.classList.add('cosmodokuWrap');
   const s=t.querySelector('.cosmodokuSel');if(s)s.scrollIntoView({block:'nearest',inline:'nearest'});
   $('#cosmodokuHow').innerHTML=cosmodokuTN(g.rules.has('ohnex')?'ui.bedienung_ohnex':'ui.bedienung',{person:g.st.sel},id=>`<b style="color:${cosmodokuCrewBy[id].col}">${cosmodokuNameH(id)}</b>`)}
 /* Lesbare Hinweise: im Nebel die ersten fog plus einer je gesetzter Person */
@@ -147,13 +149,13 @@ function cosmodokuClues(){const g=cosmodokuG,n=g.P.clues.length,vis=cosmodokuVis
     list=g.P.clues.map((cl,k)=>`<li data-k="${k}" class="${g.st.done[k]?'cosmodokuDone':''}${k===i?' cosmodokuCur':''}${lie(k)}"><span>${line(cl,k)}</span></li>`).join('');
   $('#cosmodokuClue').className='glass'+(g.st.done[i]?' cosmodokuDone':'')+lie(i);$('#cosmodokuClue').innerHTML=`<em>${i+1}/${n}</em><span>${line(g.P.clues[i],i)}</span>`;
   $('#cosmodokuSideList').innerHTML=list;const sl=$('#sheet #cosmodokuList');if(sl)sl.innerHTML=list;
-  $('#cosmodokuHintsIc').innerHTML=cosmodokuIc('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>')+`<em>${g.def.fog?vis+'/'+n:n}</em>`;
+  $('#cosmodokuHintsIc').innerHTML=cosmodokuIc('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>')+`<em>${g.def.fog?vis+'/'+n:g.P.clues.filter((_,k)=>!g.st.done[k]).length}</em>`;
   for(const id of['#cosmodokuCheckB','#cosmodokuTip'])$(id).disabled=g.rules.has('stille');cosmodokuFocus()}
 function cosmodokuAll(){cosmodokuDraw();cosmodokuTray();cosmodokuClues();$('#cosmodokuTime').textContent=fmt(cosmodokuG.st.time);if(cosmodokuG.def.mode==='tut')cosmodokuTutCheck()}
 
 /* ---------- Eingabe ---------- */
 $('#cosmodokuBoard').addEventListener('click',e=>{const el=e.target.closest('[data-i]'),g=cosmodokuG;if(!el||!g||g.st.won)return;const i=+el.dataset.i,now=performance.now(),L=cosmodokuLast;
-  if(L&&L.i===i&&now-L.t<340){/* Doppeltippen: Wirkung des ersten Tippens zurücknehmen, dann setzen */cosmodokuLast=null;if(L.mark)g.st.marks[i]=true;else delete g.st.marks[i];g.st.sel=L.sel;cosmodokuPlace(i);return}
+  if(L&&L.i===i&&now-L.t<450){/* Doppeltippen: Wirkung des ersten Tippens zurücknehmen, dann setzen */cosmodokuLast=null;if(L.mark)g.st.marks[i]=true;else delete g.st.marks[i];g.st.sel=L.sel;cosmodokuPlace(i);return}
   cosmodokuLast={i,t:now,mark:!!g.st.marks[i],sel:g.st.sel};cosmodokuTap(i)});
 function cosmodokuTap(i){const g=cosmodokuG;g.fb={};g.glow=-1;const id=cosmodokuWho(i);
   if(id){g.st.sel=id;cosmodokuTray();cosmodokuDraw();return}
@@ -176,7 +178,7 @@ $('#cosmodokuClue').onclick=()=>cosmodokuHintSheet();
 {let x0=null;const c=$('#cosmodokuClue');c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
   c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40){e.preventDefault();cosmodokuStep(dx<0?1:-1)}})}
 /* Hinweis abhaken, in der Liste der Seitenleiste und im Blatt */
-function cosmodokuToggle(e){const li=e.target.closest('[data-k]');if(!li||!cosmodokuG)return;const k=+li.dataset.k,st=cosmodokuG.st;if(k>=cosmodokuVisible())return;st.done[k]=!st.done[k];if(!st.done[k])delete st.done[k];st.cur=k;sfx.tick();cosmodokuStore();cosmodokuClues()}
+function cosmodokuToggle(e){const li=e.target.closest('[data-k]');if(!li||!cosmodokuG)return;const k=+li.dataset.k,st=cosmodokuG.st;if(k>=cosmodokuVisible())return;st.done[k]=!st.done[k];if(!st.done[k]){delete st.done[k];st.cur=k}else{/* Abgehakt: die Leiste zeigt den nächsten offenen Hinweis */const v=cosmodokuVisible();for(let j=1;j<=v;j++){const q=(k+j)%v;if(!st.done[q]){st.cur=q;break}}}sfx.tick();cosmodokuStore();cosmodokuClues()}
 $('#cosmodokuSideList').onclick=cosmodokuToggle;
 
 /* ---------- Prüfen, Tipp, Beschuldigen ---------- */
@@ -194,8 +196,9 @@ $('#cosmodokuTip').onclick=()=>{const g=cosmodokuG;if(!g||g.st.won||!g.C.solutio
   if(g.def.mode==='camp'&&!g.st.tips&&!(g.tipArm>Date.now()-4000)){g.tipArm=Date.now();toast(cosmodokuT('ui.tipp_kostet'),3200);return}g.fb={};g.glow=-1;
   const w=g.P.crew.find(id=>g.st.place[id]!=null&&!cosmodokuRight(id));if(w){g.fb[w]='cosmodokuBad';g.st.tips++;cosmodokuStore();cosmodokuDraw();toast(cosmodokuT('ui.tipp_falsch',{person:cosmodokuName(w)}));return}
   const id=g.C.order.find(x=>g.st.place[x]==null);if(!id){toast(cosmodokuT('ui.tipp_fertig'));return}
-  if(g.st.hint!==id){g.st.hint=id;g.st.tips++;g.st.sel=id;const m=g.P.modOf[g.C.solution[id]];g.room=m;cosmodokuStore();cosmodokuAll();
-    toast(cosmodokuT('ui.tipp_raum',{person:cosmodokuName(id),modul:COSMODOKU_MODS[g.P.mods[m]].in}),4200);return}
+  /* Steht der Raum schon in einem lesbaren, wahren Hinweis, verrät der Tipp gleich das Feld */
+  if(g.st.hint!==id){g.st.hint=id;g.st.tips++;g.st.sel=id;const m=g.P.modOf[g.C.solution[id]],lies=cosmodokuLies(g.def),said=g.P.clues.some((cl,j)=>j<cosmodokuVisible()&&cl.k==='in'&&cl.a[0]===id&&cl.a[1]===m&&!lies.includes(j));
+    if(!said){g.room=m;cosmodokuStore();cosmodokuAll();toast(cosmodokuT('ui.tipp_raum',{person:cosmodokuName(id),modul:COSMODOKU_MODS[g.P.mods[m]].in}),4200);return}}
   g.room=null;g.glow=g.C.solution[id];g.st.sel=id;const k=g.P.clues.findIndex((cl,j)=>j<cosmodokuVisible()&&cl.a.includes(id));if(k>=0)g.st.cur=k;cosmodokuStore();cosmodokuAll();
   cosmodokuAnim(`#cosmodokuBoard [data-i="${g.glow}"]`,[{filter:'brightness(1)'},{filter:'brightness(1.25)'},{filter:'brightness(1)'}],{duration:900,iterations:4});
   toast(cosmodokuT('ui.tipp_feld',{person:cosmodokuName(id),feld:cosmodokuCell(g.C.solution[id])}),3200)};
@@ -248,7 +251,7 @@ $('#cosmodokuHints').onclick=cosmodokuHintSheet;
 function cosmodokuRulesHtml(def){const th=cosmodokuTheme(def),R=new Set(def.rules||[]);let n=0;const li=t=>`<li><i>${++n}</i><span>${t}</span></li>`;
   const base=cosmodokuTH(def.decks?'ui.regel_decks':def.cap>1?'ui.regel_voll':'ui.regel_basis');
   return`<ul class="rules">${li(base)}${li(I18n.esc(th.outRule)+' '+cosmodokuTH('ui.regel_sperren'))}${def.two?li(cosmodokuTH('ui.regel_komplizen')):''}
-  ${def.shade?li(cosmodokuTH('ui.regel_funkschatten')):''}
+  ${def.shade?li(cosmodokuTH('ui.regel_funkschatten',null,null,def.theme)):''}
   ${li(cosmodokuTH('ui.regel_neben'))}
   ${COSMODOKU_SPECIAL.filter(x=>R.has(x.id)).map(x=>li(cosmodokuTH('ui.regel_sonder',{name:x.name,text:x.desc}))).join('')}${def.fog&&!R.has('nebel')?li(cosmodokuTH('ui.regel_nebel')):''}${def.liar?li(cosmodokuTH(['','ui.regel_luege','ui.regel_luege2','ui.regel_luege3'][def.liar])):''}${def.tracks&&def.tracks.length?li(cosmodokuTH(def.theme==='ares'?'ui.regel_spuren_erde':'ui.regel_spuren')):''}</ul>`}
 /* Legende des aktuellen Plans: Modulfarben und Objekte, ✕ sperrt, ✓ begehbar */
