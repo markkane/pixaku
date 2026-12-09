@@ -27,7 +27,9 @@ test('Familien sind vollständig: jedes Modul, Objekt, Ziel, jede Person, jeder 
   for(const[k,o]of Object.entries(C.COSMODOKU_OBJS)){['name','neben','dativ'].forEach(f=>has(`objekt.${k}.${f}`));if(!o.block)has(`objekt.${k}.auf`)}
   for(const k of Object.keys(C.COSMODOKU_GOALS))['frage','regel','anklage','tat','frage_paar','regel_paar','anklage_paar','tat_paar'].forEach(f=>has(`ziel.${k}.${f}`));
   for(const c of C.COSMODOKU_CREW)['name','rolle','eigenheit'].forEach(f=>has(`crew.${c.id.toLowerCase()}.${f}`));
-  for(const p of COSMODOKU_PLACES){['name','station','regel','regeltext','einleitung','abschluss','aussen_name','aussen_regel','aussen_hinweis'].forEach(f=>has(`ort.${p.id}.${f}`));for(const m of p.missions)['titel','logbuch','bordbericht'].forEach(f=>has(`fall.${m.id}.${f}`))}
+  /* Außentexte gehören zum Thema (Mars, Ares, Erde …), ein Ort wie die Rückreise wechselt sein Thema je Fall */
+  for(const k of Object.keys(C.COSMODOKU_THEMES))['aussen_name','aussen_regel','aussen_hinweis'].forEach(f=>has(`ort.${k}.${f}`));
+  for(const p of COSMODOKU_PLACES){['name','station','regel','regeltext','einleitung','abschluss','vorspann'].forEach(f=>has(`ort.${p.id}.${f}`));for(const m of p.missions)['titel','logbuch','bordbericht'].forEach(f=>has(`fall.${m.id}.${f}`))}
   for(const s of C.COSMODOKU_SKY)['name','sichtbar','sage','fakt','im','vom'].forEach(f=>has(`sternbild.${s.id}.${f}`))});
 test('Kein Text enthält Markup, jeder Verweis löst sich auf',()=>{for(const[k,v]of Object.entries(DE)){assert.ok(!/[<>&]/.test(v),k+' enthält < > oder &');
   for(const m of v.matchAll(/\{@([\w.\-]+)\}/g)){const r=m[1].includes('.')?m[1]:'cosmodoku.crew.'+m[1]+'.name';assert.ok(r in DE,k+': Verweis ins Leere '+m[0])}}});

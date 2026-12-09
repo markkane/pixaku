@@ -547,3 +547,79 @@ layered("ares", undefined, [["static@100", tf({ x: 110, y: 40 },
   circle(10, 0, 18, "cr"), clip(circle(10, 0, 18, "k"), rect(-8, 4, 36, 16, "cr2")), circle(10, -2, 7, "t3"),
   rect(28, -7, 60, 14, { fill: "cr", r: 7 }), rect(28, 1, 60, 6, { fill: "cr2", r: 3 }), poly([86, -7, 104, 0, 86, 7], "o1"),
   rect(40, -7, 14, 14, "re"), rect(-6, -34, 8, 68, "st1"), rect(-20, -40, 36, 14, { fill: "t2", r: 2 }), rect(-20, 26, 36, 14, { fill: "t2", r: 2 }))]], 220, 80)
+
+/* ================= Heimkehr: Abend an der Missionskontrolle =================
+   Die Sonne ist eben untergegangen (Westen links), darüber steht die schmale Mondsichel, wie man sie nach Sonnenuntergang sieht.
+   Die Kapsel mit der Crew schwebt an drei Schirmen herab, ein Lichtpunkt am Himmel ist die Station Hestia auf ihrer Bahn. */
+// Mensch ohne Anzug: auf der Erde braucht ihn niemand
+function human(x, y, s, col, skin = "ru3", flip) {
+  return tf({ x, y, scale: flip ? [-s, s] : s },
+    ellipse(0, 0, 7, 1.6, { fill: "#00000033" }),
+    rect(-3.4, -10, 3, 10, { fill: "k2", r: 1.2 }), rect(0.4, -10, 3, 10, { fill: "k2", r: 1.2 }),
+    rect(-4.2, -21, 8.4, 12, { fill: col, r: 3 }), rect(0.6, -21, 3.6, 12, { fill: "#000000", opacity: 0.12, r: 2 }),
+    rect(3.4, -20, 2.6, 8, { fill: col, r: 1.3 }), rect(-6, -20, 2.6, 8, { fill: col, r: 1.3 }),
+    circle(0, -25, 4.4, skin), path("M -4.4 -25.5 A 4.4 4.4 0 0 1 4.4 -25.5 L 3 -27.5 L -3.5 -27 Z", "k2"))
+}
+function tree(x, y, s, seed) {
+  const r = rnd(seed)
+  return tf({ x, y, scale: s }, rect(-4, -40, 8, 40, "ru0"),
+    blob([-34, -40, -30, -70, -10, -92, 14, -90, 32, -66, 30, -42, 0, -34], "g0"),
+    clip(blob([-34, -40, -30, -70, -10, -92, 14, -90, 32, -66, 30, -42, 0, -34], "k"), ellipse(-14, -74, 28, 22, "g1")),
+    ...Array.from({ length: 5 }, () => circle(-20 + r() * 40, -78 + r() * 34, 2.6, "re")))
+}
+layered("rueckreise", "b3", [
+  ["static@6", rect(0, 0, W, 120, "b1"), rect(0, 120, W, 90, "b2"), rect(0, 210, W, 80, "b3"),
+    ribbon([-40, 300, 300, 290, 700, 304, 1240, 286], [40, 50, 40, 46], { fill: "b4" }),
+    ribbon([-40, 350, 300, 336, 700, 352, 1240, 334], [50, 56, 44, 50], { fill: "pk" }),
+    ribbon([-40, 400, 300, 388, 700, 402, 1240, 384], [50, 60, 46, 54], { fill: "o2" }),
+    ribbon([-40, 446, 300, 438, 700, 450, 1240, 432], [50, 46, 40, 46], { fill: "y1" }),
+    // Abendrot im Westen
+    circle(180, 470, 220, { fill: "y2", opacity: 0.22 }), circle(180, 470, 130, { fill: "y2", opacity: 0.3 })],
+  ["tw1@6", sky(101, 90, 0, 0, W, 230, ["cr", "cr", "b5"], 0)],
+  ["tw2@6", sky(101, 90, 0, 0, W, 230, ["cr", "cr", "b5"], 1)],
+  // Mondsichel über dem Abendrot: die beleuchtete Seite zeigt zur gesunkenen Sonne
+  ["static@10", clip(circle(250, 150, 26, "k"), circle(250, 150, 26, "cr"), circle(266, 140, 26, "b2"))],
+  ["fly@10@-12", circle(760, 90, 3.2, "cr"), circle(760, 90, 8, { fill: "cr", opacity: 0.25 })],
+  // Abendwolken treiben
+  ["drift@25@16", bank(520, 1240, 230, 270, 33, 18, 36, { fill: "pk2", opacity: 0.75 }), bank(560, 1100, 252, 280, 34, 12, 24, { fill: "o2", opacity: 0.6 }),
+    bank(-40, 330, 170, 200, 35, 12, 24, { fill: "pk2", opacity: 0.55 })],
+  // Kapsel an drei Schirmen
+  ["fly@30@90", tf({ x: 960, y: 150 },
+      line([-30, 18, 0, 70], { stroke: "cr2", sw: 1 }), line([0, 6, 0, 70], { stroke: "cr2", sw: 1 }), line([30, 18, 0, 70], { stroke: "cr2", sw: 1 }),
+      path("M -62 18 A 30 22 0 0 1 -2 18 Z", "cr"), path("M -32 18 A 30 22 0 0 1 -2 18 Z", "o2"),
+      path("M -30 6 A 30 24 0 0 1 30 6 Z", "o1"), path("M 0 6 A 30 24 0 0 1 30 6 Z", "cr"),
+      path("M 2 18 A 30 22 0 0 1 62 18 Z", "cr"), path("M 32 18 A 30 22 0 0 1 62 18 Z", "o2"),
+      poly([-12, 70, 12, 70, 16, 88, -16, 88], "cr2"), poly([0, 70, 12, 70, 16, 88, 0, 88], "st2"), circle(0, 80, 3, "t3"))],
+  // Ferne Hügel und Bäume
+  ["static@40", ribbon([-40, 486, 200, 466, 420, 478, 700, 456, 1000, 472, 1240, 458], [40, 60, 50, 64, 50, 40], { fill: "t1" }),
+    (f) => { const r = rnd(44), out = []; for (let i = 0; i < 26; i++) { const x = r() * W, y = 470 + r() * 20, h = 16 + r() * 20; out.push(ellipse(x, y - h / 2, 8 + r() * 6, h / 2 + 4, "t0")) } return out }],
+  ["static@100",
+    rect(0, 500, W, 300, "g0"), ribbon([-40, 520, 400, 508, 800, 526, 1240, 506], [40, 50, 36, 46], { fill: "g1" }),
+    ribbon([-40, 640, 400, 620, 800, 646, 1240, 622], [60, 80, 60, 70], { fill: "g1" }),
+    seam([-20, 560, 300, 550, 700, 566, 1220, 548], 4, "g2", 0.7),
+    // Weg zum Vorplatz
+    poly([560, 800, 640, 800, 600, 560, 584, 560], { fill: "cr2", opacity: 0.85 }),
+    rect(460, 548, 300, 26, { fill: "cr2", r: 4 }), rect(460, 562, 300, 12, { fill: "st3", r: 3 }),
+    // Die Missionskontrolle: flacher Bau mit großer Glasfront, links die Antennenschüssel
+    ellipse(760, 552, 360, 10, { fill: "k2", opacity: 0.35 }),
+    rect(380, 430, 640, 120, { fill: "cr" }), rect(380, 430, 640, 16, "cr2"), rect(380, 520, 640, 30, { fill: "cr2" }),
+    (f) => Array.from({ length: 9 }, (_, i) => [rect(404 + i * 66, 456, 54, 58, { fill: "y1" }), rect(404 + i * 66, 488, 54, 26, "y0"), rect(404 + i * 66, 456, 54, 58, { fill: "y1", opacity: 0.2, r: 0 })]),
+    rect(404 + 4 * 66 + 18, 470, 18, 44, "b2"), circle(404 + 4 * 66 + 27, 466, 7, "b2"),
+    rect(640, 500, 120, 50, { fill: "t3" }), rect(696, 500, 8, 50, "t2"),
+    line([300, 550, 300, 420], { stroke: "cr2", sw: 8 }), line([276, 550, 300, 470], { stroke: "cr2", sw: 5 }), line([324, 550, 300, 470], { stroke: "cr2", sw: 5 }),
+    tf({ x: 300, y: 410, rot: -30 }, path("M -70 0 A 70 30 0 0 0 70 0 Z", "cr"), path("M -70 0 A 70 30 0 0 0 0 30 Z", "cr2"), line([0, 0, 0, -40], { stroke: "cr2", sw: 4 })),
+    // Garten: Beete mit den Setzlingen, Bank, Apfelbaum
+    (f) => Array.from({ length: 4 }, (_, i) => [rect(140 + i * 90, 620, 70, 22, { fill: "ru1", r: 6 }), rect(140 + i * 90, 632, 70, 10, { fill: "ru0", r: 4 }),
+      ...Array.from({ length: 4 }, (_, j) => blob([150 + i * 90 + j * 16, 622, 154 + i * 90 + j * 16, 606, 158 + i * 90 + j * 16, 600, 162 + i * 90 + j * 16, 608, 164 + i * 90 + j * 16, 622], j % 2 ? "g2" : "g1"))]),
+    tf({ x: 860, y: 640 }, rect(-50, -20, 100, 8, { fill: "ru3", r: 2 }), rect(-50, -32, 100, 6, { fill: "ru3", r: 2 }), rect(-44, -12, 6, 14, "ru0"), rect(38, -12, 6, 14, "ru0"))],
+  ["bob@100@1", tree(1060, 640, 1.4, 3)],
+  // Atlas auf dem Vorplatz mit dem Telefon, Pia steht im Fenster
+  ["hop@100@2", human(560, 560, 2, "re")],
+  ["static@100", human(700, 600, 2.1, "y1", "ru2"), human(740, 606, 2, "t4", "ru3", true), human(240, 660, 2.2, "g2", "ru2")],
+  // Eine Biene summt um die Setzlinge
+  ["bob@100@3", tf({ x: 330, y: 596 }, ellipse(0, 0, 5, 3.4, "y1"), rect(-1.5, -3.4, 1.6, 6.8, "k"), ellipse(-1, -5, 3, 2, { fill: "#ffffff", opacity: 0.8 }), ellipse(2, -5, 3, 2, { fill: "#ffffff", opacity: 0.8 }))],
+  ["blink@100", circle(300, 368, 5, "re"), circle(300, 368, 12, { fill: "re", opacity: 0.3 })],
+  ["static@125", ribbon([-160, 790, 60, 760, 260, 780, 420, 760, 600, 800], [40, 60, 40, 50, 30], { fill: "t0" }),
+    (f) => { const r = rnd(47), out = []; for (let i = 0; i < 40; i++) { const x = -140 + r() * 1480, y = 770 + r() * 40; out.push(poly([x, y, x + 3, y - 18 - r() * 16, x + 6, y], r() < 0.5 ? "g0" : "t1")) } return out },
+    ribbon([800, 800, 1000, 764, 1200, 776, 1340, 760], [30, 50, 40, 30], { fill: "t0" })],
+  ["static@0", grain("cr", 0.05)]])

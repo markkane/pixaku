@@ -46,7 +46,22 @@ const COSMODOKU_TILES={
     out:[`<rect width="40" height="40" fill="#463a66"/><path d="M-4 30L44 6M-4 38L44 14" stroke="#5d4f82" stroke-width="3"/><g fill="#d9cfee"><circle cx="9" cy="10" r=".8"/><circle cx="31" cy="31" r="1"/><circle cx="21" cy="21" r=".6"/></g>`,
       `<rect width="40" height="40" fill="#4b3f6b"/><path d="M-4 22L44 -2M-4 46L44 22" stroke="#5f5185" stroke-width="2.4"/><g fill="#a99ac9"><circle cx="13" cy="27" r="1.6"/><circle cx="30" cy="12" r="1.1"/><circle cx="34" cy="35" r=".8"/></g>`,
       `<rect width="40" height="40" fill="#483c68"/><path d="M-4 34L44 10" stroke="#615387" stroke-width="5" opacity=".7"/><g fill="#e9e1ff"><circle cx="7" cy="30" r=".7"/><circle cx="28" cy="7" r=".9"/></g><circle cx="22" cy="24" r="2.2" fill="#8b7db3"/>`],
-    drift:`<g fill="rgba(233,225,255,.6)"><circle cx="4" cy="26" r=".8"/><circle cx="17" cy="19" r=".6"/><circle cx="31" cy="12" r=".9"/><circle cx="38" cy="8" r=".5"/></g>`}};
+    drift:`<g fill="rgba(233,225,255,.6)"><circle cx="4" cy="26" r=".8"/><circle cx="17" cy="19" r=".6"/><circle cx="31" cy="12" r=".9"/><circle cx="38" cy="8" r=".5"/></g>`},
+  /* Ares, Wohnring: gebogene Bodenplatten mit Lichtleiste, draußen der schwarze Raum zwischen den Planeten */
+  ares:{wall:'#10131f',
+    floor:`<path d="M0 1h40" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/><path d="M0 39.3h40" stroke="rgba(20,26,44,.18)" stroke-width="1.4"/>
+      <path d="M0 13q20 3 40 0M0 27q20 3 40 0" fill="none" stroke="rgba(20,26,44,.09)" stroke-width="1"/><rect x="17" y="18" width="6" height="2" rx="1" fill="rgba(253,217,107,.5)"/>`,
+    out:[`<rect width="40" height="40" fill="#151a2c"/><g fill="#f3e9cf"><circle cx="8" cy="9" r=".9"/><circle cx="29" cy="25" r=".6"/><circle cx="18" cy="34" r=".7"/></g>`,
+      `<rect width="40" height="40" fill="#131828"/><g fill="#94aed3"><circle cx="31" cy="8" r=".8"/><circle cx="12" cy="27" r="1"/></g><path d="M22 18l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#fdd96b" opacity=".8"/>`,
+      `<rect width="40" height="40" fill="#171c30"/><g fill="#f3e9cf"><circle cx="5" cy="31" r=".7"/><circle cx="24" cy="12" r=".9"/><circle cx="35" cy="36" r=".6"/></g><path d="M-4 30L44 22" stroke="#231742" stroke-width="5" opacity=".7"/>`],
+    drift:`<g fill="rgba(243,233,207,.55)"><circle cx="6" cy="20" r=".7"/><circle cx="25" cy="7" r=".6"/><circle cx="34" cy="30" r=".8"/></g>`},
+  /* Erde, Missionskontrolle: Parkett drinnen. Der Garten ist ein Raum wie jeder andere, die Außenkacheln zeigen Wiese für den Fall, dass ein Feld draußen bleibt. */
+  erde:{wall:'#26301f',
+    floor:`<path d="M0 10h40M0 20h40M0 30h40" stroke="rgba(90,60,30,.1)" stroke-width="1"/><path d="M14 0v10M30 10v10M8 20v10M24 30v10" stroke="rgba(90,60,30,.08)" stroke-width="1"/><path d="M0 1h40" stroke="rgba(255,255,255,.5)" stroke-width="1.4"/>`,
+    out:[`<rect width="40" height="40" fill="#8cc46e"/><g stroke="#5f9e4a" stroke-width="1.4" stroke-linecap="round"><path d="M8 12l1-4M10 12l1.5-3M26 30l1-4M28 30l1.6-3M30 15l1-3"/></g>`,
+      `<rect width="40" height="40" fill="#86be68"/><g stroke="#5f9e4a" stroke-width="1.4" stroke-linecap="round"><path d="M14 24l1-4M16 24l1.4-3M32 8l1-3"/></g><circle cx="9" cy="33" r="1.8" fill="#f3e9cf"/><circle cx="9" cy="33" r=".7" fill="#fdd96b"/>`,
+      `<rect width="40" height="40" fill="#90c873"/><g stroke="#5f9e4a" stroke-width="1.4" stroke-linecap="round"><path d="M6 30l1-4M22 14l1-4M24 14l1.4-3M34 28l1-3"/></g>`],
+    drift:`<g fill="rgba(255,255,255,.35)"><circle cx="7" cy="12" r="1"/><circle cx="27" cy="31" r=".8"/></g>`}};
 const cosmodokuTileCache={};
 /* Kachel als SVG-Text. kind: floor, out (mit Variante v) oder drift */
 function cosmodokuTileSvg(theme,kind,v){const T=COSMODOKU_TILES[theme]||COSMODOKU_TILES.mars,b=kind==='out'?T.out[(v||0)%T.out.length]:T[kind];

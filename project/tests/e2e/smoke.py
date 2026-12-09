@@ -168,7 +168,7 @@ async def main():
         await pg.click('#cosmodokuAccuse [data-id="Atlas"]');await wait(200);await pg.click('#cosmodokuAccuseGo');await wait(900)
         check('Cosmodoku: Einführung endet mit Werkzeugen und Weg zur Kampagne',await ev("sheetOpen&&!!$('#cosmodokuTutGo')&&cosmodokuSave.get('tut',0)===1"))
         await pg.click('#cosmodokuTutGo');await wait(900)
-        check('Cosmodoku: Kampagnenkarte mit sechs Orten, beim ersten Besuch erzählt der Mars seine Geschichte',await ev("$('#cosmodokuMap').classList.contains('on')&&document.querySelectorAll('#cosmodokuNodes .cosmodokuNode').length===6&&sheetOpen&&$('#sheet').textContent.includes('Ares-Basis')"))
+        check('Cosmodoku: Kampagnenkarte mit sieben Orten (mit der Rückreise), beim ersten Besuch erzählt der Mars seine Geschichte',await ev("$('#cosmodokuMap').classList.contains('on')&&document.querySelectorAll('#cosmodokuNodes .cosmodokuNode').length===7&&sheetOpen&&$('#sheet').textContent.includes('Ares-Basis')"))
         check('Cosmodoku: Nur der erste Auftrag ist offen, der Mond ist verschlossen',await ev("!$('#cosmodokuMissions [data-m=\"mars-1\"]').disabled&&$('#cosmodokuMissions [data-m=\"mars-2\"]').disabled&&$('#cosmodokuNodes [data-p=\"1\"]').classList.contains('cosmodokuLock')"))
         await pg.click('#cosmodokuMissions [data-m="mars-1"]');await wait(400);check('Cosmodoku: Einsatzbesprechung mit Geschichte und Zielzeit',await ev("sheetOpen&&!!$('#cosmodokuBriefGo')&&$('#sheet').textContent.includes('Zielzeit')"))
         await pg.click('#cosmodokuBriefGo');await wait(900);check('Cosmodoku: Auftrag 1 startet als Fall 1',await ev("$('#cosmodoku').classList.contains('on')&&cosmodokuG.key==='mars-1'&&cosmodokuG.C.unique"))

@@ -1,7 +1,7 @@
 /* ================= Cosmodoku: Illustrationen im Vektorstil =================
    COSMODOKU_ART (js/art.js, erzeugt aus art/illustrationen.vex) liefert jede Szene in Ebenen. Jede Ebene wird einmal
    in der passenden Größe gerastert und danach nur noch verschoben oder ein- und ausgeblendet. Das hält das Zeichnen billig. */
-const COSMODOKU_ART_OF={mars:'mars',mond:'mond',orbit:'orbit',guertel:'guertel',europa:'europa',saturn:'saturn'};
+const COSMODOKU_ART_OF={mars:'mars',mond:'mond',orbit:'orbit',guertel:'guertel',europa:'europa',saturn:'saturn',rueckreise:'rueckreise'};
 const cosmodokuArtImgs={};
 /* Ebene: [Art, Ausschnitt [x,y,b,h] in Einheiten der Szene, SVG, Tiefe in Prozent, Wert]. Tiefe 100 bewegt sich mit der Kamera, kleinere Werte liegen weiter hinten, größere davor. */
 function cosmodokuArtLoad(id){return cosmodokuArtImgs[id]||(cosmodokuArtImgs[id]=Promise.all(COSMODOKU_ART[id].layers.map(([tag,box,svg,dep,arg])=>new Promise(ok=>{
