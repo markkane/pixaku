@@ -48,8 +48,8 @@ html,body.cosmodokuBook{background:#fff!important;color:#17222c!important;height
 .cosmodokuBook .bkWho{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.8mm}
 .cosmodokuBook .bkSide .bkWho{flex-direction:row;text-align:left;gap:2mm}
 .cosmodokuBook .bkPor{width:var(--ps);height:var(--ps);flex:none;padding:.8mm;background:#fff;border:.25mm solid #17222c;box-shadow:.7mm .7mm 0 rgba(23,34,44,.18)}
-.cosmodokuBook .bkPor div{width:100%;height:100%;display:grid;place-items:end center;overflow:hidden}
-.cosmodokuBook .bkPor svg{width:96%;height:96%;display:block}
+.cosmodokuBook .bkPor div{width:100%;height:100%;overflow:hidden}
+.cosmodokuBook .bkPor svg{width:100%;height:100%;display:block}
 .cosmodokuBook .bkName{font:700 10.5pt/1.1 'Oxanium',sans-serif}
 .cosmodokuBook .bkRole{color:#6a7785;font-size:5.8pt}
 .cosmodokuBook .bkSay{position:relative;background:#f1f4f7;border-left:.7mm solid var(--c);padding:1.2mm 2mm 1.3mm 2.2mm;font-size:8.4pt;line-height:1.38}
@@ -214,7 +214,7 @@ function cosmodokuBookRoute(cur){const P=COSMODOKU_PLACES,w=170,step=w/(P.length
     `<text x="${x}" y="${P.length>6&&i%2?17.5:12.5}" font-size="${P.length>6?3:3.4}" text-anchor="middle" font-family="IBM Plex Mono,monospace" letter-spacing=".4" fill="${on?'#e9e4d8':'#7d889c'}">${p.name.toUpperCase()}</text>`});return s+'</svg>'}
 /* Wer in welchem Kapitel neu an Bord kommt */
 function cosmodokuBookNewcomers(){const seen=new Set();return COSMODOKU_PLACES.map(p=>{const n=[];for(const m of p.missions)for(const id of m.def.crew)if(!seen.has(id)){seen.add(id);n.push(id)}return n})}
-const cosmodokuBookPor=(id,ps)=>`<div class="bkPor" style="--ps:${ps}mm"><div style="background:${cosmodokuCrewBy[id].col}2e">${cosmodokuFace(id)}</div></div>`;
+const cosmodokuBookPor=(id,ps)=>`<div class="bkPor" style="--ps:${ps}mm"><div>${cosmodokuFace(id,{square:true})}</div></div>`;
 /* Druckfassung „split“: Schwarz-Weiß-Seiten bekommen nur Grautöne. Jede Farbangabe im HTML (#rgb, #rrggbb, #rrggbbaa, rgb(), rgba())
    wird durch das Grau gleicher Helligkeit ersetzt, Bilder als Rastergrafik kommen auf diesen Seiten nicht vor. */
 let cosmodokuBookOpt={};
