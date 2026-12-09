@@ -335,6 +335,16 @@ function ninjaReach(C,k,stride){const S=N.ninjaNew(1,{course:C});S.freeze=0;cons
 test('ninja: Schwunggrenze: an Ringen, Ringjagd und Rodeo erreicht man aus vollem Schwung nur den nächsten Griff, die Plattform nur vom letzten',()=>{
   for(const k of['rings','rjagd','rodeo'])for(const s of[1,2]){const C=N.ninjaPractice(k,s),idx=C.bars.map((b,i)=>i);
     for(const i of idx){const r=ninjaReach(C,i,3);assert.ok(r.far<=i+1,k+' '+s+': von Griff '+i+' bis '+r.far);if(i<idx.length-1)assert.ok(!r.end,k+' '+s+': von Griff '+i+' bis zur Plattform')}}});
+test('ninja: Hangel-Labyrinth: am Ende pendeln, im Vorwärtsschwung loslassen und im Flug tippen greift die nächste Stange, ohne Tipp greift man nicht',()=>{
+  const C=N.ninjaPractice('hlab',4),k=C.bars.findIndex(b=>b.kind==='hlab'),b=C.bars[k];
+  const atEnd=()=>{const S=N.ninjaNew(1,{course:C});S.freeze=0;assert.ok(ninjaUntil(S,S=>S.mode==='hlab'));while(S.hs<.995)N.ninjaTick(S,{down:true,ix:1});return S};
+  const fly=(S,tap)=>{for(let i=0;i<120;i++){const nk=N.ninjaBarInReach(S);N.ninjaTick(S,{down:tap&&nk>=0,tap:tap&&nk>=0,ix:0});if(S.mode!=='air')break}return S};
+  /* geübter Weg: aufschaukeln, im Vorwärtsschwung loslassen, tippen sobald in Reichweite */
+  let best=null;for(let w=0;w<240&&!best;w++){const S=atEnd();for(let i=0;i<w;i++)N.ninjaTick(S,{down:true,ix:S.om>=0?1:-1});if(S.om<=0)continue;N.ninjaTick(S,{down:false,ix:0});assert.strictEqual(S.mode,'air');fly(S,true);if(S.mode==='hlab'&&S.bar===k&&S.hj===1)best=w}
+  assert.ok(best!==null,'loslassen und tippen führt zur nächsten Stange');
+  const T=atEnd();N.ninjaTick(T,{down:false,ix:0});fly(T,false);assert.notStrictEqual(T.mode,'hlab','ohne Tipp greift man nicht von selbst');
+  const L=N.ninjaNew(1,{course:C});L.freeze=0;assert.ok(ninjaUntil(L,S=>S.mode==='hlab'&&S.hj===b.segs.length-1&&S.hs>=.995));
+  while(!(L.om>=0&&L.th>=0))N.ninjaTick(L,{down:true,ix:L.om>=0?1:-1});N.ninjaTick(L,{down:false,ix:0});assert.ok(L.vx>=3.5,'am letzten Ende springt Loslassen ab')});
 test('ninja: Hangel-Labyrinth: nach vorn ziehen hangelt, bergauf teurer, weite Lücke nur mit Pendeln, zu kurz kostet Kraft',()=>{
   const b={kind:'hlab',segs:[[10,3.3,11.2,3.3],[11.95,3.3,13.1,3.9],[13.4,3.9,14.5,3.6]],x:10,y:3.3},C=N.ninjaBuild([{k:'goal'}]);C.bars.push(b);b.i=C.bars.length-1;const S=N.ninjaNew(1,{course:C});S.freeze=0;
   N.ninjaGrab(S,b.i);assert.strictEqual(S.mode,'hlab');S.hs=0;S.th=0;S.om=0;let n=0;while(S.hs<.995&&n++<600)N.ninjaTick(S,{down:true,ix:1});const flat=n;S.st=1;

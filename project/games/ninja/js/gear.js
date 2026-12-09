@@ -21,6 +21,9 @@ function ninjaGear(c,u,X,Y,S,t,b,k,near,ring,wy){const N=NINJA,T=Y(N.TRUSS),on=S
   if(b.kind==='hlab'){/* Hangel-Labyrinth: kurze Stangen in verschiedenen Winkeln, jede an einer Stange von der Decke */
     b.segs.forEach(([x0,y0,x1,y1],j)=>{const mx=X((x0+x1)/2),my=Y((y0+y1)/2);line(mx,T,mx,my,'#5a6488',.07);line(X(x0),Y(y0),X(x1),Y(y1),on&&S.hj===j?'#ffe08a':'#c9d1de',.14);
       line(X(x0),Y(y0),X(x0+(x1-x0)*.12),Y(y0+(y1-y0)*.12),'#ffc857',.15);line(X(x1),Y(y1),X(x1-(x1-x0)*.12),Y(y1-(y1-y0)*.12),'#ffc857',.15)});
+    /* am Ende einer Stange: gestrichelter Kreis zeigt, wohin es als Nächstes geht. Er wird grün, wenn die Stange gerade in Reichweite ist. Im Flug zeigt der grüne Ring den Moment zum Tippen. */
+    if(on&&S.mode==='hlab'&&S.hs>=.995&&S.hj<b.segs.length-1){const[nx,ny]=b.segs[S.hj+1],[hx,hy]=ninjaHlHand(b,S),ok=Math.hypot(nx-hx,ny-hy)<=ninjaHlReach(S);
+      c.save();c.setLineDash([u*.1,u*.1]);c.strokeStyle=ok?'rgba(125,255,176,.9)':'rgba(255,255,255,.55)';c.lineWidth=2.5;c.beginPath();c.arc(X(nx+(b.segs[S.hj+1][2]-nx)*.1),Y(ny+(b.segs[S.hj+1][3]-ny)*.1),u*.38,0,7);c.stroke();c.restore()}
     if(near===k){const[gx,gy]=ninjaGrabPt(b,S.x+.3,S.y+N.REACH,S);ring(X(gx),Y(gy),k)}return true}
   if(b.kind==='hook'){/* Haken an der Decke, beim Rodeo unter einer Kuh, die sich halb herumdrehen lässt. Darunter Seilschlaufe oder Ring, wenn dort einer hängt oder man daran hängt */
     const hx=X(b.x),hy=Y(b.y),here=S.mode==='hook'&&on;

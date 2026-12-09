@@ -122,6 +122,8 @@ function probeRun(C, diff, skill, seed) {
       for (const k of DISC) inp[k] = !!plan.I[k]
       if (plan.I.pzk) inp.pzk = plan.I.pzk
       down = inp.down = !!plan.I.down
+      /* der Testläufer merkt sich, ob der Finger liegt: nach eigenem Plan auf den echten Stand setzen */
+      if (S.bot) S.bot.down = down
       plan = null
     }
     const f0 = S.falls
