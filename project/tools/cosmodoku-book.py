@@ -1,6 +1,10 @@
 """Cosmodoku: die Kampagne als druckbares PDF (A4) erzeugen.
-Aufruf (nach npm run build oder npm run release):  python3 tools/cosmodoku-book.py [ziel.pdf]
-Lädt die gebaute App, setzt games/cosmodoku/book/book.js ein und druckt das Buch mit Chromium."""
+Aufruf (nach npm run build oder npm run release):  python3 tools/cosmodoku-book.py [ziel.pdf] [--split=paare|links]
+Lädt die gebaute App, setzt games/cosmodoku/book/book.js ein und druckt das Buch mit Chromium.
+--split erzeugt die Druckfassung mit getrennten Schwarz-Weiß- und Farbseiten: Jeder Auftrag hat eine Textseite in Grau
+(Logbuch, Aussagen, Regeln, Bericht) und eine Farbseite (Plan, Figuren, Felder, Notizraster). „links“ legt die Textseite
+immer nach links. „paare“ wechselt von Auftrag zu Auftrag, sodass die Farbseiten paarweise auf denselben Blättern liegen;
+das spart auch bei Druckereien, die nach Blättern rechnen. Welche Seiten Farbe brauchen, zählt tools/cosmodoku-farbseiten.py."""
 import asyncio, base64, os, re, sys
 from playwright.async_api import async_playwright
 
@@ -18,7 +22,9 @@ def font_css():
         data = base64.b64encode(open(os.path.join(FONTS, f), 'rb').read()).decode()
         css += "@font-face{font-family:'%s';font-weight:%s;font-style:%s;src:url(data:font/woff2;base64,%s) format('woff2')}\n" % (NAMES[m.group(1)], m.group(2), m.group(3), data)
     return css
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'dist', 'cosmodoku-buch.pdf')
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+SPLIT = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--split=')), '')
+OUT = ARGS[0] if ARGS else os.path.join(ROOT, 'dist', 'cosmodoku-buch-split.pdf' if SPLIT else 'cosmodoku-buch.pdf')
 
 async def main():
     async with async_playwright() as p:
@@ -30,7 +36,7 @@ async def main():
         await pg.wait_for_timeout(1200)
         await pg.add_script_tag(path=os.path.join(ROOT, 'games', 'cosmodoku', 'book', 'book.js'))
         await pg.add_style_tag(content=font_css())
-        n = await pg.evaluate('cosmodokuBookRender()')
+        n = await pg.evaluate('o => cosmodokuBookRender(o)', {'split': SPLIT} if SPLIT else {})
         await pg.evaluate('document.fonts.ready')
         await pg.wait_for_timeout(800)
         await pg.pdf(path=OUT, prefer_css_page_size=True, print_background=True)
