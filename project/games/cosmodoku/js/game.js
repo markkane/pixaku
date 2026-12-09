@@ -41,7 +41,7 @@ const cosmodokuArt={
 const cosmodokuGoalText=(def,k)=>{const g=Object.assign({},cosmodokuGoal(def),def.say||{}),key=def.two?k+'2':k;return g[key]||g[k]};
 /* Größe eines Rätsels in Worten */
 const cosmodokuSize=def=>cosmodokuT(def.decks?'ui.groesse_decks':'ui.groesse',{n:def.N});
-const cosmodokuSvg=n=>`<svg viewBox="0 0 24 24">${cosmodokuArt[n]}</svg>`;
+const cosmodokuSvg=(n,inline)=>(typeof cosmodokuObjSvg==='function'&&cosmodokuObjSvg(n,inline))||`<svg viewBox="0 0 24 24">${cosmodokuArt[n]}</svg>`;
 const cosmodokuIc=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 const cosmodokuNm=id=>`<span class="cosmodokuName" style="color:${cosmodokuCrewBy[id].col}">${cosmodokuNameH(id)}</span>`;
 /* Ein oder zwei Namen als Text, etwa für Komplizen */
