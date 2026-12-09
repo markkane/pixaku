@@ -525,6 +525,7 @@ const COSMODOKU_ACH=[
   ['kampagne',[['mars',0,0,s=>[s.places.includes('mars')?1:0,1]],['mond',0,0,s=>[s.places.includes('mond')?1:0,1]],
     ['orbit',0,0,s=>[s.places.includes('orbit')?1:0,1]],['guertel',0,0,s=>[s.places.includes('guertel')?1:0,1]],
     ['europa',0,0,s=>[s.places.includes('europa')?1:0,1]],['saturn',0,0,s=>[s.places.includes('saturn')?1:0,1]],
+    ['rueckreise',0,0,s=>[s.places.includes('rueckreise')?1:0,1]],
     ['stars20',0,0,s=>[s.campStars,20]],['perfect',0,0,s=>[s.perfectPlace,1]],['comet1',0,0,s=>[s.comets||0,1]],['comet12',0,0,s=>[s.comets||0,12]]]],
   ['sternkarte',[['sky1',0,0,s=>[s.skies,1]],['sky3',0,0,s=>[s.skies,3]],['sky6',0,0,s=>[s.skyKinds||0,6]],['skyall',0,0,s=>[s.skyKinds||0,12]]]]];
 const COSMODOKU_ACH_ALL=COSMODOKU_ACH.flatMap(g=>g[1]);

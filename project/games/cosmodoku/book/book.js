@@ -131,7 +131,7 @@ function cosmodokuBookBoard(def,maxW,maxH,mode,solution){const P=cosmodokuPrep(d
   let s=`<svg viewBox="0 0 ${bw} ${bh}" width="${(bw*scale).toFixed(1)}mm" height="${(bh*scale).toFixed(1)}mm" xmlns="http://www.w3.org/2000/svg"><defs>
     <pattern id="${uid}h" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".75" height="2.6" fill="rgba(20,28,64,.32)"/></pattern>
     <pattern id="${uid}o" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".5" height="3" fill="rgba(23,34,44,.18)"/></pattern></defs>`;
-  let pills='';const fsC=small?2.6:3.1;
+  let pills='';const fsC=small?2.6:3.1,placed=[];
   for(let d=0;d<decks;d++){const ox=d*(dw+gapD),X0=ox+left;
     if(decks>1)s+=`<text x="${X0}" y="${small?3.2:4.2}" font-size="${small?2.6:3.2}" font-family="IBM Plex Mono,monospace" font-weight="600" letter-spacing=".5" fill="#17222c">${COSMODOKU_DECKS[d].toUpperCase()}</text>`;
     for(let x=0;x<N;x++)s+=`<text x="${X0+x*10+5}" y="${top-1.5}" font-size="${fsC}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="500" fill="#6a7785">${cosmodokuCols[x]}</text>`;
@@ -152,12 +152,33 @@ function cosmodokuBookBoard(def,maxW,maxH,mode,solution){const P=cosmodokuPrep(d
       if(x<N-1){const m2=P.map[y][d*N+x+1];if(m2!==m&&!(m==='#'&&m2==='#'))walls+=`M${X+10} ${Y}v10`;else s+=`<path d="M${X+10} ${Y}v10" stroke="${thin}" stroke-width=".22"/>`}
       if(y<N-1){const m2=P.map[y+1][d*N+x];if(m2!==m&&!(m==='#'&&m2==='#'))walls+=`M${X} ${Y+10}h10`;else s+=`<path d="M${X} ${Y+10}h10" stroke="${thin}" stroke-width=".22"/>`}}
     s+=`<path d="${walls}" stroke="${wall}" stroke-width="${mode==='blank'?.75:1.05}" stroke-linecap="square" fill="none"/><rect x="${X0}" y="${top}" width="${N*10}" height="${N*10}" rx=".6" fill="none" stroke="${wall}" stroke-width="${mode==='blank'?1:1.5}"/>`;
-    /* Raumschilder: auf der unteren Kante der breitesten Reihe des Raums, wie Türschilder */
-    if(mode==='plan'){const seen=new Set(),fs=N>=8?1.9:2.15;
-      for(let y=N-1;y>=0;y--)for(let x=0;x<N;x++){const m=P.map[y][d*N+x];if(m==='#'||seen.has(m))continue;seen.add(m);
-        let best=null;for(let yy=N-1;yy>=0&&!best;yy--){for(let xx=0;xx<N;xx++){if(P.map[yy][d*N+xx]!==m)continue;let r=1;while(xx+r<N&&P.map[yy][d*N+xx+r]===m)r++;if(!best||r>best.r)best={x:xx,y:yy,r};xx+=r-1}}
-        const nm=COSMODOKU_MODS[P.mods[m]].name.toUpperCase(),w=nm.length*fs*.74+2.4,cx=Math.max(X0+w/2+.6,Math.min(X0+N*10-w/2-.6,X0+best.x*10+best.r*5)),cy=top+best.y*10+10;
-        pills+=`<rect x="${(cx-w/2).toFixed(2)}" y="${(cy-fs*.78).toFixed(2)}" width="${w.toFixed(2)}" height="${(fs*1.56).toFixed(2)}" rx="${(fs*.78).toFixed(2)}" fill="#fff" stroke="${T.wall}" stroke-width=".3"/><text x="${cx.toFixed(2)}" y="${(cy+fs*.36).toFixed(2)}" font-size="${fs}" text-anchor="middle" font-family="Oxanium,sans-serif" font-weight="600" letter-spacing=".1" fill="#17222c">${nm}</text>`}}}
+    /* Raumschilder sitzen wie Türschilder auf einer Wand unter dem Raum. Jeder Raum probiert alle Wandstücke, zuerst solche, auf die das Schild passt,
+       dann von unten nach oben, und nimmt das erste, an dem es kein anderes Schild berührt. Passt nirgends etwas, wird die Schrift kleiner. */
+    if(mode==='plan'){const seen=new Set(),fs0=N>=8?1.9:2.15,M=(xx,yy)=>P.map[yy][d*N+xx],
+        meet=(a,b,g)=>a.x<b.x+b.w+g&&b.x<a.x+a.w+g&&a.y<b.y+b.h+g/2&&b.y<a.y+a.h+g/2,
+        ov=(a,list)=>list.reduce((t,b)=>t+Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)),0);
+      const rooms=[];for(let y=N-1;y>=0;y--)for(let x=0;x<N;x++){const m=M(x,y);if(m!=='#'&&!seen.has(m)){seen.add(m);rooms.push(m)}}
+      /* Schwierige Räume zuerst: langer Name, wenig Platz */
+      const room=m=>{let c=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M(x,y)===m)c++;return COSMODOKU_MODS[P.mods[m]].name.length*fs0*.74-c*3};
+      rooms.sort((a,b)=>room(b)-room(a));
+      const lay=order=>{const mine=[];
+        for(const m of order){const all=placed.concat(mine.map(q=>q.pick)),hit=a=>all.some(b=>meet(a,b,.6));
+          const runs=[];for(const up of[0,1])for(let yy=N-1;yy>=0;yy--)for(let xx=0;xx<N;xx++){const edge=k=>M(k,yy)===m&&(up?yy>0&&M(k,yy-1)!==m:yy===N-1||M(k,yy+1)!==m);if(!edge(xx))continue;let r=1;while(xx+r<N&&edge(xx+r))r++;runs.push({x:xx,y:yy-up,r,up});xx+=r-1}
+          const nm=COSMODOKU_MODS[P.mods[m]].name.toUpperCase();let pick=null,last=null;
+          for(const f of[fs0,fs0*.86,fs0*.74,fs0*.64]){const w=nm.length*f*.74+2.4,h=f*1.56;
+            const cs=runs.flatMap(R=>[0,-2.5,2.5,-5,5,-7.5,7.5,-10,10,-12.5,12.5].map(o=>{const mid=X0+R.x*10+R.r*5,cx=Math.max(X0+w/2+.6,Math.min(X0+N*10-w/2-.6,mid+o)),cy=top+R.y*10+10;
+                return{x:cx-w/2,y:cy-f*.78,w,h,cx,cy,f,ok:Math.min(cx+w/2,X0+(R.x+R.r)*10)-Math.max(cx-w/2,X0+R.x*10)>=Math.min(4,R.r*10-1),fit:w<=R.r*10+2?1:0,up:R.up,yy:R.y,r:R.r,o:Math.abs(cx-mid)}}))
+              .filter(c=>c.ok).sort((a,b)=>a.up-b.up||b.fit-a.fit||a.o-b.o||b.yy-a.yy||b.r-a.r);
+            last=cs;pick=cs.find(c=>!hit(c));if(pick)break}
+          /* Notfall: die Stelle mit der kleinsten Überdeckung */
+          pick=pick||last.reduce((a,b)=>ov(b,all)<ov(a,all)?b:a);mine.push({m,nm,pick})}
+        return mine};
+      /* Berühren sich am Ende doch zwei Schilder, kommt der später gesetzte Raum beim nächsten Versuch zuerst dran */
+      let order=rooms,best=null;
+      for(let t=0;t<6;t++){const res=lay(order),late=[];res.forEach((q,i)=>{if(placed.concat(res.slice(0,i).map(r=>r.pick)).some(b=>meet(q.pick,b,0)))late.push(q.m)});
+        if(!best||late.length<best.n)best={res,n:late.length};if(!late.length)break;order=[...new Set([...late,...order])]}
+      for(const{nm,pick}of best.res){placed.push(pick);const fs=pick.f;
+        pills+=`<rect x="${pick.x.toFixed(2)}" y="${pick.y.toFixed(2)}" width="${pick.w.toFixed(2)}" height="${pick.h.toFixed(2)}" rx="${(fs*.78).toFixed(2)}" fill="#fff" stroke="${T.wall}" stroke-width=".3"/><text x="${pick.cx.toFixed(2)}" y="${(pick.cy+fs*.36).toFixed(2)}" font-size="${fs.toFixed(2)}" text-anchor="middle" font-family="Oxanium,sans-serif" font-weight="600" letter-spacing=".1" fill="#17222c">${nm}</text>`}}}
   return s+pills+'</svg>'}
 function cosmodokuBookImg(paint){const cv=document.createElement('canvas');paint(cv);return cv.toDataURL('image/png')}
 /* Sternenhimmel für dunkle Seiten, mit festem Zufall */
