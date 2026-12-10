@@ -12,37 +12,43 @@
 @font-face{font-family:'Figtree';font-weight:400;font-style:italic;src:url(/fonts/figtree-latin-400-italic.woff2) format('woff2')}
 @font-face{font-family:'Figtree';font-weight:600;src:url(/fonts/figtree-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Figtree';font-weight:700;src:url(/fonts/figtree-latin-700-normal.woff2) format('woff2')}
-:root{--night:#0b1322;--night2:#111c31;--paper:#f3f5f7;--card:#fff;--ink:#17222c;--muted:#6b7684;--line:rgba(23,34,44,.14);--nline:rgba(220,230,255,.18);
-  --ac:#c8673f;--gold:#ffc857;--warn:#b8461f;--ok:#2f8a57;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--head:'Oxanium',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif}
+:root{--night:#0b1322;--night2:#111c31;--paper:#f3f5f7;--card:#fff;--ink:#17222c;--muted:#5f6a78;--line:rgba(23,34,44,.14);--nline:rgba(220,230,255,.18);
+  --ac:#c8673f;--gold:#ffc857;--warn:#b8461f;--ok:#2f8a57;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--head:'Oxanium',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif;--top:53px}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font:400 15px/1.55 var(--body);color:var(--ink);background:var(--paper);display:grid;grid-template-columns:270px 1fr;grid-template-rows:auto 1fr}
-button{font:inherit;cursor:pointer}
-.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.16em}
+button,select{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* Kopfleiste */
 header{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--night);color:#f3ecdd;border-bottom:1px solid var(--nline);position:sticky;top:0;z-index:5}
 header h1{margin:0;font:700 20px var(--head);letter-spacing:.08em;white-space:nowrap}
 header h1 small{font:500 10px var(--mono);letter-spacing:.2em;color:var(--gold);margin-left:10px}
 .tabs{display:flex;gap:4px;margin-left:12px}
 .tabs button{border:1px solid var(--nline);background:transparent;color:#cfd6e2;padding:6px 12px;border-radius:3px;font:600 13px var(--head);letter-spacing:.06em;text-transform:uppercase}
-.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff6ea}
+.tabs button[aria-selected=true]{background:var(--ac);border-color:var(--ac);color:#fff6ea}
 .tabs button i{font:500 10px var(--mono);font-style:normal;opacity:.75;margin-left:6px}
-#q{flex:1 1 140px;min-width:90px;max-width:300px;margin-left:auto;background:rgba(255,255,255,.06);border:1px solid var(--nline);color:#f3ecdd;border-radius:3px;padding:7px 10px;font:400 14px var(--body)}
-.chk{display:flex;align-items:center;gap:6px;font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#97a3b8;white-space:nowrap}
+#q{flex:1 1 140px;min-width:90px;max-width:280px;margin-left:auto;background:rgba(255,255,255,.06);border:1px solid var(--nline);color:#f3ecdd;border-radius:3px;padding:7px 10px;font:400 14px var(--body)}
+#show{flex:none;width:auto;background:rgba(255,255,255,.06);border:1px solid var(--nline);color:#f3ecdd;border-radius:3px;padding:6px 8px;font:500 12px var(--mono);letter-spacing:.06em}
+#show option{color:var(--ink)}
+.stat{font:500 10.5px var(--mono);letter-spacing:.1em;white-space:nowrap;color:#97a3b8;display:flex;flex-direction:column;line-height:1.35;text-align:right}
+.stat b{font-weight:500;color:var(--gold)}
+.bar{height:3px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;margin-top:2px}.bar i{display:block;height:100%;background:var(--ok)}
 .act{border:1px solid var(--nline);background:rgba(255,255,255,.05);color:#f3ecdd;border-radius:3px;padding:7px 12px;font:600 13px var(--head);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .act.main{background:var(--ac);border-color:var(--ac);color:#fff6ea}
 .act:disabled{opacity:.45;cursor:default}
-#dirty{font:500 10.5px var(--mono);letter-spacing:.12em;color:var(--gold);white-space:nowrap}
 /* Seitenleiste */
-nav{background:var(--night2);color:#cfd6e2;overflow-y:auto;padding:14px 0 40px;border-right:1px solid var(--nline);height:calc(100vh - 53px);position:sticky;top:53px}
-nav a{display:flex;gap:10px;align-items:baseline;padding:5px 18px;color:inherit;text-decoration:none;font-size:13.5px}
+nav{background:var(--night2);color:#cfd6e2;overflow-y:auto;padding:14px 0 40px;border-right:1px solid var(--nline);height:calc(100vh - var(--top));position:sticky;top:var(--top)}
+nav a{display:flex;gap:10px;align-items:baseline;padding:5px 14px 5px 18px;color:inherit;text-decoration:none;font-size:13.5px;border-left:3px solid transparent}
 nav a:hover{background:rgba(255,255,255,.05)}
+nav a.cur{background:rgba(255,255,255,.07);border-left-color:var(--ac)}
 nav a b{font:500 10px var(--mono);letter-spacing:.1em;color:#7d8aa3;min-width:22px}
 nav a.sec{margin-top:10px;font:600 14px var(--head);letter-spacing:.04em;color:#f3ecdd}
 nav a.sub{padding-left:50px;font-size:12.5px;color:#a9b3c4}
-nav a.has::after{content:"●";color:var(--gold);font-size:9px;margin-left:auto}
+nav a s{margin-left:auto;text-decoration:none;font:500 9.5px var(--mono);color:#7d8aa3;white-space:nowrap;padding-left:6px}
+nav a s.done{color:#6fcf97}
+nav a.has s::before{content:"● ";color:var(--gold)}
 /* Inhalt */
-main{overflow-y:auto;height:calc(100vh - 53px);padding:26px 34px 120px}
+main{overflow-y:auto;height:calc(100vh - var(--top));padding:26px 34px 120px;scroll-padding-top:16px}
 .page{max-width:820px;margin:0 auto}
 section.sec{margin:0 0 46px}
 .opener{position:relative;border-radius:3px;overflow:hidden;background:var(--night);color:#f3ecdd;min-height:230px;margin-bottom:18px;display:flex;align-items:flex-end}
@@ -64,16 +70,24 @@ section.sec{margin:0 0 46px}
 .chips span.ans{border-color:var(--ac);color:var(--ac)}
 .fld{padding:8px 0 10px;border-top:1px dashed var(--line);position:relative}
 .card>h3+.fld,.chips+.fld{border-top:0}
-.fl{display:flex;align-items:baseline;gap:8px;margin-bottom:3px}
+.fl{display:flex;align-items:center;gap:8px;margin-bottom:3px;min-height:20px}
 .fl .lab{font:500 10px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .fl .tg{font:500 9px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#7a5aa8;border:1px solid rgba(122,90,168,.35);border-radius:2px;padding:0 4px}
-.fl code{margin-left:auto;font:400 10.5px var(--mono);color:#a3abb6;opacity:0;transition:opacity .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.fl code{margin-left:auto;font:400 10.5px var(--mono);color:#8b94a0;opacity:0;transition:opacity .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%}
 .fld:hover .fl code,.fld:focus-within .fl code{opacity:1}
 .fl .rv{border:0;background:none;color:var(--ac);font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:0}
+.fl .ck{flex:none;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:2px;font:500 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:1px 7px}
+.fl code+.ck,.fl .ck:first-child{margin-left:auto}
+.fl .ck[aria-pressed=true]{background:#e6f4ec;border-color:rgba(47,138,87,.45);color:var(--ok)}
+.fl .ck{opacity:0;transition:opacity .15s}.fld:hover .ck,.fld:focus-within .ck,.fl .ck[aria-pressed=true],.fl .ck:focus-visible{opacity:1}
+@media(hover:none){.fl .ck{opacity:1}}
+.fld.ok>textarea{color:#3d4a57}
 textarea{display:block;width:100%;resize:none;overflow:hidden;border:1px solid transparent;border-radius:2px;background:transparent;color:var(--ink);font:400 15.5px/1.55 var(--body);padding:4px 6px;margin:0 -6px;width:calc(100% + 12px)}
 textarea:hover{background:#f7f8fa}
 textarea:focus{outline:0;background:#fffdf8;border-color:rgba(200,103,63,.45)}
 .fld.chg::before{content:"";position:absolute;left:-19px;top:8px;bottom:10px;width:3px;background:var(--ac);border-radius:2px}
+.fld.ok::after{content:"✓";position:absolute;left:-17px;top:6px;font:700 11px var(--mono);color:var(--ok)}
+.fld.chg.ok::after{display:none}
 .fld.short textarea{font-weight:600}
 .fld.title textarea{font:700 19px/1.3 var(--head)}
 .pv{font-size:13.5px;color:var(--muted);margin-top:4px;padding-left:10px;border-left:2px solid var(--line)}
@@ -84,6 +98,12 @@ textarea:focus{outline:0;background:#fffdf8;border-color:rgba(200,103,63,.45)}
 .pv .line::before{content:"▸ ";color:var(--ac)}
 .warn{font-size:12.5px;color:var(--warn);margin-top:3px}
 .warn:empty{display:none}
+.hint{font-size:12.5px;color:#8a6d1e;margin-top:3px}
+.hint:empty{display:none}
+.konf{margin-top:6px;padding:8px 10px;border:1px solid rgba(184,70,31,.4);background:#fff6f2;border-radius:3px;font-size:13.5px}
+.konf p{margin:2px 0 6px;white-space:pre-wrap}
+.konf b{font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--warn)}
+.konf button{border:1px solid var(--line);background:#fff;border-radius:3px;padding:3px 9px;font:600 12px var(--head);letter-spacing:.04em;margin-right:6px}
 .hide{display:none!important}
 #msg{position:fixed;right:18px;bottom:18px;max-width:440px;background:var(--night);color:#f3ecdd;border:1px solid var(--nline);border-radius:3px;padding:12px 16px;font-size:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);z-index:9}
 #msg:empty{display:none}
@@ -92,178 +112,243 @@ textarea:focus{outline:0;background:#fffdf8;border-color:rgba(200,103,63,.45)}
 #msg ul{margin:6px 0 0;padding-left:18px;font-size:13px}
 #msg .x{float:right;border:0;background:none;color:#97a3b8;font-size:18px;line-height:1;margin:-4px -6px 0 8px}
 .empty{color:var(--muted);font-style:italic;padding:30px 0}
-@media(max-width:860px){body{grid-template-columns:1fr}nav{display:none}header{flex-wrap:wrap}main{padding:18px 16px 100px}}
+kbd{font:500 10px var(--mono);border:1px solid var(--nline);border-radius:2px;padding:0 4px}
+@media(max-width:1100px){.stat{display:none}}
+@media(max-width:860px){body{grid-template-columns:1fr}nav{display:none}header{flex-wrap:wrap;position:static}.tabs{margin-left:0}main{height:auto;padding:18px 16px 100px}}
 </style>
 </head>
 <body>
 <header>
   <h1>COSMODOKU<small>TEXTE</small></h1>
-  <div class="tabs" id="tabs"></div>
-  <input id="q" type="search" placeholder="Suchen in Text und Schlüssel" autocomplete="off">
-  <label class="chk" title="Nur geänderte Texte zeigen"><input type="checkbox" id="onlyChg">geändert</label>
-  <span id="dirty"></span>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Bereiche"></div>
+  <input id="q" type="search" placeholder="Suchen in Text und Schlüssel" autocomplete="off" aria-label="Suchen">
+  <select id="show" aria-label="Anzeigen">
+    <option value="alle">Alle</option><option value="offen">Ungeprüft</option><option value="geaendert">Geändert</option><option value="hinweise">Mit Hinweis</option>
+  </select>
+  <div class="stat" id="stat" aria-live="polite"></div>
   <button class="act main" id="bSave" disabled title="Strg+S">Speichern</button>
   <button class="act" id="bTest" title="Regeltests für Texte und Kampagne">Prüfen</button>
   <button class="act" id="bBook" title="Baut die App und setzt das Buch als PDF">Buch</button>
 </header>
-<nav id="nav"></nav>
+<nav id="nav" aria-label="Inhalt"></nav>
 <main id="main"><div class="page" id="page"><p class="empty">Texte werden geladen …</p></div></main>
-<div id="msg"></div>
+<div id="msg" role="status"></div>
 <script>
-const $=s=>document.querySelector(s)
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])
+/* ================= Daten der Gliederung =================
+   Welche Felder es gibt, wie sie heißen und in welcher Reihenfolge sie stehen. Alles andere in diesem Skript liest nur hier. */
 const P='cosmodoku.'
-let T={},O=null,E={},STAND=0,TAB='erz',ART=null
-const val=k=>k in E?E[k]:T[k]
-const pad=n=>String(n).padStart(2,'0')
-
-/* ---------- Gliederung ---------- */
-const MISSION_FIELDS=['titel','logbuch','frage','anklage','regel','hinweis','tat','bordbericht','frage_paar','anklage_paar','regel_paar','tat_paar']
-const RIDDLE_FIELDS=new Set(['frage','anklage','regel','hinweis','tat','frage_paar','anklage_paar','regel_paar','tat_paar'])
+const MISSION_FIELDS=['titel','logbuch','frage','anklage','regel','hinweis','tat','bordbericht','frage_paar','anklage_paar','regel_paar','tat_paar','wort']
+const RIDDLE_FIELDS=new Set(['frage','anklage','regel','hinweis','tat','frage_paar','anklage_paar','regel_paar','tat_paar','wort'])
 const PLACE_FIELDS=['name','station','vorspann','einleitung','regel','regeltext','aussen_name','aussen_hinweis','aussen_regel']
+const VORWORT=[['umschlag_ueber','Umschlag · Zeile über dem Titel'],['untertitel','Untertitel','title'],['umschlag_text','Umschlag · Rückseite'],
+  ['willkommen_kick','Willkommen · Zeile über dem Titel'],['willkommen_titel','Willkommen · Titel','title'],['willkommen_text','Willkommen · Text']]
 const LABEL={titel:'Titel',logbuch:'Logbuch · Einsatzbesprechung',frage:'Frage',anklage:'Anklage',regel:'Regel',hinweis:'Hinweis',tat:'Tat',bordbericht:'Bordbericht · Auflösung',
-  frage_paar:'Frage bei Komplizen',anklage_paar:'Anklage bei Komplizen',regel_paar:'Regel bei Komplizen',tat_paar:'Tat bei Komplizen',
+  frage_paar:'Frage bei Komplizen',anklage_paar:'Anklage bei Komplizen',regel_paar:'Regel bei Komplizen',tat_paar:'Tat bei Komplizen',wort:'Lösungswort (nur Buch)',
   name:'Name',station:'Station',vorspann:'Vorspann · jede Zeile eine Einblendung',einleitung:'Einleitung',regeltext:'Regeltext',aussen_name:'Außenfläche',aussen_hinweis:'Außenfläche · Hinweis',
   aussen_regel:'Außenfläche · Regel',abschluss:'Abschluss',rolle:'Rolle',eigenheit:'Eigenheit',im:'„im …“',vom:'„vom …“',sichtbar:'So findest du es',sage:'Sage',fakt:'Wissen'}
 const SHORT=new Set(['name','station','rolle','im','vom','aussen_name','regel'])
+/* Bereiche für Rätsel und Oberfläche: [id, Titel, Präfixe oder Prüffunktionen] */
+const GROUPS={
+  rae:[['regeln','Spielregeln',['hilfe.','buch.regel_','ui.regel_','ui.grundregel_','buch.bordregel']],['sonder','Sonderregeln und Stufen',['sonderregel.','stufe.']],
+    ['aussagen','Aussagen der Crew',['hinweis.']],['raeume','Räume',['modul.']],['objekte','Objekte',['objekt.']],
+    ['flaechen','Decks und Außenflächen',['deck.',(k,O)=>k.startsWith(P+'ort.')&&!O.placeIds.has(k.split('.')[2])]],['ziele','Fälle des Tages',['ziel.']]],
+  obf:[['ui','Bildschirme und Blätter',['ui.']],['einfuehrung','Einführung',['tutorial.']],['erfolge','Erfolge',['erfolg.']],['teilen','Teilen',['teilen.']],
+    ['buch','Beschriftungen im Buch',['buch.']],['kalender','Kalender',['monat.','wochentag.','tag.']],['sonst','Sonstiges',[()=>true]]]}
+const TABNAME={erz:'Erzählung',rae:'Rätsel',obf:'Oberfläche'}
 
-/* Baut die drei Bereiche. Jeder Schlüssel landet genau einmal; was keine Regel trifft, steht unter Oberfläche bei Sonstiges. */
+/* ================= Zustand =================
+   T: Texte wie in der Datei · E: Änderungen hier · OK: Schlüssel, deren Haken zum Text in der Datei passt
+   KONF: Schlüssel, die draußen anders geändert wurden, mit dem Wert aus der Datei. E wird im Browser mitgeschrieben,
+   damit ein abgestürzter oder versehentlich geschlossener Tab nichts verliert. */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)]
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])
+const pad=n=>String(n).padStart(2,'0')
+let T={},O=null,E={},BASE={},OK=new Set(),KONF={},STAND=0,TAB='erz',TABS=null,ART=null
+const val=k=>k in E?E[k]:T[k]
+const DRAFT='cosmodoku-texte.entwurf'
+const saveDraft=()=>{try{localStorage.setItem(DRAFT,JSON.stringify(Object.fromEntries(Object.keys(E).map(k=>[k,{from:BASE[k],to:E[k]}]))))}catch(e){}}
+function restoreDraft(){let d={};try{d=JSON.parse(localStorage.getItem(DRAFT)||'{}')}catch(e){}
+  let n=0;for(const[k,{from,to}]of Object.entries(d)){if(!(k in T)||to===T[k])continue;E[k]=to;BASE[k]=from;n++;if(from!==T[k])KONF[k]=T[k]}
+  return n}
+
+/* ================= Gliederung bauen =================
+   Jeder Schlüssel landet genau einmal; was keine Regel trifft, steht unter Oberfläche bei Sonstiges. */
 function build(){
-  const keys=Object.keys(T).sort(),used=new Set(),pick=k=>{if(!(k in T)||used.has(k))return null;used.add(k);return k}
-  const fld=(k,label,o={})=>pick(k)&&{k,label,...o}
+  const keys=Object.keys(T).sort(),used=new Set()
+  const fld=(k,label,o={})=>{if(!(k in T)||used.has(k))return null;used.add(k);return{k,label,...o}}
   const nice=s=>s.replace(/^hinweis\.(\d+)$/,(m,n)=>'Aussage '+(+n+1)+' · eigener Wortlaut').replace(/_/g,' ')
   const rest=prefix=>keys.filter(k=>k.startsWith(prefix)&&!used.has(k)).map(k=>fld(k,nice(k.slice(prefix.length))))
+  const fields=(base,names,cls)=>[...names.map(f=>fld(base+f,LABEL[f]||f,cls(f))),...rest(base)].filter(Boolean)
   const tabs={erz:[],rae:[],obf:[]}
-  /* Erzählung in der Reihenfolge des Buchs */
-  tabs.erz.push({id:'vorwort',kick:'Vorwort',title:'Umschlag und Willkommen',cards:[{fields:['umschlag_ueber','untertitel','umschlag_text','willkommen_kick','willkommen_titel','willkommen_text']
-    .map(f=>fld(P+'buch.'+f,f.replace('_',' '),{cls:f==='willkommen_titel'||f==='untertitel'?'title':''})).filter(Boolean)}]})
-  tabs.erz.push({id:'crew',kick:'Crew-Manifest',title:'Die Crew',cards:O.crew.map(c=>({title:val(P+'crew.'+c.id+'.name')||c.id,dot:c.col,
-    fields:[...['name','rolle','eigenheit'].map(f=>fld(P+'crew.'+c.id+'.'+f,LABEL[f],{cls:SHORT.has(f)?'short':''})),...rest(P+'crew.'+c.id+'.')].filter(Boolean)}))})
-  O.places.forEach((p,pi)=>{const b=P+'ort.'+p.id+'.',cards=[],end=fld(b+'abschluss',LABEL.abschluss)
-    cards.push({title:'Ankunft',fields:[...PLACE_FIELDS.map(f=>fld(b+f,LABEL[f],{cls:SHORT.has(f)?'short':'',lines:f==='vorspann'})),...rest(b)].filter(Boolean)})
+  tabs.erz.push({id:'vorwort',kick:'Vorwort',title:'Umschlag und Willkommen',cards:[{fields:VORWORT.map(([f,l,c])=>fld(P+'buch.'+f,l,{cls:c||''})).filter(Boolean)}]})
+  tabs.erz.push({id:'crew',kick:'Crew-Manifest',title:'Die Crew',cards:O.crew.map(c=>({id:'c-'+c.id,title:val(P+'crew.'+c.id+'.name')||c.id,dot:c.col,
+    fields:fields(P+'crew.'+c.id+'.',['name','rolle','eigenheit'],f=>({cls:SHORT.has(f)?'short':''}))}))})
+  O.places.forEach((p,pi)=>{const b=P+'ort.'+p.id+'.',end=fld(b+'abschluss',LABEL.abschluss)
+    const cards=[{id:'a-'+p.id,title:'Ankunft',fields:fields(b,PLACE_FIELDS,f=>({cls:SHORT.has(f)?'short':'',lines:f==='vorspann'}))}]
     p.missions.forEach((m,mi)=>{const mb=P+'fall.'+m.id+'.'
       const chips=[m.N+'×'+m.N,m.crew+' Personen',m.diff,...m.rules,m.par&&'Zielzeit '+Math.floor(m.par/60)+':'+pad(m.par%60)].filter(Boolean)
       cards.push({id:'m-'+m.id,kick:'Auftrag '+(mi+1),title:val(mb+'titel')||m.id,nav:'Auftrag '+(mi+1),chips,answer:m.answer,
-        fields:[...MISSION_FIELDS.map(f=>fld(mb+f,LABEL[f],{cls:f==='titel'?'title':'',tag:RIDDLE_FIELDS.has(f)?'Rätsel':''})),...rest(mb)].filter(Boolean)})})
+        fields:fields(mb,MISSION_FIELDS,f=>({cls:f==='titel'?'title':'',tag:RIDDLE_FIELDS.has(f)?'Rätsel':''}))})})
     if(end)cards.push({title:'Abschied',fields:[end]})
     tabs.erz.push({id:'ort-'+p.id,kick:'Kapitel '+pad(pi+1),title:val(b+'name')||p.id,sub:val(b+'station'),art:p.id,cards})})
   tabs.erz.push({id:'himmel',kick:'Sternkarte',title:'Sternbilder',cards:O.sky.map(s=>({title:val(P+'sternbild.'+s+'.name')||s,
-    fields:[...['name','im','vom','sichtbar','sage','fakt'].map(f=>fld(P+'sternbild.'+s+'.'+f,LABEL[f],{cls:SHORT.has(f)?'short':''})),...rest(P+'sternbild.'+s+'.')].filter(Boolean)}))})
+    fields:fields(P+'sternbild.'+s+'.',['name','im','vom','sichtbar','sage','fakt'],f=>({cls:SHORT.has(f)?'short':''}))}))})
   const schluss=['ui.reise_ende','buch.schluss_titel','buch.letzter_eintrag'].map(k=>fld(P+k,k.split('.').pop().replace(/_/g,' '))).filter(Boolean)
   if(schluss.length)tabs.erz.push({id:'schluss',kick:'Nachspann',title:'Ende der Reise',cards:[{fields:schluss}]})
   const lost=keys.filter(k=>k.startsWith(P+'fall.')&&!used.has(k))
   if(lost.length)tabs.erz.push({id:'ohne',kick:'Ohne Auftrag',title:'Texte zu Aufträgen, die es nicht mehr gibt',cards:[{fields:lost.map(k=>fld(k,k.slice(P.length+5)))}]})
-  /* Rätsel: alles, woraus Aufgaben und Regeln bestehen */
-  const grp=(arr,id,title,preds)=>{const f=keys.filter(k=>!used.has(k)&&preds.some(pr=>typeof pr==='string'?k.startsWith(P+pr):pr(k))).map(k=>fld(k,k.slice(P.length)));if(f.length)arr.push({id,kick:'',title,cards:[{fields:f}]})}
-  const places=new Set(O.places.map(p=>p.id))
-  grp(tabs.rae,'regeln','Spielregeln',['hilfe.','buch.regel_','ui.regel_','ui.grundregel_','buch.bordregel'])
-  grp(tabs.rae,'sonder','Sonderregeln und Stufen',['sonderregel.','stufe.'])
-  grp(tabs.rae,'aussagen','Aussagen der Crew',['hinweis.'])
-  grp(tabs.rae,'raeume','Räume',['modul.'])
-  grp(tabs.rae,'objekte','Objekte',['objekt.'])
-  grp(tabs.rae,'flaechen','Decks und Außenflächen',['deck.',k=>k.startsWith(P+'ort.')&&!places.has(k.split('.')[2])])
-  grp(tabs.rae,'ziele','Fälle des Tages',['ziel.'])
-  /* Oberfläche */
-  grp(tabs.obf,'ui','Bildschirme und Blätter',['ui.'])
-  grp(tabs.obf,'einfuehrung','Einführung',['tutorial.'])
-  grp(tabs.obf,'erfolge','Erfolge',['erfolg.'])
-  grp(tabs.obf,'teilen','Teilen',['teilen.'])
-  grp(tabs.obf,'buch','Beschriftungen im Buch',['buch.'])
-  grp(tabs.obf,'kalender','Kalender',['monat.','wochentag.','tag.'])
-  grp(tabs.obf,'sonst','Sonstiges',[k=>true])
+  /* Rätsel und Oberfläche nach Präfix; die Beschriftung lässt den gemeinsamen Teil des Schlüssels weg */
+  for(const t of['rae','obf'])for(const[id,title,preds]of GROUPS[t]){
+    const hit=k=>!used.has(k)&&preds.some(pr=>typeof pr==='string'?k.startsWith(P+pr):pr(k,O))
+    const f=keys.filter(hit).map(k=>{const pre=preds.find(pr=>typeof pr==='string'&&k.startsWith(P+pr));return fld(k,(pre?k.slice(P.length+pre.length).replace(/^\./,''):k.slice(P.length)).replace(/[._]/g,' ')||k.slice(P.length))})
+    if(f.length)tabs[t].push({id,kick:'',title,cards:[{fields:f}]})}
   return tabs}
 
-/* ---------- Darstellung ---------- */
-let TABS=null
-const TABNAME={erz:'Erzählung',rae:'Rätsel',obf:'Oberfläche'}
+/* ================= Prüfen eines Textes ================= */
+const holes=s=>new Set(String(s).match(/\{[^{}]+\}/g)||[])
+function refText(r){const id=r.slice(2,-1);if(!id.includes('.'))return T[P+'crew.'+id+'.name']??null;return T[id]??T[P+id]??null}
+/* Warnungen: der Text bricht etwas. Hinweise: Typografie, die man meist so nicht will. */
+function check(k){const v=val(k),o=T[k],warn=[],hint=[],a=holes(o),b=holes(v)
+  for(const x of a)if(!b.has(x))warn.push(`Platzhalter ${x} fehlt jetzt`)
+  for(const x of b){if(x.startsWith('{@')){if(refText(x)==null)warn.push(`Verweis ${x} kenne ich nicht`)}else if(!a.has(x))warn.push(`Neuer Platzhalter ${x}: das Spiel setzt ihn nur ein, wenn es ihn kennt`)}
+  if(!v.trim())warn.push('Der Text ist leer')
+  const w=k.match(/^cosmodoku\.fall\.([^.]+)\.wort$/);if(w){const m=O.places.flatMap(p=>p.missions).find(m=>m.id===w[1])
+    if(!/^[A-Z]+$/.test(v))warn.push('Nur Großbuchstaben A bis Z, Umlaute als AE, OE, UE')
+    if(m&&v.length!==m.crew)warn.push(`Das Wort braucht genau ${m.crew} Buchstaben, einen je Person (jetzt ${v.length})`)}
+  if(/(^|[\s(])"|"($|[\s.,;:!?)])/.test(v))hint.push('gerade Anführungszeichen, deutsch wären „…“')
+  if(/\.\.\./.test(v))hint.push('drei Punkte, typografisch wäre …')
+  if(/ {2,}/.test(v))hint.push('doppelte Leerzeichen')
+  if(/^\s|\s$/.test(v))hint.push('Leerzeichen am Anfang oder Ende')
+  if(/\s[,.;:!?](\s|$)/.test(v))hint.push('Leerzeichen vor einem Satzzeichen')
+  if(/\*\*[^*]*$/.test(v.replace(/\*\*[^*]+\*\*/g,'')))hint.push('** ohne Gegenstück')
+  return{warn,hint}}
+function preview(s,lines){let h=esc(s).replace(/\*\*(.+?)\*\*/g,'<em>$1</em>').replace(/\{@([^{}]+)\}/g,m=>{const t=refText(m.replace(/&amp;/g,'&'));return t==null?`<u>${m}</u>`:`<em>${esc(t)}</em>`}).replace(/\{([^{}@]+)\}/g,'<u>{$1}</u>')
+  return lines?h.split('\n').map(l=>`<span class="line">${l||'&nbsp;'}</span>`).join(''):h.replace(/\n/g,'<br>')}
+
+/* ================= Filter und Zählen =================
+   Eine einzige Bedingung für Anzeige, Zähler der Reiter und Fortschritt der Seitenleiste */
+const query=()=>$('#q').value.trim().toLowerCase()
+function visible(k,q=query(),show=$('#show').value){
+  if(q&&!k.toLowerCase().includes(q)&&!String(val(k)).toLowerCase().includes(q))return false
+  if(show==='offen')return!OK.has(k)||k in E
+  if(show==='geaendert')return k in E
+  if(show==='hinweise'){const c=check(k);return c.warn.length+c.hint.length>0}
+  return true}
+const allFields=s=>s.cards.flatMap(c=>c.fields)
+
+/* ================= Darstellung ================= */
+function fieldHtml(f){return`<div class="fld ${f.cls||''}" data-k="${esc(f.k)}"${f.lines?' data-lines="1"':''}><div class="fl"><span class="lab" id="l-${esc(f.k)}">${esc(f.label)}</span>${f.tag?`<span class="tg">${f.tag}</span>`:''}<button class="rv" hidden>zurücksetzen</button><code>${esc(f.k)}</code><button class="ck" aria-pressed="false" title="Als geprüft abhaken (Strg+Enter: abhaken und weiter)">geprüft</button></div>
+  <textarea rows="1" spellcheck="true" lang="de" aria-labelledby="l-${esc(f.k)}"></textarea><div class="pv"></div><div class="konf" hidden></div><div class="warn"></div><div class="hint"></div></div>`}
 function render(keepScroll){
   TABS=build();const y=$('#main').scrollTop
   $('#page').innerHTML=TABS[TAB].map(s=>`<section class="sec" id="s-${s.id}">${s.art!==undefined?`<div class="opener" data-art="${s.art}"><div><div class="k">${esc(s.kick)}</div><h2>${esc(s.title)}</h2>${s.sub?`<p>${esc(s.sub)}</p>`:''}</div></div>`:
     `<div class="sechead">${s.kick?`<span class="k">${esc(s.kick)}</span>`:''}<h2>${esc(s.title)}</h2></div>`}
     ${s.cards.map(c=>`<div class="card"${c.id?` id="${c.id}"`:''}>${c.title?`<h3>${c.dot?`<i class="dot" style="background:${c.dot}"></i>`:''}${c.kick?`<span class="k">${esc(c.kick)}</span>`:''}${esc(c.title)}</h3>`:''}
       ${c.chips?`<div class="chips">${c.chips.map(x=>`<span>${esc(x)}</span>`).join('')}${(c.answer||[]).map(a=>`<span class="ans">Antwort: ${esc(a)}</span>`).join('')}</div>`:''}
-      ${c.fields.map(f=>`<div class="fld ${f.cls||''}" data-k="${esc(f.k)}"${f.lines?' data-lines="1"':''}><div class="fl"><span class="lab">${esc(f.label)}</span>${f.tag?`<span class="tg">${f.tag}</span>`:''}<button class="rv" hidden>zurücksetzen</button><code>${esc(f.k)}</code></div><textarea rows="1" spellcheck="true" lang="de"></textarea><div class="pv"></div><div class="warn"></div></div>`).join('')}</div>`).join('')}</section>`).join('')||'<p class="empty">Hier ist nichts.</p>'
-  for(const el of document.querySelectorAll('.fld')){const ta=el.querySelector('textarea');ta.value=val(el.dataset.k);paint(el)}
-  $('#nav').innerHTML=TABS[TAB].map((s,i)=>`<a class="sec" href="#s-${s.id}"><b>${pad(i+1)}</b>${esc(s.title)}</a>`+s.cards.filter(c=>c.nav).map(c=>`<a class="sub" href="#${c.id}" data-card="${c.id}">${esc(c.nav)} · ${esc(c.title)}</a>`).join('')).join('')
-  $('#tabs').innerHTML=Object.keys(TABNAME).map(t=>`<button data-t="${t}" class="${t===TAB?'on':''}">${TABNAME[t]}<i>${TABS[t].reduce((a,s)=>a+s.cards.reduce((b,c)=>b+c.fields.length,0),0)}</i></button>`).join('')
-  filter();autosizeAll();if(keepScroll)$('#main').scrollTop=y;else $('#main').scrollTop=0
-  loadArt()}
-
+      ${c.fields.map(fieldHtml).join('')}</div>`).join('')}</section>`).join('')||'<p class="empty">Hier ist nichts.</p>'
+  for(const el of $$('.fld')){el.querySelector('textarea').value=val(el.dataset.k);paint(el)}
+  $('#nav').innerHTML=TABS[TAB].map((s,i)=>`<a class="sec" href="#s-${s.id}" data-sec="${s.id}"><b>${pad(i+1)}</b>${esc(s.title)}<s></s></a>`+s.cards.filter(c=>c.nav).map(c=>`<a class="sub" href="#${c.id}" data-card="${c.id}">${esc(c.nav)} · ${esc(c.title)}<s></s></a>`).join('')).join('')
+  $('#tabs').innerHTML=Object.keys(TABNAME).map(t=>`<button role="tab" data-t="${t}" aria-selected="${t===TAB}">${TABNAME[t]}<i></i></button>`).join('')
+  filter();$('#main').scrollTop=keepScroll?y:0;spy();loadArt()}
 function autosize(ta){ta.style.height='auto';ta.style.height=ta.scrollHeight+2+'px'}
-function autosizeAll(){requestAnimationFrame(()=>document.querySelectorAll('.fld:not(.hide) textarea').forEach(autosize))}
+const autosizeAll=()=>requestAnimationFrame(()=>$$('.fld:not(.hide) textarea').forEach(autosize))
+function paint(el){const k=el.dataset.k,v=val(k),chg=k in E,ok=OK.has(k)&&!chg
+  el.classList.toggle('chg',chg);el.classList.toggle('ok',ok);el.querySelector('.rv').hidden=!chg
+  const ck=el.querySelector('.ck');ck.setAttribute('aria-pressed',ok);ck.textContent=ok?'✓ geprüft':'geprüft'
+  const lines=!!el.dataset.lines;el.querySelector('.pv').innerHTML=lines||/\{|\*\*|\n/.test(v)?preview(v,lines):''
+  const c=check(k);el.querySelector('.warn').textContent=c.warn.join(' · ');el.querySelector('.hint').textContent=c.hint.length?'Typografie: '+c.hint.join(' · '):''
+  const kb=el.querySelector('.konf');kb.hidden=!(k in KONF)
+  if(k in KONF)kb.innerHTML=`<b>In der Datei steht inzwischen</b><p>${esc(KONF[k])}</p><button data-konf="mein">Meine Fassung behalten</button><button data-konf="datei">Fassung aus der Datei nehmen</button>`}
+function filter(){const q=query(),show=$('#show').value
+  for(const el of $$('.fld'))el.classList.toggle('hide',!visible(el.dataset.k,q,show))
+  for(const c of $$('.card'))c.classList.toggle('hide',!c.querySelector('.fld:not(.hide)'))
+  for(const s of $$('section.sec'))s.classList.toggle('hide',!s.querySelector('.card:not(.hide)'))
+  if(!$('.fld:not(.hide)'))$('#page').insertAdjacentHTML('beforeend','<p class="empty" id="nohit">Nichts gefunden. Die Zahlen an den Reitern zeigen, wo es Treffer gibt.</p>');else $('#nohit')?.remove()
+  counts();autosizeAll()}
+/* Reiter: sichtbare Felder; Seitenleiste: geprüft von allen; Kopf: Gesamtstand und Ungespeichertes */
+function counts(){if(!TABS)return
+  for(const b of $$('#tabs button'))b.querySelector('i').textContent=Object.values(TABS[b.dataset.t]).flatMap(allFields).filter(f=>visible(f.k)).length
+  const prog=fs=>{const n=fs.length,d=fs.filter(f=>OK.has(f.k)&&!(f.k in E)).length,e=fs.some(f=>f.k in E);return{n,d,e}}
+  for(const a of $$('#nav a')){const s=a.dataset.sec?TABS[TAB].find(x=>x.id===a.dataset.sec):null,c=a.dataset.card?TABS[TAB].flatMap(x=>x.cards).find(x=>x.id===a.dataset.card):null
+    const r=prog(s?allFields(s):c.fields),el=a.querySelector('s');el.textContent=r.d===r.n?'✓':r.d+'/'+r.n;el.classList.toggle('done',r.d===r.n);a.classList.toggle('has',r.e)}
+  const all=Object.keys(T),d=all.filter(k=>OK.has(k)&&!(k in E)).length,n=Object.keys(E).length
+  $('#stat').innerHTML=`<span><b>${n?n+' ungespeichert':''}</b> ${d} von ${all.length} geprüft</span><span class="bar"><i style="width:${(100*d/all.length).toFixed(1)}%"></i></span>`
+  $('#bSave').disabled=!n}
+/* Seitenleiste folgt dem Lesen */
+let spyObs=null
+function spy(){spyObs?.disconnect();const links=new Map($$('#nav a').map(a=>[a.dataset.card||'s-'+a.dataset.sec,a]))
+  spyObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const a=links.get(e.target.id);if(!a)continue;$$('#nav a.cur').forEach(x=>x.classList.remove('cur'));a.classList.add('cur');a.scrollIntoView({block:'nearest'})}},{root:$('#main'),rootMargin:'0px 0px -75% 0px'})
+  for(const id of links.keys()){const el=document.getElementById(id);if(el)spyObs.observe(el)}}
 
-/* Platzhalter: {name} setzt das Spiel ein, {@vega} ist der Name aus der Crew, {@schlüssel} ein anderer Text */
-const holes=s=>new Set((String(s).match(/\{[^{}]+\}/g)||[]))
-function refText(r){const id=r.slice(2,-1);if(!id.includes('.'))return T[P+'crew.'+id+'.name']??null;return T[id]??T[P+id]??null}
-function preview(s,lines){let h=esc(s).replace(/\*\*(.+?)\*\*/g,'<em>$1</em>').replace(/\{@([^{}]+)\}/g,(m)=>{const t=refText(m.replace(/&amp;/g,'&'));return t==null?`<u>${m}</u>`:`<em>${esc(t)}</em>`}).replace(/\{([^{}@]+)\}/g,'<u>{$1}</u>')
-  if(lines)return h.split('\n').map(l=>`<span class="line">${l||'&nbsp;'}</span>`).join('')
-  return h.replace(/\n/g,'<br>')}
-function paint(el){const k=el.dataset.k,v=val(k),o=T[k],chg=k in E&&E[k]!==o
-  el.classList.toggle('chg',chg);el.querySelector('.rv').hidden=!chg
-  const lines=!!el.dataset.lines,fancy=lines||/\{|\*\*|\n/.test(v);el.querySelector('.pv').innerHTML=fancy?preview(v,lines):''
-  const w=[],a=holes(o),b=holes(v)
-  for(const x of a)if(!b.has(x))w.push(`Platzhalter ${x} fehlt jetzt`)
-  for(const x of b)if(!a.has(x)){if(x.startsWith('{@'))w.push(refText(x)==null?`Verweis ${x} kenne ich nicht`:'');else w.push(`Neuer Platzhalter ${x}: das Spiel setzt ihn nur ein, wenn es ihn kennt`)}
-  for(const x of b)if(x.startsWith('{@')&&refText(x)==null&&a.has(x))w.push(`Verweis ${x} kenne ich nicht`)
-  if(!v.trim())w.push('Der Text ist leer')
-  el.querySelector('.warn').textContent=w.filter(Boolean).join(' · ')}
-
-function filter(){const q=$('#q').value.trim().toLowerCase(),only=$('#onlyChg').checked
-  for(const el of document.querySelectorAll('.fld')){const k=el.dataset.k,hit=(!q||k.toLowerCase().includes(q)||String(val(k)).toLowerCase().includes(q))&&(!only||k in E);el.classList.toggle('hide',!hit)}
-  for(const c of document.querySelectorAll('.card'))c.classList.toggle('hide',!c.querySelector('.fld:not(.hide)'))
-  for(const s of document.querySelectorAll('section.sec'))s.classList.toggle('hide',!s.querySelector('.card:not(.hide)'))
-  if(TABS)for(const b of document.querySelectorAll('#tabs button')){const t=b.dataset.t;if(!q&&!only){b.querySelector('i').textContent=TABS[t].reduce((a,s)=>a+s.cards.reduce((n,c)=>n+c.fields.length,0),0);continue}
-    b.querySelector('i').textContent=TABS[t].reduce((a,s)=>a+s.cards.reduce((n,c)=>n+c.fields.filter(f=>(!q||f.k.toLowerCase().includes(q)||String(val(f.k)).toLowerCase().includes(q))&&(!only||f.k in E)).length,0),0)}
-  autosizeAll()}
-
-function dirty(){const n=Object.keys(E).length;$('#dirty').textContent=n?n+' ungespeichert':'';$('#bSave').disabled=!n
-  const has=new Set();for(const k in E){const m=k.match(/^cosmodoku\.fall\.([^.]+)\./);if(m)has.add('m-'+m[1])}
-  for(const a of document.querySelectorAll('nav a.sub'))a.classList.toggle('has',has.has(a.dataset.card))}
-
-/* ---------- Bilder der Kapitel aus den Illustrationen der App ---------- */
+/* ================= Bilder der Kapitel aus den Illustrationen der App ================= */
 const hasArt=()=>typeof COSMODOKU_ART!=='undefined'
 function artUrl(id){const A=hasArt()&&COSMODOKU_ART[id];if(!A)return null
   const body=A.layers.filter(l=>l[2]).map(([,b,svg])=>`<svg x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" viewBox="${b.join(' ')}">${svg.slice(svg.indexOf('>')+1,svg.lastIndexOf('</svg>'))}</svg>`).join('')
   return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${A.w} ${A.h}" preserveAspectRatio="xMidYMid slice">${body}</svg>`)}
-function loadArt(){const go=()=>{for(const o of document.querySelectorAll('.opener[data-art]')){if(o.querySelector('img'))continue;const u=artUrl(o.dataset.art);if(u)o.insertAdjacentHTML('afterbegin',`<img alt="" src="${u}">`)}}
-  if(hasArt())return go();if(ART)return ART.then(go);ART=new Promise(r=>{const s=document.createElement('script');s.src='/art.js';s.onload=r;s.onerror=r;document.head.append(s)}).then(go)}
+function loadArt(){const go=()=>{for(const o of $$('.opener[data-art]')){if(o.querySelector('img'))continue;const u=artUrl(o.dataset.art);if(u)o.insertAdjacentHTML('afterbegin',`<img alt="" src="${u}">`)}}
+  if(hasArt())return go();ART??=new Promise(r=>{const s=document.createElement('script');s.src='/art.js';s.onload=r;s.onerror=r;document.head.append(s)});ART.then(go)}
 
-/* ---------- Eingaben ---------- */
+/* ================= Server ================= */
+function msg(html,ms){$('#msg').innerHTML=html?`<button class="x" aria-label="Schließen" onclick="this.parentNode.innerHTML=''">×</button>`+html:'';clearTimeout(msg.t);if(ms)msg.t=setTimeout(()=>$('#msg').innerHTML='',ms)}
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(e=>({error:'Der Editor-Server antwortet nicht. Läuft npm run texte noch?'}))
+const repaint=keys=>{for(const k of keys){const el=document.querySelector(`.fld[data-k="${CSS.escape(k)}"]`);if(el)paint(el)}counts();saveDraft()}
+
+async function save(only){const ks=(only||Object.keys(E)).filter(k=>k in E&&!(k in KONF));if(!ks.length){if(Object.keys(KONF).length)msg('<b>Erst die markierten Konflikte klären.</b> Dort stehen beide Fassungen.');return}
+  $('#bSave').disabled=true
+  const r=await post('/api/speichern',{changes:Object.fromEntries(ks.map(k=>[k,{from:BASE[k],to:E[k]}]))})
+  if(r.error){msg('<b>Speichern ging nicht.</b><br>'+esc(r.error));counts();return false}
+  for(const k of r.saved){T[k]=E[k];delete E[k];delete BASE[k]}
+  for(const[k,v]of Object.entries(r.conflicts)){KONF[k]=v;T[k]=v}
+  STAND=r.stand;OK=new Set(r.geprueft);repaint([...r.saved,...Object.keys(r.conflicts)])
+  const nk=Object.keys(r.conflicts).length
+  if(nk)msg(`<b>${r.saved.length} gespeichert, ${nk} nicht.</b> Diese Texte wurden inzwischen in der Datei geändert. Bei jedem stehen jetzt beide Fassungen zur Wahl.`)
+  else if(!only)msg(`<b>Gespeichert.</b> ${r.saved.length} ${r.saved.length===1?'Text':'Texte'} in de.json.`,2600)
+  return true}
+async function mark(k,on){if(on&&k in E&&!(await save([k])))return
+  const r=await post('/api/lektorat',{marks:{[k]:on}});if(r.error)return msg('<b>Abhaken ging nicht.</b><br>'+esc(r.error))
+  OK=new Set(r.geprueft);repaint([k])}
+
+/* ================= Eingaben ================= */
 $('#page').addEventListener('input',e=>{const ta=e.target.closest('textarea');if(!ta)return;const el=ta.closest('.fld'),k=el.dataset.k
-  if(ta.value===T[k])delete E[k];else E[k]=ta.value;autosize(ta);paint(el);dirty()})
-$('#page').addEventListener('click',e=>{const b=e.target.closest('.rv');if(!b)return;const el=b.closest('.fld'),k=el.dataset.k;delete E[k];el.querySelector('textarea').value=T[k];autosize(el.querySelector('textarea'));paint(el);dirty()})
+  if(ta.value===T[k]&&!(k in KONF)){delete E[k];delete BASE[k]}else{if(!(k in BASE))BASE[k]=T[k];E[k]=ta.value}autosize(ta);paint(el);counts();saveDraft()})
+$('#page').addEventListener('click',e=>{const el=e.target.closest('.fld');if(!el)return;const k=el.dataset.k,ta=el.querySelector('textarea')
+  if(e.target.closest('.rv')){delete E[k];delete BASE[k];delete KONF[k];ta.value=T[k];autosize(ta);repaint([k])}
+  else if(e.target.closest('.ck'))mark(k,!OK.has(k)||k in E)
+  else if(e.target.dataset.konf==='datei'){delete E[k];delete BASE[k];delete KONF[k];ta.value=T[k];autosize(ta);repaint([k])}
+  else if(e.target.dataset.konf==='mein'){delete KONF[k];BASE[k]=T[k];repaint([k])}})
+/* Strg+Enter im Text: abhaken und zum nächsten sichtbaren, noch offenen Text springen */
+$('#page').addEventListener('keydown',async e=>{if(!((e.ctrlKey||e.metaKey)&&e.key==='Enter'))return;const el=e.target.closest('.fld');if(!el)return;e.preventDefault()
+  await mark(el.dataset.k,true);const all=$$('.fld:not(.hide)'),i=all.indexOf(el),next=all.slice(i+1).find(x=>!x.classList.contains('ok'))
+  if(next){const ta=next.querySelector('textarea');ta.focus();next.scrollIntoView({block:'center',behavior:'smooth'})}})
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.dataset.t===TAB)return;TAB=b.dataset.t;render()}
-$('#q').oninput=filter;$('#onlyChg').onchange=filter
+$('#q').oninput=filter;$('#show').onchange=filter
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}})
 addEventListener('beforeunload',e=>{if(Object.keys(E).length){e.preventDefault();e.returnValue=''}})
 addEventListener('resize',autosizeAll)
-
-function msg(html,ms){$('#msg').innerHTML=html?`<button class="x" onclick="this.parentNode.innerHTML=''">×</button>`+html:'';clearTimeout(msg.t);if(ms)msg.t=setTimeout(()=>$('#msg').innerHTML='',ms)}
-const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json())
-
-async function save(){const ks=Object.keys(E);if(!ks.length)return;$('#bSave').disabled=true
-  const r=await post('/api/speichern',{changes:Object.fromEntries(ks.map(k=>[k,{from:T[k],to:E[k]}]))})
-  if(r.error){msg('<b>Speichern ging nicht.</b><br>'+esc(r.error));dirty();return}
-  for(const k of r.saved){T[k]=E[k];delete E[k]}STAND=r.stand
-  for(const el of document.querySelectorAll('.fld'))paint(el);dirty()
-  if(r.conflicts.length)msg(`<b>${r.saved.length} gespeichert, ${r.conflicts.length} nicht.</b> Diese Texte wurden inzwischen in der Datei geändert und bleiben hier als ungespeichert markiert:<ul>${r.conflicts.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`)
-  else msg(`<b>Gespeichert.</b> ${r.saved.length} ${r.saved.length===1?'Text':'Texte'} in de.json.`,2600)}
-$('#bSave').onclick=save
-
+$('#bSave').onclick=()=>save()
 $('#bTest').onclick=async()=>{const b=$('#bTest');b.disabled=true;msg('<b>Prüfe …</b> Regeltests für Texte und Kampagne laufen.');const r=await post('/api/pruefen');b.disabled=false
-  if(r.ok)msg(`<b>Alles in Ordnung.</b> ${r.pass} Prüfungen bestanden.`,5000)
+  if(r.busy)return msg('Die Prüfung läuft schon, aus einem anderen Fenster.',4000)
+  if(r.error)return msg('<b>Prüfen ging nicht.</b><br>'+esc(r.error))
+  if(r.ok)msg(`<b>Alles in Ordnung.</b> ${r.pass} Prüfungen bestanden.${Object.keys(E).length?' Geprüft wurden die gespeicherten Texte.':''}`,5000)
   else msg(`<b>${r.fails.length} Prüfungen schlagen fehl.</b><ul>${r.fails.map(f=>`<li>${esc(f)}</li>`).join('')}${r.errs.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`)}
 $('#bBook').onclick=async()=>{if(Object.keys(E).length&&!confirm('Es gibt ungespeicherte Änderungen. Das Buch nimmt nur gespeicherte Texte. Trotzdem setzen?'))return
   const b=$('#bBook');b.disabled=true;msg('<b>Das Buch wird gesetzt …</b> Das dauert etwa eine Minute.');const r=await post('/api/buch');b.disabled=false
+  if(r.busy)return msg('Das Buch wird schon gesetzt, aus einem anderen Fenster.',4000)
   if(r.ok)msg(`<b>Fertig.</b> <a href="/buch.pdf?${Date.now()}" target="_blank">Buch als PDF öffnen</a>`)
-  else msg(`<b>Das Buch ließ sich nicht setzen.</b> Für das PDF braucht es Python mit Playwright (siehe README).<ul><li>${esc(r.out||'').slice(-600)}</li></ul>`)}
+  else msg(`<b>Das Buch ließ sich nicht setzen.</b> Für das PDF braucht es Python mit Playwright (siehe README).<ul><li>${esc(r.error||r.out||'').slice(-600)}</li></ul>`)}
 
-/* Wurde die Datei außerhalb geändert (anderer Editor, git pull), lädt die Seite sie beim Zurückkehren neu, solange hier nichts offen ist */
-async function load(keep){const r=await fetch('/api/daten').then(r=>r.json());if(r.error){$('#page').innerHTML=`<p class="empty">${esc(r.error)}</p>`;return}T=r.texts;O=r.outline;STAND=r.stand;render(keep);dirty()}
+/* ================= Laden =================
+   Wurde die Datei außerhalb geändert (anderer Editor, git pull), lädt die Seite sie beim Zurückkehren neu.
+   Eigene Änderungen bleiben dabei erhalten; wo draußen derselbe Text geändert wurde, stehen beide Fassungen zur Wahl. */
+async function load(keep){const r=await fetch('/api/daten').then(r=>r.json()).catch(()=>({error:'Der Editor-Server antwortet nicht. Läuft npm run texte noch?'}))
+  if(r.error){$('#page').innerHTML=`<p class="empty">${esc(r.error)}</p>`;return}
+  T=r.texts;O=r.outline;O.placeIds=new Set(O.places.map(p=>p.id));STAND=r.stand;OK=new Set(r.geprueft)
+  for(const k of Object.keys(E)){if(!(k in T)){delete E[k];delete BASE[k];continue}if(BASE[k]!==T[k])KONF[k]=T[k]}
+  return r}
+async function start(){if(!(await load()))return;const n=restoreDraft();render();if(n)msg(`<b>${n} ungespeicherte ${n===1?'Änderung':'Änderungen'} wiederhergestellt.</b> Sie stammen aus der letzten Sitzung in diesem Browser.${Object.keys(KONF).length?' Bei einigen hat sich die Datei inzwischen geändert; dort stehen beide Fassungen.':''}`)}
 addEventListener('focus',async()=>{const r=await fetch('/api/stand').then(r=>r.json()).catch(()=>null);if(!r||r.stand===STAND)return
-  if(!Object.keys(E).length){await load(true);msg('Die Datei wurde außerhalb geändert und neu geladen.',3000)}
-  else msg('<b>Die Datei wurde außerhalb geändert.</b> Deine ungespeicherten Texte bleiben hier. Beim Speichern übernehme ich nur Texte, die draußen niemand angefasst hat.')})
-load()
+  await load(true);render(true);msg(Object.keys(KONF).length?'<b>Die Datei wurde außerhalb geändert.</b> Wo du denselben Text bearbeitet hast, stehen jetzt beide Fassungen.':'Die Datei wurde außerhalb geändert und neu geladen.',4000)})
+start()
 </script>
 </body>
 </html>
