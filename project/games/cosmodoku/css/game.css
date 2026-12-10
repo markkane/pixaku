@@ -2,7 +2,7 @@
 #cosmodoku{height:100dvh;flex-direction:column;gap:8px;padding:calc(10px + var(--sat)) 10px calc(10px + var(--sab));overflow:hidden}
 #cosmodoku.on{display:flex}
 #cosmodoku .bar{position:relative;left:auto;right:auto;top:auto;width:100%;flex:none}
-#cosmodoku .bar .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cosmodoku .bar .t span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;line-height:1.3}
 #cosmodokuMain{flex:1 1 auto;min-height:0;display:flex;gap:12px;width:100%;max-width:1100px;margin:0 auto}
 #cosmodokuStage{flex:1 1 auto;min-width:0;min-height:0;display:grid;place-items:center}
 #cosmodokuFrame{padding:6px 8px 8px 4px;border-radius:18px;background:rgba(4,14,20,.55);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 70px rgba(255,150,90,.12)}
@@ -16,7 +16,9 @@
 #cosmodokuBoard .cosmodokuCell{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #cosmodokuBoard .cosmodokuLbl{position:absolute;top:1px;left:3px;font:800 max(7px,calc(var(--cosmodoku-cs)*.16))/1.15 var(--body);letter-spacing:.02em;text-transform:uppercase;color:rgba(16,34,44,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:2}
 #cosmodokuBoard svg{width:64%;height:64%;pointer-events:none}
-#cosmodokuBoard .cosmodokuWalk>svg{opacity:.42}
+#cosmodokuBoard .cosmodokuWalk>svg{opacity:.78}
+#cosmodokuBoard .cosmodokuUnder>svg{transform:translateY(12%) scale(.86)}
+#cosmodokuBoard [data-i]:focus-visible{outline:3px solid #ffd45e;outline-offset:-3px;z-index:3}
 #cosmodokuBoard .cosmodokuOut{background-color:#c8673f}
 #cosmodokuBoard .cosmodokuOut::before{content:"";position:absolute;inset:0;background:var(--cosmodoku-drift,none) 0 0/calc(var(--cosmodoku-cs) * 2) calc(var(--cosmodoku-cs) * 2);animation:cosmodokuDrift var(--cosmodoku-dur,10s) linear infinite var(--cosmodoku-t,0s);pointer-events:none}
 @keyframes cosmodokuDrift{to{background-position:var(--cosmodoku-dx,0) var(--cosmodoku-dy,0)}}

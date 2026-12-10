@@ -58,6 +58,7 @@ html,body.cosmodokuBook{background:#fff!important;color:#17222c!important;height
 .cosmodokuBook .bkRef svg{width:1.25em;height:1.25em;vertical-align:-.3em;margin-right:.3mm}
 .cosmodokuBook .bkRef i{display:inline-block;width:.8em;height:.8em;border:.25mm solid #44515c;margin-right:.6mm;vertical-align:-.06em}
 /* Aussagen in Spalten: oben links beginnen, jede Person mit ihren Aussagen zusammen, dann die nächste; cosmodokuBookFit wählt 2 bis 4 Spalten */
+.cosmodokuBook .bkFill{flex:1;min-height:0;border-top:.3mm dashed #c9d0d8;margin-top:1mm;padding-top:1.6mm;color:#8994a0;font-size:6pt;background:repeating-linear-gradient(to bottom,transparent 0 6.75mm,#c4ccd4 6.75mm 7mm) 0 5mm/100% calc(100% - 5mm) no-repeat}
 .cosmodokuBook .bkCols{flex:1;min-height:0;column-count:2;column-gap:5mm;column-fill:balance;overflow:hidden}
 .cosmodokuBook .bkCols .bkCard{break-inside:avoid;display:flex;flex-direction:column;gap:1.2mm;margin-bottom:3.4mm}
 .cosmodokuBook .bkCols .bkWho{flex-direction:row;align-items:center;text-align:left;gap:2.2mm}
@@ -352,7 +353,10 @@ function cosmodokuBookFit(){let changed=0;
   const fits=e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1;
   for(const c of document.querySelectorAll('.cosmodokuBook .bkCols')){for(const n of[2,3,4]){c.style.columnCount=n;if(fits(c))break}
     let f=1;while(!fits(c)&&f>.7){f-=.05;c.style.fontSize=(f*100).toFixed(0)+'%';changed++}
-    c.dataset.fit=c.style.columnCount+'/'+f.toFixed(2)}
+    c.dataset.fit=c.style.columnCount+'/'+f.toFixed(2)
+    /* Bleibt unter den Aussagen viel Platz, wird er zu Notizlinien statt zu leerem Papier */
+    const top=c.getBoundingClientRect().top,used=Math.max(0,...[...c.querySelectorAll('.bkCard')].map(x=>x.getBoundingClientRect().bottom))-top,free=c.clientHeight-used,mm=96/25.4;
+    if(free>22*mm&&!c.nextElementSibling?.classList.contains('bkFill')){c.style.flex='none';c.style.height=Math.ceil(used+2*mm)+'px';c.insertAdjacentHTML('afterend',`<div class="bkFill"><span class="bkMono">${cosmodokuBookH('notizen')}</span></div>`)}}
   for(const pg of document.querySelectorAll('.cosmodokuBook .bkPage')){const ft=pg.querySelector('.bkFt'),notes=[...pg.querySelectorAll('.bkNotesP svg')],plan=pg.querySelector('.bkBoardP svg');
     const shrink=(svs,f)=>{for(const sv of svs)for(const a of['width','height'])sv.setAttribute(a,(parseFloat(sv.getAttribute(a))*f).toFixed(1)+'mm');changed++};
     for(let t=0;t<8;t++){const lim=(ft?ft.getBoundingClientRect().top:pg.getBoundingClientRect().bottom)-1;

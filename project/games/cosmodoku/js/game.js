@@ -89,7 +89,8 @@ function cosmodokuLayout(){const g=cosmodokuG;if(!g)return;const N=g.P.N,W=g.P.W
   r.setProperty('--cosmodoku-rows',vert?`repeat(${N},${cs}px) 20px repeat(${N},${cs}px)`:`repeat(${N},${cs}px)`);g.cs=cs;
   $('#cosmodokuColH').innerHTML=[...Array(cols)].map((_,c)=>`<span>${g.P.dk>1&&c%N===0?`<b>${COSMODOKU_DECKS[c/N]}</b>`:''}${cosmodokuCols[c%N]}</span>`).join('');
   const rows=[...Array(N)].map((_,r)=>`<span>${r+1}</span>`).join('');$('#cosmodokuRowH').innerHTML=vert?rows+'<span></span>'+rows:rows;
-  g.labels={};for(const m of Object.keys(g.P.mods)){let best=null;for(let y=0;y<N;y++)for(let x=0;x<W;x++){if(g.def.map[y][x]!==m)continue;let run=0;while(x+run<W&&g.def.map[y][x+run]===m)run++;if(!best||run>best.run)best={i:y*W+x,run}}if(best)g.labels[best.i]={m,run:best.run}}}
+  g.labels={};for(const m of Object.keys(g.P.mods)){let best=null;for(let y=0;y<N;y++)for(let x=0;x<W;x++){if(g.def.map[y][x]!==m)continue;let run=0;while(x+run<W&&g.def.map[y][x+run]===m)run++;if(!best||run>best.run)best={i:y*W+x,run}}if(best)g.labels[best.i]={m,run:best.run}}
+  g.under=new Set();for(const[i,L]of Object.entries(g.labels))for(let k=0;k<L.run;k++)g.under.add(+i+k)}
 const cosmodokuWho=i=>cosmodokuG.P.crew.find(id=>cosmodokuG.st.place[id]===i);
 const cosmodokuCell=i=>{const P=cosmodokuG.P,c=i%P.W;return cosmodokuCols[c%P.N]+(Math.floor(i/P.W)+1)+(P.dk>1?' '+cosmodokuT(`deck.${COSMODOKU_DECK_KEYS[c<P.N?0:1]}.kurz`):'')};
 /* Wer verletzt gerade eine Grundregel: zu viele in einer Zeile oder Spalte, oder bei voller Besatzung zwei, die sich berühren */
@@ -101,15 +102,16 @@ function cosmodokuDraw(){const g=cosmodokuG;if(!g)return;const{P,st}=g,N=P.N,W=P
     if(out){cls.push('cosmodokuOut');css+=`background:${th.out} var(--cosmodoku-out${cosmodokuTileVar(x%N,y)}) 0 0/100% 100%;`}
     else if(P.mods[m]==='garten')css+=`background:${COSMODOKU_MODS.garten.col} var(--cosmodoku-out${cosmodokuTileVar(x%N,y)}) 0 0/100% 100%;`;else css+=`background:${COSMODOKU_MODS[P.mods[m]].col} var(--cosmodoku-floor) 0 0/100% 100%;`;if(P.shadeOf[i])cls.push('cosmodokuShade');
     if(y<N-1){const m2=P.map[y+1][x];css+=`border-bottom:${m2!==m&&!(out&&m2==='#')?edge:thin};`}if(x<W-1&&!(g.vert&&x%N===N-1)){const m2=P.map[y][x+1];css+=`border-right:${x%N===N-1?gap:m2!==m&&!(out&&m2==='#')?edge:thin};`}
-    const L=g.labels[i];if(L){const nm=COSMODOKU_MODS[P.mods[L.m]].name,room=L.run*g.cs-6,fs=Math.max(7.5,Math.min(g.cs*.18,room/(nm.length*.64)));in_+=`<span class="cosmodokuLbl" style="max-width:${room}px;font-size:${fs.toFixed(1)}px">${nm}</span>`}
+    const L=g.labels[i];if(L){const nm=COSMODOKU_MODS[P.mods[L.m]].name,room=L.run*g.cs-6,fs=Math.max(7,Math.min(g.cs*.18,room/(nm.length*.72)));in_+=`<span class="cosmodokuLbl" style="max-width:${room}px;font-size:${fs.toFixed(1)}px">${nm}</span>`}
+    if(g.under&&g.under.has(i))cls.push('cosmodokuUnder');
     if(o){in_+=cosmodokuSvg(o);if(!COSMODOKU_OBJS[o].block)cls.push('cosmodokuWalk');else in_+='<b class="cosmodokuNo">✕</b>'}
     /* Spuren: hier stand sicher jemand */
     const tr=P.tracks&&P.tracks.includes(i);if(tr&&!id)in_+=`<span class="cosmodokuTrack">${cosmodokuSvg('spur')}</span>`;
     if(id){cls.push('cosmodokuHas');const f=g.fb[id]||(bad.has(id)?'cosmodokuClash':'');in_+=`<i class="cosmodokuTok ${f}${g.cs>=40?' cosmodokuFaced':''}" style="background:${cosmodokuCrewBy[id].col}">${g.cs>=40?cosmodokuFace(id):cosmodokuNameH(id)[0]}</i>`}
     else if(st.marks[i])in_+='<b class="cosmodokuX">✕</b>';
     if(g.glow===i)cls.push('cosmodokuGlow');
-    h+=`<div class="${cls.join(' ')}" style="${css}" data-i="${i}" aria-label="${cosmodokuCell(i)} ${out?th.outName:COSMODOKU_MODS[P.mods[m]].name}${P.shadeOf[i]?' '+cosmodokuT('ui.funkschatten'):''}${o?' '+COSMODOKU_OBJS[o].name:''}${tr?' '+cosmodokuT('ui.spur'):''}${id?' '+cosmodokuNameH(id):''}">${in_}</div>`}
-  const B=$('#cosmodokuBoard');cosmodokuDrift(B,tk);B.innerHTML=h;if(typeof cosmodokuFocus==='function')cosmodokuFocus();$('#cosmodokuProg').style.width=(Object.keys(st.place).length/P.crew.length*100)+'%'}
+    h+=`<div class="${cls.join(' ')}" style="${css}" data-i="${i}" role="button" tabindex="${i===(g.kbd||0)?0:-1}" aria-label="${cosmodokuCell(i)} ${out?th.outName:COSMODOKU_MODS[P.mods[m]].name}${P.shadeOf[i]?' '+cosmodokuT('ui.funkschatten'):''}${o?' '+COSMODOKU_OBJS[o].name:''}${tr?' '+cosmodokuT('ui.spur'):''}${id?' '+cosmodokuNameH(id):''}">${in_}</div>`}
+  const B=$('#cosmodokuBoard'),had=B.contains(document.activeElement);cosmodokuDrift(B,tk);B.innerHTML=h;if(had)B.querySelector(`[data-i="${g.kbd||0}"]`)?.focus({preventScroll:true});if(typeof cosmodokuFocus==='function')cosmodokuFocus();$('#cosmodokuProg').style.width=(Object.keys(st.place).length/P.crew.length*100)+'%'}
 /* Außenflächen bewegen sich: Staub, Schnee oder Sterne ziehen langsam vorbei. Die Verzögerung hängt an der Uhr, damit ein neues Zeichnen die Bewegung nicht neu startet. */
 const COSMODOKU_DRIFT={mars:[-2,0,2.8],orbit:[-2,0,40],guertel:[0,2,16],europa:[-2,0,6],saturn:[-2,2,22],ares:[-2,0,34]};
 function cosmodokuDrift(B,tk){const d=COSMODOKU_DRIFT[tk],r=B.style;r.setProperty('--cosmodoku-floor',`url('${cosmodokuTileUrl(tk,'floor')}')`);for(let v=0;v<3;v++)r.setProperty('--cosmodoku-out'+v,`url('${cosmodokuTileUrl(tk,'out',v)}')`);if(!d||!COSMODOKU_TILES[tk].drift){r.removeProperty('--cosmodoku-drift');return}
@@ -128,7 +130,7 @@ function cosmodokuTray(){const g=cosmodokuG,t=$('#cosmodokuTray');t.classList.to
   /* Passt die Crew nicht in eine Reihe, kommt sie ins Raster, damit niemand angeschnitten ist */
   if(!t.classList.contains('cosmodokuWrap')&&t.scrollWidth>t.clientWidth+2)t.classList.add('cosmodokuWrap');
   const s=t.querySelector('.cosmodokuSel');if(s)s.scrollIntoView({block:'nearest',inline:'nearest'});
-  $('#cosmodokuHow').innerHTML=cosmodokuTN(g.rules.has('ohnex')?'ui.bedienung_ohnex':'ui.bedienung',{person:g.st.sel},id=>`<b style="color:${cosmodokuCrewBy[id].col}">${cosmodokuNameH(id)}</b>`)}
+  $('#cosmodokuHow').innerHTML=cosmodokuTN(g.kb?'ui.bedienung_tastatur':g.rules.has('ohnex')?'ui.bedienung_ohnex':'ui.bedienung',{person:g.st.sel},id=>`<b style="color:${cosmodokuCrewBy[id].col}">${cosmodokuNameH(id)}</b>`)}
 /* Lesbare Hinweise: im Nebel die ersten fog plus einer je gesetzter Person */
 const cosmodokuVisible=()=>{const g=cosmodokuG;return g.def.fog?Math.min(g.P.clues.length,g.def.fog+Object.keys(g.st.place).length):g.P.clues.length};
 /* Hinweistext mit Bild des Objekts und Farbe des Moduls, damit man es auf dem Plan sofort wiederfindet */
@@ -156,7 +158,16 @@ function cosmodokuAll(){cosmodokuDraw();cosmodokuTray();cosmodokuClues();$('#cos
 /* ---------- Eingabe ---------- */
 $('#cosmodokuBoard').addEventListener('click',e=>{const el=e.target.closest('[data-i]'),g=cosmodokuG;if(!el||!g||g.st.won)return;const i=+el.dataset.i,now=performance.now(),L=cosmodokuLast;
   if(L&&L.i===i&&now-L.t<450){/* Doppeltippen: Wirkung des ersten Tippens zurücknehmen, dann setzen */cosmodokuLast=null;if(L.mark)g.st.marks[i]=true;else delete g.st.marks[i];g.st.sel=L.sel;cosmodokuPlace(i);return}
-  cosmodokuLast={i,t:now,mark:!!g.st.marks[i],sel:g.st.sel};cosmodokuTap(i)});
+  cosmodokuLast={i,t:now,mark:!!g.st.marks[i],sel:g.st.sel};if(e.detail)g.kb=false;g.kbd=i;cosmodokuTap(i)});
+/* Tastatur: Pfeile wählen ein Feld, Eingabe setzt die gewählte Person, Leertaste oder X setzt ein Kreuz, Ziffern wählen die Person */
+$('#cosmodokuBoard').addEventListener('keydown',e=>{const g=cosmodokuG;if(!g||g.st.won||e.ctrlKey||e.metaKey||e.altKey)return;const P=g.P,i=g.kbd||0,x=i%P.W,y=Math.floor(i/P.W);
+  const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];let used=true;
+  if(mv){const nx=Math.min(P.W-1,Math.max(0,x+mv[0])),ny=Math.min(P.N-1,Math.max(0,y+mv[1]));g.kbd=ny*P.W+nx;g.kb=true;cosmodokuDraw();$(`#cosmodokuBoard [data-i="${g.kbd}"]`).focus()}
+  else if(e.key==='Enter'){g.kb=true;g.fb={};g.glow=-1;cosmodokuPlace(i)}
+  else if(e.key===' '||e.key==='x'||e.key==='X'){g.kb=true;cosmodokuTap(i)}
+  else if(/^[1-9]$/.test(e.key)&&P.crew[+e.key-1]){g.kb=true;g.st.sel=P.crew[+e.key-1];sfx.tick();cosmodokuStore();cosmodokuTray()}
+  else used=false;if(used)e.preventDefault()});
+$('#cosmodokuBoard').addEventListener('focusin',e=>{const el=e.target.closest('[data-i]');if(el&&cosmodokuG)cosmodokuG.kbd=+el.dataset.i});
 function cosmodokuTap(i){const g=cosmodokuG;g.fb={};g.glow=-1;const id=cosmodokuWho(i);
   if(id){g.st.sel=id;cosmodokuTray();cosmodokuDraw();return}
   if(!g.P.walk[i]||g.rules.has('ohnex'))return;if(g.st.marks[i])delete g.st.marks[i];else g.st.marks[i]=true;sfx.tick();cosmodokuStore();cosmodokuDraw();if(g.st.marks[i])cosmodokuAnim(`#cosmodokuBoard [data-i="${i}"] .cosmodokuX`,[{transform:'scale(1.9) rotate(-12deg)',opacity:0},{transform:'none',opacity:1}],{duration:170,easing:'ease-out'});if(g.def.mode==='tut')cosmodokuTutCheck()}
@@ -278,7 +289,7 @@ $('#cosmodokuCheckIc').innerHTML=cosmodokuIc('<path d="M5 12.5l4.5 4.5L19 7.5"/>
 /* Pause: Uhr anhalten und Plan samt Hinweisen verdecken */
 function cosmodokuPauseSet(on){const g=cosmodokuG;if(!g)return;if(on&&g.st.won)return;g.paused=on;$('#cosmodoku').classList.toggle('cosmodokuPaused',on);$('#cosmodokuPause small').textContent=cosmodokuT(on?'ui.pause_weiter':'ui.pause');if(on)sfx.tick()}
 $('#cosmodokuPause').onclick=()=>cosmodokuPauseSet(!(cosmodokuG&&cosmodokuG.paused));$('#cosmodokuPauseLayer').onclick=()=>cosmodokuPauseSet(false);
-if(window.ResizeObserver){let h0=0;const ro=new ResizeObserver(()=>{const h=$('#cosmodokuTicker').offsetHeight+$('#cosmodokuTray').offsetHeight+$('#cosmodokuCoach').offsetHeight;if(h!==h0&&cosmodokuG&&$('#cosmodoku').classList.contains('on')){h0=h;cosmodokuLayout()}});ro.observe($('#cosmodokuTicker'));ro.observe($('#cosmodokuTray'));ro.observe($('#cosmodokuCoach'))}
+if(window.ResizeObserver){let h0=0;const ro=new ResizeObserver(()=>{const h=$('#cosmodokuTicker').offsetHeight+$('#cosmodokuTray').offsetHeight+$('#cosmodokuCoach').offsetHeight+$('#cosmodoku .bar').offsetHeight;if(h!==h0&&cosmodokuG&&$('#cosmodoku').classList.contains('on')){h0=h;cosmodokuLayout()}});ro.observe($('#cosmodokuTicker'));ro.observe($('#cosmodokuTray'));ro.observe($('#cosmodokuCoach'));ro.observe($('#cosmodoku .bar'))}
 $('#cosmodokuLegIc').innerHTML=cosmodokuIc('<rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="7" rx="1.5"/><path d="M14 16h6M14 19.5h4"/>');$('#cosmodokuCaseIc').innerHTML=cosmodokuIc('<path d="M4 5.5A2 2 0 016 4h5v16H6a2 2 0 01-2-2zM20 5.5A2 2 0 0018 4h-5v16h5a2 2 0 002-2z"/>');
 /* Uhr: läuft nur, solange das Spielfeld sichtbar ist und kein Blatt offen ist */
 setInterval(()=>{const g=cosmodokuG;if(!g||g.st.won||g.paused||document.hidden||!$('#cosmodoku').classList.contains('on'))return;if(sheetOpen&&(g.st.time===0||document.querySelector('#sheet #cosmodokuAccuse')))return;g.st.time++;$('#cosmodokuTime').textContent=fmt(g.st.time);if(g.st.time%10===0)cosmodokuStore()},1000);

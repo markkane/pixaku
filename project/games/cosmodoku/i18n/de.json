@@ -940,6 +940,7 @@
   "cosmodoku.ui.bald": "bald",
   "cosmodoku.ui.bedienung": "Tippen: **✕** setzen oder entfernen · Doppeltippen: {person} setzen",
   "cosmodoku.ui.bedienung_ohnex": "Doppeltippen: {person} setzen · heute ohne Kreuze",
+  "cosmodoku.ui.bedienung_tastatur": "Pfeiltasten: Feld wählen · Eingabe: {person} setzen · Leertaste: **✕** · Ziffern: Person wählen",
   "cosmodoku.ui.bestaetigen": "Bestätigen: {namen}",
   "cosmodoku.ui.bestwertung": "Bestwertung",
   "cosmodoku.ui.bestzeit": "Neue Bestzeit für diese Größe und Stufe",
