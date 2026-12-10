@@ -5,7 +5,8 @@
 if(typeof module!=='undefined'&&typeof mulberry32==='undefined')Object.assign(global,require('../../shell/lib/rng.js'));
 const NINJA={G:20,RUN:5.5,SPRINT:10,ACC:6,JUMP:7,REACH:1.9,ARM:1.5,PUMP:5.2,DAMP:.35,TRAP_P:1.2,TRAP_F:6,TRAP_D:.14,TRAP_IN:1,BEAM_V:2.6,BEAM_C:6,BEAM_D:1.6,
   WALL_K:.95,WALL_D:11,WALL_F:1,WALL_R:2,TRUSS:6.6,TRAMP_T:.16,TRAMP_LO:.7,TRAMP_HI:11,WATER:-2.2,H:1/120,
-  LAD_STEP:.8,LAD_WIN:[1,.62,.4,.24],LAD_COST:[.05,.075,.1,.125],LAD_REST:.16,LAD_DRAIN:.025,LAD_REC:.3,LAD_G:14,LAD_MAX:1.25,LEDGE_V:1.6,LACHE_VX:4.2,LACHE_VY:3.8,GOAL_V:4,
+  /* LAD_MIN: so viel Schwung (0,2 s Halten) braucht ein Wurf an der Himmelsleiter. Wer nur zum Einrasten tippt und gleich loslässt, wirft nicht, auch nicht am Drachenturm, wo jeder Wurf Kraft kostet */
+  LAD_MIN:.4,LAD_STEP:.8,LAD_WIN:[1,.62,.4,.24],LAD_COST:[.05,.075,.1,.125],LAD_REST:.16,LAD_DRAIN:.025,LAD_REC:.3,LAD_G:14,LAD_MAX:1.25,LEDGE_V:1.6,LACHE_VX:4.2,LACHE_VY:3.8,GOAL_V:4,
   /* Wand: jeder Tipp gibt TAPV Tempo, ohne Tippen fällt es mit TAPK zurück. Der Absprung vor der Rampe gibt an der Mega-Wand bis zu WALL_J Schwung, an der normalen Wand gibt es WALL_AUTO ohne Absprung. Mega-Wand MEGA Meter, Bonus MEGA_BONUS Sekunden */
   TAPV:.45,TAPK:.7,WALL_J:1.3,WALL_AUTO:1.3,
   /* Trommeln, Räder, Sprossenleiter, Netz, Kletterseil */
@@ -20,8 +21,8 @@ const NINJA={G:20,RUN:5.5,SPRINT:10,ACC:6,JUMP:7,REACH:1.9,ARM:1.5,PUMP:5.2,DAMP
   HL_AIR:.2,
   /* Haken (Rodeo und Ringjagd): Länge der Seilschlaufe und des Rings unter dem Haken, Schwung beim Abspringen mit dem Griff, wie schnell sich die Kuh beim Ziehen dreht (halbe Drehungen pro Sekunde), um wie viel ein Ring leichter einzuhängen ist als die Seilschlaufe */
   ROPE_L:1,RING_L:.3,HK_VX:1.4,HK_VY:3.4,COW_T:.8,RING_W:1.4,
-  /* Schwunggrenze: weiter als bis zu diesem Ausschlag (Bogenmaß) lässt sich an Ringen (RING_A) und am Haken mit Ring (HK_A) und mit Seil über der Kuh (HK_AR) nicht aufschaukeln, damit man keinen Griff überspringt */
-  RING_A:.9,HK_A:.6,HK_AR:.8,
+  /* Schwunggrenze: weiter als bis zu diesem Ausschlag (Bogenmaß) lässt sich an Ringen (RING_A) und am Haken mit Ring (HK_A), mit Seil über der Kuh (HK_AR) und an festen Schwingstangen (BAR_A, vor einer deutlich höheren Stange BAR_AU) nicht aufschaukeln. Einzelne Griffe können eine eigene Grenze haben (b.amax), damit man keinen Griff überspringt */
+  RING_A:.9,HK_A:.6,HK_AR:.8,SW_OD:2,BAR_A:1.15,BAR_AU:1.4,PZ_RA:.9,PZ_BA:1.25,PZ_BA2:1.4,MK_BA:1,
   PZ_L:.7,PZ_LOW:.25,PZ_G:10,PZ_H:.8,PZ_W:1.2,PZ_KMAX:2,PZ_TOL:50,PZ_DRAIN:.04,PZ_COST:.06,PZ_VX:4,PZ_VY:5.5,
   /* Schwierigkeit: alle Toleranzen an einer Stelle.
      land = wie weit die Füße neben der Kante noch als Landung zählen (m), coyote = wie lange nach dem Ablaufen von der Kante ein Sprung noch gilt (s),
@@ -45,7 +46,8 @@ function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,go
     if(o.k==='steps'||o.k==='stairs'){const run=o.run||5;P(x,x+run,0);let e=x+run;for(const[g,w,y]of o.isl){P(e+g,e+g+w,y||0,{step:true});e+=g+w}x=e+o.gap}
     else if(o.k==='chaos'){const run=o.run||5;P(x,x+run,0);let e=x+run;for(const[g,y,dir]of o.balls){P(e+g,e+g+1.6,y,{ball:true,dir});e+=g+1.6}x=e+o.gap}
     else if(o.k==='beam'||o.k==='roll'){P(x,x+3,0);P(x+3,x+3+o.len,0,{beam:true,roll:o.k==='roll'});x+=3+o.len}
-    else if(o.k==='bars'){P(x,x+3,0);let bx=x+5.2;o.bars.forEach(([dx,y],j)=>{if(j)bx+=dx;B({kind:'bar',x:bx,y,L:N.ARM})});x=bx+o.land}
+    else if(o.k==='bars'){/* Schwingstangen: weite oder höhere nächste Stange erlaubt mehr Schwung, sonst die normale Grenze BAR_A */
+      P(x,x+3,0);let bx=x+5.2;o.bars.forEach(([dx,y],j)=>{if(j)bx+=dx;const nx=o.bars[j+1];B({kind:'bar',x:bx,y,L:N.ARM,amax:nx&&(nx[0]>3.05||nx[1]>y+.15)?N.BAR_AU:0})});x=bx+o.land}
     else if(o.k==='rope'){P(x,x+3.5,0);const px=x+5.6,gy=o.gy||2.9;B({kind:'rope',x:px,y:N.TRUSS,L:N.TRUSS-gy+N.ARM});x=px+o.land}
     else if(o.k==='rings'){P(x,x+3.5,0);let px=x+5.6;o.rings.forEach((dx,j)=>{if(j)px+=dx;B({kind:'rope',ring:true,x:px,y:N.TRUSS,L:4.6})});x=px+o.land}
     else if(o.k==='tramp'){P(x,x+4,0);const t0=x+4+o.gap;P(t0,t0+1.4,0,{tramp:true});const l0=t0+1.4+o.gap2;P(l0,l0+o.ledge,o.h,{ledge:true});x=l0+o.ledge}
@@ -82,7 +84,7 @@ function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,go
     else if(o.k==='maze'){/* Hangel-Labyrinth: ein Rohr mit Stufen nach oben und unten, nach oben kostet es doppelt Kraft */
       P(x,x+3.5,0);let e=x+3.5+1.6,y=3.1;const path=[[e,y]];for(const[dx,dy]of o.segs){if(dx)e+=dx;if(dy)y+=dy;path.push([e,y])}B({kind:'ledge',path,x0:path[0][0],x1:e,y:path[0][1],g:i});x=e+o.land}
     else if(o.k==='window'){/* Hangel-Fenster: Stangen in Rahmen, abwechselnd hoch und tief */
-      P(x,x+3,0);let bx=x+5.2;o.bars.forEach(([dx,y],j)=>{if(j)bx+=dx;B({kind:'bar',frame:true,x:bx,y,L:N.ARM})});x=bx+o.land}
+      P(x,x+3,0);let bx=x+5.2;o.bars.forEach(([dx,y],j)=>{if(j)bx+=dx;const nx=o.bars[j+1];B({kind:'bar',frame:true,x:bx,y,L:N.ARM,amax:nx&&nx[1]>y+.3?N.BAR_AU:0})});x=bx+o.land}
     else if(o.k==='domino'){/* Domino-Weg: schmale Klötze kippen nach vorn weg, sobald man draufsteht */
       P(x,x+5,0);let e=x+5;for(const g of o.gaps){P(e+g,e+g+1.7,.5,{domino:true});e+=g+1.7}x=e+o.gap}
     else if(o.k==='planks'){/* Planken-Gang: hängende Planken, jede stößt beim Betreten anders an */
@@ -90,7 +92,7 @@ function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,go
     else if(o.k==='sling'){/* Schleudergang: am Griff nach hinten ziehen spannt das Seil, loslassen schleudert auf ein Landepodest */
       P(x,x+3.5,0);const hx=x+3.5+2;B({kind:'sling',x:hx,y:3.4});P(hx+o.d,hx+o.d+2.4,0);x=hx+o.d+2.4+1.8}
     else if(o.k==='mikado'){/* Hangel-Mikado: Seil hoch, an die feste Stange, dann von senkrechter Stange zu senkrechter Stange */
-      P(x,x+3.5,0);const rx=x+3.5+1.9;B({kind:'crope',x:rx,y0:2.2,y1:5.4});B({kind:'bar',x:rx+.75,y:5.5,L:N.ARM});let px=rx+.75+o.p0;
+      P(x,x+3.5,0);const rx=x+3.5+1.9;B({kind:'crope',x:rx,y0:2.2,y1:5.4});B({kind:'bar',x:rx+.75,y:5.5,L:N.ARM,amax:N.MK_BA});let px=rx+.75+o.p0;
       o.ps.forEach((d,j)=>{if(j)px+=d;B({kind:'pole',x:px,y0:2.5,y1:6.3})});x=px+o.land}
     else if(o.k==='kamin'){/* Kamin als Ende: im Spreizschritt hoch, oben der Buzzer */
       const cx=x+o.run+.6;P(x,cx+.6,0);B({kind:'kamin',x:cx,H:o.H,blocks:o.blocks||[]});P(cx+.6,cx+4.6,o.H,{top:true});C.goal={x:cx+3,y:o.H}}
@@ -119,7 +121,7 @@ function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,go
     else if(o.k==='rodeo'){/* Rodeo: an den Ring springen, dann an die Seilschlaufe, die über dem Haken einer Kuh hängt. Die Kuh halb herumdrehen, bis der Haken nach vorn zeigt,
       schwingen und mit dem Seil zur nächsten Kuh springen und einhängen. Noch einmal drehen, mit dem Seil an die Stange und ab auf die Plattform. */
       P(x,x+3.5,0);const rx=x+5.4;B({kind:'rope',ring:true,x:rx,y:N.TRUSS,L:4.6});let cx=rx;o.cows.forEach((d,j)=>{cx+=d;B({kind:'hook',cow:true,x:cx,y:4.5,Lg:N.ROPE_L,L:N.ROPE_L+N.ARM,pre:j?null:'rope'})});
-      const bx=cx+o.db;B({kind:'bar',x:bx,y:3.3,L:N.ARM});x=bx+o.land}
+      const bx=cx+o.db;B({kind:'bar',x:bx,y:3.3,L:N.ARM,amax:N.BAR_AU});x=bx+o.land}
     else if(o.k==='rjagd'){/* Ringjagd: am ersten Haken den Ring greifen, schwingen, mit dem Ring in der Hand zum nächsten Haken springen und einhängen.
       An manchen Haken hängt schon ein Ring: den greift man und lässt den eigenen fallen. Vom letzten Haken auf die Plattform. */
       P(x,x+3.5,0);let hx=x+5.2;o.hooks.forEach(([d,dy,pre],j)=>{hx+=d;B({kind:'hook',x:hx,y:3.6+dy,Lg:N.RING_L,L:N.RING_L+N.ARM,pre:pre?'ring':null})});x=hx+o.land}
@@ -136,10 +138,10 @@ function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,go
     else if(o.k==='pizza'){/* Pizza-Party: Seil, feste Schwingstange, Pizzastück an der Wand, Rand oben, Spitze unten. Hochschnellen dreht es einmal halb herum,
       im Fallen greift man unten an den Seiten des umgedrehten Stücks. Von dort ein Sprung an die nächste Stange, zum nächsten Stück, nach dem letzten auf die Landeplattform.
       o.ps: je Stück Abstand von der Stange, Höhe des Rands über der Stange, Trägheit (das zweite Stück ist etwas schwerer zu drehen) */
-      P(x,x+3.5,0);const rx=x+5.6;B({kind:'rope',x:rx,y:N.TRUSS,L:N.TRUSS-2.9+N.ARM});let bx=rx+o.rb,by=o.by,cx=0,ly=0;const T=.35;
-      o.ps.forEach(([bp,dy,rot],j)=>{if(j){bx=cx+N.PZ_VX*T;by=ly+N.PZ_VY*T-N.G/2*T*T}B({kind:'bar',x:bx,y:by,L:N.ARM});const top=by+dy,px=bx+bp;
+      P(x,x+3.5,0);const rx=x+5.6;B({kind:'rope',x:rx,y:N.TRUSS,L:N.TRUSS-2.9+N.ARM,amax:N.PZ_RA});let bx=rx+o.rb,by=o.by,cx=0,ly=0;const T=.35;
+      o.ps.forEach(([bp,dy,rot],j)=>{if(j){bx=cx+N.PZ_VX*T;by=ly+N.PZ_VY*T-N.G/2*T*T}B({kind:'bar',x:bx,y:by,L:N.ARM,amax:j?N.PZ_BA2:N.PZ_BA});const top=by+dy,px=bx+bp;
         B({kind:'pizza',x:px,y:top-N.PZ_L,inert:rot,g:j});cx=px;ly=top-2*N.PZ_L+N.PZ_LOW});
-      P(cx+1.3,cx+6.5,0);x=cx+6.5}
+      P(cx+1.6,cx+6.5,0);x=cx+6.5}
     else if(o.k==='rlog'||o.k==='whirl')x=ninjaSpinPiece(o,x,P,B);
     else if(o.k==='curve'){/* Kurvenrutschen: erst flach, dann steil, unten eine Senke, am Ende wieder hoch. Rechtzeitig loslassen. */
       P(x,x+3.5,0);const p0=x+3.5+1.2;P(p0,p0+3,.9);let sx=p0+3+1.6,sy=4.8;o.rails.forEach(([L,D,rise],j)=>{B({kind:'slide',curve:true,x0:sx,y0:sy,x1:sx+L,y1:sy-D*(1-rise),D,rise});const ey=sy-D*(1-rise);sx+=L+o.g;sy=ey+o.up});
@@ -158,44 +160,44 @@ function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,go
 /* Der feste Trainingsparcours */
 function ninjaTrain(){const C=ninjaBuild([{k:'steps',run:7,isl:[[2.8,1.8],[2.8,1.8],[2.8,1.8],[2.8,1.8]],gap:2.8},{k:'beam',len:12},{k:'bars',bars:[[0,3.1],[3,3.1],[3,3.1],[3,3.1]],land:2},{k:'wall',run:11,h:4.6,mega:true}]);C.id='train';C.name='Trainingsparcours';return C}
 /* Zufällige Maße für ein Hindernis */
-function ninjaParts(k,r){
-  if(k==='steps')return{k,run:5,isl:Array.from({length:3+Math.floor(r()*3)},()=>[2.4+r()*.7,1.4+r()*.6,0]),gap:2.4+r()*.6};
+function ninjaParts(k,r,n){/* n: gewünschte Anzahl der Einheiten (siehe NINJA_REP), sonst zufällig wie üblich */const cnt=d=>n||d;
+  if(k==='steps')return{k,run:5,isl:Array.from({length:cnt(3+Math.floor(r()*3))},()=>[2.4+r()*.7,1.4+r()*.6,0]),gap:2.4+r()*.6};
   if(k==='stairs'){let y=0;const isl=[];for(let j=0;j<4;j++){const ny=Math.max(0,Math.min(1.2,y+(r()<.6?.4:-.4)));isl.push([(ny>y?2.0:ny<y?2.7:2.4)+r()*.5,1.5+r()*.5,ny]);y=ny}return{k,run:5,isl,gap:(y>0?2.8:2.4)+r()*.4}}
-  if(k==='chaos'){/* Abstand von Ballmitte zu Ballmitte ist ungefähr die Sprungweite, damit der Zeitpunkt zählt */let y=.4;const balls=[];const n=3+Math.floor(r()*2),fly=(a,b)=>NINJA.RUN*(NINJA.JUMP+Math.sqrt(NINJA.JUMP**2+2*NINJA.G*(a-b)))/NINJA.G;
+  if(k==='chaos'){/* Abstand von Ballmitte zu Ballmitte ist ungefähr die Sprungweite, damit der Zeitpunkt zählt */let y=.4;const balls=[];const n=cnt(3+Math.floor(r()*2)),fly=(a,b)=>NINJA.RUN*(NINJA.JUMP+Math.sqrt(NINJA.JUMP**2+2*NINJA.G*(a-b)))/NINJA.G;
     for(let j=0;j<n;j++){const ny=Math.max(.3,Math.min(1,y+(r()-.5)*.5));balls.push([j?fly(y,ny)-1.6+(r()-.5)*.7:2.0+r()*.5,ny,r()<.5?1:-1]);y=ny}return{k,run:5,balls,gap:2.0+r()*.6}}
   if(k==='beam')return{k,len:9+r()*5};
   if(k==='roll')return{k,len:8+r()*4};
-  if(k==='bars')return{k,bars:Array.from({length:3+Math.floor(r()*3)},(_,j)=>[2.7+r()*.6,3.1+(j?(r()-.5)*.5:0)]),land:2};
+  if(k==='bars')return{k,bars:Array.from({length:cnt(3+Math.floor(r()*3))},(_,j)=>[2.7+r()*.6,3.1+(j?(r()-.5)*.5:0)]),land:2};
   if(k==='rope')return{k,land:5.4+r()*1.2,gy:2.9};
-  if(k==='rings')return{k,rings:Array.from({length:3+Math.floor(r()*2)},()=>3.4+r()*.6),land:4.6+r()*.8};
+  if(k==='rings')return{k,rings:Array.from({length:cnt(3+Math.floor(r()*2))},()=>3.4+r()*.6),land:4.6+r()*.8};
   if(k==='tramp')return{k,gap:2.6+r()*.5,gap2:1.3+r()*.8,h:1.6+r()*.5,ledge:2.6+r()};
   if(k==='surf')return{k,len:5.5,rise:1.5+r()*.3,hx:1.4+r()*.4,sy:4.7,rl:7+r()*3,drop:1.2+r()*.6};
-  if(k==='ladder')return{k,n:3+Math.floor(r()*2),y0:3};
+  if(k==='ladder')return{k,n:cnt(3+Math.floor(r()*2)),y0:3};
   if(k==='ladx')return{k,n:2+Math.floor(r()*2),f:['glasses','bars','ledges'][Math.floor(r()*3)]};
   if(k==='tower')return{k,n:20,y0:3};if(k==='rtower')return{k,H:20};if(k==='combo')return{k,H1:12,n:14};
-  if(k==='ledges')return{k,boards:Array.from({length:2+Math.floor(r()*2)},()=>[2.2+r()*.8,3.1+(r()-.5)*.4,1.4+r()*.5]),land:1.6};
+  if(k==='ledges')return{k,boards:Array.from({length:cnt(2+Math.floor(r()*2))},()=>[2.2+r()*.8,3.1+(r()-.5)*.4,1.4+r()*.5]),land:1.6};
   if(k==='wall')return{k,run:11,h:4.6,mega:true};
-  if(k==='drums')return{k,n:2,d0:2.2+r()*.3,gap:.4+r()*.15,land:2.4};
-  if(k==='wheels')return{k,d0:2.6+r()*.2,cy:4.1,cx:[0,2+r()*.08,2+r()*.08],dx:1.3+r()*.15,land:2.6};
-  if(k==='monkey')return{k,gap:2.7+r()*.3,d0:2.6+r()*.3,y:4.8,lads:[[4,0],[4,.22+r()*.1]],lg:1.5+r()*.3,land:2.4};
+  if(k==='drums')return{k,n:cnt(2),d0:2.2+r()*.3,gap:.4+r()*.15,land:2.4};
+  if(k==='wheels')return{k,d0:2.6+r()*.2,cy:4.1,cx:Array.from({length:cnt(3)},(_,j)=>j?2+r()*.08:0),dx:1.3+r()*.15,land:2.6};
+  if(k==='monkey')return{k,gap:2.7+r()*.3,d0:2.6+r()*.3,y:4.8,lads:Array.from({length:cnt(2)},(_,j)=>[4,j?(j%2?.22+r()*.1:0):0]),lg:1.5+r()*.3,land:2.4};
   if(k==='bag')return{k,rd:3.4+r()*.4};
   if(k==="trapeze")return{k,sx:2.9,nd:4+r()*.3,nl:4.5+r()*1.5,ny:4.3};
   if(k==='curve')return{k,rails:[[7+r()*1.5,1.5+r()*.15,.3],[6.5+r()*1.5,1+r()*.1,.32]],g:1.6,up:-.1,land:.7};
   if(k==='wallmid')return{k:'wall',mid:true,run:11,h:r()<.5?4.25:4.6};
   if(k==='log')return{k,sx:3,A:.14+r()*.06,ph:r()*6.28,ld:2+r()*.3};
   if(k==='maze'){const segs=[],n=2+Math.floor(r()*2);let y=0;for(let j=0;j<n;j++){segs.push([1+r()*.4,0]);const dy=y>0?-.7:r()<.6?.7:0;y+=dy;if(dy)segs.push([0,dy])}segs.push([1.1+r()*.4,0]);return{k,segs,land:1.8}}
-  if(k==='window')return{k,bars:Array.from({length:4},(_,j)=>[2.7+r()*.3,j%2?3.6+r()*.15:3]),land:2};
-  if(k==='domino')return{k,gaps:Array.from({length:4+Math.floor(r()*2)},()=>2.3+r()*.2),gap:2.3};
+  if(k==='window')return{k,bars:Array.from({length:cnt(4)},(_,j)=>[2.7+r()*.3,j%2?3.6+r()*.15:3]),land:2};
+  if(k==='domino')return{k,gaps:Array.from({length:cnt(4+Math.floor(r()*2))},()=>2.3+r()*.2),gap:2.3};
   if(k==='planks')return{k,kicks:Array.from({length:4},(_,j)=>(j%2?1:-1)*(.8+r()*.6))};
   if(k==='sling')return{k,d:4.6+r()*.8};
-  if(k==='mikado')return{k,p0:2.3+r()*.2,ps:[0,2.2+r()*.2,2.2+r()*.2,2.2+r()*.2],land:2.4};
-  if(k==='rodeo')return{k,cows:[2.9+r()*.3,3.7+r()*.4],db:2.6+r()*.3,land:3.2};
-  if(k==='rjagd'){const n=r()<.3?5:4,u=2+Math.floor(r()*(n-2));return{k,hooks:Array.from({length:n},(_,j)=>[j?2.3+r()*.35:0,j?(r()-.5)*.5:0,!j||j===u||(j>1&&r()<.3)]),land:2}}
-  if(k==='saber'){const n=3,dl=()=>(r()<.5?-1:1)*(.05+r()*.13);return{k,d0:1.3+r()*.3,ds:Array.from({length:n},(_,j)=>j?2+r()*.1:0),dy:Array.from({length:n},(_,j)=>j?.3+r()*.1:0),dl:Array.from({length:n},(_,j)=>j?dl():0),pl:-.04+r()*.08}}
+  if(k==='mikado')return{k,p0:2.3+r()*.2,ps:Array.from({length:cnt(4)},(_,j)=>j?2.2+r()*.2:0),land:2.4};
+  if(k==='rodeo')return{k,cows:Array.from({length:cnt(2)},(_,j)=>j?3.7+r()*.4:2.9+r()*.3),db:2.6+r()*.3,land:3.2};
+  if(k==='rjagd'){const n=cnt(r()<.3?5:4),u=n>2?2+Math.floor(r()*(n-2)):1;return{k,hooks:Array.from({length:n},(_,j)=>[j?2.3+r()*.35:0,j?(r()-.5)*.5:0,!j||j===u||(j>1&&r()<.3)]),land:2}}
+  if(k==='saber'){const n=cnt(3),dl=()=>(r()<.5?-1:1)*(.05+r()*.13);return{k,d0:1.3+r()*.3,ds:Array.from({length:n},(_,j)=>j?2+r()*.1:0),dy:Array.from({length:n},(_,j)=>j?.3+r()*.1:0),dl:Array.from({length:n},(_,j)=>j?dl():0),pl:-.04+r()*.08}}
   /* Hangel-Labyrinth: Stangen von 1 bis 1,5 m, bis 35 Grad schräg, Hände zwischen 2,9 und 4 m Höhe. Jede zweite Lücke ist weit und braucht Pendeln. */
-  if(k==='hlab'){const n=4+Math.floor(r()*2),segs=[];let y=3.3;for(let j=0;j<n;j++){const len=1+r()*.5;let a=(r()-.5)*1.2;if(y+len*Math.sin(a)>4||y+len*Math.sin(a)<2.9)a=-a;y+=len*Math.sin(a);
+  if(k==='hlab'){const n=cnt(4+Math.floor(r()*2)),segs=[];let y=3.3;for(let j=0;j<n;j++){const len=1+r()*.5;let a=(r()-.5)*1.2;if(y+len*Math.sin(a)>4||y+len*Math.sin(a)<2.9)a=-a;y+=len*Math.sin(a);
       const far=j%2===1,gx=j?(far?.68+r()*.17:.3+r()*.15):0,gy=j?(r()-.5)*.4:0;y+=gy;if(y>4){y-=2*gy}segs.push([len,a,gx,gy])}return{k,y0:3.3,segs,land:1.5}}
-  if(k==='pizza')return{k,rb:3.6,by:3.3,ps:Array.from({length:2},(_,j)=>[2.5+r()*.4,.15+r()*.2,1+j*.08+r()*.07])};
+  if(k==='pizza')return{k,rb:3.6,by:3.3,ps:Array.from({length:cnt(2)},(_,j)=>[2.5+r()*.4,.15+r()*.2,1+Math.min(j,3)*.08+r()*.07])};
   /* Stangenflug in vier Varianten: flach, Aufstieg auf ein Podest, Brücke hoch und runter, Wellen auf und ab. Aufwärts höchstens 0,45 m je Auflage (der Testläufer schafft 0,5), abwärts dafür weiter. */
   if(k==='flybar'){const v=Math.floor(r()*4),n=3+Math.floor(r()*2),A=(a,b)=>a+r()*(b-a);
     if(v===1)return{k,name:'Stangenflug aufwärts',y0:4,ds:Array.from({length:n},()=>A(2.05,2.5)),hs:Array.from({length:n},()=>A(.25,.45)),pod:2.6};
@@ -230,7 +232,7 @@ function ninjaHarder(o,r){const k=o.k,last=a=>a[a.length-1];
   else if(k==='wheels'){o.cx.push(2.05)}else if(k==='monkey')o.lads.push([4,.3]);else if(k==='window')o.bars.push([2.9,3],[2.9,3.65]);else if(k==='domino')o.gaps.push(2.4,2.4);
   else if(k==='planks'){o.kicks=o.kicks.map(q=>q*1.25);o.kicks.push(1.1,-1.1)}else if(k==='bag')o.rd+=.3;else if(k==='maze')o.segs.splice(-1,0,[0,.7],[1.2,0],[0,-.7]);
   else if(k==='chaos')o.balls.push([last(o.balls)[0],Math.max(.3,last(o.balls)[1]-.2),-last(o.balls)[2]]);else if(k==='log')o.A+=.04;else if(k==='curve')o.rails[1][0]+=1;
-  if(k==='rlog'||k==='whirl')ninjaSpinHarder(o);else if(k==='rodeo')o.cows.push(3.9);else if(k==='rjagd')o.hooks.push([2.2,.2,false],[2.1,-.2,true]);else if(k==='saber'){o.ds.push(2.05);o.dy.push(.3);o.dl.push(r()<.5?-.12:.12);o.w=NINJA.SAB_W*1.12}else if(k==='hlab'){const y=o.segs.reduce((v,[l,a,,gy])=>v+gy+l*Math.sin(a),o.y0);o.segs.push([1.3,y+.62>4?-.45:.45,.8,0])}
+  if(k==='rlog'||k==='whirl')ninjaSpinHarder(o);else if(k==='rodeo')o.cows.push(3.9);else if(k==='pizza'){const j=o.ps.length;o.ps.push([2.6+r()*.3,.15+r()*.2,1+Math.min(j,3)*.08+r()*.07])}else if(k==='mikado')o.ps.push(2.3);else if(k==='rjagd')o.hooks.push([2.2,.2,false],[2.1,-.2,true]);else if(k==='saber'){o.ds.push(2.05);o.dy.push(.3);o.dl.push(r()<.5?-.12:.12);o.w=NINJA.SAB_W*1.12}else if(k==='hlab'){const y=o.segs.reduce((v,[l,a,,gy])=>v+gy+l*Math.sin(a),o.y0);o.segs.push([1.3,y+.62>4?-.45:.45,.8,0])}
   o.name=(NINJA_KINDS[k]||k)+' XL';o.xl=true;return o}
 /* Dramaturgie wie bei Ninja Warrior. Jedes Hindernis hat eine Art (NINJA_TYPE: jump Sprung, bal Balance, swing Schwingen, kraft Hangeln und Kraft)
    und eine Schwierigkeit (NINJA_TIER: 1 Einstieg, 2 Filter mit Geschick, 3 mittel, 4 schwer auf Stage-1-Niveau, 5 Finalniveau).
@@ -273,7 +275,7 @@ function ninjaPick(r,spec){spec=spec||NINJA_SPEC;const pick=a=>a[Math.floor(r()*
   if(n>1&&!ks.some(k=>NINJA_HANG.includes(k))){const h=fresh.filter(k=>NINJA_HANG.includes(k)&&!ks.includes(k));if(h.length)ks[1+Math.floor(r()*(n-1))]=pick(h)}
   if(spec.hard==='last'&&n>2&&r()<.55){const h=NINJA_HARD.filter(k=>!ks.includes(k)&&!ex.includes(k));if(h.length)ks[n-1]=pick(h)}
   }
-  const list=ks.map(k=>xl.has(k)?ninjaHarder(ninjaParts(k,r),r):ninjaParts(k,r)),e=spec.end;
+  const cn=k=>spec.cnt&&spec.cnt[k],list=ks.map(k=>xl.has(k)?ninjaHarder(ninjaParts(k,r,cn(k)),r):ninjaParts(k,r,cn(k))),e=spec.end;
   /* Split Decision: ersetzt ein Hindernis in der Mitte durch die Wahl zwischen Hangeln und Balance */
   if(spec.split&&n>=3&&r()<spec.split){const mt=a=>{const f=a.filter(k=>NINJA_TIER[k]>=(spec.min||1));return f.length?f:a},A=mt(['bars','rope','rings','wheels','window','curve','trapeze','bag','ledges','monkey','sling']),B=mt(['beam','roll','chaos','domino','planks','surf','log','rlog','whirl']),alt=X=>{const f=X.filter(k=>!ks.includes(k)&&!ex.includes(k));if(f.length)return ninjaParts(pick(f),r);const g=X.filter(k=>!ks.includes(k));if(!g.length)return null;const q=pick(g);return ex.includes(q)?ninjaHarder(ninjaParts(q,r),r):ninjaParts(q,r)};
     const si=1+Math.floor(r()*(n-2)),sa=alt(A),sb=alt(B);if(sa&&sb)list[si]={k:'split',a:sa,b:sb}}
@@ -283,8 +285,19 @@ function ninjaPick(r,spec){spec=spec||NINJA_SPEC;const pick=a=>a[Math.floor(r()*
 function ninjaGen(seed,spec){const r=mulberry32(seed>>>0);for(let i=0;i<40;i++){const L=ninjaPick(r,spec),C=ninjaBuild(L);C.kinds=L.flatMap(o=>o.k==="split"?[o.a.k,o.b.k]:[o.k]);C.xls=L.flatMap(o=>o.k==="split"?[o.a,o.b]:[o]).filter(o=>o.xl).map(o=>o.k);if(ninjaSolve(C,2,{split:'a',wall:'wall'})&&(!C.zones.some(z=>z.type==='split')||ninjaSolve(C,2,{split:'b',wall:'wall'}))){C.id='s'+(seed>>>0);return C}}const C=ninjaTrain();C.id='s'+(seed>>>0);return C}
 /* Parcours des Tages: gleicher Startwert für alle an einem Datum */
 function ninjaDaily(date){const C=ninjaGen(hashStr('ninja-'+date));C.id='d'+date;C.name='Parcours des Tages';return C}
+/* Zählbare Einheiten für das Training: wie viele Kühe, Pizzastücke, Haken usw. hintereinander, als [Einzahl, Mehrzahl, kleinste, größte, übliche Anzahl im Wettkampf].
+   Die größte Anzahl ist so gewählt, dass der Testläufer es auf Normal noch schafft (Säbelzähne hängen jeweils tiefer, an Brettern geht die Kraft aus). */
+const NINJA_REP={rodeo:['Kuh','Kühe',1,6,'2'],pizza:['Pizzastück','Pizzastücke',1,5,'2'],rjagd:['Haken','Haken',2,8,'4 bis 5'],saber:['Säbelzahn','Säbelzähne',2,5,'3'],hlab:['Stange','Stangen',2,7,'4 bis 5'],
+  rings:['Ring','Ringe',2,8,'3 bis 4'],bars:['Stange','Stangen',2,8,'3 bis 5'],window:['Stange','Stangen',2,8,'4'],mikado:['Stange','Stangen',2,7,'4'],wheels:['Rad','Räder',2,6,'3'],drums:['Trommel','Trommeln',1,5,'2'],
+  monkey:['Leiter','Leitern',1,4,'2'],ledges:['Brett','Bretter',1,4,'2 bis 3'],ladder:['Stufe','Stufen',2,8,'3 bis 4'],steps:['Insel','Inseln',2,7,'3 bis 5'],chaos:['Ball','Bälle',2,6,'3 bis 4'],domino:['Klotz','Klötze',2,8,'4 bis 5']};
+/* übliche Anzahl eines Hindernisses (für die Voreinstellung im Training) */
+function ninjaRepOf(o){const L={rodeo:'cows',pizza:'ps',rjagd:'hooks',saber:'ds',hlab:'segs',rings:'rings',bars:'bars',window:'bars',mikado:'ps',wheels:'cx',monkey:'lads',ledges:'boards',steps:'isl',chaos:'balls',domino:'gaps'}[o.k];return L?o[L].length:o.n}
 /* Hindernistraining: ein Hindernis und dann das Ziel */
-function ninjaPractice(k,seed){const C=k==='wall'?ninjaBuild([{k:'wall',run:11,h:4.6,mega:true}]):['kamin','ropeend','rtower','combo','tower'].includes(k)?ninjaBuild([Object.assign(ninjaParts(k,mulberry32(seed)),k==='kamin'?{blocks:[4.3,7.3]}:{})]):k==='split'?ninjaGen(seed,{n:[3,3],pool:['steps'],first:['steps'],split:1,end:{k:'goal'}}):ninjaGen(seed,{n:[1,1],pool:[k],first:[k],end:{k:'goal'}});C.id='p'+k;C.name='Training: '+NINJA_KINDS[k];return C}
+function ninjaPractice(k,seed,n){if(n&&NINJA_REP[k]){const R=NINJA_REP[k];n=Math.max(R[2],Math.min(R[3],Math.round(n)));
+    /* mit gewählter Anzahl: erst lösbare Fassungen suchen, sonst trotzdem bauen (lange Reihen können an die Kraft gehen, das ist gewollt) */
+    let C=ninjaGen(seed,{n:[1,1],pool:[k],first:[k],end:{k:'goal'},cnt:{[k]:n}});if(!C.kinds||!C.kinds.includes(k)){C=ninjaBuild([ninjaParts(k,mulberry32(seed),n),{k:'goal'}]);C.kinds=[k,'goal']}
+    C.id='p'+k+'x'+n;C.name='Training: '+NINJA_KINDS[k]+' ×'+n;C.rep=n;return C}
+  const C=k==='wall'?ninjaBuild([{k:'wall',run:11,h:4.6,mega:true}]):['kamin','ropeend','rtower','combo','tower'].includes(k)?ninjaBuild([Object.assign(ninjaParts(k,mulberry32(seed)),k==='kamin'?{blocks:[4.3,7.3]}:{})]):k==='split'?ninjaGen(seed,{n:[3,3],pool:['steps'],first:['steps'],split:1,end:{k:'goal'}}):ninjaGen(seed,{n:[1,1],pool:[k],first:[k],end:{k:'goal'}});C.id='p'+k;C.name='Training: '+NINJA_KINDS[k];return C}
 /* Eigener Trainingsparcours: Hindernisse in gewählter Reihenfolge (leere Plätze zählen nicht), am Ende Buzzer oder ein Finale.
    Gleiche Auswahl ergibt gleiche Maße, damit Bestzeit und Geisterläufer vergleichbar bleiben. */
 const NINJA_OWN_END=['goal','wall','kamin','ropeend','tower','rtower','combo'],NINJA_OWN_MAX=12;
@@ -393,6 +406,14 @@ function ninjaPzHand(S,b){return S.pf?S.phy:S.pzt?ninjaPzLow(b):ninjaPzTop(b)}
 function ninjaPzDev(S){const r=((S.pzr%2)+2)%2;return(r-1)*180}
 /* Wie groß das Fangfenster bei dieser Abweichung noch ist: voll bis D.pza Grad, dann kleiner bis null bei PZ_TOL Grad */
 function ninjaPzWin(S,D){const d=Math.abs(ninjaPzDev(S)),T=NINJA.PZ_TOL;return d<=D.pza?D.pz:d>=T?0:D.pz*(1-(d-D.pza)/(T-D.pza))}
+/* Anzeige „jetzt zugreifen“: Wo ein Tipp gerade etwas fängt (Sprosse der Himmelsleiter, Pizzastück, Sprossenleiter, Glas), liefert dies die Stelle für den grünen Ring.
+   Geprüft wird mit einem Probelauf (Tipp jetzt, dann bis zu 0,15 s weiter), darum stimmt der Ring genau mit der Regel überein. Im Flug mit Ring oder Seil zeigt er den Haken, der gerade erreichbar ist. */
+const NINJA_TAPM=['ladder','pizza','monkey','glass'];
+function ninjaTapOk(S){if(S.done||S.freeze>0)return null;
+  if(S.mode==='air'&&S.carry){const k=ninjaHookNear(S,1);if(k<0)return null;const b=S.C.bars[k];return[b.x,b.y]}
+  if(!NINJA_TAPM.includes(S.mode))return null;const T=ninjaClone(S),m=S.mode;T.ev=[];ninjaTick(T,{down:true,tap:true,ix:0});
+  /* ein früher Tipp wird kurz gemerkt (D.buf), darum zählt auch ein Fang in den nächsten Augenblicken */
+  for(let i=0;i<18&&!T.ev.includes('catch')&&T.mode===m;i++)ninjaTick(T,{down:true,tap:false,ix:0});return T.ev.includes('catch')?ninjaHands(S):null}
 /* Greifpunkt eines Griffs für Hände an der Stelle hx */
 /* Säbelzahn-Flieger: Winkel des Zahns (0 zeigt nach vorn in Laufrichtung, Sinus positiv heißt hinten), Griff als x, y und Tiefe, Tempo des Griffs in x und Tiefe.
    Die Zähne eines Hindernisses drehen erst, wenn man dort einen gegriffen hat (S.sbg ist dann der erste Zahn, S.sbc die Uhr seit dem Greifen). */
@@ -411,7 +432,7 @@ function ninjaGrabPt(b,hx,hy,S){const N=NINJA;if(b.kind==='hook')return[b.x,b.y-
 function ninjaBarInReach(S,f){const[hx,hy]=ninjaHands(S),R=S.D.grab*(f||1);for(let k=0;k<S.C.bars.length;k++){const b=S.C.bars[k];
     if(b.kind==='hlab'&&k!==S.bar&&ninjaHlNext(S,b)>0){if(!ninjaOn(S,b))continue;const[gx,gy]=ninjaGrabPt(b,hx,hy,S);if(Math.hypot(hx-gx,hy-gy)<(S.D.hlr+NINJA.HL_AIR)*(f||1))return k;continue}
     if(k===S.bar||b.kind==='trap'||b.kind==='log'||b.kind==='kamin'||(k===S.lastBar&&S.t-S.lastRel<(b.kind==='net'?1.2:.3)))continue;if(!ninjaOn(S,b))continue;
-    if(b.kind==='ladder'&&(S.noLad||S.x>b.x))continue;if(b.kind==='hook'&&!ninjaHookGrip(S,k))continue;if(b.kind==='pizza'&&(S.pzd||'').includes(','+k+','))continue;
+    if(b.kind==='ladder'&&(S.noLad||S.x>b.x))continue;if(b.kind==='hook'&&!ninjaHookGrip(S,k))continue;if(b.kind==='pizza'&&((S.pzd||'').includes(','+k+',')||S.lastBar!==k-1))continue;/* ein Pizzastück greift man nur von der Stange davor, nicht direkt vom Seil */
     /* Säbelzahn: auch die Tiefe zählt. Ein drehender Zahn verlangt mehr Genauigkeit (D.sab) als der ruhende erste */
     if(b.kind==='saber'){const[gx,gy,gz]=ninjaSabPt(S,b);if(Math.hypot(hx-gx,hy-gy,(S.sbz||0)-gz)<(S.sbg===b.sg?S.D.sab:S.D.grab)*(f||1))return k;continue}
     const[gx,gy]=ninjaGrabPt(b,hx,hy,S);if(Math.hypot(hx-gx,hy-gy)<R)return k}return -1}
@@ -609,8 +630,8 @@ function ninjaTick0(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+
   if(S.mode==='hang'){const b=C.bars[S.bar],L=b.L,auto=b.kind==='wheel'||b.kind==='bag',by=b.kind==='stamp'?b.y+ninjaStampOff(S,b):b.y;
     if(auto){if(inp.tap&&ninjaTransfer(S,b.kind==='wheel'?1.3:1.25))return}
     else if(!inp.down){const c=Math.cos(S.th),s=Math.sin(S.th);ninjaLetGo(S,L*S.om*c,L*S.om*s,'release');return}
-    const[cf,over]=b.ring?ninjaSwCap(L,S.th,S.om,N.RING_A,inp.ix*Math.cos(S.th)):[1,false];
-    S.om+=(-(N.G/L)*Math.sin(S.th)+cf*N.PUMP*Math.sqrt(N.ARM/L)*inp.ix*Math.cos(S.th)-(over?2:N.DAMP)*S.om)*h;S.th+=S.om*h;
+    const cap=b.amax||(b.ring?N.RING_A:b.kind==='bar'?N.BAR_A:0),[cf,over]=cap?ninjaSwCap(L,S.th,S.om,cap,inp.ix*Math.cos(S.th)):[1,false];
+    S.om+=(-(N.G/L)*Math.sin(S.th)+cf*N.PUMP*Math.sqrt(N.ARM/L)*inp.ix*Math.cos(S.th)-(over?N.SW_OD:N.DAMP)*S.om)*h;S.th+=S.om*h;
     if(S.th>1.4){S.th=1.4;S.om=Math.min(0,S.om)}if(S.th<-1.4){S.th=-1.4;S.om=Math.max(0,S.om)}
     S.x=b.x+L*Math.sin(S.th);S.y=by-L*Math.cos(S.th)-(N.REACH-N.ARM);return}
   if(S.mode==='drum'){/* Trommel: Ziehen dreht sie, das Gewicht zieht nach unten, oben auf der anderen Seite umgreifen */
@@ -716,7 +737,7 @@ function ninjaTick0(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+
      Je mehr Stufen, desto knapper das Fenster zum Einrasten. Am Drachenturm kostet jeder Wurf Kraft, Pausen ohne Berühren bringen sie zurück. */
     const b=C.bars[S.bar],st0=S.st,lv=Math.max(0,Math.min(3,inp.lvl||0));
     if(!S.lf){if(inp.down&&S.t<S.lrec){/* nach einem weiten Wurf erst wieder fangen */}else if(inp.down){S.lc=Math.min(1,S.lc+h/.5);S.lupl=Math.max(S.lupl||0,lv);S.lrest=S.t}
-      else if(S.lc>.12){/* weite Würfe brauchen vollen Schwung und fliegen immer ein Stück über die Zielstufe hinaus, damit man sie im Flug treffen muss */const up=S.lc>=.6?Math.min(Math.max(S.lupl||0,lv),b.n-S.rk-1):0;S.lf=true;S.lup=up;S.lvv=Math.sqrt(2*N.LAD_G*(up?N.LAD_STEP*(up+1)+.35:N.LAD_MAX*S.lc));S.lc=0;S.lupl=0;if(b.stam)S.st-=N.LAD_COST[up];S.ev.push(up?'launchx':'launch')}
+      else if(S.lc>N.LAD_MIN){/* weite Würfe brauchen vollen Schwung und fliegen immer ein Stück über die Zielstufe hinaus, damit man sie im Flug treffen muss */const up=S.lc>=.6?Math.min(Math.max(S.lupl||0,lv),b.n-S.rk-1):0;S.lf=true;S.lup=up;S.lvv=Math.sqrt(2*N.LAD_G*(up?N.LAD_STEP*(up+1)+.35:N.LAD_MAX*S.lc));S.lc=0;S.lupl=0;if(b.stam)S.st-=N.LAD_COST[up];S.ev.push(up?'launchx':'launch')}
       else{S.lc=Math.max(0,S.lc-2*h);S.lupl=0}
       if(b.stam){if(!inp.down&&S.lc===0&&S.t-S.lrest>.3)S.st=Math.min(1,S.st+N.LAD_REST*h);else S.st-=N.LAD_DRAIN*D.str*h}}
     else{S.lby+=S.lvv*h;S.lvv-=N.LAD_G*h;if(b.stam)S.st-=N.LAD_DRAIN*D.str*h;
@@ -738,7 +759,7 @@ function ninjaTick0(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+
     if(turn){if(inp.down&&inp.ix>0){S.cowA=Math.min(1,S.cowA+N.COW_T*inp.ix*h);if(S.cowA>=1){S.ev.push('cowturn');S.cowd=(S.cowd||',')+S.bar+','}}if(inp.up)S.ev.push('cowno')}
     else if(inp.up){const[vx,vy]=ninjaVel(S),c=S.carry;ninjaLetGo(S,vx+N.HK_VX,vy+N.HK_VY,'jump');S.carry=c;S.hkFrom=S.lastBar;S.y+=.05;return}
     const hp=turn?0:(inp.down?inp.ix:0)*Math.cos(S.th),[cf,over]=ninjaSwCap(L,S.th,S.om,b.cow?N.HK_AR:N.HK_A,hp);
-    S.om+=(-(N.G/L)*Math.sin(S.th)+cf*N.PUMP*Math.sqrt(N.ARM/L)*hp-(over?2:N.DAMP)*S.om)*h;S.th+=S.om*h;if(S.th>1.3){S.th=1.3;S.om=Math.min(0,S.om)}if(S.th<-1.3){S.th=-1.3;S.om=Math.max(0,S.om)}
+    S.om+=(-(N.G/L)*Math.sin(S.th)+cf*N.PUMP*Math.sqrt(N.ARM/L)*hp-(over?N.SW_OD:N.DAMP)*S.om)*h;S.th+=S.om*h;if(S.th>1.3){S.th=1.3;S.om=Math.min(0,S.om)}if(S.th<-1.3){S.th=-1.3;S.om=Math.max(0,S.om)}
     if(S.st<=0){S.st=0;ninjaLetGo(S,0,-1,'drop');S.carry=null;return}if(S.st<.3&&Math.floor(S.st*20)!==Math.floor(st0*20))S.ev.push('weak');
     S.x=b.x+L*Math.sin(S.th);S.y=b.y-L*Math.cos(S.th)-(N.REACH-N.ARM);return}
   if(S.mode==='hlab'){/* Hangel-Labyrinth: halten und nach vorn ziehen hangelt die Stange entlang, bergauf langsamer und teurer. Am Ende tippen greift zur nächsten:
@@ -849,9 +870,11 @@ function ninjaBot(S){const N=NINJA,C=S.C,D=S.D,m=S.bot||(S.bot={down:false,safe:
   if(S.mode==='air'||S.mode==='tramp'){const a=ninjaAirPol(S);if(a.tap&&m.down&&S.mode==='air')return{down:true,tap:false,ix:0};m.down=a.down;return a}
   if(S.mode==='hang'&&C.bars[S.bar].kind==='stamp'&&!S.sjolt){I.down=true;I.up=S.t>=S.sdT+N.STAMP_T-.004;return I}
   if((S.mode==='hang'&&!['wheel','bag'].includes(C.bars[S.bar].kind))||S.mode==='pole'){I.down=true;I.ix=S.om>=0?1:-1;if(Math.abs(S.om)<.3&&Math.abs(S.th)<.15)I.ix=1;
-    if(S.om>.3&&S.th>.15){const T=ninjaClone(S);ninjaTick(T,{down:false,tap:false,ix:0});const o=ninjaSimAir(T,300);if(ninjaGood(S,o,null)&&(o.grab===undefined||o.grab>S.bar)){I.down=false;I.ix=0}}
+    /* loslassen, wenn es jetzt und auch drei und sechs Takte später klappt: so liegt der Moment mitten im Fenster statt an dessen Rand */
+    if(S.om>.3&&S.th>.15){const rel=X=>{const T=ninjaClone(X);ninjaTick(T,{down:false,tap:false,ix:0});const o=ninjaSimAir(T,300);return ninjaGood(X,o,null)&&(o.grab===undefined||o.grab>S.bar)};
+      if(rel(S)){const T=ninjaClone(S);let ok=true;for(let q=0;q<2&&ok;q++){for(let j=0;j<3;j++)ninjaTick(T,{down:true,tap:false,ix:I.ix});if(T.mode!==S.mode||T.bar!==S.bar)break;ok=rel(T)}if(ok){I.down=false;I.ix=0}}}
     m.down=I.down;return I}
-  if(S.mode==='ladder'){const lb=C.bars[S.bar];if(!S.lf){if(lb.stam&&S.lc===0&&(m.rest||S.st<.22)){m.rest=S.st<.55;return I}I.down=S.lc<.7;m.down=I.down;return I}if(Math.abs(S.lby-N.LAD_STEP)<=D.lad*.5&&S.lvv<=.8){I.tap=true;I.down=true}m.down=I.down;return I}
+  if(S.mode==='ladder'){const lb=C.bars[S.bar];if(!S.lf){if(lb.stam&&S.lc<N.LAD_MIN&&(m.rest||S.st<.22)){m.rest=S.st<.55;return I}I.down=S.lc<.7;m.down=I.down;return I}if(Math.abs(S.lby-N.LAD_STEP)<=D.lad*.5&&S.lvv<=.8){I.tap=true;I.down=true}m.down=I.down;return I}
   if(S.mode==='sab'){/* Säbelzahn: festhalten, auf der vorderen Hälfte prüfen, ob Loslassen jetzt und auch etwas später zum nächsten Griff oder aufs Podest führt */
     const b=C.bars[S.bar];I.down=true;if(ninjaSabPt(S,b)[0]<b.x)return I;
     const ok=q=>{const T=ninjaClone(S);for(let i=0;i<q;i++)ninjaTick(T,{down:true,tap:false,ix:0});if(T.mode!=='sab')return false;ninjaTick(T,{down:false,tap:false,ix:0});const o=ninjaSimAir(T,150);
@@ -975,5 +998,5 @@ function ninjaSpinRelease(S,b,tti){const N=NINJA,G=NINJA_SPIN,[cx,cy]=ninjaSpinC
 /* Testläufer: kreist im Soll-Tempo und gleicht die Anzeige aus, springt ab, sobald der Sprung sicher landet */
 function ninjaSpinBot(S,I){const b=S.C.bars[S.bar];I.down=true;if(S.rwe<0){const g=ninjaSpinGoal(S,b);I.spin=g.q0*(1+1.2*S.rwl+g.dist/g.A)}
   if(S.rwe>=0||b.x1-b.x0-S.rws<=NINJA_SPIN.ZONE){const T=ninjaClone(S);ninjaTick(T,{down:true,up:true,spin:I.spin});const o=ninjaSimAir(T,300);if(ninjaGood(S,o,null))I.up=true}return I}
-if(typeof module!=='undefined')module.exports={ninjaSabA,ninjaSabPt,ninjaSabV,ninjaSwCap,NINJA_SKILLS,NINJA_SK_MAX,NINJA_FORM,NINJA_XP,ninjaSkCost,ninjaSkZero,ninjaNinjaLevel,ninjaFormPen,ninjaEffD,ninjaFormMax,ninjaFormRate,ninjaPauseRate,ninjaRoundRegen,ninjaSkApply,ninjaXpRound,ninjaXpOut,NINJA_SPIN,ninjaSpinC,ninjaSpinGoal,ninjaSpinHands,ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaNeedHold,ninjaCanGo,NINJA_TKEYS,NINJA_NOSNAP,ninjaRescuePlan,ninjaRescueStep,NINJA_SNAPS,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaOwn,NINJA_OWN_END,NINJA_OWN_MAX,NINJA_TIER,NINJA_TYPE,NINJA_ONLY,ninjaSlots,ninjaHlReach,ninjaHlHand,ninjaHookNear,ninjaPzA,ninjaPzLow,ninjaPzTop,ninjaPzDev,ninjaPzWin,ninjaTourCourse,ninjaLimit,
+if(typeof module!=='undefined')module.exports={NINJA_REP,ninjaRepOf,ninjaTapOk,ninjaSabA,ninjaSabPt,ninjaSabV,ninjaSwCap,NINJA_SKILLS,NINJA_SK_MAX,NINJA_FORM,NINJA_XP,ninjaSkCost,ninjaSkZero,ninjaNinjaLevel,ninjaFormPen,ninjaEffD,ninjaFormMax,ninjaFormRate,ninjaPauseRate,ninjaRoundRegen,ninjaSkApply,ninjaXpRound,ninjaXpOut,NINJA_SPIN,ninjaSpinC,ninjaSpinGoal,ninjaSpinHands,ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaNeedHold,ninjaCanGo,NINJA_TKEYS,NINJA_NOSNAP,ninjaRescuePlan,ninjaRescueStep,NINJA_SNAPS,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaOwn,NINJA_OWN_END,NINJA_OWN_MAX,NINJA_TIER,NINJA_TYPE,NINJA_ONLY,ninjaSlots,ninjaHlReach,ninjaHlHand,ninjaHookNear,ninjaPzA,ninjaPzLow,ninjaPzTop,ninjaPzDev,ninjaPzWin,ninjaTourCourse,ninjaLimit,
   ninjaZone,ninjaZoneI,ninjaNew,ninjaDanger,ninjaRescue,ninjaOn,ninjaWallH,ninjaLogTh,ninjaClone,ninjaSimAir,ninjaPathPt,ninjaPathLen,ninjaLedgeLen,ninjaRail,ninjaSway,ninjaRungX,ninjaVel,ninjaGrab,ninjaWobble,ninjaRoll,ninjaTip,ninjaSurf,ninjaGround,ninjaHands,ninjaGrabPt,ninjaBarInReach,ninjaWallPt,ninjaTick,ninjaStep,ninjaBot,ninjaSolve,ninjaRef,ninjaMedal};

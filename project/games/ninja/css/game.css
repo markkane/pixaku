@@ -114,6 +114,12 @@ html.k3 #ninjaGo{border-radius:0}
 #ninjaOwnLine .ninjaOS.ninjaOSe .ninjaOSb b{opacity:.75;font-weight:600}
 #ninjaOwnLine .ninjaOSx{position:absolute;top:-9px;right:-7px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#2a3256;color:#fff;font:700 17px/1 var(--body);cursor:pointer;padding:0;margin:0}
 #ninjaOwnLine .ninjaOS.end .ninjaOSb{border-top-color:#ff2a4a;background:#2a1830}
+/* Training mit Anzahl: Zähler mit Minus und Plus */
+#ninjaRep{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 6px}
+#ninjaRep button{width:52px;height:52px;margin:0;border-radius:14px;font:700 26px var(--body)}
+#ninjaRep b{min-width:9em;text-align:center;font:700 20px var(--body);color:#ffc857}
+#ninjaPrac button small{color:#ffc857;font-weight:700}
+html.k3 #ninjaRep button{border-radius:0}
 #ninjaOwnAdd{height:84px;margin:0;border-radius:14px;border:1.5px dashed var(--line);background:#141831;color:#ffc857;font:700 30px var(--body);cursor:pointer}
 #ninjaOwnSum{margin:4px 0 8px;font-size:14px;opacity:.85}
 #ninjaPrac button.on{background:rgba(255,200,87,.22);border-color:#ffc857}

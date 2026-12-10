@@ -25,7 +25,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   window:'Von Stange zu Stange schwingen. Die Stangen hängen abwechselnd hoch und tief im Rahmen.',
   domino:'Die Klötze kippen weg, sobald du draufstehst. Sofort mit der Leertaste weiterspringen.',
   planks:'Jede Planke stößt dich anders an. Mit den Pfeiltasten gleich dagegen halten.',
-  sling:'Spring an den Griff, halte Pfeil links zum Spannen und lass los. Mehr Spannung fliegt weiter. Die Landeplattform muss passen.',
+  sling:'Spring an den Griff, halte Pfeil links zum Spannen und lass dann alle Tasten los. Mehr Spannung fliegt weiter. Die Landeplattform muss passen.',
   mikado:'Am Seil mit Leertaste hochklettern, oben an die feste Stange. An den senkrechten Stangen Leertaste halten, du rutschst langsam ab. Pfeiltasten holen Schwung, loslassen fliegt, Leertaste greift die nächste Stange.',
   kamin:'Leertaste halten stemmt dich im Kamin fest. Kurz loslassen und gleich wieder drücken ist ein Schritt nach oben. Zu lange loslassen rutscht. Ein Klotz im Weg? Mehrmals Pfeil hoch schiebt ihn weg.',
   ropeend:'Zehn Meter Seil. Leertaste im Rhythmus zieht dich hoch, oben Leertaste für die Plattform und dann der Buzzer.',
@@ -99,7 +99,7 @@ const ninjaTourCache={};
 /* Turnierrunden werden einmal erzeugt und gemerkt, die nächste schon während des Ergebnisblatts */
 function ninjaTourGet(season,i){const won=ninjaTourSave().wins>0,key=season+'-'+i+(won?'w':'');return ninjaTourCache[key]||(ninjaTourCache[key]=ninjaTourCourse(season,i,won))}
 function ninjaTourPre(season,i){if(i<NINJA_TOUR.length)setTimeout(()=>ninjaTourGet(season,i),400)}
-function ninjaCourseFor(kind){return kind==='train'?ninjaTrain():kind==='rnd'?ninjaGen(ninjaSeed()):kind==='prac'?ninjaPractice(ninjaPracK,ninjaSeed()):kind==='own'?ninjaOwnCourse():kind==='tour'?ninjaTourGet(ninjaTour.season,ninjaTour.stage):ninjaToday()}
+function ninjaCourseFor(kind){return kind==='train'?ninjaTrain():kind==='rnd'?ninjaGen(ninjaSeed()):kind==='prac'?ninjaPractice(ninjaPracK,ninjaSeed(),ninjaPracN):kind==='own'?ninjaOwnCourse():kind==='tour'?ninjaTourGet(ninjaTour.season,ninjaTour.stage):ninjaToday()}
 function ninjaStart(kind,auto,same){ninjaKind=kind;ninjaAuto=!!auto;ninjaOver=false;if(!same||!ninjaC)ninjaC=ninjaCourseFor(kind);
   ninjaS=ninjaNew(ninjaSeed(),{course:ninjaC,diff:auto?1:ninjaDiff()});if(kind==='tour'&&!auto)ninjaS.limit=ninjaLimit(ninjaC,ninjaS.diff);
   if(!auto){if(kind==='tour')ninjaSkApply(ninjaS,ninjaXp().sk,ninjaTour.form===undefined?null:ninjaTour.form);else ninjaSkApply(ninjaS,ninjaXp().sk)}
@@ -272,14 +272,24 @@ const NINJA_CATS=[{id:'bal',name:'Sprung & Balance',col:'#7dffb0',ks:['beam','ch
   {id:'swing',name:'Schwingen',col:'#58e6ff',ks:['bag','bars','curve','flybar','pizza','rings','rjagd','rodeo','rope','saber','sling','stamp','trapeze','wheels']},
   {id:'hang',name:'Hangeln & Kraft',col:'#ffc857',ks:['drip','drums','glasses','hlab','ladx','ledges','lgrip','maze','mikado','monkey','window']},
   {id:'spec',name:'Spezial & Finale',col:'#ff7a6a',ks:['combo','kamin','ladder','ropeend','rtower','split','tower','wall']}];
-function ninjaTrainSheet(){const f0=ninjaSave.get('pracF','all'),seen=ninjaSave.get('seen',{});
-  const s=openSheet(`<div class="sh-head"><h2>Training</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Wähle ein Hindernis zum Üben. Danach geht es direkt zum Buzzer. Unter Eigener Parcours stellst du dir mehrere Hindernisse in deiner Reihenfolge zusammen.</p>
+function ninjaTrainSheet(){const f0=ninjaSave.get('pracF','all'),seen=ninjaSave.get('seen',{}),rep=ninjaSave.get('rep',{});
+  const s=openSheet(`<div class="sh-head"><h2>Training</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Wähle ein Hindernis zum Üben. Danach geht es direkt zum Buzzer. Bei Hindernissen mit mehreren Teilen wählst du, wie viele hintereinander kommen. Unter Eigener Parcours stellst du dir mehrere Hindernisse in deiner Reihenfolge zusammen.</p>
   <div id="ninjaPracF"><button data-f="all">Alle</button>${NINJA_CATS.map(g=>`<button data-f="${g.id}" style="--c:${g.col}">${g.name}</button>`).join('')}</div>
-  <div id="ninjaPrac">${NINJA_CATS.map(g=>`<div class="ninjaPG" data-c="${g.id}" style="--c:${g.col}"><h3>${g.name}</h3><div class="ninjaPGrid">${g.ks.slice().sort((a,b)=>NINJA_KINDS[a].localeCompare(NINJA_KINDS[b],'de')).map(k=>`<button class="ghost" data-k="${k}">${NINJA_KINDS[k]}</button>`).join('')}</div></div>`).join('')}</div>
+  <div id="ninjaPrac">${NINJA_CATS.map(g=>`<div class="ninjaPG" data-c="${g.id}" style="--c:${g.col}"><h3>${g.name}</h3><div class="ninjaPGrid">${g.ks.slice().sort((a,b)=>NINJA_KINDS[a].localeCompare(NINJA_KINDS[b],'de')).map(k=>`<button class="ghost" data-k="${k}">${NINJA_KINDS[k]}${NINJA_REP[k]&&rep[k]?` <small>×${rep[k]}</small>`:''}</button>`).join('')}</div></div>`).join('')}</div>
   <div class="btns"><button class="ghost" id="ninjaOwnBtn">Eigener Parcours</button><button class="primary" id="ninjaCourse">Trainingsparcours</button></div>`);
   const filt=f=>{s.querySelectorAll('#ninjaPracF [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===f));s.querySelectorAll('#ninjaPrac .ninjaPG').forEach(g=>g.hidden=f!=='all'&&g.dataset.c!==f);ninjaSave.set('pracF',f)};
   filt(NINJA_CATS.some(g=>g.id===f0)?f0:'all');s.querySelector('#ninjaPracF').onclick=e=>{const b=e.target.closest('[data-f]');if(b)filt(b.dataset.f)};
-  s.querySelector('#ninjaPrac').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;closeSheet();ninjaPracK=b.dataset.k;ninjaStart('prac')};s.querySelector('#ninjaCourse').onclick=()=>{closeSheet();ninjaStart('train')};s.querySelector('#ninjaOwnBtn').onclick=()=>ninjaOwnSheet()}
+  s.querySelector('#ninjaPrac').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(NINJA_REP[k]){ninjaRepSheet(k);return}closeSheet();ninjaPracK=k;ninjaPracN=0;ninjaStart('prac')};s.querySelector('#ninjaCourse').onclick=()=>{closeSheet();ninjaStart('train')};s.querySelector('#ninjaOwnBtn').onclick=()=>ninjaOwnSheet()}
+/* Training mit Anzahl: wie viele Kühe, Pizzastücke, Haken usw. hintereinander. 0 heißt wie im Wettkampf (zufällig, üblich). Die Wahl bleibt je Hindernis gespeichert. */
+let ninjaPracN=0;
+function ninjaRepSheet(k){const R=NINJA_REP[k],all=ninjaSave.get('rep',{}),xl=ninjaRepOf(ninjaHarder(ninjaParts(k,mulberry32(7)),mulberry32(8)))-ninjaRepOf(ninjaParts(k,mulberry32(7)));let n=all[k]||0;
+  const s=openSheet(`<div class="sh-head"><h2>${NINJA_KINDS[k]}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Wie viele ${R[1]} hintereinander? Im Wettkampf sind es meist ${R[4]}${xl>0?`, in der XL-Fassung ${xl===1?'eine':xl} mehr`:''}.</p>
+  <div id="ninjaRep"><button class="ghost" data-d="-1" aria-label="weniger">−</button><b></b><button class="ghost" data-d="1" aria-label="mehr">+</button></div>
+  <div class="btns"><button class="ghost" id="ninjaRepBack">Zurück</button><button class="primary" id="ninjaRepGo">Spielen</button></div>`);
+  const show=()=>{s.querySelector('#ninjaRep b').textContent=n?n+' '+(n===1?R[0]:R[1]):'wie im Wettkampf';s.querySelector('[data-d="-1"]').disabled=!n;s.querySelector('[data-d="1"]').disabled=n>=R[3]};show();
+  s.querySelector('#ninjaRep').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;n=d>0?(n?Math.min(R[3],n+1):R[2]):(n>R[2]?n-1:0);sfx.tick();show()};
+  s.querySelector('#ninjaRepBack').onclick=()=>ninjaTrainSheet();
+  s.querySelector('#ninjaRepGo').onclick=()=>{const a=ninjaSave.get('rep',{});a[k]=n;ninjaSave.set('rep',a);closeSheet();ninjaPracK=k;ninjaPracN=n;ninjaStart('prac')}}
 function ninjaLoop(now){if(!ninjaS||!$('#ninja').classList.contains('on')){ninjaRaf=0;return}const S=ninjaS,dt=Math.min(.05,(now-ninjaLast)/1000);ninjaLast=now;
   if(!ninjaOver&&!ninjaWait){if(ninjaAuto){ninjaAcc+=dt;while(ninjaAcc>=NINJA.H){ninjaAcc-=NINJA.H;ninjaTick(S,ninjaBot(S))}}
     else if(ninjaRes.on){const f0=S.falls;ninjaStep(S,{down:false,tap:false,ix:0},dt*.05);if(ninjaRes.plan)ninjaRescueStep(S,ninjaRes.plan);ninjaSaveTick(S,now,S.falls>f0||S.ev.includes('slip'))}
@@ -367,6 +377,7 @@ function ninjaGauges(c,u,X,Y,S){const hx=X(S.x),hy=Y(S.y+2.75);if(S.mode==='rlog
     if(S.mode==='ledge'){const v=S.lsv/NINJA.LEDGE_V,gy=y0+u*.32;c.fillStyle='rgba(255,255,255,.18)';c.fillRect(x0,gy,w,u*.22);c.fillStyle='rgba(125,255,176,.55)';c.fillRect(x0+w*.33,gy,w*.4,u*.22);c.fillStyle='#fff';c.fillRect(x0+w*Math.min(1,v)-2,gy-2,4,u*.22+4)}}
   if(S.mode==='run'&&S.zone==='wall'&&S.wallType&&S.y<.05){const w=u*1.6,x0=hx-w/2,y0=hy-u*.4,k=Math.max(0,Math.min(1,(S.vx-NINJA.RUN)/(NINJA.SPRINT-NINJA.RUN)));c.fillStyle='rgba(6,16,24,.75)';c.fillRect(x0-3,y0-3,w+6,u*.26+6);
     c.fillStyle=k>.7?'#7dffb0':k>.4?'#ffc857':'#ff7a2a';c.fillRect(x0,y0,w*k,u*.26)}
+  {/* grüner Ring: jetzt tippen fängt (Himmelsleiter, Pizza, Sprossenleiter, Glas, Haken mit Ring oder Seil) */const q=ninjaTapOk(S);if(q){c.strokeStyle='rgba(125,255,176,.9)';c.lineWidth=3;c.beginPath();c.arc(X(q[0]),Y(q[1]),u*.42,0,7);c.stroke()}}
   if(S.mode==='ladder'&&!S.lf&&(S.lupl||ninjaIn.lvl)&&ninjaPtr.down+ninjaKey.hold){const n=1+Math.max(S.lupl||0,ninjaIn.lvl||0);c.fillStyle='#ffc857';c.font=`700 ${Math.round(u*.42)}px sans-serif`;c.textAlign='left';c.fillText('×'+n,hx+u*1.05,Y(S.y+2.4))}
   if(S.mode==='pizza'&&!S.pf&&!S.pzt){/* Schwunganzeige fürs Hochschnellen */const x0=hx+u*.6,y0=Y(S.y+1.6),hgt=u*1.4;c.fillStyle='rgba(6,16,24,.75)';c.fillRect(x0-3,y0-hgt-3,u*.3+6,hgt+6);c.fillStyle='#ffc857';c.fillRect(x0,y0-hgt*S.pc,u*.3,hgt*S.pc)}
   if(S.mode==='ladder'&&!S.lf){const x0=hx+u*.6,y0=Y(S.y+1.6),hgt=u*1.4;c.fillStyle='rgba(6,16,24,.75)';c.fillRect(x0-3,y0-hgt-3,u*.3+6,hgt+6);c.fillStyle='rgba(125,255,176,.55)';c.fillRect(x0,y0-hgt*.78,u*.3,hgt*.14);c.fillStyle='#ffc857';c.fillRect(x0,y0-hgt*S.lc,u*.3,hgt*S.lc)}}
