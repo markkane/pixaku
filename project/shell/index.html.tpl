@@ -82,6 +82,7 @@
 %%INCLUDE games/cosmodoku/js/tiles.js%%
 %%INCLUDE games/cosmodoku/js/faces.js%%
 %%INCLUDE games/cosmodoku/js/objekte.js%%
+%%INCLUDE games/cosmodoku/js/abzeichen.js%%
 %%INCLUDE games/cosmodoku/js/tutorial.js%%
 %%INCLUDE games/cosmodoku/js/camp.js%%
 %%INCLUDE games/cosmodoku/js/art.js%%

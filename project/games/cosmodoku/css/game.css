@@ -142,6 +142,9 @@ html.k3 #cosmodokuFrame,html.k3 #cosmodokuBoard,html.k3 #cosmodokuClue,html.k3 #
 #cosmodokuBadges span{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;color:var(--muted)}
 #cosmodokuBadges i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--display);font-style:normal;background:rgba(255,255,255,.1)}
 #cosmodokuBadges span.cosmodokuGot{color:var(--text)}#cosmodokuBadges span.cosmodokuGot i{background:var(--amber);color:#2a1206}
+#cosmodokuBadges i.cosmodokuBadgeArt{width:40px;height:40px;background:none!important}#cosmodokuBadges i.cosmodokuBadgeArt svg{width:100%;height:100%;display:block}
+#cosmodokuBadges span:not(.cosmodokuGot) i.cosmodokuBadgeArt svg{filter:grayscale(1);opacity:.4}
+#cosmodokuNodes .cosmodokuNode i.cosmodokuBadgeArt{width:34px;height:34px;background:none}#cosmodokuNodes .cosmodokuNode i.cosmodokuBadgeArt svg{width:100%;height:100%;fill:initial;stroke:none}
 #cosmodokuBestT span{padding:6px 10px;border-radius:12px;background:rgba(4,14,20,.4);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}#cosmodokuBestT b{color:var(--text);margin-right:6px}
 #cosmodokuRecList{display:flex;flex-direction:column;gap:8px}
 #cosmodokuRecList .cosmodokuAch{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;opacity:.7}

@@ -91,6 +91,8 @@ html,body.cosmodokuBook{background:#fff!important;color:#17222c!important;height
 .cosmodokuBook .bkStarBox svg{width:6.5mm;height:6.5mm}
 /* Kapitel */
 .cosmodokuBook .bkHuge{font:700 46pt/0.95 'Oxanium',sans-serif;letter-spacing:.01em}
+.cosmodokuBook .bkChapHead{display:flex;justify-content:space-between;align-items:center;gap:6mm}
+.cosmodokuBook .bkBadge{flex:none;width:32mm;height:32mm}
 .cosmodokuBook .bkNum{font:700 13pt/1 'IBM Plex Mono',monospace;color:var(--ac);letter-spacing:.12em;text-transform:uppercase}
 .cosmodokuBook .bkScreen{position:relative;border:.3mm solid rgba(220,230,255,.35);padding:2.5mm;margin:6mm 0 5mm}
 .cosmodokuBook .bkScreen img{width:100%;display:block}
@@ -298,8 +300,8 @@ function cosmodokuBookHtml(){const pages=[];let n=0;const ac=pid=>COSMODOKU_BOOK
   /* Kapitel und Aufträge */
   const sols=[];
   COSMODOKU_PLACES.forEach((p,pi)=>{const A=ac(p.id),tk=COSMODOKU_TILES[p.id]?p.id:'mars',crewAll=new Set(p.missions.flatMap(m=>m.def.crew));
-    page({dark:true,ac:A,hd:['Cosmodoku',cosmodokuBookT('kapitel',{nr:cosmodokuBookPad(pi+1)})],ft:p.name,body:`<div class="bkNum">${cosmodokuBookH('kapitel',{nr:cosmodokuBookPad(pi+1)})}</div><div class="bkHuge" style="margin-top:3mm">${p.name}</div>
-      <div style="font:500 15pt 'Oxanium',sans-serif;color:${A};margin-top:2mm;filter:brightness(1.4)">${p.base}</div>
+    page({dark:true,ac:A,hd:['Cosmodoku',cosmodokuBookT('kapitel',{nr:cosmodokuBookPad(pi+1)})],ft:p.name,body:`<div class="bkChapHead"><div><div class="bkNum">${cosmodokuBookH('kapitel',{nr:cosmodokuBookPad(pi+1)})}</div><div class="bkHuge" style="margin-top:3mm">${p.name}</div>
+      <div style="font:500 15pt 'Oxanium',sans-serif;color:${A};margin-top:2mm;filter:brightness(1.4)">${p.base}</div></div>${(typeof cosmodokuBadgeSvg==='function'&&cosmodokuBadgeSvg(p.id,true,' class="bkBadge"'))||''}</div>
       <div class="bkScreen"><i></i><i></i><i></i><i></i><img src="${cosmodokuArtUrl(COSMODOKU_ART_OF[p.id])}"></div>
       <div class="bkData bkMono"><span>${cosmodokuBookH('station')}<b>${I18n.esc(p.base)}</b></span><span>${cosmodokuBookH('auftraege')}<b>${p.missions.length}</b></span><span>${cosmodokuBookH('crew_an_bord')}<b>${crewAll.size}</b></span><span>${cosmodokuBookH('bordregel')}<b>${I18n.esc(p.rule)}</b></span></div>
       <div class="bkRoute"><div class="bkMono" style="color:#8f9bb0;margin-bottom:2mm">${cosmodokuBookH('flugroute')}</div>${cosmodokuBookRoute(pi)}</div>`});

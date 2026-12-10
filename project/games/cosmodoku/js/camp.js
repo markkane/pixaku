@@ -27,7 +27,7 @@ function cosmodokuMapRender(){const camp=cosmodokuCampGet(),box=$('#cosmodokuSpa
   $('#cosmodokuMapStars').textContent='★ '+cosmodokuCampStars(camp)+' / '+COSMODOKU_PLACES.reduce((a,p)=>a+p.missions.length*3,0);
   $('#cosmodokuNodes').innerHTML=COSMODOKU_PLACES.map((p,i)=>{const open=cosmodokuPlaceOpen(COSMODOKU_PLACES,i,camp),soon=!p.missions.length,done=cosmodokuPlaceDone(i,camp),
       st=p.missions.reduce((a,m)=>a+((camp.lv[m.id]||{}).s||0),0),cls=!open?'cosmodokuLock':soon?'cosmodokuSoon':done?'cosmodokuDoneP':i===cur?'cosmodokuCurP':'',[,,x,y]=COSMODOKU_MAPPOS[p.id];
-    return`<button class="cosmodokuNode ${cls}" data-p="${i}" style="left:${x}%;top:${y}%"><i>${open?i+1:I.lock}</i><span><b>${I18n.esc(p.name)}</b><small>${!open?cosmodokuTH('ui.verschlossen'):soon?cosmodokuTH('ui.bald'):`★ ${st}/${p.missions.length*3}`}</small></span></button>`}).join('')}
+    return`<button class="cosmodokuNode ${cls}" data-p="${i}" style="left:${x}%;top:${y}%">${(()=>{const art=open&&typeof cosmodokuBadgeSvg==='function'&&cosmodokuBadgeSvg(p.id);return art?`<i class="cosmodokuBadgeArt">${art}</i>`:`<i>${open?i+1:I.lock}</i>`})()}<span><b>${I18n.esc(p.name)}</b><small>${!open?cosmodokuTH('ui.verschlossen'):soon?cosmodokuTH('ui.bald'):`★ ${st}/${p.missions.length*3}`}</small></span></button>`}).join('')}
 $('#cosmodokuNodes').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const i=+b.dataset.p,camp=cosmodokuCampGet();
   if(!cosmodokuPlaceOpen(COSMODOKU_PLACES,i,camp)){sfx.bad();toast(cosmodokuT('ui.ort_verschlossen',{ort:COSMODOKU_PLACES[i-1].name}),2600);return}sfx.tick();cosmodokuPlaceSheet(i)};
 $('#cosmodokuMapBack').innerHTML=I.back;$('#cosmodokuMapBack').onclick=()=>show('home');
