@@ -1,6 +1,6 @@
 /* Levelgenerator: gleiche Level bei jedem Lauf, alle lösbar, Regeln für Tore, Prellböcke, Schlünde und Flieger */
 const test=require('node:test'),assert=require('node:assert/strict');
-const {Q,P,replay,levelSig,golden}=require('./helpers.js');
+const {Q,P,xy,replay,levelSig,golden}=require('./helpers.js');
 const ALL=[];for(let n=1;n<=195;n++)if(n%15)ALL.push(n);
 const cache=new Map(),gen=n=>{if(!cache.has(n))cache.set(n,Q.labGen(n));return cache.get(n)};
 test('Kampagne hat 13 Welten mit je 15 Leveln',()=>{assert.equal(Q.labSpec(1).w,0);assert.equal(Q.labSpec(195).w,12);assert.equal(Q.labSpec(16).j,0)});
@@ -49,3 +49,6 @@ test('Elemente erscheinen in der vorgesehenen Welt',()=>{const has=(a,b,f)=>ALL.
   assert.ok(!has(1,5,L=>L.grid.some(v=>v===4)),'Schlünde vor Level 6');assert.ok(has(6,14,L=>L.grid.some(v=>v===4)));assert.ok(!has(1,20,L=>L.guards.length),'Krähen vor Level 21');assert.ok(has(21,29,L=>L.guards.length));
   assert.ok(!has(1,30,L=>L.ports.length),'Portale vor dem Bauernhof');assert.ok(has(31,44,L=>L.ports.length));assert.ok(!has(1,45,L=>L.bmp.some(v=>v)),'Prellböcke vor der Stadt');assert.ok(!has(1,60,L=>L.locks.length),'Schlösser vor dem Hafen');
   assert.ok(has(91,104,L=>L.locks.some(q=>q.bomb)),'Bomben im Schloss');assert.ok(has(106,119,L=>L.arr.some(v=>v>=0)),'Eisrinnen im Eis')});
+test('Eisrinnen lenken nie gegen eine Wand: drei freie Felder Auslauf und Anlauf von der Seite',()=>{let c=0,want=0;for(const n of ALL){const L=gen(n);want+=L.spec.arr||0;L.arr.forEach((d,a)=>{if(d<0)return;c++;
+  assert.ok(Q.labArrOk(L,a,d),'Level '+n+': Eisrinne '+xy(L,a)+' lenkt zu früh gegen ein Hindernis');assert.ok(Q.labArrIn(L,a,d),'Level '+n+': Eisrinne '+xy(L,a)+' ohne Anlauf von der Seite')})}
+  assert.ok(c>=want*.95,'nur '+c+' von '+want+' Eisrinnen gesetzt')});

@@ -97,6 +97,10 @@ function labDiff(L){
   return{score:sc,hard};
 }
 const count1=L=>{let c=0;for(const v of L.grid)if(v===1)c++;return c};
+/* Eine Eisrinne lenkt in Richtung d auf mindestens drei freie Bodenfelder ohne Schlund, Tor, Portal oder weitere Ablenkung */
+function labArrOk(L,a,d){const W=L.W;let x=a%W,y=(a/W)|0;for(let k=1;k<=3;k++){x+=LDIR[d][0];y+=LDIR[d][1];if(x<0||y<0||x>=W||y>=L.H)return false;const i=y*W+x;if(L.grid[i]!==1||L.doorAt[i]>=0||L.bmp[i]||L.arr[i]>=0||L.port[i]>=0)return false}return true}
+/* Anlauf von der Seite: zwei freie Bodenfelder quer zur Rinne, damit sie wirklich umlenkt und nicht in einer Ecke liegt */
+function labArrIn(L,a,d){const W=L.W,x=a%W,y=(a/W)|0;for(const e of d<2?[2,3]:[0,1]){const x1=x-LDIR[e][0],y1=y-LDIR[e][1],x2=x1-LDIR[e][0],y2=y1-LDIR[e][1];if(x2<0||y2<0||x2>=W||y2>=L.H)continue;const i1=y1*W+x1,i2=y2*W+x2;if(L.grid[i1]===1&&L.grid[i2]===1&&L.arr[i1]<0&&L.arr[i2]<0&&L.doorAt[i1]<0)return true}return false}
 function labSettle(L,most){ /* Sackgassen und unerreichbare Felder nach und nach mit Gegenständen entschärfen: jeder Gegenstand schafft neue Haltepunkte */
   const free=i=>L.keyAt[i]<0&&L.doorAt[i]<0&&i!==L.start&&L.port[i]<0&&L.arr[i]<0&&!L.bmp[i]&&!(L.keep&&L.keep[i]);
   /* In großen Leveln werden mehrere Stellen je Runde repariert, sonst dauert das Nacharbeiten zu lange */
@@ -230,7 +234,7 @@ function labGenSpec(sp,seedStr,depth){
     /* pre: schnelle Vorprüfung vor dem teuren Nacharbeiten mit labSettle */
     /* Schutzregeln, die jeder spätere Umbau einhalten muss: Start, Ausgangsgang und Truhe bleiben Boden, das Rätselmuster bleibt intakt */
     const hidOk=()=>{if(L.hidden<0)return true;const cs=L.cham[0],pa=L.ports.find(p=>cs.includes(p[0])||cs.includes(p[1]));if(!pa)return false;L.port[pa[0]]=-1;L.port[pa[1]]=-1;const r=labCheck(L);L.port[pa[0]]=pa[1];L.port[pa[1]]=pa[0];return !r.ok||cs.some(i=>r.un.includes(i))};
-    const inv=()=>L.grid[L.start]===1&&(L.exit<0||L.grid[L.exit+W]===1)&&(L.chest<0||L.grid[L.chest]===1)&&(L.skey<0||L.grid[L.skey]===1)&&(L.clover<0||L.grid[L.clover]===1)&&(!L.hideH||L.hideH.every(h=>L.grid[h]===4&&labThreatLen(L,h)>=3))&&hidOk();
+    const inv=()=>L.grid[L.start]===1&&(L.exit<0||L.grid[L.exit+W]===1)&&(L.chest<0||L.grid[L.chest]===1)&&(L.skey<0||L.grid[L.skey]===1)&&(L.clover<0||L.grid[L.clover]===1)&&(!L.hideH||L.hideH.every(h=>L.grid[h]===4&&labThreatLen(L,h)>=3))&&hidOk()&&L.arr.every((d,a)=>d<0||labArrOk(L,a,d)&&labArrIn(L,a,d));
     const trial=(apply,valid,pre,most)=>{const bg=L.grid.slice(),bp=L.port.slice(),ba=L.arr.slice(),bm0=L.bmp.slice(),bd=L.doorAt.slice(),bk=L.keyAt.slice(),bn=L.locks.length,bl=L.ports.length;apply();
       if((!pre||pre())&&labSettle(L,most||60)&&count(L.grid,1)>=fN*.75&&valid()&&roomsOk()&&inv())return true;L.grid.set(bg);L.port.set(bp);L.arr.set(ba);L.bmp.set(bm0);L.doorAt.set(bd);L.keyAt.set(bk);L.locks.length=bn;L.ports.length=bl;return false};
     /* Eingang, zweiter Teil: Der Gang führt von unten ins Level, Pia beginnt unten im Gang, hinter ihr das Tor in der Außenwand */
@@ -277,7 +281,8 @@ function labGenSpec(sp,seedStr,depth){
     for(let t=0,made=0;t<sp.holes*8&&made<sp.holes;t++){const c=[],fr=i=>L.grid[i]===1||L.grid[i]===4;for(let i=W+1;i<N-W-1;i++){const x=i%W;if(x<1||x>W-2)continue;if(sp.holeSafe?L.grid[i]===0&&!fr(i-1)&&!fr(i+1)&&!fr(i-W)&&!fr(i+W)&&(fr(i-W-1)||fr(i-W+1)||fr(i+W-1)||fr(i+W+1)||L.grid[i-1]===2||L.grid[i+1]===2)&&!labNearStart(L,i,4):(L.grid[i]===1||L.grid[i]===2)&&!keep[i]&&L.port[i]<0&&!labNearStart(L,i,4)&&!labHoleNear(L,i))c.push(i)}if(!c.length)break;
       /* Ein Schlund ersetzt bevorzugt eine Bande und braucht eine Anlaufbahn von mindestens drei Feldern, sonst rollt man nur aus Versehen hinein */
       const cb=t<sp.holes*4?c.filter(i=>L.grid[i]===2):[],pk=cb.length?cb:c,i=pk[ri(pk.length)];if(trial(()=>{L.grid[i]=4},()=>L.grid[i]===4&&(sp.holeSafe?!labThreat(L,i):labThreatLen(L,i)>=3)))made++}
-    for(let t=0,made=0;t<sp.arr*6&&made<sp.arr;t++){const f=floors();if(f.length<8)break;const a=f[ri(f.length)],d=ri(4),nb=a+LDIR[d][0]+LDIR[d][1]*W;if(L.grid[nb]!==1)continue;
+    /* Eisrinnen liegen auf einer Rollbahn: Pia kommt von der Seite mit Anlauf herein und wird auf mindestens drei freie Felder umgelenkt, nie gegen eine Wand */
+    for(let t=0,made=0,no=new Set();t<sp.arr*12&&made<sp.arr;t++){const f=floors();if(f.length<8)break;const c=[];for(const a of f)for(let d=0;d<4;d++)if(!no.has(a*4+d)&&labArrOk(L,a,d)&&labArrIn(L,a,d))c.push([a,d]);if(!c.length)break;const[a,d]=c[ri(c.length)];no.add(a*4+d);
       if(trial(()=>{L.arr[a]=d},()=>L.grid[a]===1))made++}
     /* Eine Bombe liegt direkt an der Wand, die sie sprengt, höchstens ein freies Feld davor. Ein Schlüssel liegt dagegen nie direkt neben seinem Tor. */
     const bombAt=(d,f,t)=>{const c=f.filter(i=>i!==d&&labBombNear(W,d,i)&&(t>=30||labNearXY(W,d,i)));return c.length?c[ri(c.length)]:-1};
@@ -308,7 +313,7 @@ function labGenSpec(sp,seedStr,depth){
         for(let k=props.length-1;k>0;k--){const j=ri(k+1),t=props[k];props[k]=props[j];props[j]=t}let tries=0;
         for(const p of props){if(made>=sp.bmp||tries>=16)break;L.grid[p]=1;if(okC(labCheck(L))){L.grid[p]=2;continue}tries++;const f=floors();let done=false;
           for(let t=0;t<30&&!done&&f.length;t++){const a=f.splice(ri(f.length),1)[0];if(a===p)continue;for(const o of ri(2)?[1,2]:[2,1]){if(!shape(a,o))continue;L.bmp[a]=o;
-              if(okC(labCheck(L))&&(sp.holeSafe||!L.grid.some((g,i)=>g===4&&!labThreat(L,i)))){done=true;break}L.bmp[a]=0}}
+              if(inv()&&okC(labCheck(L))&&(sp.holeSafe||!L.grid.some((g,i)=>g===4&&!labThreat(L,i)))){done=true;break}L.bmp[a]=0}}
           if(done)made++;else L.grid[p]=2}}
       /* Im ersten Level der Stadt steht auf jeden Fall einer, damit man ihn kennenlernt */
       if(sp.w===3&&sp.j===0&&!L.bmp.some(v=>v))for(let t=0;t<60;t++){const f=floors();if(!f.length)break;const a=f[ri(f.length)],o=1+ri(2);if(shape(a,o)&&trial(()=>{L.bmp[a]=o},()=>L.grid[a]===1))break}}
@@ -317,6 +322,7 @@ function labGenSpec(sp,seedStr,depth){
     if(sp.water&&!first)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(L.grid[i]===0&&!(Math.abs(x-L.start%W)<=1&&y>=H0-3)&&!(L.exit>=0&&Math.abs(x-L.exit)<=1&&y<=6)&&(rng()<sp.water||((L.grid[i-1]===3||L.grid[i-W]===3)&&rng()<.55)))L.grid[i]=3}
     /* Schlünde, die nach allen Umbauten auf keiner Rollbahn mehr liegen, werden zu Gegenständen */
     if(!sp.holeSafe)for(let i=0;i<N;i++)if(L.grid[i]===4&&labThreatLen(L,i)<3){L.grid[i]=2;const r=labCheck(L);if(!r.ok||r.un.length||!inv())L.grid[i]=4}
+    if(!sp.holeSafe&&L.grid.some((v,i)=>v===4&&labThreatLen(L,i)<3))continue;
     if(!L.grid.some(g=>g===4))L.shields=[];
     /* Ein Prellbock, den das Level nach allen Umbauten nicht mehr braucht, verschwindet wieder */
     if(!(sp.w===3&&sp.j===0))for(let i=0;i<N;i++)if(L.bmp[i]){const o=L.bmp[i];L.bmp[i]=0;const r=labCheck(L);if(!r.ok||r.un.length||!inv())L.bmp[i]=o}
@@ -365,6 +371,8 @@ const labKoenigProps=(L,p)=>[1*L.W+p[0]+1,7*L.W+p[1]+1];
 /* Mehrere Entwürfe bauen und den passenden wählen: den zahmsten für leichte Level, den kniffligsten für schwere */
 /* Unter den Entwürfen gewinnt zuerst der, in dem die meisten Tore wirklich etwas versperren, danach entscheidet die Schwierigkeit. Fehlen Tore, werden bis zu acht weitere Entwürfe gebaut. */
 function labGenPick(sp,seed){let best=null,bq=-1;const want=sp.locks.length;for(let k=0;k<sp.cand+(want?(sp.big?2:sp.style==="rooms"?4:8):0);k++){if(k>=sp.cand&&bq>=want)break;const L=labGenSpec(sp,seed+(k?'c'+k:''));let q=0;for(let i=0;i<L.locks.length;i++)if(labGate(L,i))q++;q-=L.locks.length-q;
-    if(!best||q>bq||(q===bq&&(sp.df===0?L.diff.score<best.diff.score:L.diff.score>best.diff.score))){best=L;bq=q}}return best}
+    /* Bei gleich guten Schlössern zählt, ob alle gewünschten Eisrinnen ihren Platz gefunden haben */
+    const ar=Math.min(sp.arr||0,L.arr.reduce((s,d)=>s+(d>=0),0));
+    if(!best||q>bq||(q===bq&&(ar>best.ar0||(ar===best.ar0&&(sp.df===0?L.diff.score<best.diff.score:L.diff.score>best.diff.score))))){best=L;bq=q;L.ar0=ar}}if(best)delete best.ar0;return best}
 const labGen=(n,seed)=>labGenPick(labSpec(n),seed===undefined?'n'+n:seed);
-if(typeof module!=='undefined')module.exports={labStops,labThreatLen,labCheb,labNearStart,labHoleNear,labGate,labBombNear,labDeclutter,LDECL,labAscii,LBOSS,labKoenigProps,LG_K,labGuardPos,labRollPlan,labHit,labThreat,LDIR,labSlide,labCheck,labGreedy,labGen,labGenSpec,labGenPick,labSpec,labNextPath,labNear,labDiff};
+if(typeof module!=='undefined')module.exports={labArrOk,labArrIn,labStops,labThreatLen,labCheb,labNearStart,labHoleNear,labGate,labBombNear,labDeclutter,LDECL,labAscii,LBOSS,labKoenigProps,LG_K,labGuardPos,labRollPlan,labHit,labThreat,LDIR,labSlide,labCheck,labGreedy,labGen,labGenSpec,labGenPick,labSpec,labNextPath,labNear,labDiff};
