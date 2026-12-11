@@ -16,7 +16,7 @@ const literal=new Set();for(const[,s]of SRC){for(const m of s.matchAll(/cosmodok
   for(const m of s.matchAll(/'(cosmodoku\.[\w.\-]+)'/g))literal.add(m[1]);for(const m of s.matchAll(/data-i18n(?:-label)?="([\w.\-]+)"/g))literal.add(m[1]);
   for(const m of s.matchAll(/\{H\("([\w.\-]+)"\)\}|\{L\("([\w.\-]+)"\)\}/g))literal.add('cosmodoku.'+(m[1]||m[2]))}
 /* Familien, deren Schlüssel der Code aus Kennungen baut (Module, Objekte, Personen, Fälle …) */
-const FAMILY=/^cosmodoku\.(modul|objekt|ziel|ort|crew|sternbild|erfolg|sonderregel|fall|hinweis|deck|stufe|wochentag|monat)\.|^cosmodoku\.(tutorial\.\d|tutorial\.mehr_\d|hilfe\.\d|ui\.stat_|buch\.chip_|buch\.umschlag_\d|ui\.(regel|grundregel)_)/;
+const FAMILY=/^cosmodoku\.(modul|objekt|ziel|frage|ort|crew|sternbild|erfolg|sonderregel|fall|hinweis|deck|stufe|wochentag|monat)\.|^cosmodoku\.(tutorial\.\d|tutorial\.mehr_\d|hilfe\.\d|ui\.stat_|buch\.chip_|buch\.umschlag_\d|ui\.(regel|grundregel)_)/;
 test('Alle Texte werden beim Laden gefunden',()=>{for(const p of COSMODOKU_PLACES)for(const m of p.missions){const P=C.cosmodokuPrep(m.def);for(const cl of m.def.clues){C.cosmodokuClueText(P,cl);if(!cl.own)C.cosmodokuClueText(P,cl,null,true)}}
   assert.deepEqual(missing,[],'fehlende Schlüssel')});
 test('Jeder wörtlich benutzte Schlüssel existiert',()=>{const base=k=>k.replace(/_(one|other)$/,'');const have=new Set(KEYS.flatMap(k=>[k,base(k)]));
@@ -26,6 +26,7 @@ test('Familien sind vollständig: jedes Modul, Objekt, Ziel, jede Person, jeder 
   for(const k of Object.keys(C.COSMODOKU_MODS))['name','im'].forEach(f=>has(`modul.${k}.${f}`));
   for(const[k,o]of Object.entries(C.COSMODOKU_OBJS)){['name','neben','dativ'].forEach(f=>has(`objekt.${k}.${f}`));if(!o.block)has(`objekt.${k}.auf`)}
   for(const k of Object.keys(C.COSMODOKU_GOALS))['frage','regel','anklage','tat','frage_paar','regel_paar','anklage_paar','tat_paar'].forEach(f=>has(`ziel.${k}.${f}`));
+  for(const k of Object.keys(C.COSMODOKU_QKIND))['frage','regel','anklage',k==='zahl'?'loesung_one':'loesung'].forEach(f=>has(`frage.${k}.${f}`));
   for(const c of C.COSMODOKU_CREW)['name','rolle','eigenheit'].forEach(f=>has(`crew.${c.id.toLowerCase()}.${f}`));
   /* Außentexte gehören zum Thema (Mars, Ares, Erde …), ein Ort wie die Rückreise wechselt sein Thema je Fall */
   for(const k of Object.keys(C.COSMODOKU_THEMES))['aussen_name','aussen_regel','aussen_hinweis'].forEach(f=>has(`ort.${k}.${f}`));

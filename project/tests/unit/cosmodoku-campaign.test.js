@@ -16,7 +16,7 @@ const trip=all.filter(([p])=>p.id!=='rueckreise');
 test('Ort und Regeln passen: Mars mit Staubsturm, Mond mit Funkschatten und mindestens zwei Hinweisen dazu',()=>{for(const[p,m]of trip){const def=m.def;assert.equal(def.theme||'mars',p.id,m.id);
   if(p.id==='mond'){assert.ok(def.shade&&def.shade.length>3,m.id);assert.ok(def.clues.filter(c=>c.k==='shade'||c.k==='lit').length>=2,m.id)}else assert.equal(def.shade,undefined,m.id);
   assert.equal(!!def.decks,p.id==='orbit',m.id+': zwei Decks nur im Erdorbit');if(def.decks)assert.ok(def.clues.some(c=>c.k==='deck'),m.id+': mindestens ein Hinweis zum Deck');
-  assert.equal(!!def.two,p.id==='guertel',m.id+': Komplizen nur im Gürtel');assert.equal(!!def.fog,p.id==='europa',m.id+': Eisnebel nur auf Europa');
+  assert.equal(!!def.two,p.id==='guertel',m.id+': Komplizen nur im Gürtel');assert.equal(!!def.fog,p.id==='europa'&&!def.liar,m.id+': Eisnebel nur auf Europa, außer wenn der Bohrer für einen Lügnerfall stillsteht');
   assert.equal(def.cap===2&&def.noTouch===true,p.id==='saturn',m.id+': volle Besatzung nur am Saturn')}});
 test('Die Aufträge werden innerhalb eines Orts nicht leichter',()=>{for(const p of PL.slice(0,2)){const n=p.missions.map(m=>m.def.N);for(let i=1;i<n.length;i++)assert.ok(n[i]>=n[i-1],p.id+' Größe')}});
 test('Freischaltung: Auftrag nach Auftrag, nächster Ort nach fünf von sechs',()=>{const camp={lv:{}};
@@ -54,3 +54,18 @@ test('Rückreise: Lügner Stufe 1, 2 und 3 mit der Frage „Wer hat gelogen?“'
   const C5=G.cosmodokuCheck(R['rueck-5']),P5=G.cosmodokuPrep(R['rueck-5']);assert.equal(P5.deckOf[C5.solution.Rigel],1);assert.equal(P5.mods[P5.modOf[C5.solution.Rigel]],'lager','Rigel war im Lager auf dem Unterdeck');
   const d6=R['rueck-6'];assert.deepEqual(d6.lies,d6.clues.map((c,i)=>G.cosmodokuSpeaker(c)==='Elara'?i:-1).filter(i=>i>=0),'alle Aussagen von Elara sind gelogen');
   assert.ok(d6.lies.length>=2)});
+test('Lügner unterwegs: Mond und Erdorbit Stufe 1, Gürtel und Europa Stufe 2, Saturn Stufe 3, der Mars ohne Lügen',()=>{const want={mond:1,orbit:1,guertel:2,europa:2,saturn:3};
+  for(const p of PL.filter(p=>p.id!=='rueckreise')){const L=p.missions.filter(m=>m.def.liar);
+    if(!want[p.id]){assert.equal(L.length,0,p.id);continue}assert.ok(L.length>=1,p.id+': ein Lügnerfall');for(const m of L){assert.equal(m.def.liar,want[p.id],m.id);
+      const C=G.cosmodokuCheck(m.def);assert.ok(C.liarOk&&C.liar&&!C.culprits.includes(C.liar),m.id+': Lügner eindeutig und nicht der Täter');
+      assert.ok(m.epilog.includes(G.cosmodokuName(C.liar)),m.id+': Bordbericht nennt den Lügner')}}});
+test('Staubspuren auf dem Mars: Auftrag 1 und 2 zeigen frische Abdrücke, nie im Raum des Täters',()=>{const M=PL[0].missions;
+  M.forEach((m,i)=>assert.equal(!!(m.def.tracks&&m.def.tracks.length),i<2,m.id));
+  for(const m of M.slice(0,2)){const C=G.cosmodokuCheck(m.def),P=G.cosmodokuPrep(m.def),A=m.def.crew.map(id=>C.solution[id]);
+    for(const t of m.def.tracks){assert.ok(A.includes(t),m.id+': auf der Spur stand jemand');assert.notEqual(P.modOf[t],m.def.culpritMod,m.id+': keine Spur beim Täter')}
+    assert.ok(/Staub/.test(m.story),m.id+': Logbuch erklärt die Spuren')}});
+test('Eisnebel mit Wissensbedingung: Jeder Hinweis im Nebel nennt eine andere Person, deren Feld die Hinweise davor schon sicher verraten',()=>{
+  const fogged=all.map(([,m])=>m.def).filter(d=>d.fog).concat([G.cosmodokuSpecial('2026-12-11'),G.cosmodokuGenerate(7,'mittel',99,{fog:true})].filter(d=>d&&d.fog));assert.ok(fogged.length>=6);
+  for(const d of fogged){const keys=G.cosmodokuFogKeys(d),P=G.cosmodokuPrep(d),C=G.cosmodokuCheck(d);assert.equal(keys.length,d.clues.length-d.fog);assert.equal(new Set(keys).size,keys.length,'jede Person höchstens einmal');
+    keys.forEach((id,j)=>{assert.ok(id,'Bedingung vorhanden');const L=G.cosmodokuLogic(P,P.clues.slice(0,d.fog+j));const k=P.pidx[id];
+      assert.equal(L.D[k].length,1,id+' liegt mit den Hinweisen davor fest');assert.equal(L.D[k][0],C.solution[id])})}});

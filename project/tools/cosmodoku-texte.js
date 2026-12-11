@@ -38,14 +38,16 @@ const geprueft = (d = readTexts(), L = readJson(LEKTORAT, {})) => Object.keys(L)
    Reihenfolge der Orte und Aufträge, Crew, Sternbilder, dazu Kennzahlen jedes Auftrags.
    Wird bei jeder Anfrage frisch geladen, damit Änderungen an missions.js sofort sichtbar sind. */
 const RULES = d => [d.decks && 'zwei Decks', d.two && 'Komplizen', (d.cap || 1) > 1 && 'volle Besatzung', d.fog && 'Eisnebel', d.shade && 'Funkschatten',
-  d.liar && 'Lügner Stufe ' + d.liar, d.ask === 'luege' && 'Frage nach der Lüge', d.tracks && d.tracks.length && 'Spuren', d.garden && 'Garten'].filter(Boolean)
+  d.liar && 'Lügner Stufe ' + d.liar, d.ask === 'luege' && 'Frage nach der Lüge', d.tracks && d.tracks.length && 'Spuren', d.garden && 'Garten',
+  d.q && ({ obj: 'Frage nach einem Objekt', leer: 'Frage nach dem leeren Raum', zeuge: 'Frage nach dem Zeugen', zahl: 'Frage nach einer Anzahl' })[d.q.k]].filter(Boolean)
 function outline() {
   for (const k of Object.keys(require.cache)) if (k.startsWith(G)) delete require.cache[k]
   const C = require(path.join(G, 'core.js')), { COSMODOKU_PLACES: P } = require(path.join(G, 'missions.js'))
   const mission = m => {
     const d = m.def, c = C.cosmodokuCheck(d)
     return { id: m.id, N: d.N, crew: d.crew.length, diff: d.diff || null, par: d.par || null, rules: RULES(d),
-      answer: c.unique ? (c.culprits || [c.culprit]).filter(Boolean) : [] }
+      /* Antwort je nach Frage: Personen, ein Raum (mit Namen) oder eine Zahl */
+      answer: !c.unique || !c.answer ? [] : c.answer.k === 'person' ? c.answer.v : c.answer.k === 'room' ? [d.mods[c.answer.v]] : [String(c.answer.v)] }
   }
   return {
     places: P.map(p => ({ id: p.id, missions: p.missions.map(mission) })),

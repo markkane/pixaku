@@ -240,3 +240,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 /* Spuren auf dem Plan: Erde oder Staub an den Schuhen, hier stand sicher jemand */
 #cosmodokuBoard .cosmodokuTrack{position:absolute;inset:14%;pointer-events:none;opacity:.9}
 #cosmodokuBoard .cosmodokuTrack svg{width:100%;height:100%}
+#sheet #cosmodokuAccuse.cosmodokuNums{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
+#sheet #cosmodokuAccuse .cosmodokuNumI{background:var(--glass);border:1px solid var(--line);color:inherit;font:700 18px var(--display,var(--body))}
+#sheet #cosmodokuAccuse.cosmodokuRoomsL{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+#sheet #cosmodokuAccuse.cosmodokuRoomsL button{font-size:12px;line-height:1.15;text-align:center;overflow-wrap:anywhere;hyphens:auto}
