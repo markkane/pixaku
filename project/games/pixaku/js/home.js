@@ -56,11 +56,12 @@ function pixakuBack(){if(!($('#game').classList.contains('on')&&G&&!G.won))retur
         s.querySelector('#lvN').onclick=closeSheet;s.querySelector('#lvY').onclick=()=>{closeSheet();$('#gBack').onclick()}}return true}
 Shell.register({id:'pixaku',name:'Pixaku',tagline:'Shikaku trifft Pixel-Art',logo:pixakuLogo,hero:pixakuHero,onHome:pixakuHome,onWake:pixakuWake,onBack:pixakuBack,scrollScreens:['gallery','camp','ach'],help:pixakuHelp,records(){show('ach')},onHide(){saveNow()},onSkin(){if(G)requestDraw()},
   /* Eigene Zeilen in den Einstellungen: 3D-Brett, Tutorial, Brett leeren */
-  settingsRows(){return `<button class="opt" id="o3d" role="switch"><span><b>3D-Ansicht</b><small id="o3dTxt"></small></span><i class="tg"></i></button>`},
+  settingsRows(){return `<button class="opt" id="o3d" role="switch"><span><b>3D-Ansicht</b><small id="o3dTxt"></small></span><i class="tg"></i></button><button class="opt" id="oAim" role="switch"><span><b>Zielhilfe</b><small>Rutscht ein Block beim Ziehen knapp über eine Feldkante, rastet er auf das passende Rechteck ein.</small></span><i class="tg"></i></button>`},
   settingsButtons(){const inGame=$('#game').classList.contains('on')&&G&&!G.won&&!A;return ($('#game').classList.contains('on')?'':'<button class="ghost" id="oTut">Tutorial</button>')+(inGame?'<button class="ghost" id="oClear">Brett leeren</button>':'')},
   settingsBind(s){const b=s.querySelector('#o3d'),sync=()=>{const on3=R3.on&&!R3.failed;b.classList.toggle('on',on3);b.setAttribute('aria-checked',on3);b.disabled=R3.failed;
       s.querySelector('#o3dTxt').textContent=R3.failed?'Auf diesem Gerät nicht verfügbar, das Brett läuft in 2D.':'Glasquader mit Licht und Funken. Ausgeschaltet läuft das flache 2D-Brett.'};
     b.onclick=()=>{setView(!R3.on,true).then(sync);sync()};const ot=s.querySelector('#oTut');if(ot)ot.onclick=startTutorial;
+    const ai=s.querySelector('#oAim'),aSync=()=>{ai.classList.toggle('on',aimOn());ai.setAttribute('aria-checked',aimOn())};ai.onclick=()=>{store.set('aim',!aimOn());aSync()};aSync();
     const c=s.querySelector('#oClear');let armed=false;if(c)c.onclick=()=>{if(!armed){armed=true;c.textContent='Wirklich leeren?';return}clearBoard();closeSheet()};sync()},
 
   onShow(id){if(id==='game')resize();if(id==='gallery')renderGallery();if(id==='camp')renderCamp();if(id==='ach')renderAch()},

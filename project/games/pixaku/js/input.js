@@ -1,8 +1,20 @@
 /* ---------- Eingabe ---------- */
 const pos=e=>{const r=bcv.getBoundingClientRect();return{x:(e.clientX-r.left)*cw/(r.width||cw),y:(e.clientY-r.top)*ch/(r.height||ch)}};
-const dragRect=()=>({x:Math.min(drag.ax,drag.bx),y:Math.min(drag.ay,drag.by),w:Math.abs(drag.ax-drag.bx)+1,h:Math.abs(drag.ay-drag.by)+1});
-function moveDrag(p){const c=cellAt(p.x,p.y);drag.bx=Math.max(0,Math.min(G.W-1,c.x));drag.by=Math.max(0,Math.min(G.H-1,c.y));
-  const d=dragRect(),e=evalRect(d.x,d.y,d.w,d.h),b=$('#bubble');const bl=blockedAt(d.x,d.y,d.w,d.h);b.textContent=bl?'belegt':`${d.w} × ${d.h} = ${d.w*d.h}`;b.classList.toggle('ok',e.valid&&!bl);b.classList.toggle('no',bl);b.classList.toggle('on',d.w*d.h>1);
+const rawRect=()=>({x:Math.min(drag.ax,drag.bx),y:Math.min(drag.ay,drag.by),w:Math.abs(drag.ax-drag.bx)+1,h:Math.abs(drag.ay-drag.by)+1});
+const dragRect=()=>aimFix(rawRect());
+/* Zielhilfe: Liegt der Finger am Anfang oder Ende nur wenige Pixel hinter einer Feldkante, zählt auch das Nachbarfeld.
+   Passt das gezogene Rechteck nicht, aber eines dieser knapp verrutschten, rastet es dort ein. */
+const AIM_PX=11,aimOn=()=>store.get('aim',true);
+function aimFix(d){if(!aimOn()||!drag||drag.fax===undefined||d.w*d.h<2)return d;
+  if(evalRect(d.x,d.y,d.w,d.h).valid&&!blockedAt(d.x,d.y,d.w,d.h))return d;
+  const tol=Math.min(.42,AIM_PX/V.s),opt=(f,c)=>{const o=[c];if(f===undefined||Math.floor(f)!==c)return o;const r=f-c;if(r<tol)o.push(c-1);if(r>1-tol)o.push(c+1);return o.filter(v=>v>=0)};
+  const AX=opt(drag.fax,drag.ax),AY=opt(drag.fay,drag.ay),BX=opt(drag.fbx,drag.bx).filter(v=>v<G.W),BY=opt(drag.fby,drag.by).filter(v=>v<G.H);let best=null,bs=1e9;
+  for(const ax of AX.filter(v=>v<G.W))for(const ay of AY.filter(v=>v<G.H))for(const bx of BX)for(const by of BY){const x=Math.min(ax,bx),y=Math.min(ay,by),w=Math.abs(ax-bx)+1,h=Math.abs(ay-by)+1;
+    if(w*h<2||(x===d.x&&y===d.y&&w===d.w&&h===d.h))continue;const e=evalRect(x,y,w,h);if(!e.valid||blockedAt(x,y,w,h)||(G.diff.check&&!e.exact))continue;
+    const sc=(e.exact?0:10)+(ax!==drag.ax)+(ay!==drag.ay)+(bx!==drag.bx)+(by!==drag.by);if(sc<bs){bs=sc;best={x,y,w,h,aim:1}}}
+  return best||d}
+function moveDrag(p){const c=cellAt(p.x,p.y);drag.bx=Math.max(0,Math.min(G.W-1,c.x));drag.by=Math.max(0,Math.min(G.H-1,c.y));drag.fbx=c.fx;drag.fby=c.fy;
+  const d=dragRect(),e=evalRect(d.x,d.y,d.w,d.h),b=$('#bubble');const bl=blockedAt(d.x,d.y,d.w,d.h);b.textContent=bl?'belegt':`${d.w} × ${d.h} = ${d.w*d.h}`+(d.aim?' ✓':'');b.classList.toggle('ok',e.valid&&!bl);b.classList.toggle('no',bl);b.classList.toggle('on',d.w*d.h>1);
   let by=V.oy+d.y*V.s-42;if(by<INS.top+4)by=V.oy+(d.y+d.h)*V.s+10;b.style.left=Math.max(60,Math.min(cw-60,V.ox+(d.x+d.w/2)*V.s))+'px';b.style.top=by+'px'}
 bcv.addEventListener('pointerdown',e=>{if(!G||G.won||(A&&A.hold))return;try{bcv.setPointerCapture(e.pointerId)}catch(_){}
   const p=pos(e);ptrs.set(e.pointerId,p);lastPtr=p;tween=null;
@@ -12,7 +24,7 @@ bcv.addEventListener('pointerdown',e=>{if(!G||G.won||(A&&A.hold))return;try{bcv.
   if(ptrs.size>2)return;
   const c=cellAt(p.x,p.y),inside=c.x>=0&&c.y>=0&&c.x<G.W&&c.y<G.H;
   const hit=inside?G.rects.get(G.cellR[c.y*G.W+c.x]):null;tap=null;
-  if(G.fixed&&!inside){}else if(!G.fixed&&(tool==='pan'||e.button===1||e.button===2||spaceDown||!inside))pan=p;else if(hit&&(hit.valid||hit.lock)){if(!G.fixed)pan=p;tap={x:c.x,y:c.y,px:p.x,py:p.y}}else{drag={ax:c.x,ay:c.y,bx:c.x,by:c.y};moveDrag(p)}
+  if(G.fixed&&!inside){}else if(!G.fixed&&(tool==='pan'||e.button===1||e.button===2||spaceDown||!inside))pan=p;else if(hit&&(hit.valid||hit.lock)){if(!G.fixed)pan=p;tap={x:c.x,y:c.y,px:p.x,py:p.y}}else{drag={ax:c.x,ay:c.y,bx:c.x,by:c.y,fax:c.fx,fay:c.fy};moveDrag(p)}
   requestDraw()});
 bcv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!G)return;const p=pos(e);ptrs.set(e.pointerId,p);lastPtr=p;
   if(pinch&&ptrs.size>=2){const[a,b]=[...ptrs.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,[lo,hi]=limits();V.s=Math.max(lo,Math.min(hi,pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));V.ox=mx-pinch.wx*V.s;V.oy=my-pinch.wy*V.s;clampView()}

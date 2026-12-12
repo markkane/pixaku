@@ -9,7 +9,7 @@ const limits=()=>{const f=fitScale();return[Math.max(1,f*.7),Math.max(64,f)]};
 function clampView(){const[a,b]=limits();V.s=Math.max(a,Math.min(b,V.s));V.ox=Math.min(cw-70,Math.max(70-G.W*V.s,V.ox));V.oy=Math.min(ch-INS.bot-70,Math.max(INS.top+70-G.H*V.s,V.oy))}
 function zoomAt(px,py,f){if(G.fixed)return;const[a,b]=limits(),ns=Math.max(a,Math.min(b,V.s*f)),wx=(px-V.ox)/V.s,wy=(py-V.oy)/V.s;V.s=ns;V.ox=px-wx*ns;V.oy=py-wy*ns;clampView();requestDraw()}
 function tweenTo(t,ms=450){tween={a:{...V},b:t,t0:performance.now(),ms};requestDraw()}
-const cellAt=(px,py)=>use3D()?R3.cell(px,py):({x:Math.floor((px-V.ox)/V.s),y:Math.floor((py-V.oy)/V.s)});
+const cellAt=(px,py)=>{if(use3D())return R3.cell(px,py);const fx=(px-V.ox)/V.s,fy=(py-V.oy)/V.s;return{x:Math.floor(fx),y:Math.floor(fy),fx,fy}};
 function requestDraw(){if(rafOn)return;rafOn=true;requestAnimationFrame(now=>{rafOn=false;if(!G)return;let again=false;
   if(tween){const t=Math.min(1,(now-tween.t0)/tween.ms),e=1-Math.pow(1-t,3);V.s=tween.a.s+(tween.b.s-tween.a.s)*e;V.ox=tween.a.ox+(tween.b.ox-tween.a.ox)*e;V.oy=tween.a.oy+(tween.b.oy-tween.a.oy)*e;if(t>=1)tween=null;else again=true}
   if(drag&&lastPtr){let dx=0,dy=0;const m=30,bw=G.W*V.s,bh=G.H*V.s;

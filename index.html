@@ -1007,7 +1007,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='11.12.2026 03:28 · 030fa';
+window.PX_VER='12.12.2026 12:21 · 823d1';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -1986,7 +1986,7 @@ R3.col=h=>R3.rgb[h]||(R3.rgb[h]=hex2rgb(h).map(v=>v/255));
 R3.syncCam=()=>{const s=V.s,c=R3.cam,tx=(cw/2-V.ox)/s,ty=(ch/2-V.oy)/s,d=(ch/s)/(2*Math.tan(c.fov*Math.PI/360)),t=R3.tilt;
   c.aspect=cw/ch;c.near=d*.05;c.far=d*5+60;c.position.set(tx,-ty-d*Math.sin(t),d*Math.cos(t));c.up.set(0,1,0);c.lookAt(tx,-ty,0);c.updateProjectionMatrix();c.updateMatrixWorld(true)};
 R3.cell=(px,py)=>{R3.syncCam();const c=R3.cam,v=new THREE.Vector3(px/cw*2-1,1-py/ch*2,.5).unproject(c).sub(c.position);let o=null;
-  for(const L of[R3.hT,R3.hT*.62,.1,0]){const t=(L-c.position.z)/v.z;o={x:Math.floor(c.position.x+v.x*t),y:Math.floor(-(c.position.y+v.y*t))};if(!L||o.x<0||o.y<0||o.x>=G.W||o.y>=G.H)continue;
+  for(const L of[R3.hT,R3.hT*.62,.1,0]){const t=(L-c.position.z)/v.z,fx=c.position.x+v.x*t,fy=-(c.position.y+v.y*t);o={x:Math.floor(fx),y:Math.floor(fy),fx,fy};if(!L||o.x<0||o.y<0||o.x>=G.W||o.y>=G.H)continue;
     const r=G.rects.get(G.cellR[o.y*G.W+o.x]),h=r?(r.valid?(r.lock&&r.w*r.h===1?R3.hT*.62:R3.hT):.1):0;if(h>=L-1e-6)return o}
   return o};
 R3.spawn=(x,y,z,vx,vy,vz,life,size,c,grav)=>{if(R3.parts.length<R3.PN)R3.parts.push({x,y,z,vx,vy,vz,t:0,life,size,c,grav})};
@@ -2106,7 +2106,7 @@ const limits=()=>{const f=fitScale();return[Math.max(1,f*.7),Math.max(64,f)]};
 function clampView(){const[a,b]=limits();V.s=Math.max(a,Math.min(b,V.s));V.ox=Math.min(cw-70,Math.max(70-G.W*V.s,V.ox));V.oy=Math.min(ch-INS.bot-70,Math.max(INS.top+70-G.H*V.s,V.oy))}
 function zoomAt(px,py,f){if(G.fixed)return;const[a,b]=limits(),ns=Math.max(a,Math.min(b,V.s*f)),wx=(px-V.ox)/V.s,wy=(py-V.oy)/V.s;V.s=ns;V.ox=px-wx*ns;V.oy=py-wy*ns;clampView();requestDraw()}
 function tweenTo(t,ms=450){tween={a:{...V},b:t,t0:performance.now(),ms};requestDraw()}
-const cellAt=(px,py)=>use3D()?R3.cell(px,py):({x:Math.floor((px-V.ox)/V.s),y:Math.floor((py-V.oy)/V.s)});
+const cellAt=(px,py)=>{if(use3D())return R3.cell(px,py);const fx=(px-V.ox)/V.s,fy=(py-V.oy)/V.s;return{x:Math.floor(fx),y:Math.floor(fy),fx,fy}};
 function requestDraw(){if(rafOn)return;rafOn=true;requestAnimationFrame(now=>{rafOn=false;if(!G)return;let again=false;
   if(tween){const t=Math.min(1,(now-tween.t0)/tween.ms),e=1-Math.pow(1-t,3);V.s=tween.a.s+(tween.b.s-tween.a.s)*e;V.ox=tween.a.ox+(tween.b.ox-tween.a.ox)*e;V.oy=tween.a.oy+(tween.b.oy-tween.a.oy)*e;if(t>=1)tween=null;else again=true}
   if(drag&&lastPtr){let dx=0,dy=0;const m=30,bw=G.W*V.s,bh=G.H*V.s;
@@ -2160,9 +2160,21 @@ function drawMini(){const{W,H}=G,s=V.s,ox=V.ox,oy=V.oy,bw=W*s,bh=H*s;
 
 /* ---------- Eingabe ---------- */
 const pos=e=>{const r=bcv.getBoundingClientRect();return{x:(e.clientX-r.left)*cw/(r.width||cw),y:(e.clientY-r.top)*ch/(r.height||ch)}};
-const dragRect=()=>({x:Math.min(drag.ax,drag.bx),y:Math.min(drag.ay,drag.by),w:Math.abs(drag.ax-drag.bx)+1,h:Math.abs(drag.ay-drag.by)+1});
-function moveDrag(p){const c=cellAt(p.x,p.y);drag.bx=Math.max(0,Math.min(G.W-1,c.x));drag.by=Math.max(0,Math.min(G.H-1,c.y));
-  const d=dragRect(),e=evalRect(d.x,d.y,d.w,d.h),b=$('#bubble');const bl=blockedAt(d.x,d.y,d.w,d.h);b.textContent=bl?'belegt':`${d.w} × ${d.h} = ${d.w*d.h}`;b.classList.toggle('ok',e.valid&&!bl);b.classList.toggle('no',bl);b.classList.toggle('on',d.w*d.h>1);
+const rawRect=()=>({x:Math.min(drag.ax,drag.bx),y:Math.min(drag.ay,drag.by),w:Math.abs(drag.ax-drag.bx)+1,h:Math.abs(drag.ay-drag.by)+1});
+const dragRect=()=>aimFix(rawRect());
+/* Zielhilfe: Liegt der Finger am Anfang oder Ende nur wenige Pixel hinter einer Feldkante, zählt auch das Nachbarfeld.
+   Passt das gezogene Rechteck nicht, aber eines dieser knapp verrutschten, rastet es dort ein. */
+const AIM_PX=11,aimOn=()=>store.get('aim',true);
+function aimFix(d){if(!aimOn()||!drag||drag.fax===undefined||d.w*d.h<2)return d;
+  if(evalRect(d.x,d.y,d.w,d.h).valid&&!blockedAt(d.x,d.y,d.w,d.h))return d;
+  const tol=Math.min(.42,AIM_PX/V.s),opt=(f,c)=>{const o=[c];if(f===undefined||Math.floor(f)!==c)return o;const r=f-c;if(r<tol)o.push(c-1);if(r>1-tol)o.push(c+1);return o.filter(v=>v>=0)};
+  const AX=opt(drag.fax,drag.ax),AY=opt(drag.fay,drag.ay),BX=opt(drag.fbx,drag.bx).filter(v=>v<G.W),BY=opt(drag.fby,drag.by).filter(v=>v<G.H);let best=null,bs=1e9;
+  for(const ax of AX.filter(v=>v<G.W))for(const ay of AY.filter(v=>v<G.H))for(const bx of BX)for(const by of BY){const x=Math.min(ax,bx),y=Math.min(ay,by),w=Math.abs(ax-bx)+1,h=Math.abs(ay-by)+1;
+    if(w*h<2||(x===d.x&&y===d.y&&w===d.w&&h===d.h))continue;const e=evalRect(x,y,w,h);if(!e.valid||blockedAt(x,y,w,h)||(G.diff.check&&!e.exact))continue;
+    const sc=(e.exact?0:10)+(ax!==drag.ax)+(ay!==drag.ay)+(bx!==drag.bx)+(by!==drag.by);if(sc<bs){bs=sc;best={x,y,w,h,aim:1}}}
+  return best||d}
+function moveDrag(p){const c=cellAt(p.x,p.y);drag.bx=Math.max(0,Math.min(G.W-1,c.x));drag.by=Math.max(0,Math.min(G.H-1,c.y));drag.fbx=c.fx;drag.fby=c.fy;
+  const d=dragRect(),e=evalRect(d.x,d.y,d.w,d.h),b=$('#bubble');const bl=blockedAt(d.x,d.y,d.w,d.h);b.textContent=bl?'belegt':`${d.w} × ${d.h} = ${d.w*d.h}`+(d.aim?' ✓':'');b.classList.toggle('ok',e.valid&&!bl);b.classList.toggle('no',bl);b.classList.toggle('on',d.w*d.h>1);
   let by=V.oy+d.y*V.s-42;if(by<INS.top+4)by=V.oy+(d.y+d.h)*V.s+10;b.style.left=Math.max(60,Math.min(cw-60,V.ox+(d.x+d.w/2)*V.s))+'px';b.style.top=by+'px'}
 bcv.addEventListener('pointerdown',e=>{if(!G||G.won||(A&&A.hold))return;try{bcv.setPointerCapture(e.pointerId)}catch(_){}
   const p=pos(e);ptrs.set(e.pointerId,p);lastPtr=p;tween=null;
@@ -2172,7 +2184,7 @@ bcv.addEventListener('pointerdown',e=>{if(!G||G.won||(A&&A.hold))return;try{bcv.
   if(ptrs.size>2)return;
   const c=cellAt(p.x,p.y),inside=c.x>=0&&c.y>=0&&c.x<G.W&&c.y<G.H;
   const hit=inside?G.rects.get(G.cellR[c.y*G.W+c.x]):null;tap=null;
-  if(G.fixed&&!inside){}else if(!G.fixed&&(tool==='pan'||e.button===1||e.button===2||spaceDown||!inside))pan=p;else if(hit&&(hit.valid||hit.lock)){if(!G.fixed)pan=p;tap={x:c.x,y:c.y,px:p.x,py:p.y}}else{drag={ax:c.x,ay:c.y,bx:c.x,by:c.y};moveDrag(p)}
+  if(G.fixed&&!inside){}else if(!G.fixed&&(tool==='pan'||e.button===1||e.button===2||spaceDown||!inside))pan=p;else if(hit&&(hit.valid||hit.lock)){if(!G.fixed)pan=p;tap={x:c.x,y:c.y,px:p.x,py:p.y}}else{drag={ax:c.x,ay:c.y,bx:c.x,by:c.y,fax:c.fx,fay:c.fy};moveDrag(p)}
   requestDraw()});
 bcv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!G)return;const p=pos(e);ptrs.set(e.pointerId,p);lastPtr=p;
   if(pinch&&ptrs.size>=2){const[a,b]=[...ptrs.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,[lo,hi]=limits();V.s=Math.max(lo,Math.min(hi,pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));V.ox=mx-pinch.wx*V.s;V.oy=my-pinch.wy*V.s;clampView()}
@@ -2668,11 +2680,12 @@ function pixakuBack(){if(!($('#game').classList.contains('on')&&G&&!G.won))retur
         s.querySelector('#lvN').onclick=closeSheet;s.querySelector('#lvY').onclick=()=>{closeSheet();$('#gBack').onclick()}}return true}
 Shell.register({id:'pixaku',name:'Pixaku',tagline:'Shikaku trifft Pixel-Art',logo:pixakuLogo,hero:pixakuHero,onHome:pixakuHome,onWake:pixakuWake,onBack:pixakuBack,scrollScreens:['gallery','camp','ach'],help:pixakuHelp,records(){show('ach')},onHide(){saveNow()},onSkin(){if(G)requestDraw()},
   /* Eigene Zeilen in den Einstellungen: 3D-Brett, Tutorial, Brett leeren */
-  settingsRows(){return `<button class="opt" id="o3d" role="switch"><span><b>3D-Ansicht</b><small id="o3dTxt"></small></span><i class="tg"></i></button>`},
+  settingsRows(){return `<button class="opt" id="o3d" role="switch"><span><b>3D-Ansicht</b><small id="o3dTxt"></small></span><i class="tg"></i></button><button class="opt" id="oAim" role="switch"><span><b>Zielhilfe</b><small>Rutscht ein Block beim Ziehen knapp über eine Feldkante, rastet er auf das passende Rechteck ein.</small></span><i class="tg"></i></button>`},
   settingsButtons(){const inGame=$('#game').classList.contains('on')&&G&&!G.won&&!A;return ($('#game').classList.contains('on')?'':'<button class="ghost" id="oTut">Tutorial</button>')+(inGame?'<button class="ghost" id="oClear">Brett leeren</button>':'')},
   settingsBind(s){const b=s.querySelector('#o3d'),sync=()=>{const on3=R3.on&&!R3.failed;b.classList.toggle('on',on3);b.setAttribute('aria-checked',on3);b.disabled=R3.failed;
       s.querySelector('#o3dTxt').textContent=R3.failed?'Auf diesem Gerät nicht verfügbar, das Brett läuft in 2D.':'Glasquader mit Licht und Funken. Ausgeschaltet läuft das flache 2D-Brett.'};
     b.onclick=()=>{setView(!R3.on,true).then(sync);sync()};const ot=s.querySelector('#oTut');if(ot)ot.onclick=startTutorial;
+    const ai=s.querySelector('#oAim'),aSync=()=>{ai.classList.toggle('on',aimOn());ai.setAttribute('aria-checked',aimOn())};ai.onclick=()=>{store.set('aim',!aimOn());aSync()};aSync();
     const c=s.querySelector('#oClear');let armed=false;if(c)c.onclick=()=>{if(!armed){armed=true;c.textContent='Wirklich leeren?';return}clearBoard();closeSheet()};sync()},
 
   onShow(id){if(id==='game')resize();if(id==='gallery')renderGallery();if(id==='camp')renderCamp();if(id==='ach')renderAch()},

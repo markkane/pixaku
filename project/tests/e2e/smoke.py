@@ -64,6 +64,16 @@ async def main():
         await pg.click('#myGrid .myIt');await wait(400);check('Pixaku: Eigenes Bild lässt sich als Motiv spielen',await ev("cfg.motif.startsWith('my-')&&isFixed()&&$('#pvName').textContent==='sonne'"))
         await ev("openPicker()");await wait(300);check('Pixaku: Motivauswahl zeigt Paket und eigene Sammlung',await ev("$('#pgX').textContent.includes('Tyrian')&&$('#pgX').textContent.includes('Sammlung 1')"))
         await ev("closeSheet();store.del('coll');store.del('packs');cfg.motif='katze';store.set('cfg',cfg)");await wait(300);noerr('Pixaku-Sammlungen')
+        async def _aimdrag(aim):
+            await ev("store.set('aim',%s);show('home')"%('true' if aim else 'false'));await wait(200)
+            await ev("cfg.motif='katze';cfg.diff='normal';store.set('cfg',cfg);openSetup()");await wait(300);await pg.click('#go');await wait(1200);await ev("setView(false,true)");await wait(400)
+            r=await ev("(()=>{const r=G.puz.rects.find(r=>r.w>=2&&r.x+r.w<G.W-1&&r.y+r.h<=G.H)||G.puz.rects.find(r=>r.w*r.h>=2&&r.x+r.w<G.W-1);const b=bcv.getBoundingClientRect();return [r.x,r.y,r.w,r.h,V.s,V.ox,V.oy,b.left,b.top,b.width/cw,b.height/ch]})()")
+            x,y,w,h,S,ox,oy,L,T,kx,ky=r
+            await pg.mouse.move(L+(ox+(x+.5)*S)*kx,T+(oy+(y+.5)*S)*ky);await pg.mouse.down();await pg.mouse.move(L+(ox+(x+w+.15)*S)*kx,T+(oy+(y+h-.5)*S)*ky,steps=6);await pg.mouse.up();await wait(300)
+            return await ev("(()=>{const q=G.rects.get(G.cellR[%d*G.W+%d]);return !!q&&q.x===%d&&q.y===%d&&q.w===%d&&q.h===%d&&q.valid})()"%(y,x,x,y,w,h))
+        check('Pixaku: Zielhilfe rastet einen knapp über die Kante gezogenen Block auf das richtige Rechteck ein',await _aimdrag(True))
+        check('Pixaku: Ohne Zielhilfe bleibt der verrutschte Block, wie er gezogen wurde',not await _aimdrag(False))
+        await ev("store.del('aim');G=null;show('home')");await wait(300);noerr('Pixaku-Zielhilfe')
         await ev("openSettings()");await wait(400);check('Einstellungen öffnen sich',await ev("sheetOpen"));await ev("closeSheet()");await wait(500);noerr('Rahmen')
         # ---------- Ninja Gewinner 2033 ----------
         print('Ninja');await ev("Shell.select('ninja',true)");await wait(500);await pg.click('#ninjaPlay');await wait(1200)

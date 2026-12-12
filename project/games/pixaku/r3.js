@@ -72,7 +72,7 @@ R3.col=h=>R3.rgb[h]||(R3.rgb[h]=hex2rgb(h).map(v=>v/255));
 R3.syncCam=()=>{const s=V.s,c=R3.cam,tx=(cw/2-V.ox)/s,ty=(ch/2-V.oy)/s,d=(ch/s)/(2*Math.tan(c.fov*Math.PI/360)),t=R3.tilt;
   c.aspect=cw/ch;c.near=d*.05;c.far=d*5+60;c.position.set(tx,-ty-d*Math.sin(t),d*Math.cos(t));c.up.set(0,1,0);c.lookAt(tx,-ty,0);c.updateProjectionMatrix();c.updateMatrixWorld(true)};
 R3.cell=(px,py)=>{R3.syncCam();const c=R3.cam,v=new THREE.Vector3(px/cw*2-1,1-py/ch*2,.5).unproject(c).sub(c.position);let o=null;
-  for(const L of[R3.hT,R3.hT*.62,.1,0]){const t=(L-c.position.z)/v.z;o={x:Math.floor(c.position.x+v.x*t),y:Math.floor(-(c.position.y+v.y*t))};if(!L||o.x<0||o.y<0||o.x>=G.W||o.y>=G.H)continue;
+  for(const L of[R3.hT,R3.hT*.62,.1,0]){const t=(L-c.position.z)/v.z,fx=c.position.x+v.x*t,fy=-(c.position.y+v.y*t);o={x:Math.floor(fx),y:Math.floor(fy),fx,fy};if(!L||o.x<0||o.y<0||o.x>=G.W||o.y>=G.H)continue;
     const r=G.rects.get(G.cellR[o.y*G.W+o.x]),h=r?(r.valid?(r.lock&&r.w*r.h===1?R3.hT*.62:R3.hT):.1):0;if(h>=L-1e-6)return o}
   return o};
 R3.spawn=(x,y,z,vx,vy,vz,life,size,c,grav)=>{if(R3.parts.length<R3.PN)R3.parts.push({x,y,z,vx,vy,vz,t:0,life,size,c,grav})};
