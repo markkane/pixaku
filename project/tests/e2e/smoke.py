@@ -142,6 +142,8 @@ async def main():
         for _ in range(4):await pg.click('#ninjaRep [data-d="-1"]');await wait(60)
         check('Ninja: ganz zurückgestellt heißt wieder wie im Wettkampf',await ev("document.querySelector('#ninjaRep b').textContent==='wie im Wettkampf'"))
         await pg.click('#ninjaRepGo');await wait(600);await pg.click('#ninjaBack');await wait(300)
+        await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="burg"]');await wait(300);await pg.click('#ninjaRepGo');await wait(1200)
+        check('Ninja: Training Burgsturm startet mit zwei Zugbrücken',await ev("ninjaS.C.bars.filter(b=>b.kind==='bwall').length===2&&ninjaS.C.zones.some(z=>z.type==='burg')"));await pg.click('#ninjaBack');await wait(300)
         await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="bars"]');await wait(300);await pg.click('#ninjaRepGo');await wait(3600)
         await ev("(()=>{const S=ninjaS;for(let i=0;i<120*20&&!(S.mode==='hang'&&S.snaps&&S.snaps.some(o=>o.mode==='hang'));i++){ninjaTick(S,ninjaBot(S));S.ev.length=0}S.snaps=S.snaps.filter(o=>o.mode==='hang');ninjaRes.used=false;for(let i=0;i<600&&!ninjaDanger(S);i++){ninjaTick(S,{down:false,tap:false,ix:0});S.ev.length=0}})()")
         for _ in range(30):

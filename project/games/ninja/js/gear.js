@@ -8,6 +8,20 @@ function ninjaGripDraw(c,u,X,Y,grip,hx,hy,gx,gy){if(grip==='rope'){c.strokeStyle
 function ninjaCarryDraw(c,u,X,Y,S){if(!S.carry||S.mode!=='air')return;const[hx,hy]=ninjaHands(S),[cx,cy]=ninjaCarryPt(S);ninjaGripDraw(c,u,X,Y,S.carry,cx,cy,hx,hy)}
 function ninjaGear(c,u,X,Y,S,t,b,k,near,ring,wy){const N=NINJA,T=Y(N.TRUSS),on=S.bar===k,line=(x0,y0,x1,y1,col,w)=>{c.strokeStyle=col;c.lineWidth=u*w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()};
   if(b.kind==='rlog'||b.kind==='whirl'){ninjaSpinDraw(c,u,X,Y,S,t,b,k,near,ring,wy);return true}
+  if(b.kind==='bwall'){/* Burgsturm, Zugbrücke: hängt an Ketten unter dem Scharnier, Griffe auf der Kletterseite, oben die Stange. Klappt um das Scharnier nach vorn in die Waagrechte. */
+    const sag=ninjaBwSag(S,b),r=ninjaBwRot(S,b),a=-Math.PI/2+r*Math.PI/2,dx=Math.cos(a),dy=Math.sin(a),nx=-dy,ny=dx,px=b.x,py=b.hy-sag,P=(s,o)=>[X(px+dx*s+nx*o),Y(py+dy*s+ny*o)];
+    line(X(px+.16),T,X(px+.16),Y(py+.05),'#8a94a4',.06);line(X(px+.16+(b.H-.1)*dx*r),T,...P(b.H-.1,.16),'#8a94a4',.05);
+    const q=[P(0,0),P(b.H,0),P(b.H,.32),P(0,.32)];c.fillStyle='#6b4a32';c.strokeStyle='#3a2716';c.lineWidth=u*.05;c.beginPath();q.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();c.stroke();
+    c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=u*.02;for(let s=.5;s<b.H;s+=.5){c.beginPath();c.moveTo(...P(s,0));c.lineTo(...P(s,.32));c.stroke()}
+    const cur=on&&S.mode==='bclimb'?S.bwk:-1;b.grips.forEach((gy,j)=>{const[x,y]=P(b.hy-gy,-.07);c.fillStyle=j===cur+1&&cur>=0?'#ffe08a':'#ffc857';c.beginPath();c.arc(x,y,u*.07,0,7);c.fill()});
+    {const[x,y]=P(.18,-.12);c.fillStyle='#c9d1de';c.beginPath();c.arc(x,y,u*.08,0,7);c.fill()}
+    if(near===k){const[gx,gy]=ninjaGrabPt(b,S.x,S.y+N.REACH,S);ring(X(gx),Y(gy),k)}return true}
+  if(b.kind==='bblock'){/* Burgsturm, Burgturm: umgedrehter Trapezblock mit Deckel und Griffkante oben, in der Mitte ein runder Griff (wie in der Skizze) */
+    const yb=b.yb,yr=b.yr,ins=.35;line(X(b.xl+.2),T,X(b.xl+.2),Y(yr+.18),'#8a94a4',.06);line(X(b.xr-.2),T,X(b.xr-.2),Y(yr+.18),'#8a94a4',.06);
+    c.fillStyle='#7a6a5a';c.strokeStyle='#3a2f25';c.lineWidth=u*.05;c.beginPath();c.moveTo(X(b.xl),Y(yr));c.lineTo(X(b.xr),Y(yr));c.lineTo(X(b.xr-ins),Y(yb));c.lineTo(X(b.xl+ins),Y(yb));c.closePath();c.fill();c.stroke();
+    c.fillStyle='#8f7d69';c.fillRect(X(b.xl-.15),Y(yr+.18),(b.xr-b.xl+.3)*u,.18*u);c.strokeRect(X(b.xl-.15),Y(yr+.18),(b.xr-b.xl+.3)*u,.18*u);
+    line(X(b.xl),Y(yr-.04),X(b.xr),Y(yr-.04),'#ffc857',.06);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=u*.04;c.beginPath();c.ellipse(X((b.xl+b.xr)/2),Y((yr+yb)/2),u*.14,u*.18,0,0,7);c.stroke();
+    if(near===k)ring(X(b.xl),Y(yr),k);return true}
   if(b.kind==='saber'){/* Säbelzahn-Flieger: Achse von der Decke, daran ein waagrechter Säbelzahn, der sich wie ein Propeller dreht. Von der Seite sieht man ihn mal lang, mal kurz,
      vorn hell, hinten dunkler. Die gestrichelte Ellipse zeigt die Bahn der Spitze, an der Spitze hängt der Griff. */
     const[gx,gy,gz]=ninjaSabPt(S,b),hx=X(b.x),hy=Y(b.hy),tx=X(gx),ex=tx-hx,front=gz<=0;line(hx,T,hx,hy,'#8a94a4',.12);
@@ -138,6 +152,9 @@ function ninjaGearPose(S,t){const N=NINJA;if(S.mode==='qs'){/* an der schrägen 
   if(S.mode==='rlog'||S.mode==='whirl')return ninjaSpinPose(S,b);
   /* Am Haken oder im Hangel-Labyrinth: der Körper pendelt unter den Händen */
   const swing=(hd,a,sp,dir)=>{const g=(o,q,l)=>[o[0]+Math.sin(q)*l,o[1]-Math.cos(q)*l],sh=g(hd,a,.5),hip=g(sh,a,.62);return{hl:[hd[0]-sp*dir[0],hd[1]-sp*dir[1]],hr:[hd[0]+sp*dir[0],hd[1]+sp*dir[1]],sh,hip,head:[sh[0]-.04,sh[1]+.2],fl:g(hip,a+.1,.86),fr:g(hip,a+.25,.84)}};
+  if(S.mode==='bclimb'){/* an der Zugbrücke: Hände am Griff, Füße an der Wand */const[hx,hy]=ninjaHands(S),w=S.C.bars[S.bar].x,sh=[hx-.28,hy-.42];
+    return{hl:[hx,hy],hr:[hx,hy-.12],sh,head:[sh[0]-.12,sh[1]+.18],hip:[hx-.55,hy-.98],fl:[w-.1,hy-1.45],fr:[w-.1,hy-1.2]}}
+  if(S.mode==='bflip'||S.mode==='blk'){const p=hangAt(ninjaHands(S),0,.25);p.hl=[p.hl[0]-.1,p.hl[1]];p.hr=[p.hr[0]+.1,p.hr[1]];return p}
   if(S.mode==='sab'){/* am Säbelzahn: ruhig hängen, der Körper neigt sich leicht gegen die Fahrtrichtung */const p=hangAt(ninjaHands(S),Math.max(-.35,Math.min(.35,-S.vx*.12)),.2);p.hl=[p.hl[0]-.08,p.hl[1]];p.hr=[p.hr[0]+.08,p.hr[1]];return p}
   if(S.mode==='hook')return swing(ninjaHands(S),S.th,S.carry==='rope'?.18:.04,[1,0]);
   if(S.mode==='hlab'){const[x0,y0,x1,y1]=b.segs[S.hj],l=Math.hypot(x1-x0,y1-y0);return swing(ninjaHands(S),S.th,.14,[(x1-x0)/l,(y1-y0)/l])}

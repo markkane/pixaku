@@ -382,3 +382,34 @@ test('ninja: Himmelsleiter: kurzes Tippen zum Einrasten wirft nicht und kostet a
   const C=N.ninjaPractice('tower',1),S=N.ninjaNew(1,{course:C,diff:1});S.freeze=0;assert.ok(ninjaUntil(S,S=>S.mode==='ladder'));
   const st=S.st;for(let i=0;i<14;i++)N.ninjaTick(S,{down:true,ix:0});const ev=[];for(let i=0;i<60;i++){N.ninjaTick(S,{down:false,ix:0});ev.push(...S.ev);S.ev.length=0}
   assert.ok(!ev.includes('launch'),'kein Wurf nach 0,12 s Tippen');assert.ok(S.st>=st-.02,'keine Kraft verloren')});
+
+/* Burgsturm: Aufbau mit gewähltem Start und Zwischenteil */
+function ninjaBurg(start,trans,seed){const o=N.ninjaParts('burg',R2.mulberry32(seed||3));o.start=start;o.trans=[trans];return N.ninjaBuild([o,{k:'goal'}])}
+test('ninja: Burgsturm: Start mit Trampolin oder Stange, dazwischen Stange oder Burgturm, jedes Teil nur vom Teil davor, nur ab Stage 1',()=>{
+  const seen=new Set();for(let s=1;s<=40;s++){const o=N.ninjaParts('burg',R2.mulberry32(s));seen.add(o.start);o.trans.forEach(t=>seen.add(t));assert.strictEqual(o.tg.length,2,'zwei Zugbrücken')}
+  for(const v of['tramp','bar','block'])assert.ok(seen.has(v),v);
+  for(const st of['tramp','bar'])for(const tr of['bar','block']){const C=ninjaBurg(st,tr),B=C.bars;assert.strictEqual(B.filter(b=>b.kind==='bwall').length,2);
+    B.forEach((b,i)=>{if(i&&b.need!==undefined)assert.strictEqual(b.need,i-1)});assert.strictEqual(B[0].need,undefined);
+    for(const d of[0,1,2])assert.ok(N.ninjaSolve(C,d),st+'/'+tr+' Stufe '+d)}
+  assert.deepStrictEqual(N.NINJA_ONLY.burg,['f1','f2','f3']);assert.strictEqual(N.NINJA_TIER.burg,5);
+  const X=N.ninjaBuild([N.ninjaHarder(N.ninjaParts('burg',R2.mulberry32(4)),R2.mulberry32(5)),{k:'goal'}]);assert.strictEqual(X.bars.filter(b=>b.kind==='bwall').length,3,'XL: drei Zugbrücken')});
+test('ninja: Burgsturm: Tipp klettert einen Griff höher ohne Festhalten, oben Stange, Ruck abfangen, dann klappt die Brücke und man hangelt darunter',()=>{
+  const C=ninjaBurg('tramp','block'),w=C.bars.findIndex(b=>b.kind==='bwall'),b=C.bars[w];
+  const S=N.ninjaNew(1,{course:C});S.freeze=0;assert.ok(ninjaUntil(S,S=>S.mode==='bclimb'));
+  /* klettern ohne Finger: Tipps im Abstand, nichts lässt los */
+  S.bwk=0;S.bwT=S.t-1;let k=S.bwk;for(let i=0;i<120&&S.mode==='bclimb'&&S.bwk===k;i++)N.ninjaTick(S,{down:false,tap:i===40,ix:0});assert.strictEqual(S.mode,'bclimb');assert.strictEqual(S.bwk,k+1);
+  while(S.mode==='bclimb'){for(let i=0;i<40&&S.mode==='bclimb';i++)N.ninjaTick(S,{down:false,tap:i===0,ix:0})}
+  assert.strictEqual(S.mode,'bflip');for(let i=0;i<20;i++)N.ninjaTick(S,{down:false,ix:0});assert.strictEqual(S.mode,'bflip','kurz Finger hoch, bevor die Brücke löst, ist erlaubt');
+  const F=N.ninjaClone(S);for(let i=0;i<240&&F.mode==='bflip';i++)N.ninjaTick(F,{down:true,ix:0});assert.strictEqual(F.mode,'air','ohne Wischen beim Stopp fällt man');
+  const L=N.ninjaClone(S);for(let i=0;i<10;i++)N.ninjaTick(L,{down:true,ix:0});L.t=L.bfT+N.NINJA.BW_FT+.01;N.ninjaTick(L,{down:false,ix:0});assert.strictEqual(L.mode,'air','danach lässt Loslassen los');
+  const stop=S.bfT+N.NINJA.BW_FT+N.NINJA.BW_ST;let ev=[];for(let i=0;i<360&&S.mode==='bflip';i++){N.ninjaTick(S,{down:true,ix:0,up:Math.abs(S.t-stop)<.005});ev.push(...S.ev);S.ev.length=0}
+  assert.ok(ev.includes('hold')&&ev.includes('locked'),ev.join());assert.strictEqual(S.mode,'hlab');assert.ok(N.ninjaBwFlip(S,b),'Brücke liegt waagrecht');
+  const[hx,hy]=N.ninjaHands(S);assert.ok(Math.abs(hy-(b.hy-N.NINJA.BW_SAG-.15))<.01,'Hände unter der Brücke');
+  const x0=hx;for(let i=0;i<120;i++)N.ninjaTick(S,{down:true,ix:1});assert.ok(N.ninjaHands(S)[0]>x0+.5,'hangelt nach vorn')});
+test('ninja: Burgsturm: einmal außen um den Burgturm, vorn näher an der Kamera, Doppeltipp springt zur nächsten Zugbrücke; überspringen geht nicht',()=>{
+  const C=ninjaBurg('bar','block'),k=C.bars.findIndex(b=>b.kind==='bblock'),b=C.bars[k],S=N.ninjaNew(1,{course:C});S.freeze=0;
+  assert.ok(ninjaUntil(S,S=>S.mode==='blk'));let zmin=0;const t0=S.t;while(S.ls<N.ninjaBkLen(b)-.001&&S.t-t0<20){N.ninjaTick(S,{down:true,ix:1});zmin=Math.min(zmin,S.dz)}
+  assert.ok(zmin<=-.99,'vorn');assert.ok(Math.abs(S.dz)<.01,'hinten wieder an der Seite');assert.ok(S.t-t0>(2*b.D+b.xr-b.xl)/N.NINJA.BK_V,'Ecken bremsen');
+  assert.ok(ninjaUntil(S,S=>S.mode==='bclimb'&&S.bar===k+1),'zur zweiten Zugbrücke');
+  /* von der ersten Brücke direkt zur zweiten: nicht greifbar */
+  const T=N.ninjaNew(1,{course:C});T.freeze=0;assert.ok(ninjaUntil(T,S=>S.mode==='air'&&S.lastBar===k-1));const w2=C.bars[k+1];T.x=w2.x-.3;T.y=w2.grips[2]-N.NINJA.REACH;T.vx=0;T.vy=0;assert.notStrictEqual(N.ninjaBarInReach(T),k+1)});
