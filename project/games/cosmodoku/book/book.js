@@ -53,6 +53,7 @@ html,body.cosmodokuBook{background:#fff!important;color:#17222c!important;height
 .cosmodokuBook .bkName{font:700 10.5pt/1.1 'Oxanium',sans-serif}
 .cosmodokuBook .bkRole{color:#6a7785;font-size:5.8pt}
 .cosmodokuBook .bkFogL{margin:3mm -4mm 0;padding:0 4mm;border-top:.3mm dashed #8f9bb0}.cosmodokuBook .bkFogL .bkPH{margin-bottom:1.5mm;border-bottom:0}
+.cosmodokuBook .bkFogL.bkTight .bkFogR small{margin:.5mm 0 .2mm;font-size:6pt}.cosmodokuBook .bkFogL.bkTight .bkSay{padding:.5mm 1.6mm .6mm 1.8mm;font-size:7.6pt;line-height:1.25}.cosmodokuBook .bkFogL.bkTight .bkPH{margin-bottom:.6mm}
 .cosmodokuBook .bkFogR small{display:block;font:500 6.6pt/1.3 'IBM Plex Mono',monospace;color:#4d5b69;margin:1.6mm 0 .7mm;padding-left:.4mm}.cosmodokuBook .bkFogR small::before{content:'▸ ';color:var(--ac)}
 .cosmodokuBook .bkCutBox{position:relative;border:.35mm dashed #4d5b69;padding:2.5mm;margin:4.5mm 0}.cosmodokuBook .bkCutBox>.bkMono{position:absolute;top:-2.2mm;left:6mm;background:#fff;padding:0 1.5mm;font-size:6.4pt;color:#4d5b69}
 .cosmodokuBook .bkIce{position:absolute;inset:0;width:100%;height:100%}.cosmodokuBook .bkCover>h2,.cosmodokuBook .bkCover>p{position:relative}
@@ -390,9 +391,11 @@ function cosmodokuBookHtml(){const pages=[];let n=0;const ac=pid=>COSMODOKU_BOOK
 /* Nach dem Laden der Schriften: Spaltenzahl der Aussagen wählen und Notizraster verkleinern, bis nichts über Rahmen oder Fußzeile ragt */
 function cosmodokuBookFit(){let changed=0;
   const fits=e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1;
-  for(const c of document.querySelectorAll('.cosmodokuBook .bkCols')){for(const n of[2,3,4]){c.style.columnCount=n;if(fits(c))break}
-    let f=1;while(!fits(c)&&f>.7){f-=.05;c.style.fontSize=(f*100).toFixed(0)+'%';changed++}
-    c.dataset.fit=c.style.columnCount+'/'+f.toFixed(2)
+  const cols=c=>{for(const n of[2,3,4]){c.style.columnCount=n;if(fits(c))break}let f=1;c.style.fontSize='';while(!fits(c)&&f>.7){f-=.05;c.style.fontSize=(f*100).toFixed(0)+'%';changed++}return f};
+  for(const c of document.querySelectorAll('.cosmodokuBook .bkCols')){let f=cols(c);
+    /* Passen die Aussagen nicht, wird zuerst die Liste im Eisnebel enger gesetzt */
+    const fl=c.nextElementSibling?.classList.contains('bkFogL')?c.nextElementSibling:null;if(!fits(c)&&fl){fl.classList.add('bkTight');f=cols(c)}
+    c.dataset.fit=c.style.columnCount+'/'+f.toFixed(2);if(!fits(c))console.warn('Aussagen passen nicht: '+(c.closest('.bkPage')?.querySelector('h1')?.textContent||''))
     /* Bleibt unter den Aussagen viel Platz, wird er zu Notizlinien statt zu leerem Papier */
     const top=c.getBoundingClientRect().top,used=Math.max(0,...[...c.querySelectorAll('.bkCard')].map(x=>x.getBoundingClientRect().bottom))-top,free=c.clientHeight-used,mm=96/25.4;
     /* Folgt die Liste im Eisnebel, kommen die Notizlinien erst nach ihr */

@@ -111,12 +111,12 @@ function cosmodokuPrep(def){const P=JSON.parse(JSON.stringify(def)),N=P.N,dk=P.d
 function cosmodokuTouch(P,v,w){const W=P.W;return v!==w&&P.deckOf[v]===P.deckOf[w]&&Math.abs(Math.floor(v/W)-Math.floor(w/W))<=1&&Math.abs(v%W-w%W)<=1}
 /* Dürfen zwei Personen gleichzeitig auf v und w stehen? Eine Person pro Zeile und Spalte, oder bei voller Besatzung: nicht berühren. */
 function cosmodokuCompat(P,v,w){if(v===w)return false;if(P.cap===1&&(P.rowKey[v]===P.rowKey[w]||P.colKey[v]===P.colKey[w]))return false;if(P.noTouch&&cosmodokuTouch(P,v,w))return false;return true}
-/* Hinweis über eine Person, geprüft an ihrem Feld v */
-function cosmodokuUnary(P,cl,v){switch(cl.k){case'in':return P.modOf[v]===cl.a[1];case'notin':return P.modOf[v]!==cl.a[1];case'on':return P.objAt[v]===cl.a[1];case'next':return P.nb[v].some(n=>P.objAt[n]===cl.a[1]);
+/* Hinweis über eine Person, geprüft an ihrem Feld v. „Neben“ und „schräg neben“ gelten nur im selben Raum, nie durch eine Wand hindurch. */
+function cosmodokuUnary(P,cl,v){switch(cl.k){case'in':return P.modOf[v]===cl.a[1];case'notin':return P.modOf[v]!==cl.a[1];case'on':return P.objAt[v]===cl.a[1];case'next':return P.nb[v].some(n=>P.objAt[n]===cl.a[1]&&P.modOf[n]===P.modOf[v]);
   case'shade':return P.shadeOf[v];case'lit':return!P.shadeOf[v];case'deck':return P.deckOf[v]===cl.a[1]}return false}
 /* Hinweis über zwei Personen an den Feldern v (erste) und w (zweite) */
 function cosmodokuBinary(P,cl,v,w){const N=P.N,W=P.W;switch(cl.k){case'same':return P.modOf[v]===P.modOf[w];case'diff':return P.modOf[v]!==P.modOf[w];
-  case'north':return Math.floor(v/W)<Math.floor(w/W);case'west':return v%W%N<w%W%N;case'diag':return P.deckOf[v]===P.deckOf[w]&&Math.abs(Math.floor(v/W)-Math.floor(w/W))===1&&Math.abs(v%W-w%W)===1}return false}
+  case'north':return Math.floor(v/W)<Math.floor(w/W);case'west':return v%W%N<w%W%N;case'diag':return P.deckOf[v]===P.deckOf[w]&&P.modOf[v]===P.modOf[w]&&Math.abs(Math.floor(v/W)-Math.floor(w/W))===1&&Math.abs(v%W-w%W)===1}return false}
 /* Hinweis an einer vollständigen Aufstellung A (Feld je Person in Reihenfolge der Crew) */
 function cosmodokuHolds(P,cl,A){const p=P.pidx[cl.a[0]];if(COSMODOKU_UNARY[cl.k])return cosmodokuUnary(P,cl,A[p]);
   if(cl.k==='alone'){const m=P.modOf[A[p]];return A.filter(x=>P.modOf[x]===m).length===1}return cosmodokuBinary(P,cl,A[p],A[P.pidx[cl.a[1]]])}
@@ -615,7 +615,7 @@ function cosmodokuTexts(places){const T=cosmodokuT,has=k=>I18n.has('cosmodoku.'+
   for(const p of places||[]){p.name=T(`ort.${p.id}.name`);p.base=T(`ort.${p.id}.station`);p.rule=T(`ort.${p.id}.regel`);p.ruleText=T(`ort.${p.id}.regeltext`);
     p.intro=T(`ort.${p.id}.einleitung`);p.outro=T(`ort.${p.id}.abschluss`);p.crawl=T(`ort.${p.id}.vorspann`).split("\n");for(const m of p.missions)fall(m.id,m)}}
 cosmodokuTexts();
-if(typeof module!=='undefined')module.exports={cosmodokuFogKeys,COSMODOKU_QKIND,cosmodokuRooms,cosmodokuAnswerOf,cosmodokuQDirect,cosmodokuQFor,cosmodokuLetters,cosmodokuWordCells,cosmodokuReadWord,cosmodokuShareText,cosmodokuTexts,cosmodokuT,cosmodokuTH,cosmodokuName,cosmodokuRefCrew,COSMODOKU_HINT,COSMODOKU_DECK_KEYS,COSMODOKU_TUT,cosmodokuEstimate,COSMODOKU_HUMAN,cosmodokuHuman,cosmodokuHumanStats,COSMODOKU_UNARY,COSMODOKU_DECKS,cosmodokuTouch,cosmodokuCompat,COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
+if(typeof module!=='undefined')module.exports={cosmodokuFogKeys,cosmodokuCandidates,COSMODOKU_QKIND,cosmodokuRooms,cosmodokuAnswerOf,cosmodokuQDirect,cosmodokuQFor,cosmodokuLetters,cosmodokuWordCells,cosmodokuReadWord,cosmodokuShareText,cosmodokuTexts,cosmodokuT,cosmodokuTH,cosmodokuName,cosmodokuRefCrew,COSMODOKU_HINT,COSMODOKU_DECK_KEYS,COSMODOKU_TUT,cosmodokuEstimate,COSMODOKU_HUMAN,cosmodokuHuman,cosmodokuHumanStats,COSMODOKU_UNARY,COSMODOKU_DECKS,cosmodokuTouch,cosmodokuCompat,COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
   cosmodokuGoal,cosmodokuTheme,cosmodokuPrep,cosmodokuHolds,cosmodokuLogic,cosmodokuCount,cosmodokuFogOk,cosmodokuCheck,cosmodokuClueText,cosmodokuGenerate,cosmodokuPickLiar,cosmodokuPickLiar2,cosmodokuPickLiar3,cosmodokuFalseOf,cosmodokuNeg,cosmodokuTruth,cosmodokuLies,cosmodokuSpeaker,cosmodokuModPool,cosmodokuLieOf,COSMODOKU_LIE,cosmodokuBinary,cosmodokuCompat,cosmodokuSolved,cosmodokuPar,cosmodokuStars,
   cosmodokuPairStrict,cosmodokuDayNo,cosmodokuDateOf,cosmodokuWeekday,cosmodokuWeekStart,cosmodokuDaily,cosmodokuFunk,cosmodokuSpecialOf,cosmodokuSpecial,cosmodokuStreak,cosmodokuSkyOf,
   cosmodokuPlaceSolved,cosmodokuPlaceOpen,cosmodokuMissionOpen,cosmodokuCampStars,cosmodokuAchNew};
