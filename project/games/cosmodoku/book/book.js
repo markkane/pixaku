@@ -44,7 +44,7 @@ html,body.cosmodokuBook{background:#fff!important;color:#17222c!important;height
 /* Crew mit Aussagen */
 .cosmodokuBook .bkCrew{display:grid;gap:3.4mm 3.2mm;align-items:start;flex:1;align-content:space-evenly}
 .cosmodokuBook .bkBig .bkSay{font-size:9.2pt}.cosmodokuBook .bkBig .bkName{font-size:12pt}.cosmodokuBook .bkBig .bkRole{font-size:6.4pt}
-.cosmodokuBook .bkCard{display:flex;flex-direction:column;gap:1.4mm;min-width:0}
+.cosmodokuBook .bkCard{display:flex;flex-direction:column;gap:1.4mm;min-width:0}.cosmodokuBook .bkSilent{font:italic 400 7.6pt/1.35 'Figtree',sans-serif;color:#5d6b79;padding-left:.6mm}
 .cosmodokuBook .bkWho{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.8mm}
 .cosmodokuBook .bkSide .bkWho{flex-direction:row;text-align:left;gap:2mm}
 .cosmodokuBook .bkPor{width:var(--ps);height:var(--ps);flex:none;padding:.8mm;background:#fff;border:.25mm solid #17222c;box-shadow:.7mm .7mm 0 rgba(23,34,44,.18)}
@@ -242,11 +242,15 @@ function cosmodokuBookGrayCss(){let o='';for(const m of COSMODOKU_BOOK_CSS.match
    und eine Farbseite (Stationsplan, Figuren, Felder, Notizraster). flip legt die Farbseite nach links. */
 function cosmodokuBookSplit({page,panel,head,p,def,P,k,own,say,talk,tag,A,tk,ask,flip,fogList}){
   const cols=k<=6?3:4,hd=[cosmodokuBookT('missionslog'),`${p.name} · ${p.base}`];
-  const cards=talk.map(id=>`<div class="bkCard"><div><div class="bkName">${I18n.esc(cosmodokuName(id))}</div><div class="bkRole bkMono">${I18n.esc(cosmodokuCrewBy[id].role)}</div></div>${own[id].map(say).join('')}</div>`).join('');
+  /* Wer keine eigene Aussage hat, wird trotzdem genannt, damit man weiß, dass die Person mitspielt */
+  const mute=P.crew.filter(id=>!own[id].length),fogSays=id=>def.fog&&P.clues.slice(def.fog).some(cl=>cosmodokuBookOwner(P,cl)===id);
+  const cards=talk.map(id=>`<div class="bkCard"><div><div class="bkName">${I18n.esc(cosmodokuName(id))}</div><div class="bkRole bkMono">${I18n.esc(cosmodokuCrewBy[id].role)}</div></div>${own[id].map(say).join('')}</div>`).join(''),
+    /* Wer gar nichts sagt, steht in der Kopfzeile des Kastens; wer nur im Nebel spricht, steht dort in der Liste. Auf der Farbseite sind ohnehin alle abgebildet. */
+    silent=mute.filter(id=>!fogSays(id)),crewLabel=I18n.tn('cosmodoku.buch.personen',k)+(silent.length?' · '+cosmodokuBookT('ohne_aussage_kopf',{namen:silent.map(cosmodokuName).join(', ')}):'');
   const rule=cosmodokuBookH(def.cap===2?'regel_voll':def.decks?'regel_decks':'regel_basis'),mtk=COSMODOKU_THEMES[def.theme]?def.theme:tk;
   const rules=panel(cosmodokuBookT('bordregeln'),`<ul class="bkRules" style="font-size:8pt;line-height:1.36"><li><span>${rule}</span></li><li><span>${mtk==='erde'?I18n.esc(COSMODOKU_THEMES.erde.outRule):cosmodokuBookH('aussen_leer',{aussen:COSMODOKU_THEMES[mtk].outName})}</span></li>${def.tracks?`<li><span>${cosmodokuTH(def.theme==='ares'?'ui.regel_spuren_erde':'ui.regel_spuren')}</span></li>`:''}${def.liar?`<li><span>${cosmodokuTH(['','ui.regel_luege','ui.regel_luege2','ui.regel_luege3'][def.liar])}</span></li>`:''}<li><span>${cosmodokuBookH('regel_sperren')}</span></li>${def.fog?`<li><span>${cosmodokuBookH(cosmodokuBookIce(def)?'regel_nebel':'regel_rauschen',{n:def.fog,seite:cosmodokuBookCardPage})}</span></li>`:''}${def.shade?`<li><span>${cosmodokuBookH('regel_schatten')}</span></li>`:''}</ul>`,'',p.rule,'flex:1.25;margin-bottom:0');
   const report=panel(cosmodokuBookT('bericht'),`<div class="bkAsk">${I18n.esc(ask)}</div><div class="bkLine"></div>${def.letters?`<div class="bkWord"><span class="bkMono">${cosmodokuBookH('loesungswort')}</span><div>${'<i></i>'.repeat(k)}</div></div>`:''}<div class="bkFields bkMono"><span>${cosmodokuBookH('chip_zielzeit')}<b>${cosmodokuBookTime(def.par)}</b></span><span>${cosmodokuBookH('deine_zeit')}<b>__:__</b></span><span>${cosmodokuBookH('sterne')}<span class="bkStarBox">${cosmodokuBookStar.repeat(3)}</span></span></div>`,'',cosmodokuBookT('antwort'),'flex:1;margin-bottom:0');
-  const text={bw:true,ac:A,hd,ft:tag,body:`${head}${panel(cosmodokuBookT('crew_aussagen'),`<div class="bkCols${k<=8?' bkBig':''}">${cards}</div>${fogList||''}`,'',I18n.tn('cosmodoku.buch.personen',k),'flex:1;display:flex;flex-direction:column;min-height:0')}<div class="bkRow">${rules}${report}</div>`};
+  const text={bw:true,ac:A,hd,ft:tag,body:`${head}${panel(cosmodokuBookT('crew_aussagen'),`<div class="bkCols${k<=8?' bkBig':''}">${cards}</div>${fogList||''}`,'',crewLabel,'flex:1;display:flex;flex-direction:column;min-height:0')}<div class="bkRow">${rules}${report}</div>`};
   /* Farbseite: Plan, Figuren mit Namen, Legende der Felder dieses Auftrags, Notizraster */
   const big=k>8,bh=def.decks?84:big?104:122,notes=def.decks?[170,66]:big?[90,64]:[104,92];
   const figs=`<div class="bkFigs">${P.crew.map(id=>`<div>${cosmodokuBookPor(id,big?10:13)}<b>${I18n.esc(cosmodokuName(id))}</b></div>`).join('')}</div>`;
@@ -269,6 +273,9 @@ function cosmodokuBookReportPages(){const ents=[];COSMODOKU_PLACES.forEach(p=>p.
   const total=ents.reduce((a,e)=>a+e.cost,0)+1200,pages=Math.ceil(total/7600),per=total/pages,out=[[]];let used=1200;
   for(const e of ents){if(used+e.cost>per*1.04&&out[out.length-1].length&&out.length<pages){out.push([]);used=0}out[out.length-1].push(e);used+=e.cost}
   return out}
+/* Karte einer Person ohne eigene Aussage: Sie steht trotzdem auf dem Plan. Spricht sie erst im Nebel, verweist die Karte auf die Liste. */
+const cosmodokuBookSilent=(P,def,id)=>{const fog=def.fog&&P.clues.slice(def.fog).some(cl=>cosmodokuBookOwner(P,cl)===id);
+  return`<div class="bkSilent">${cosmodokuBookH(fog?(cosmodokuBookIce(def)?'ohne_aussage_nebel':'ohne_aussage_rauschen'):'ohne_aussage')}</div>`};
 /* Eisnebel auf Europa, sonst (Rückreise) Sensorrauschen: gleiche Regel, anderer Name */
 const cosmodokuBookIce=def=>def.theme==='europa';
 /* Seite der Abdeckkarte für den Eisnebel, wird beim Bau gesetzt und in den Bordregeln der Europa-Fälle genannt */
@@ -342,7 +349,8 @@ function cosmodokuBookHtml(){const pages=[];let n=0;const ac=pid=>COSMODOKU_BOOK
       const talk=P.crew.filter(id=>own[id].length),nums={};let nn=0;talk.forEach(id=>own[id].forEach(i=>nums[i]=++nn));for(let i=fogAt;i<P.clues.length;i++)nums[i]=++nn;
       const say=i=>`<div class="bkSay" style="--c:${cosmodokuCrewBy[cosmodokuBookOwner(P,P.clues[i])].col}"><em>${cosmodokuBookPad(nums[i])}</em>${cosmodokuBookClue(P,P.clues[i])}</div>`;
       const fogKeys=def.fog?cosmodokuFogKeys(def):[],fogList=def.fog?`<div class="bkFogL"><div class="bkPH bkMono"><span>${cosmodokuBookH(cosmodokuBookIce(def)?'nebel_titel':'rauschen_titel')}</span><span>${cosmodokuBookH('nebel_karte')}</span></div>${fogKeys.map((id,j)=>`<div class="bkFogR"><small>${cosmodokuBookH('nebel_bedingung',{person:cosmodokuName(id)})}</small>${say(fogAt+j)}</div>`).join('')}</div>`:'';
-      const cards=talk.map(id=>`<div class="bkCard"><div class="bkWho">${cosmodokuBookPor(id,k<=8?14:11)}<div><div class="bkName">${I18n.esc(cosmodokuName(id))}</div><div class="bkRole bkMono">${I18n.esc(cosmodokuCrewBy[id].role)}</div></div></div>${own[id].map(say).join('')}</div>`).join('');
+      /* Alle Personen des Falls bekommen eine Karte, auch ohne eigene Aussage: Sonst sähe man nicht, dass sie mitspielt */
+      const cards=P.crew.map(id=>`<div class="bkCard"><div class="bkWho">${cosmodokuBookPor(id,k<=8?14:11)}<div><div class="bkName">${I18n.esc(cosmodokuName(id))}</div><div class="bkRole bkMono">${I18n.esc(cosmodokuCrewBy[id].role)}</div></div></div>${own[id].length?own[id].map(say).join(''):cosmodokuBookSilent(P,def,id)}</div>`).join('');
       const tag=cosmodokuBookT('fall_tag',{ort:p.name,nr:mi+1}),lbl=cosmodokuBookT('auftrag_nr',{nr:cosmodokuBookPad(mi+1),n:cosmodokuBookPad(p.missions.length)});
       const head=`<div class="bkKick bkMono">${I18n.esc(lbl)} · ${I18n.esc(p.base)}</div><h1 class="bkTitle">${cosmodokuBookEsc(m.title)}</h1>
         <div class="bkChips bkMono">${[['plan',cosmodokuSize(def)],['crew',k],['aussagen',P.clues.length],['stufe',cosmodokuDiffName[def.diff||'leicht']],['zielzeit',cosmodokuBookTime(def.par)]].map(([c,v])=>`<span>${cosmodokuBookH('chip_'+c)} <b>${I18n.esc(v)}</b></span>`).join('')}</div>
@@ -388,7 +396,7 @@ function cosmodokuBookFit(){let changed=0;
     /* Bleibt unter den Aussagen viel Platz, wird er zu Notizlinien statt zu leerem Papier */
     const top=c.getBoundingClientRect().top,used=Math.max(0,...[...c.querySelectorAll('.bkCard')].map(x=>x.getBoundingClientRect().bottom))-top,free=c.clientHeight-used,mm=96/25.4;
     /* Folgt die Liste im Eisnebel, kommen die Notizlinien erst nach ihr */
-    const after=c.nextElementSibling?.classList.contains('bkFogL')?c.nextElementSibling:c;
+    let after=c;while(after.nextElementSibling&&after.nextElementSibling.classList.contains('bkFogL'))after=after.nextElementSibling;
     if(free>22*mm&&!after.nextElementSibling?.classList.contains('bkFill')){c.style.flex='none';c.style.height=Math.ceil(used+2*mm)+'px';after.insertAdjacentHTML('afterend',`<div class="bkFill"><span class="bkMono">${cosmodokuBookH('notizen')}</span></div>`)}}
   /* Bordberichte: Läuft eine Seite über die zweite Spalte hinaus, wird die Schrift etwas kleiner */
   for(const c of document.querySelectorAll('.cosmodokuBook .bkReps')){let f=1;while(c.scrollWidth>c.clientWidth+1&&f>.8){f-=.02;c.style.fontSize=(f*100).toFixed(0)+'%';changed++}

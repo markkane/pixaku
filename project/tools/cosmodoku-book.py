@@ -1,10 +1,12 @@
 """Cosmodoku: die Kampagne als druckbares PDF (A4) erzeugen.
-Aufruf (nach npm run build oder npm run release):  python3 tools/cosmodoku-book.py [ziel.pdf] [--split=paare|links]
+Aufruf (nach npm run build oder npm run release):  python3 tools/cosmodoku-book.py [ziel.pdf] [--split=paare|links] [--beschnitt=2]
 Lädt die gebaute App, setzt games/cosmodoku/book/book.js ein und druckt das Buch mit Chromium.
 --split erzeugt die Druckfassung mit getrennten Schwarz-Weiß- und Farbseiten: Jeder Auftrag hat eine Textseite in Grau
 (Logbuch, Aussagen, Regeln, Bericht) und eine Farbseite (Plan, Figuren, Felder, Notizraster). „links“ legt die Textseite
 immer nach links. „paare“ wechselt von Auftrag zu Auftrag, sodass die Farbseiten paarweise auf denselben Blättern liegen;
-das spart auch bei Druckereien, die nach Blättern rechnen. Welche Seiten Farbe brauchen, zählt tools/cosmodoku-farbseiten.py."""
+das spart auch bei Druckereien, die nach Blättern rechnen. Welche Seiten Farbe brauchen, zählt tools/cosmodoku-farbseiten.py.
+--beschnitt=2 legt rundum 2 mm Beschnitt an (Seite 214 × 301 mm) für randlosen Druck: Jede Seite liegt mittig, ihr Hintergrund
+läuft bis in den Beschnitt weiter. Die Druckerei schneidet danach auf A4 zurück, der Inhalt hält überall mindestens 11 mm Abstand."""
 import asyncio, base64, os, re, shutil, subprocess, sys, tempfile
 from playwright.async_api import async_playwright
 
@@ -24,7 +26,24 @@ def font_css():
     return css
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 SPLIT = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--split=')), '')
-OUT = ARGS[0] if ARGS else os.path.join(ROOT, 'dist', 'cosmodoku-buch-split.pdf' if SPLIT else 'cosmodoku-buch.pdf')
+BLEED = float(next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--beschnitt=')), '0'))
+OUT = ARGS[0] if ARGS else os.path.join(ROOT, 'dist', 'cosmodoku-buch' + ('-split' if SPLIT else '') + ('-beschnitt' if BLEED else '') + '.pdf')
+
+# Beschnitt: Jede Buchseite kommt in einen größeren Rahmen, der Hintergrundfarbe und -muster der Seite übernimmt
+BLEED_JS = '''mm => {
+  for (const p of document.querySelectorAll('.cosmodokuBook .bkPage')) {
+    const cs = getComputedStyle(p), w = document.createElement('div')
+    w.className = 'bkBleed'
+    w.style.cssText = `width:${210 + 2 * mm}mm;height:${297 + 2 * mm}mm;padding:${mm}mm;box-sizing:border-box;overflow:hidden;page-break-after:always;` +
+      `background-color:${cs.backgroundColor};background-image:${cs.backgroundImage};background-size:${cs.backgroundSize};background-position:${mm}mm ${mm}mm`
+    p.parentNode.insertBefore(w, p)
+    w.appendChild(p)
+    p.style.pageBreakAfter = 'auto'
+  }
+  const st = document.createElement('style')
+  st.textContent = `@page{size:${210 + 2 * mm}mm ${297 + 2 * mm}mm;margin:0}`
+  document.head.appendChild(st)
+}'''
 
 async def main():
     async with async_playwright() as p:
@@ -40,6 +59,9 @@ async def main():
         await pg.evaluate('document.fonts.ready')
         await pg.evaluate('cosmodokuBookFit()')
         await pg.wait_for_timeout(800)
+        if BLEED:
+            await pg.evaluate(BLEED_JS, BLEED)
+            await pg.wait_for_timeout(300)
         await pg.pdf(path=OUT, prefer_css_page_size=True, print_background=True)
         bw = await pg.evaluate("[...document.querySelectorAll('.bkPage')].map((p,i)=>p.dataset.farbe==='sw'?i:-1).filter(i=>i>=0)") if SPLIT else []
         await b.close()
@@ -49,6 +71,30 @@ async def main():
         print(f'{n} Seiten -> {OUT}')
         if bw:
             gray(OUT, bw)
+        if BLEED:
+            boxes(OUT, BLEED)
+
+def boxes(path, mm):
+    """Setzt die Seitengröße exakt auf A4 plus Beschnitt (Chromium rundet auf ganze Pixel) und trägt Beschnitt- und Endformat
+    als BleedBox und TrimBox ein, damit die Prüfung der Druckerei das Endformat A4 erkennt."""
+    try:
+        from pypdf import PdfReader, PdfWriter
+        from pypdf.generic import RectangleObject
+    except ImportError:
+        print('Hinweis: pypdf fehlt, Seitengröße bleibt gerundet'); return
+    pt = lambda x: x / 25.4 * 72
+    W, H, b = pt(210 + 2 * mm), pt(297 + 2 * mm), pt(mm)
+    r = PdfReader(path); w = PdfWriter(clone_from=r)
+    for pg in w.pages:
+        top = float(pg.mediabox.top)
+        full = RectangleObject([0, top - H, W, top])
+        pg.mediabox = full; pg.cropbox = full; pg.bleedbox = full
+        pg.trimbox = RectangleObject([b, top - H + b, W - b, top - b])
+    tmp = path + '.tmp'
+    with open(tmp, 'wb') as f:
+        w.write(f)
+    os.replace(tmp, path)
+    print(f'Seitengröße {210 + 2 * mm:g} × {297 + 2 * mm:g} mm, Endformat A4 als TrimBox')
 
 def gray(path, bw):
     """Legt die Schwarz-Weiß-Seiten zusätzlich im Farbraum DeviceGray ab. Chromium schreibt auch Grau als RGB mit drei gleichen Werten;
