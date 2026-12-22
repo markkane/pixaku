@@ -59,7 +59,7 @@ function cosmodokuBrief(id){const def=cosmodokuDefOf(id),camp=cosmodokuCampGet()
   s.querySelector('#cosmodokuBriefBack').onclick=()=>cosmodokuPlaceSheet(COSMODOKU_PLACES.indexOf(p));s.querySelector('#cosmodokuBriefGo').onclick=()=>{closeSheet();cosmodokuOpen(id)}}
 /* Ergebnis eines Auftrags: Sterne, Epilog, Abschluss des Orts und der nächste Schritt */
 /* Grundregel in einem Satz, passend zu Decks und voller Besatzung */
-function cosmodokuBasicRule(def){return cosmodokuTH(def.cap===2?'ui.grundregel_voll':def.decks?'ui.grundregel_decks':'ui.grundregel_basis')}
+function cosmodokuBasicRule(def){return cosmodokuTH('ui.grundregel_'+cosmodokuRuleKey(def))}
 function cosmodokuCampWin(s,res,ep){const g=cosmodokuG,def=g.def,pi=COSMODOKU_PLACES.findIndex(x=>x.id===def.place),p=COSMODOKU_PLACES[pi],camp=cosmodokuCampGet(),
     nextM=p.missions[def.mi+1],nextP=COSMODOKU_PLACES[pi+1],nextId=nextM?nextM.id:(res.opened&&nextP&&nextP.missions.length?nextP.missions[0].id:null);
   s.innerHTML=`<div class="sh-head"><h2>${I18n.esc(def.title)}</h2></div><div class="stars">${starStr(res.stars)}</div><p class="story">${I18n.esc(ep)}</p>

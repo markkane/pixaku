@@ -86,13 +86,13 @@ const COSMODOKU_TUT={id:'tut',par:120,est:[60,150],N:4,map:['LLKK','GGKK','GGWW'
   mods:{L:'labor',K:'kommando',G:'gewaechshaus',W:'werkstatt'},obj:{'0,0':'mikroskop','0,3':'konsole','1,2':'sitz','3,0':'beet','2,3':'werkbank','3,3':'sauerstoff'},
   crew:['Vega','Orion','Lyra','Atlas'],culpritMod:'W',goal:'sauerstoff',
   clues:[{k:'in',a:['Vega','L']},{k:'next',a:['Orion','konsole']},{k:'in',a:['Lyra','G']}]};
-const COSMODOKU_FALL1={id:'fall1',par:180,est:[108,279],N:6,
+const COSMODOKU_FALL1={id:'fall1',par:145,est:[87,225],N:6,
   map:['QQKKKK','QQKKK#','GGSSLL','GGSSLL','#GWWLL','##WWW#'],
   mods:{Q:'quartiere',K:'kommando',G:'gewaechshaus',S:'schleuse',L:'labor',W:'werkstatt'},
   obj:{'0,1':'spind','0,3':'konsole','0,0':'koje','1,0':'koje','1,3':'sitz','2,0':'beet','3,1':'beet','2,5':'mikroskop','3,5':'fenster','2,2':'anzug','4,3':'werkbank','5,3':'sauerstoff'},
   crew:['Vega','Orion','Lyra','Atlas','Nova','Kepler'],tracks:[18],culpritMod:'W',
   clues:[{k:'next',a:['Nova','spind'],own:'cosmodoku.fall.mars-1.hinweis.0'},{k:'in',a:['Orion','G']},{k:'north',a:['Kepler','Nova']},
-    {k:'in',a:['Vega','S'],own:'cosmodoku.fall.mars-1.hinweis.3'},{k:'north',a:['Lyra','Atlas']},{k:'diff',a:['Lyra','Atlas']},{k:'west',a:['Lyra','Kepler']}]};
+    {k:'in',a:['Vega','S'],own:'cosmodoku.fall.mars-1.hinweis.3'},{k:'north',a:['Lyra','Atlas']},{k:'west',a:['Lyra','Kepler']}]};
 
 /* Ziel und Ort eines Rätsels, mit den Vorgaben für ältere Spielstände */
 const cosmodokuGoal=def=>COSMODOKU_GOALS[def.goal||'sauerstoff'];
@@ -104,13 +104,21 @@ function cosmodokuPrep(def){const P=JSON.parse(JSON.stringify(def)),N=P.N,dk=P.d
   for(let r=0;r<N;r++)for(let c=0;c<W;c++){const i=r*W+c,m=P.map[r][c],o=P.obj[r+','+c]||null,d=Math.floor(c/N);P.modOf[i]=m;P.objAt[i]=o;P.deckOf[i]=d;P.rowKey[i]=d*N+r;P.colKey[i]=c;
     P.walk[i]=m!=='#'&&!(o&&COSMODOKU_OBJS[o].block);if(P.walk[i])P.free.push(i)}
   /* Spuren (Staub oder Erde an den Schuhen): Auf diesen Feldern stand sicher jemand. Bei einer Person je Zeile und Spalte bleibt der Rest von Zeile und Spalte leer. */
-  if(P.tracks&&P.tracks.length){const tr=new Set(P.tracks);P.free=P.free.filter(i=>tr.has(i)||!P.tracks.some(t=>P.rowKey[t]===P.rowKey[i]||P.colKey[t]===P.colKey[i]))}
+  /* Grundregel Raum: höchstens eine Person pro Raum, außer der Fall erlaubt geteilte Räume (def.teilen, Sonderregel). Gibt es so viele Räume wie Personen, steht in jedem genau eine. */
+  P.einzeln=!P.teilen;
+  if(P.tracks&&P.tracks.length){const tr=new Set(P.tracks);P.free=P.free.filter(i=>tr.has(i)||!P.tracks.some(t=>P.rowKey[t]===P.rowKey[i]||P.colKey[t]===P.colKey[i]||P.einzeln&&P.modOf[t]===P.modOf[i]))}
+  P.roomList=[...new Set(P.free.map(i=>P.modOf[i]))];P.roomsFull=P.einzeln&&P.roomList.length===P.crew.length;
   for(let i=0;i<N*W;i++){const r=Math.floor(i/W),c=i%W,l=[];if(r>0)l.push(i-W);if(r<N-1)l.push(i+W);if(c%N>0)l.push(i-1);if(c%N<N-1)l.push(i+1);P.nb.push(l)}
   P.pidx={};P.crew.forEach((id,k)=>P.pidx[id]=k);return P}
+/* Schwierigkeit von 1 bis 5 nach der Zielzeit des KI-Spielers (Sekunden), damit Buch und Kapitel sie einheitlich angeben */
+const COSMODOKU_LEVELS=[180,300,480,800];
+const cosmodokuLevel=def=>1+COSMODOKU_LEVELS.filter(t=>(def.par||0)>t).length;
+/* Welche Grundregel gilt: voll (zwei pro Zeile und Spalte), decks (zwei Decks), geteilt (Räume dürfen geteilt werden) oder basis (eine Person pro Zeile, Spalte und Raum) */
+const cosmodokuRuleKey=def=>def.cap===2?'voll':def.decks?'decks':def.teilen?'geteilt':'basis';
 /* Berühren sich zwei Felder, auch schräg? Nur auf demselben Deck. */
 function cosmodokuTouch(P,v,w){const W=P.W;return v!==w&&P.deckOf[v]===P.deckOf[w]&&Math.abs(Math.floor(v/W)-Math.floor(w/W))<=1&&Math.abs(v%W-w%W)<=1}
-/* Dürfen zwei Personen gleichzeitig auf v und w stehen? Eine Person pro Zeile und Spalte, oder bei voller Besatzung: nicht berühren. */
-function cosmodokuCompat(P,v,w){if(v===w)return false;if(P.cap===1&&(P.rowKey[v]===P.rowKey[w]||P.colKey[v]===P.colKey[w]))return false;if(P.noTouch&&cosmodokuTouch(P,v,w))return false;return true}
+/* Dürfen zwei Personen gleichzeitig auf v und w stehen? Eine Person pro Zeile und Spalte (bei voller Besatzung: nicht berühren) und, wo die Grundregel Raum gilt, nicht im selben Raum. */
+function cosmodokuCompat(P,v,w){if(v===w)return false;if(P.cap===1&&(P.rowKey[v]===P.rowKey[w]||P.colKey[v]===P.colKey[w]))return false;if(P.noTouch&&cosmodokuTouch(P,v,w))return false;if(P.einzeln&&P.modOf[v]===P.modOf[w])return false;return true}
 /* Hinweis über eine Person, geprüft an ihrem Feld v. „Neben“ und „schräg neben“ gelten nur im selben Raum, nie durch eine Wand hindurch. */
 function cosmodokuUnary(P,cl,v){switch(cl.k){case'in':return P.modOf[v]===cl.a[1];case'notin':return P.modOf[v]!==cl.a[1];case'on':return P.objAt[v]===cl.a[1];case'next':return P.nb[v].some(n=>P.objAt[n]===cl.a[1]&&P.modOf[n]===P.modOf[v]);
   case'shade':return P.shadeOf[v];case'lit':return!P.shadeOf[v];case'deck':return P.deckOf[v]===cl.a[1]}return false}
@@ -151,6 +159,10 @@ function cosmodokuLogic(P,clues){const K=P.crew.length,cap=P.cap,D=[],bin=[],alo
       if(can.length===cap)for(const p of can){const keep=D[p].filter(at);if(keep.length!==D[p].length){D[p]=keep;changed=true}}
       if(cap>1){const must=can.filter(p=>D[p].every(at));if(must.length>cap)return{solved:false,dead:true,D,rounds,order,fixed:order.length};
         if(must.length===cap)for(const p of can){if(must.includes(p))continue;const keep=D[p].filter(v=>!at(v));if(keep.length!==D[p].length){D[p]=keep;changed=true;if(!keep.length)return{solved:false,dead:true,D,rounds,order,fixed:order.length}}}}}
+    /* Raumregel: Muss jeder Raum besetzt sein und kann nur noch eine Person einen Raum erreichen, steht sie dort */
+    if(P.roomsFull)for(const m of P.roomList){const can=[];for(let p=0;p<K;p++)if(D[p].some(v=>P.modOf[v]===m))can.push(p);
+      if(!can.length)return{solved:false,dead:true,D,rounds,order,fixed:order.length};
+      if(can.length===1){const p=can[0],keep=D[p].filter(v=>P.modOf[v]===m);if(keep.length!==D[p].length){D[p]=keep;changed=true}}}
     for(let p=0;p<K;p++)if(D[p].length===1&&!fixed[p]){fixed[p]=true;order.push(p)}}
   return{solved:D.every(d=>d.length===1),D,rounds,order,fixed:order.length}}
 
@@ -162,7 +174,7 @@ function cosmodokuCount(P,clues,limit){limit=limit||2;const K=P.crew.length,cap=
   for(const cl of clues){if(COSMODOKU_UNARY[cl.k])continue;const p=P.pidx[cl.a[0]];if(cl.k==='alone'){alone[p]=true;continue}const q=P.pidx[cl.a[1]];rel[p].push([q,cl,0]);rel[q].push([p,cl,1])}
   const A=new Array(K).fill(-1),used=new Set(),rowU=new Array(P.RK).fill(0),colU=new Array(P.CK).fill(0),sols=[],placed=[];let nodes=0;
   const fits=(p,v)=>{if(used.has(v)||rowU[P.rowKey[v]]>=cap||colU[P.colKey[v]]>=cap)return false;
-    for(const q of placed){const w=A[q];if(P.noTouch&&cosmodokuTouch(P,v,w))return false;if((alone[p]||alone[q])&&P.modOf[v]===P.modOf[w])return false}
+    for(const q of placed){const w=A[q];if(P.noTouch&&cosmodokuTouch(P,v,w))return false;if(P.einzeln&&P.modOf[v]===P.modOf[w])return false;if((alone[p]||alone[q])&&P.modOf[v]===P.modOf[w])return false}
     for(const[q,cl,rev]of rel[p]){const w=A[q];if(w<0)continue;if(!(rev?cosmodokuBinary(P,cl,w,v):cosmodokuBinary(P,cl,v,w)))return false}return true};
   (function rec(depth){if(sols.length>=limit)return;if(depth===K){sols.push(A.slice());return}
     let best=-1,bn=1e9,bv=null;for(let p=0;p<K;p++)if(A[p]<0){const vs=D[p].filter(v=>fits(p,v));if(vs.length<bn){bn=vs.length;best=p;bv=vs;if(!bn)return}}
@@ -242,10 +254,11 @@ function cosmodokuFloorplan(N,rng,goalKey,o){o=o||{};const G=COSMODOKU_GOALS[goa
     border=[],nbs=i=>{const r=Math.floor(i/N),c=i%N;return[[r+1,c],[r-1,c],[r,c+1],[r,c-1]].filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N).map(([a,b])=>a*N+b)};
   for(let i=0;i<N*N;i++){const r=Math.floor(i/N),c=i%N;if(!r||!c||r===N-1||c===N-1)border.push(i)}
   for(let g=0;out.size<want&&g<500;g++){const s=!out.size||rng()<.35?cosmodokuPick(rng,border):cosmodokuPick(rng,nbs(cosmodokuPick(rng,[...out]))),r=Math.floor(s/N),c=s%N;
-    if(Math.min(r,c,N-1-r,N-1-c)>1||(keep.has(s)&&!o.garden))continue;out.add(s)}
+    if(Math.min(r,c,N-1-r,N-1-c)>1||(keep.has(s)&&(!o.garden||o.einzeln&&[...out].some(x=>keep.has(x)))))continue;out.add(s)}
   const hab=[];for(let i=0;i<N*N;i++)if(!out.has(i))hab.push(i);const habS=new Set(hab),seen=new Set([hab[0]]),st=[hab[0]];
   while(st.length){const v=st.pop();for(const w of nbs(v))if(habS.has(w)&&!seen.has(w)){seen.add(w);st.push(w)}}if(seen.size!==hab.length)return null;
-  const k=Math.max(5,Math.round(N*.95)),reg=new Array(N*N).fill(-1),size=new Array(k).fill(1);cosmodokuShuffle(rng,hab.slice()).slice(0,k).forEach((s,g)=>reg[s]=g);
+  /* Mit der Grundregel Raum wächst jeder Raum von genau einem Feld der Aufstellung aus, so steht in jedem Raum genau eine Person */
+  const seeds=o.einzeln?perm.map((c,r)=>r*N+c).filter(i=>!out.has(i)):null,k=seeds?seeds.length:Math.max(5,Math.round(N*.95)),reg=new Array(N*N).fill(-1),size=new Array(k).fill(1);cosmodokuShuffle(rng,seeds||hab.slice()).slice(0,k).forEach((s,g)=>reg[s]=g);
   for(let left=hab.length-k,g=0;left>0&&g<20000;g++){const ord=[...Array(k).keys()].sort((a,b)=>size[a]-size[b]+(rng()-.5)*2.5);let grown=false;
     for(const q of ord){const fr=[];for(const i of hab)if(reg[i]===q)for(const w of nbs(i))if(habS.has(w)&&reg[w]<0)fr.push(w);if(fr.length){reg[cosmodokuPick(rng,fr)]=q;size[q]++;left--;grown=true;break}}
     if(!grown)return null;if(left===0)break}
@@ -301,7 +314,7 @@ function cosmodokuCandidates(P,A){const K=P.crew.length,out=[],gob=COSMODOKU_GOA
   for(let p=0;p<K;p++){const id=P.crew[p];for(const m of Object.keys(P.mods)){if(m===P.culpritMod)continue;out.push({k:'in',a:[id,m]},{k:'notin',a:[id,m]})}
     for(const f of feats)out.push({k:'on',a:[id,f]});for(const o of types)out.push({k:'next',a:[id,o]});out.push({k:'alone',a:[id]});if(P.shade)out.push({k:'shade',a:[id]},{k:'lit',a:[id]});for(let d=0;P.dk>1&&d<P.dk;d++)out.push({k:'deck',a:[id,d]});
     for(let q=0;q<K;q++){if(q===p)continue;const jd=P.crew[q];out.push({k:'north',a:[id,jd]},{k:'west',a:[id,jd]});if(p<q)for(const k of['same','diff','diag'])out.push({k,a:[id,jd]})}}
-  return out.filter(cl=>cosmodokuHolds(P,cl,A)&&!cosmodokuQDirect(P,cl,A))}
+  return out.filter(cl=>!(P.einzeln&&(cl.k==='alone'||cl.k==='diff'||cl.k==='same'))&&cosmodokuHolds(P,cl,A)&&!cosmodokuQDirect(P,cl,A))}
 /* Wählt Hinweise, bis die Logikprüfung die Aufstellung ohne Raten findet, und streicht danach überflüssige */
 function cosmodokuPickClues(P,A,W,rng,sort){const cands=cosmodokuCandidates(P,A),clues=[];
   for(let it=0;it<60;it++){const L=cosmodokuLogic(P,clues);if(L.solved)break;const D=L.D;let best=null,bs=-1;
@@ -358,7 +371,7 @@ function cosmodokuPickLiar(P,A,W,rng,culprits,o){o=o||{};const cands=cosmodokuCa
 /* Falsche Aussagen einer Person über sich selbst, in Formen, die sich verneinen lassen */
 function cosmodokuFalseOf(P,A,id){const out=[];for(const m of Object.keys(P.mods)){if(m===P.culpritMod)continue;out.push({k:'in',a:[id,m]},{k:'notin',a:[id,m]})}
   if(P.shade)out.push({k:'shade',a:[id]},{k:'lit',a:[id]});if(P.dk===2)out.push({k:'deck',a:[id,0]},{k:'deck',a:[id,1]});
-  for(const jd of P.crew)if(jd!==id)out.push({k:'same',a:[id,jd]},{k:'diff',a:[id,jd]})
+  if(!P.einzeln)for(const jd of P.crew)if(jd!==id)out.push({k:'same',a:[id,jd]},{k:'diff',a:[id,jd]})
   return out.filter(cl=>!cosmodokuHolds(P,cl,A))}
 /* Lügner Stufe 2, versteckte Lüge: Zu den wahren Hinweisen K kommt eine falsche Aussage F, die keinem einzelnen Hinweis direkt widerspricht.
    Glaubt man F und hält stattdessen irgendeine andere Aussage für gelogen, bricht die Logik ohne Raten zusammen. */
@@ -390,7 +403,14 @@ function cosmodokuLetters(P,solution,word,seed){word=String(word).toUpperCase();
   cells.forEach((c,i)=>out[c]=word[i]);return out}
 const cosmodokuReadWord=(P,letters,solution)=>cosmodokuWordCells(P,solution).map(c=>letters[c]).join('');
 function cosmodokuGenerate(N,diff,seed,opt){opt=opt||{};const X=!!(opt.decks||opt.cap||opt.two);N=Math.max(X?5:6,Math.min(10,N|0));const rng=mulberry32(seed>>>0),W=COSMODOKU_WEIGHTS[opt.weights||diff]||COSMODOKU_WEIGHTS.mittel;
-  for(let a=0;a<(opt.tries||200);a++){const L=X?cosmodokuFloorplanX(N,rng,opt.goal,{dk:opt.decks||1,cap:opt.cap||1,two:opt.two,theme:opt.theme}):cosmodokuFloorplan(N,rng,opt.goal,{theme:opt.theme,garden:opt.garden});if(!L)continue;
+  /* Räume teilen dürfen Fälle mit zwei Decks, voller Besatzung oder Komplizen und die Fragen nach Zeuge, Zahl und leerem Raum, sonst gilt die Grundregel Raum */
+  const teilen=!!(opt.teilen||X||opt.q&&['zeuge','zahl','leer'].includes(opt.q.k));
+  for(let a=0;a<(opt.tries||200);a++){const L=X?cosmodokuFloorplanX(N,rng,opt.goal,{dk:opt.decks||1,cap:opt.cap||1,two:opt.two,theme:opt.theme}):cosmodokuFloorplan(N,rng,opt.goal,{theme:opt.theme,garden:opt.garden,einzeln:!teilen});if(!L)continue;
+    if(teilen)L.def.teilen=true;const def=cosmodokuFill(L,diff,seed,opt,rng,W);if(def)return def}
+  return null}
+/* Füllt einen Grundriss L ({def,target,hab}) mit Frage, Hinweisen, Lügen und Nebel. Liefert das fertige Rätsel oder null, wenn dieser Versuch nicht aufgeht.
+   Getrennt von cosmodokuGenerate, damit sich auch ein vorhandener Grundriss mit neuer Aufstellung füllen lässt (tools/cosmodoku-neufall.js). */
+function cosmodokuFill(L,diff,seed,opt,rng,W){const N=L.def.N;
     if(opt.decks)L.def.decks=opt.decks;if(opt.cap){L.def.cap=opt.cap;L.def.noTouch=true}if(opt.two)L.def.two=true;if(opt.crew)L.def.crew=opt.crew.slice(0,L.def.crew.length);
     if(opt.goal&&opt.goal!=='sauerstoff')L.def.goal=opt.goal;if(opt.theme&&opt.theme!=='mars')L.def.theme=opt.theme;if(opt.funk)L.def.shade=cosmodokuShadeOf(N,L.hab,rng);
     /* Spuren: Felder, auf denen sicher jemand stand, nie das Feld des Täters */
@@ -398,25 +418,24 @@ function cosmodokuGenerate(N,diff,seed,opt){opt=opt||{};const X=!!(opt.decks||op
     /* Andere Frage: erst die Aufstellung, dann eine Frage mit eindeutiger Antwort, dann Hinweise, die die Antwort nicht direkt aussprechen */
     /* Objektfrage: Auf genau ein Feld der Aufstellung kommt ein begehbares Objekt, das sein Modul auch sonst hat. Sonst stehen Personen nie auf Objekten. */
     if(opt.q&&opt.q.k==='obj'){const P0=cosmodokuPrep(L.def),kinds=v=>COSMODOKU_MODS[P0.mods[P0.modOf[v]]].objs.map(([t])=>t).filter(t=>!COSMODOKU_OBJS[t].block&&(!opt.q.a||t===opt.q.a)),
-        cs=cosmodokuShuffle(rng,L.target.filter(v=>P0.modOf[v]!==P0.culpritMod&&!P0.objAt[v]&&kinds(v).length));if(!cs.length)continue;
+        cs=cosmodokuShuffle(rng,L.target.filter(v=>P0.modOf[v]!==P0.culpritMod&&!P0.objAt[v]&&kinds(v).length));if(!cs.length)return null;
       /* Kein gleiches Objekt direkt daneben, sonst stünde die Person zugleich auf und neben ihm */
-      const t=cosmodokuPick(rng,kinds(cs[0]));if(P0.nb[cs[0]].some(n=>P0.objAt[n]===t))continue;L.def.obj[Math.floor(cs[0]/P0.W)+','+cs[0]%P0.W]=t}
-    if(opt.q){const q=cosmodokuQFor(cosmodokuPrep(L.def),opt.q,L.target,rng);if(!q)continue;L.def.q=q}
+      const t=cosmodokuPick(rng,kinds(cs[0]));if(P0.nb[cs[0]].some(n=>P0.objAt[n]===t))return null;L.def.obj[Math.floor(cs[0]/P0.W)+','+cs[0]%P0.W]=t}
+    if(opt.q){const q=cosmodokuQFor(cosmodokuPrep(L.def),opt.q,L.target,rng);if(!q)return null;L.def.q=q}
     const fog=opt.fog&&!opt.liar,P=cosmodokuPrep(L.def);let clues;
     if(opt.liar){const ans=L.def.q?cosmodokuAnswerOf(P,L.def.q,L.target):null,cul=opt.ask==='luege'?[]:L.def.q?(Array.isArray(ans)?ans:[]):P.crew.filter((id,k)=>P.modOf[L.target[k]]===P.culpritMod);let lies;
-      if(opt.liar===1){const o=cosmodokuPickLiar(P,L.target,W,rng,cul,opt);if(!o)continue;clues=o.clues.concat([o.F]);lies=[o.F]}
-      else{const K=cosmodokuPickClues(P,L.target,W,rng,false);if(!K)continue;
-        if(opt.liar===2){const F=cosmodokuPickLiar2(P,K,L.target,rng,cul,opt);if(!F)continue;clues=K.concat([F]);lies=[F]}
-        else{const r=cosmodokuPickLiar3(P,K,L.target,rng,cul,opt);if(!r)continue;clues=r.clues;lies=r.lies}}
+      if(opt.liar===1){const o=cosmodokuPickLiar(P,L.target,W,rng,cul,opt);if(!o)return null;clues=o.clues.concat([o.F]);lies=[o.F]}
+      else{const K=cosmodokuPickClues(P,L.target,W,rng,false);if(!K)return null;
+        if(opt.liar===2){const F=cosmodokuPickLiar2(P,K,L.target,rng,cul,opt);if(!F)return null;clues=K.concat([F]);lies=[F]}
+        else{const r=cosmodokuPickLiar3(P,K,L.target,rng,cul,opt);if(!r)return null;clues=r.clues;lies=r.lies}}
       /* Bei einer anderen Frage darf auch keine Lüge und keine Verneinung einer Lüge die Antwort direkt aussprechen */
-      if(L.def.q&&lies.some(c=>{const n=cosmodokuNeg(P,c);return cosmodokuQDirect(P,c,L.target)||n&&cosmodokuQDirect(P,n,L.target)}))continue;
+      if(L.def.q&&lies.some(c=>{const n=cosmodokuNeg(P,c);return cosmodokuQDirect(P,c,L.target)||n&&cosmodokuQDirect(P,n,L.target)}))return null;
       clues.sort(cosmodokuBySpeaker(P));L.def.liar=opt.liar;L.def.lies=lies.map(x=>clues.indexOf(x)).sort((x,y)=>x-y);if(opt.ask)L.def.ask=opt.ask}
-    else clues=cosmodokuPickClues(P,L.target,W,rng,!fog);if(!clues)continue;
-    if(opt.funk&&!clues.some(cl=>cl.k==='shade'||cl.k==='lit'))continue;
-    if(fog){const f=cosmodokuFogOrder(P,clues);if(!f)continue;L.def.fog=f}
+    else clues=cosmodokuPickClues(P,L.target,W,rng,!fog);if(!clues)return null;
+    if(opt.funk&&!clues.some(cl=>cl.k==='shade'||cl.k==='lit'))return null;
+    if(fog){const f=cosmodokuFogOrder(P,clues);if(!f)return null;L.def.fog=f}
 
     const def=Object.assign(L.def,{clues,seed:seed>>>0,diff});if(opt.rules)def.rules=opt.rules.slice();return def}
-  return null}
 /* Prüft, ob eine gesetzte Aufstellung (Name → Feld) die Lösung ist */
 function cosmodokuSolved(def,placed){const C=cosmodokuCheck(def);return!!C.solution&&def.crew.every(id=>placed[id]===C.solution[id])}
 
@@ -444,7 +463,7 @@ function cosmodokuHuman(def,profile,seed){const pr=COSMODOKU_HUMAN[profile||'nor
   const bins=p=>P.clues.slice(0,vis()).filter(cl=>!COSMODOKU_UNARY[cl.k]&&cl.k!=='alone'&&(P.pidx[cl.a[0]]===p||P.pidx[cl.a[1]]===p));
   /* Was die Person p noch haben kann, wenn man die gesetzten Figuren ansieht */
   const eff=p=>A[p]>=0?[A[p]]:D[p].filter(v=>{if(A.includes(v))return false;if(rowN(P.rowKey[v])>=cap||colN(P.colKey[v])>=cap)return false;
-    for(let q=0;q<K;q++){const w=A[q];if(w<0||q===p)continue;if(P.noTouch&&cosmodokuTouch(P,v,w))return false;if((alone[p]||alone[q])&&P.modOf[v]===P.modOf[w])return false}
+    for(let q=0;q<K;q++){const w=A[q];if(w<0||q===p)continue;if(P.noTouch&&cosmodokuTouch(P,v,w))return false;if(P.einzeln&&P.modOf[v]===P.modOf[w])return false;if((alone[p]||alone[q])&&P.modOf[v]===P.modOf[w])return false}
     for(const cl of bins(p)){const a=P.pidx[cl.a[0]],b=P.pidx[cl.a[1]],o=a===p?b:a;if(A[o]<0)continue;if(!(a===p?cosmodokuBinary(P,cl,v,A[o]):cosmodokuBinary(P,cl,A[o],v)))return false}return true});
   const place=(p,v)=>{if(rng()<pr.slip){const alt=P.nb[v].filter(w=>P.walk[w]&&!A.includes(w));if(alt.length)v=alt[Math.floor(rng()*alt.length)]}A[p]=v;st.time+=pr.place};
   const reset=()=>{st.errors++;st.checks++;add(25);for(let p=0;p<K;p++)if(A[p]>=0&&A[p]!==truth[p])A[p]=-1;
@@ -470,6 +489,10 @@ function cosmodokuHuman(def,profile,seed){const pr=COSMODOKU_HUMAN[profile||'nor
     for(const ax of[0,1]){const L=ax?P.CK:P.RK,key=ax?P.colKey:P.rowKey;for(let k=0;k<L&&!hit;k++){add(.8);const need=cap-(ax?colN(k):rowN(k));if(need<=0)continue;
         const can=open.filter((p,i)=>E[i].some(v=>key[v]===k));if(can.length===need)for(const p of can){const keep=D[p].filter(v=>key[v]===k);if(keep.length<D[p].length){D[p]=keep;hit=true}}}
       if(hit){st.steps.linie++;break}}
+    if(hit)continue;
+    /* Räume absuchen: Kann nur noch eine Person einen leeren Raum erreichen? */
+    if(P.roomsFull)for(const m of P.roomList){if(A.some(v=>v>=0&&P.modOf[v]===m))continue;add(.8);const can=open.filter((p,i)=>E[i].some(v=>P.modOf[v]===m));
+      if(can.length===1){const p=can[0],keep=D[p].filter(v=>P.modOf[v]===m);if(keep.length<D[p].length){D[p]=keep;hit=true;st.steps.linie++;break}}}
     if(hit)continue;
     /* Paare durchdenken: Welche Felder von p lassen q noch einen Platz? */
     add(15);for(let i=0;i<open.length&&!hit;i++)for(let j=0;j<open.length&&!hit;j++){if(i===j)continue;const p=open[i],q=open[j],eq=eff(q);
@@ -616,6 +639,6 @@ function cosmodokuTexts(places){const T=cosmodokuT,has=k=>I18n.has('cosmodoku.'+
     p.intro=T(`ort.${p.id}.einleitung`);p.outro=T(`ort.${p.id}.abschluss`);p.crawl=T(`ort.${p.id}.vorspann`).split("\n");for(const m of p.missions)fall(m.id,m)}}
 cosmodokuTexts();
 if(typeof module!=='undefined')module.exports={cosmodokuFogKeys,cosmodokuCandidates,COSMODOKU_QKIND,cosmodokuRooms,cosmodokuAnswerOf,cosmodokuQDirect,cosmodokuQFor,cosmodokuLetters,cosmodokuWordCells,cosmodokuReadWord,cosmodokuShareText,cosmodokuTexts,cosmodokuT,cosmodokuTH,cosmodokuName,cosmodokuRefCrew,COSMODOKU_HINT,COSMODOKU_DECK_KEYS,COSMODOKU_TUT,cosmodokuEstimate,COSMODOKU_HUMAN,cosmodokuHuman,cosmodokuHumanStats,COSMODOKU_UNARY,COSMODOKU_DECKS,cosmodokuTouch,cosmodokuCompat,COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
-  cosmodokuGoal,cosmodokuTheme,cosmodokuPrep,cosmodokuHolds,cosmodokuLogic,cosmodokuCount,cosmodokuFogOk,cosmodokuCheck,cosmodokuClueText,cosmodokuGenerate,cosmodokuPickLiar,cosmodokuPickLiar2,cosmodokuPickLiar3,cosmodokuFalseOf,cosmodokuNeg,cosmodokuTruth,cosmodokuLies,cosmodokuSpeaker,cosmodokuModPool,cosmodokuLieOf,COSMODOKU_LIE,cosmodokuBinary,cosmodokuCompat,cosmodokuSolved,cosmodokuPar,cosmodokuStars,
+  cosmodokuGoal,cosmodokuTheme,cosmodokuPrep,cosmodokuFill,cosmodokuRuleKey,cosmodokuLevel,COSMODOKU_LEVELS,cosmodokuHolds,cosmodokuLogic,cosmodokuCount,cosmodokuFogOk,cosmodokuCheck,cosmodokuClueText,cosmodokuGenerate,cosmodokuPickLiar,cosmodokuPickLiar2,cosmodokuPickLiar3,cosmodokuFalseOf,cosmodokuNeg,cosmodokuTruth,cosmodokuLies,cosmodokuSpeaker,cosmodokuModPool,cosmodokuLieOf,COSMODOKU_LIE,cosmodokuBinary,cosmodokuCompat,cosmodokuSolved,cosmodokuPar,cosmodokuStars,
   cosmodokuPairStrict,cosmodokuDayNo,cosmodokuDateOf,cosmodokuWeekday,cosmodokuWeekStart,cosmodokuDaily,cosmodokuFunk,cosmodokuSpecialOf,cosmodokuSpecial,cosmodokuStreak,cosmodokuSkyOf,
   cosmodokuPlaceSolved,cosmodokuPlaceOpen,cosmodokuMissionOpen,cosmodokuCampStars,cosmodokuAchNew};

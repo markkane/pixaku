@@ -69,3 +69,16 @@ test('Eisnebel mit Wissensbedingung: Jeder Hinweis im Nebel nennt eine andere Pe
   for(const d of fogged){const keys=G.cosmodokuFogKeys(d),P=G.cosmodokuPrep(d),C=G.cosmodokuCheck(d);assert.equal(keys.length,d.clues.length-d.fog);assert.equal(new Set(keys).size,keys.length,'jede Person höchstens einmal');
     keys.forEach((id,j)=>{assert.ok(id,'Bedingung vorhanden');const L=G.cosmodokuLogic(P,P.clues.slice(0,d.fog+j));const k=P.pidx[id];
       assert.equal(L.D[k].length,1,id+' liegt mit den Hinweisen davor fest');assert.equal(L.D[k][0],C.solution[id])})}});
+
+/* ---------- Grundregel Raum: höchstens eine Person pro Raum, Ausnahmen nur mit Grund in der Geschichte ---------- */
+test('Grundregel Raum: Ohne Sonderregel steht in jedem Raum höchstens eine Person, geteilt wird nur, wo die Geschichte es erklärt',()=>{
+  const teilen=new Set(['mars-5','mond-5','rueck-1','rueck-5','rueck-6']);
+  for(const[p,m]of all){const d=m.def,C=G.cosmodokuCheck(d),P=G.cosmodokuPrep(d),geteilt=['orbit','guertel','saturn'].includes(p.id)||teilen.has(m.id);
+    assert.equal(!!d.teilen,geteilt,m.id+': Sonderregel geteilte Räume');
+    if(!geteilt){const rooms=d.crew.map(id=>P.modOf[C.solution[id]]);assert.equal(new Set(rooms).size,rooms.length,m.id+': eine Person pro Raum');
+      assert.ok(!d.clues.some(c=>['same','diff','alone'].includes(c.k)),m.id+': keine Raumaussagen, die die Grundregel schon beantwortet')}}});
+test('Bordregel des Falls: Grundregel, geteilte Räume, zwei Decks oder volle Besatzung',()=>{
+  const key=id=>G.cosmodokuRuleKey(all.find(([,m])=>m.id===id)[1].def);
+  assert.equal(key('mars-1'),'basis');assert.equal(key('mars-5'),'geteilt');assert.equal(key('orbit-1'),'decks');assert.equal(key('saturn-1'),'voll');assert.equal(key('guertel-1'),'geteilt')});
+test('Stufe 1 bis 5 aus der Zielzeit, jedes Kapitel hat eine Spanne',()=>{for(const[,m]of all){const l=G.cosmodokuLevel(m.def);assert.ok(l>=1&&l<=5,m.id)}
+  assert.equal(G.cosmodokuLevel({par:180}),1);assert.equal(G.cosmodokuLevel({par:181}),2);assert.equal(G.cosmodokuLevel({par:1200}),5)});

@@ -69,3 +69,13 @@ test('KI-Spieler: Zielzeit der Kampagne ist eingetragen und passt zum KI-Spieler
   const m=COSMODOKU_PLACES[1].missions[2],d=Object.assign({},m.def);delete d.par;assert.equal(G.cosmodokuPar(d),m.def.par,'Neu gerechnet ergibt dieselbe Zielzeit: node tools/cosmodoku-par.js')});
 test('KI-Spieler: Fälle des Tages bekommen eine Zielzeit ohne Vorberechnung',()=>{for(const day of['2026-12-07','2026-12-12','2026-12-13']){const d=G.cosmodokuDaily(day),t=Date.now(),par=G.cosmodokuPar(d);
   assert.ok(par>=60&&par%5===0,day);assert.ok(Date.now()-t<3000,'schnell genug')}});
+
+test('Grundregel Raum im Generator: jeder Raum genau eine Person, zwei Decks, volle Besatzung und Komplizen teilen Räume',()=>{
+  for(let s=1;s<=8;s++){const d=G.cosmodokuGenerate(7,'mittel',s);const C=G.cosmodokuCheck(d),P=G.cosmodokuPrep(d);assert.ok(!d.teilen&&P.einzeln);
+    const rooms=d.crew.map(id=>P.modOf[C.solution[id]]);assert.equal(new Set(rooms).size,rooms.length,'eine Person pro Raum');assert.equal(G.cosmodokuRooms(P).length,rooms.length,'jeder Raum besetzt')}
+  for(const o of[{decks:2},{cap:2},{two:true},{q:{k:'zeuge'}}]){const d=G.cosmodokuGenerate(o.cap?8:6,'mittel',3,o);if(d)assert.ok(d.teilen,JSON.stringify(o))}});
+test('Grundregel Raum in der Logik: Zwei im selben Raum gibt es nicht, und wer als Einziger einen Raum erreicht, steht dort',()=>{
+  const d=G.cosmodokuGenerate(6,'mittel',5),P=G.cosmodokuPrep(d),C=G.cosmodokuCheck(d),[a,b]=d.crew,v=C.solution[a];
+  const w=P.free.find(x=>x!==v&&P.modOf[x]===P.modOf[v]&&P.rowKey[x]!==P.rowKey[v]&&P.colKey[x]!==P.colKey[v]);if(w!=null)assert.ok(!G.cosmodokuCompat(P,v,w));
+  const L=G.cosmodokuLogic(P,[]);assert.ok(!L.dead);
+  const T=Object.assign({},d,{teilen:true}),PT=G.cosmodokuPrep(T);assert.ok(!PT.einzeln);if(w!=null)assert.ok(G.cosmodokuCompat(PT,v,w))});

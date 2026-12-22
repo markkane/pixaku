@@ -6,7 +6,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('path');
 const G=require(path.join(__dirname,'..','..','games','cosmodoku','core.js'));
 const gen=(N,d,s,o)=>G.cosmodokuGenerate(N,d,s*7919,o);
-const L1=[[6,'leicht',11],[7,'mittel',13],[8,'mittel',15]].map(([N,d,s])=>[N+' '+d,gen(N,d,s,{liar:1})]);
+const L1=[[6,'leicht',12],[7,'mittel',13],[8,'mittel',15]].map(([N,d,s])=>[N+' '+d,gen(N,d,s,{liar:1})]);
 const L2=[[6,'mittel',3],[7,'mittel',5]].map(([N,d,s])=>[N+' '+d,gen(N,d,s,{liar:2})]);
 const L3=[[6,'mittel',4],[8,'mittel',6]].map(([N,d,s])=>[N+' '+d,gen(N,d,s,{liar:3})]);
 const truthOf=def=>{const P=G.cosmodokuPrep(def);return[P,G.cosmodokuTruth(P,def.clues,G.cosmodokuLies(def))]};

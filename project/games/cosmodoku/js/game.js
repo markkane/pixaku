@@ -100,9 +100,10 @@ function cosmodokuLayout(){const g=cosmodokuG;if(!g)return;const N=g.P.N,W=g.P.W
   g.under=new Set();for(const[i,L]of Object.entries(g.labels))for(let k=0;k<L.run;k++)g.under.add(+i+k)}
 const cosmodokuWho=i=>cosmodokuG.P.crew.find(id=>cosmodokuG.st.place[id]===i);
 const cosmodokuCell=i=>{const P=cosmodokuG.P,c=i%P.W;return cosmodokuCols[c%P.N]+(Math.floor(i/P.W)+1)+(P.dk>1?' '+cosmodokuT(`deck.${COSMODOKU_DECK_KEYS[c<P.N?0:1]}.kurz`):'')};
-/* Wer verletzt gerade eine Grundregel: zu viele in einer Zeile oder Spalte, oder bei voller Besatzung zwei, die sich berühren */
+/* Wer verletzt gerade eine Grundregel: zu viele in einer Zeile oder Spalte, zwei im selben Raum, wo die Grundregel Raum gilt, oder bei voller Besatzung zwei, die sich berühren */
 function cosmodokuClashes(){const g=cosmodokuG,P=g.P,bad=new Set(),ids=Object.keys(g.st.place),cnt=(key,v)=>ids.filter(id=>key[g.st.place[id]]===key[v]);
   for(const id of ids){const v=g.st.place[id];for(const key of[P.rowKey,P.colKey]){const l=cnt(key,v);if(l.length>P.cap)l.forEach(x=>bad.add(x))}
+    if(P.einzeln)for(const jd of ids)if(jd!==id&&P.modOf[g.st.place[jd]]===P.modOf[v]){bad.add(id);bad.add(jd)}
     if(P.noTouch)for(const jd of ids)if(jd!==id&&cosmodokuTouch(P,v,g.st.place[jd])){bad.add(id);bad.add(jd)}}return bad}
 function cosmodokuDraw(){const g=cosmodokuG;if(!g)return;const{P,st}=g,N=P.N,W=P.W,bad=cosmodokuClashes(),th=cosmodokuTheme(g.def),tk=COSMODOKU_TILES[g.def.theme]?g.def.theme:'mars',T=COSMODOKU_TILES[tk],edge='2.5px solid '+T.wall,thin='1px dashed rgba(16,34,44,.22)',gap='7px solid #0b1620';let h=g.vert?`<div class="cosmodokuSep" style="grid-row:${N+1};grid-column:1/-1">${COSMODOKU_DECKS[1]}</div>`:'';
   for(let i=0;i<N*W;i++){const y=Math.floor(i/W),x=i%W,m=P.map[y][x],out=m==='#',o=P.objAt[i],id=cosmodokuWho(i),cls=['cosmodokuCell'];let css=g.vert?`grid-row:${P.deckOf[i]*(N+1)+y+1};grid-column:${x%N+1};`:'',in_='';
@@ -281,7 +282,7 @@ function cosmodokuAskPc(){const g=cosmodokuG;if(!g||g.st.won||g.st.lieShown||!g.
   toast(cosmodokuT(g.def.liar===3?'ui.luege_verraten3':'ui.luege_verraten',{person:cosmodokuName(g.C.liar)}),4200)}
 $('#cosmodokuHints').onclick=cosmodokuHintSheet;
 function cosmodokuRulesHtml(def){const th=cosmodokuTheme(def),R=new Set(def.rules||[]);let n=0;const li=t=>`<li><i>${++n}</i><span>${t}</span></li>`;
-  const base=cosmodokuTH(def.decks?'ui.regel_decks':def.cap>1?'ui.regel_voll':'ui.regel_basis');
+  const base=cosmodokuTH('ui.regel_'+cosmodokuRuleKey(def));
   return`<ul class="rules">${li(base)}${li(I18n.esc(th.outRule)+' '+cosmodokuTH('ui.regel_sperren'))}${def.two?li(cosmodokuTH('ui.regel_komplizen')):''}
   ${def.shade?li(cosmodokuTH('ui.regel_funkschatten',null,null,def.theme)):''}
   ${li(cosmodokuTH('ui.regel_neben'))}
