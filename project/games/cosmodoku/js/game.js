@@ -39,7 +39,7 @@ const cosmodokuArt={
   eis:`<path d="M5 17l5-4-2-5 6 3 5-5M10 13l4 6" stroke="rgba(255,255,255,.6)" stroke-width="1.4" fill="none" stroke-linecap="round"/>`};
 /* Texte rund um die Frage des Falls: ein Auftrag kann eigene Fassungen mitbringen (def.say), bei zwei Personen gelten die Fassungen mit 2.
    Fragt der Fall etwas anderes (def.q), kommen die Grundfassungen aus frage.<art>.* mit Objekt, Person oder Raum der Frage. */
-const cosmodokuQVals=def=>{const q=def.q,M=m=>COSMODOKU_MODS[def.mods[m]];return q.k==='obj'?{objekt:COSMODOKU_OBJS[q.a].on}:q.k==='zeuge'?{person:cosmodokuName(q.a)}:q.k==='zahl'?{modul:M(q.a).in}:{}};
+const cosmodokuQVals=def=>{const q=def.q,M=m=>COSMODOKU_MODS[def.mods[m]];return q.k==='obj'?{objekt:COSMODOKU_OBJS[q.a].on}:q.k==='zeuge'?Object.assign({person:cosmodokuName(q.a)},cosmodokuOrt(def)):q.k==='zahl'?{modul:M(q.a).in}:{}};
 const cosmodokuGoalText=(def,k)=>{if(def.q){const say=def.say||{};return say[k]||cosmodokuT(`frage.${def.q.k}.${COSMODOKU_SAY[k]}`,cosmodokuQVals(def))}
   const g=Object.assign({},cosmodokuGoal(def),def.say||{}),key=def.two?k+'2':k;return g[key]||g[k]};
 /* Die Antwort als Satz, für Auflösung und Bordbericht */

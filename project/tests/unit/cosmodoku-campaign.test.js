@@ -81,4 +81,6 @@ test('Bordregel des Falls: Grundregel, geteilte Räume, zwei Decks oder volle Be
   const key=id=>G.cosmodokuRuleKey(all.find(([,m])=>m.id===id)[1].def);
   assert.equal(key('mars-1'),'basis');assert.equal(key('mars-5'),'geteilt');assert.equal(key('orbit-1'),'decks');assert.equal(key('saturn-1'),'voll');assert.equal(key('guertel-1'),'geteilt')});
 test('Stufe 1 bis 5 aus der Zielzeit, jedes Kapitel hat eine Spanne',()=>{for(const[,m]of all){const l=G.cosmodokuLevel(m.def);assert.ok(l>=1&&l<=5,m.id)}
-  assert.equal(G.cosmodokuLevel({par:180}),1);assert.equal(G.cosmodokuLevel({par:181}),2);assert.equal(G.cosmodokuLevel({par:1200}),5)});
+  assert.equal(G.cosmodokuLevel({par:315}),1);assert.equal(G.cosmodokuLevel({par:320}),2);assert.equal(G.cosmodokuLevel({par:1500}),5)});
+
+test('Keine Abkürzung: Keine Aussage und kein Paar von Aussagen legt allein fest, wer im Zielraum war',()=>{for(const[,m]of all){const d=m.def,P=G.cosmodokuPrep(d),T=d.liar?G.cosmodokuTruth(P,d.clues,G.cosmodokuLies(d)):d.clues;assert.ok(!G.cosmodokuShortcut(P,T),m.id)}});

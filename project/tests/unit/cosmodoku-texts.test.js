@@ -16,7 +16,7 @@ const literal=new Set();for(const[,s]of SRC){for(const m of s.matchAll(/cosmodok
   for(const m of s.matchAll(/'(cosmodoku\.[\w.\-]+)'/g))literal.add(m[1]);for(const m of s.matchAll(/data-i18n(?:-label)?="([\w.\-]+)"/g))literal.add(m[1]);
   for(const m of s.matchAll(/\{H\("([\w.\-]+)"\)\}|\{L\("([\w.\-]+)"\)\}/g))literal.add('cosmodoku.'+(m[1]||m[2]))}
 /* Familien, deren Schlüssel der Code aus Kennungen baut (Module, Objekte, Personen, Fälle …) */
-const FAMILY=/^cosmodoku\.(modul|objekt|ziel|frage|ort|crew|sternbild|erfolg|sonderregel|fall|hinweis|deck|stufe|wochentag|monat)\.|^cosmodoku\.(tutorial\.\d|tutorial\.mehr_\d|hilfe\.\d|ui\.stat_|buch\.chip_|buch\.umschlag_\d|ui\.(regel|grundregel)_|buch\.regel_(basis|decks|geteilt|voll)$)/;
+const FAMILY=/^cosmodoku\.(modul|objekt|ziel|frage|ort|crew|sternbild|erfolg|sonderregel|fall|hinweis|deck|stufe|wochentag|monat)\.|^cosmodoku\.(tutorial\.\d|tutorial\.mehr_\d|hilfe\.\d|ui\.stat_|buch\.chip_|buch\.umschlag_\d|ui\.(regel|grundregel)_|buch\.regel_(basis|decks|geteilt|voll)$|buch\.(sonder|neu)_|wort\.)/;
 test('Alle Texte werden beim Laden gefunden',()=>{for(const p of COSMODOKU_PLACES)for(const m of p.missions){const P=C.cosmodokuPrep(m.def);for(const cl of m.def.clues){C.cosmodokuClueText(P,cl);if(!cl.own)C.cosmodokuClueText(P,cl,null,true)}}
   assert.deepEqual(missing,[],'fehlende Schlüssel')});
 test('Jeder wörtlich benutzte Schlüssel existiert',()=>{const base=k=>k.replace(/_(one|other)$/,'');const have=new Set(KEYS.flatMap(k=>[k,base(k)]));

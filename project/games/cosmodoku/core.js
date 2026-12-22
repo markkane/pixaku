@@ -13,21 +13,21 @@ if(typeof module!=='undefined'&&typeof mulberry32==='undefined')Object.assign(gl
 
 /* Modultypen: Anzeigename, Ortsangabe für Hinweise, Bodenfarbe und welche Objekte darin stehen können (Typ, höchstens Anzahl) */
 const COSMODOKU_MODS={
-  quartiere:{col:'#ddd5f7',objs:[['koje',2],['spind',1]]},
-  kommando:{col:'#cfe4f8',objs:[['konsole',1],['sitz',1]]},
-  gewaechshaus:{col:'#d3efd9',objs:[['beet',3]]},
-  schleuse:{col:'#e4e3ec',objs:[['anzug',1]]},
-  labor:{col:'#f9ecc6',objs:[['mikroskop',1],['fenster',1]]},
-  werkstatt:{col:'#f7d6ca',objs:[['werkbank',1]]},
-  kantine:{col:'#fdd6a6',objs:[['tisch',2],['sitz',1]]},
-  lager:{col:'#e6d6c0',objs:[['kiste',2]]},
-  funkraum:{col:'#c4ebe3',objs:[['funk',1],['sitz',1]]},
-  kranken:{col:'#fbd9e4',objs:[['liege',1]]},
-  observatorium:{col:'#c3cbf3',objs:[['teleskop',1],['fenster',1]]},
-  fitness:{col:'#e6f5b8',objs:[['laufband',1]]},
+  quartiere:{col:'#dccbf3',objs:[['koje',2],['spind',1]]},
+  kommando:{col:'#b8d8f5',objs:[['konsole',1],['sitz',1]]},
+  gewaechshaus:{col:'#c3e8c0',objs:[['beet',3]]},
+  schleuse:{col:'#e9e9ec',objs:[['anzug',1]]},
+  labor:{col:'#f8e39a',objs:[['mikroskop',1],['fenster',1]]},
+  werkstatt:{col:'#f2b5aa',objs:[['werkbank',1]]},
+  kantine:{col:'#fdce98',objs:[['tisch',2],['sitz',1]]},
+  lager:{col:'#d9c7ae',objs:[['kiste',2]]},
+  funkraum:{col:'#ace2dc',objs:[['funk',1],['sitz',1]]},
+  kranken:{col:'#f8cbe0',objs:[['liege',1]]},
+  observatorium:{col:'#a9b6ee',objs:[['teleskop',1],['fenster',1]]},
+  fitness:{col:'#d6ec95',objs:[['laufband',1]]},
   /* Nur auf der Erde (Missionskontrolle): only begrenzt sie auf ein Thema, sonst landen sie nie im Vorrat des Generators */
-  kontrollraum:{col:'#cfe4f8',objs:[['konsole',2],['sitz',1]],only:'erde'},
-  kaffeekueche:{col:'#fdd6a6',objs:[['tisch',1],['sitz',1]],only:'erde'},
+  kontrollraum:{col:'#b8d8f5',objs:[['konsole',2],['sitz',1]],only:'erde'},
+  kaffeekueche:{col:'#fdce98',objs:[['tisch',1],['sitz',1]],only:'erde'},
   garten:{col:'#bfe3a4',objs:[['bank',2],['beet',2],['baum',1]],only:'erde'}};
 /* Module, die der Generator für ein Thema nimmt. Auf der Erde ersetzen Kontrollraum und Kaffeeküche Funkraum und Kantine, Schleuse und Observatorium gibt es dort nicht. */
 const COSMODOKU_NOT_ON={erde:['funkraum','kantine','schleuse','observatorium']};
@@ -65,11 +65,11 @@ const COSMODOKU_GOALS={
 const COSMODOKU_THEMES={
   mars:{out:'#c8673f'},
   mond:{out:'#7d8090'},
-  orbit:{out:'#2a3160',deco:'stern'},
-  guertel:{out:'#7a6652'},
+  orbit:{out:'#2a3160',deco:'stern',modul:1},
+  guertel:{out:'#7a6652',modul:1},
   europa:{out:'#8fb9d0',deco:'eis'},
-  saturn:{out:'#4b3f6b',deco:'stern'},
-  ares:{out:'#151a2c',deco:'stern'},
+  saturn:{out:'#4b3f6b',deco:'stern',modul:1},
+  ares:{out:'#151a2c',deco:'stern',modul:1},
   erde:{out:'#8cc46e'}};
 const COSMODOKU_DECKS=[],COSMODOKU_DECK_KEYS=['oben','unten'];
 const COSMODOKU_CREW=[
@@ -86,7 +86,7 @@ const COSMODOKU_TUT={id:'tut',par:120,est:[60,150],N:4,map:['LLKK','GGKK','GGWW'
   mods:{L:'labor',K:'kommando',G:'gewaechshaus',W:'werkstatt'},obj:{'0,0':'mikroskop','0,3':'konsole','1,2':'sitz','3,0':'beet','2,3':'werkbank','3,3':'sauerstoff'},
   crew:['Vega','Orion','Lyra','Atlas'],culpritMod:'W',goal:'sauerstoff',
   clues:[{k:'in',a:['Vega','L']},{k:'next',a:['Orion','konsole']},{k:'in',a:['Lyra','G']}]};
-const COSMODOKU_FALL1={id:'fall1',par:145,est:[87,225],N:6,
+const COSMODOKU_FALL1={id:'fall1',par:250,est:[153,394],N:6,
   map:['QQKKKK','QQKKK#','GGSSLL','GGSSLL','#GWWLL','##WWW#'],
   mods:{Q:'quartiere',K:'kommando',G:'gewaechshaus',S:'schleuse',L:'labor',W:'werkstatt'},
   obj:{'0,1':'spind','0,3':'konsole','0,0':'koje','1,0':'koje','1,3':'sitz','2,0':'beet','3,1':'beet','2,5':'mikroskop','3,5':'fenster','2,2':'anzug','4,3':'werkbank','5,3':'sauerstoff'},
@@ -111,8 +111,20 @@ function cosmodokuPrep(def){const P=JSON.parse(JSON.stringify(def)),N=P.N,dk=P.d
   for(let i=0;i<N*W;i++){const r=Math.floor(i/W),c=i%W,l=[];if(r>0)l.push(i-W);if(r<N-1)l.push(i+W);if(c%N>0)l.push(i-1);if(c%N<N-1)l.push(i+1);P.nb.push(l)}
   P.pidx={};P.crew.forEach((id,k)=>P.pidx[id]=k);return P}
 /* Schwierigkeit von 1 bis 5 nach der Zielzeit des KI-Spielers (Sekunden), damit Buch und Kapitel sie einheitlich angeben */
-const COSMODOKU_LEVELS=[180,300,480,800];
+const COSMODOKU_LEVELS=[315,525,840,1400];
 const cosmodokuLevel=def=>1+COSMODOKU_LEVELS.filter(t=>(def.par||0)>t).length;
+/* Farbabstand zweier Raumfarben (CIE-Lab, Delta E 76). Nachbarräume sollen sich deutlich unterscheiden, damit man die Räume nicht nur an der Wand erkennt. */
+function cosmodokuLab(h){const f=c=>{c=parseInt(h.slice(c,c+2),16)/255;return c>.04045?((c+.055)/1.055)**2.4:c/12.92},r=f(1),g=f(3),b=f(5),t=v=>v>.008856?Math.cbrt(v):7.787*v+16/116,
+  X=t((r*.4124+g*.3576+b*.1805)/.95047),Y=t(r*.2126+g*.7152+b*.0722),Z=t((r*.0193+g*.1192+b*.9505)/1.08883);return[116*Y-16,500*(X-Y),200*(Y-Z)]}
+const cosmodokuColDist=(a,b)=>{const p=cosmodokuLab(a),q=cosmodokuLab(b);return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])};
+/* Verteilt die Raumarten so um, dass benachbarte Räume möglichst verschiedene Farben haben. adj: Paare benachbarter Räume, fix: Raum, dessen Art feststeht (Zielraum),
+   pool: alle erlaubten Arten. Getauscht wird mit einem anderen Raum oder einer unbenutzten Art, solange der kleinste Abstand unter Nachbarn wächst. */
+function cosmodokuSpreadColors(typeOf,adj,fix,pool,unique){const col=t=>COSMODOKU_MODS[t].col,worst=()=>adj.reduce((m,[a,b])=>Math.min(m,cosmodokuColDist(col(typeOf[a]),col(typeOf[b]))),99);
+  for(let it=0;it<40;it++){const w=worst();if(w>=22)break;let best=null;
+    for(let q=0;q<typeOf.length;q++){if(q===fix)continue;const was=typeOf[q];
+      for(const t of pool){if(t===was)continue;const other=unique?typeOf.indexOf(t):-1;if(other===fix)continue;typeOf[q]=t;if(other>=0)typeOf[other]=was;const v=worst();if(!best||v>best.v)best={q,t,other,v};typeOf[q]=was;if(other>=0)typeOf[other]=t}}
+    if(!best||best.v<=w+.01)break;const was=typeOf[best.q];typeOf[best.q]=best.t;if(best.other>=0)typeOf[best.other]=was}
+  return typeOf}
 /* Welche Grundregel gilt: voll (zwei pro Zeile und Spalte), decks (zwei Decks), geteilt (Räume dürfen geteilt werden) oder basis (eine Person pro Zeile, Spalte und Raum) */
 const cosmodokuRuleKey=def=>def.cap===2?'voll':def.decks?'decks':def.teilen?'geteilt':'basis';
 /* Berühren sich zwei Felder, auch schräg? Nur auf demselben Deck. */
@@ -231,7 +243,9 @@ function cosmodokuCheck(def){const P=cosmodokuPrep(def),lies=def.liar?cosmodokuL
 /* Text eines Hinweises aus der Sprachdatei. Ohne nm kommt reiner Text heraus. Mit nm kommt HTML heraus: nm(id) zeichnet einen Namen,
    aller übrige Text wird maskiert. ich: Ich-Form (für den Lügner), mit dem Namen davor. ich='karte': Ich-Form ohne Namen, für Karten, die den Namen schon tragen. Objekte und Module dürfen einen eigenen Satz haben, etwa hinweis.neben_objekt.koje. */
 const COSMODOKU_HINT={in:'im_modul',notin:'nicht_im_modul',on:'auf_objekt',next:'neben_objekt',same:'selbes_modul',diff:'andere_module',north:'noerdlich',west:'westlich',diag:'schraeg_neben',alone:'allein',shade:'funkschatten',lit:'funkkontakt',deck:'deck'};
-function cosmodokuClueText(P,cl,nm,ich){const[p,q]=cl.a,M=x=>COSMODOKU_MODS[P.mods[x]],v={person:p};let sub=null;
+/* Auf Raumstationen und Schiffen heißen die Räume Module, in Basen am Boden Räume */
+const cosmodokuOrt=def=>{const w=COSMODOKU_THEMES[def.theme||'mars'].modul?'modul':'raum';return{ort:cosmodokuT(`wort.${w}.ein`),orte:cosmodokuT(`wort.${w}.viele`)}};
+function cosmodokuClueText(P,cl,nm,ich){const[p,q]=cl.a,M=x=>COSMODOKU_MODS[P.mods[x]],v=Object.assign({person:p},cosmodokuOrt(P));let sub=null;
   if(cl.k==='in'||cl.k==='notin'){v.modul=M(q).in;sub=P.mods[q]}else if(cl.k==='on'){v.objekt=COSMODOKU_OBJS[q].on;sub=q}else if(cl.k==='next'){v.objekt=COSMODOKU_OBJS[q].next;sub=q}
   else if(cl.k==='deck')v.deck=cosmodokuT(`deck.${COSMODOKU_DECK_KEYS[q]}.auf`);else if(q!=null)v.person2=q;
   if(ich==null)ich=!!P.liar;const sp=cl.by||p,key=cl.own||'cosmodoku.hinweis.'+(ich&&!cl.by?'ich.':'')+COSMODOKU_HINT[cl.k],
@@ -266,6 +280,8 @@ function cosmodokuFloorplan(N,rng,goalKey,o){o=o||{};const G=COSMODOKU_GOALS[goa
   const cand=[];for(let q=0;q<k;q++){const cs=hab.filter(i=>reg[i]===q);if(cs.length>=3&&cs.filter(i=>keep.has(i)).length===1)cand.push(q)}if(!cand.length)return null;
   const wq=cosmodokuPick(rng,cand),types=cosmodokuShuffle(rng,cosmodokuModPool(o.theme).filter(t=>t!==G.mod)),L='ABCDEFGHIJKLMNOP',typeOf=[],mods={};let ti=0;
   for(let q=0;q<k;q++){typeOf[q]=q===wq?G.mod:types[ti++];mods[L[q]]=typeOf[q]}
+  {const adj=[];for(const i of hab)for(const j of nbs(i))if(j>i&&habS.has(j)&&reg[i]!==reg[j]&&!adj.some(([a,b])=>a===reg[i]&&b===reg[j]||a===reg[j]&&b===reg[i]))adj.push([reg[i],reg[j]]);
+    cosmodokuSpreadColors(typeOf,adj,wq,types,true);for(let q=0;q<k;q++)mods[L[q]]=typeOf[q]}
   /* Garten (Erde, offene Türen): Die Außenflächen werden ein Raum wie jeder andere, mit Bänken, Beeten und einem Baum */
   const map=[];for(let r=0;r<N;r++){let s='';for(let c=0;c<N;c++){const i=r*N+c;s+=out.has(i)?(o.garden?'Z':'#'):L[reg[i]]}map.push(s)}
   const obj={};for(let q=0;q<k;q++){const cs=cosmodokuShuffle(rng,hab.filter(i=>reg[i]===q&&!keep.has(i)));let budget=Math.max(1,Math.round(cs.length*.45));
@@ -304,6 +320,8 @@ function cosmodokuFloorplanX(N,rng,goalKey,o){const G=COSMODOKU_GOALS[goalKey||'
   const cand=[];for(let q=0;q<k;q++){const cs=hab.filter(i=>reg[i]===q);if(cs.length>=need+2&&cs.filter(i=>keep.has(i)).length===need)cand.push(q)}if(!cand.length)return null;
   const wq=cosmodokuPick(rng,cand),types=cosmodokuShuffle(rng,cosmodokuModPool(o.theme).filter(t=>t!==G.mod)),L='ABCDEFGHIJKLMNOPQRSTUVWXYZ',typeOf=[],mods={};let ti=0;
   for(let q=0;q<k;q++){typeOf[q]=q===wq?G.mod:types[ti++%types.length];mods[L[q]]=typeOf[q]}
+  {const adj=[];for(const i of hab)for(const j of nbs(i))if(j>i&&habS.has(j)&&reg[i]!==reg[j]&&!adj.some(([a,b])=>a===reg[i]&&b===reg[j]||a===reg[j]&&b===reg[i]))adj.push([reg[i],reg[j]]);
+    cosmodokuSpreadColors(typeOf,adj,wq,types,false);for(let q=0;q<k;q++)mods[L[q]]=typeOf[q]}
   const map=[];for(let r=0;r<N;r++){let s='';for(let c=0;c<W;c++){const i=r*W+c;s+=out.has(i)?'#':L[reg[i]]}map.push(s)}
   const obj={};for(let q=0;q<k;q++){const cs=cosmodokuShuffle(rng,hab.filter(i=>reg[i]===q&&!keep.has(i)));let budget=Math.max(1,Math.round(cs.length*.45));
     const put=t=>{const s=cs.shift();obj[Math.floor(s/W)+','+s%W]=t;budget--};if(q===wq)put(G.obj);
@@ -314,7 +332,18 @@ function cosmodokuCandidates(P,A){const K=P.crew.length,out=[],gob=COSMODOKU_GOA
   for(let p=0;p<K;p++){const id=P.crew[p];for(const m of Object.keys(P.mods)){if(m===P.culpritMod)continue;out.push({k:'in',a:[id,m]},{k:'notin',a:[id,m]})}
     for(const f of feats)out.push({k:'on',a:[id,f]});for(const o of types)out.push({k:'next',a:[id,o]});out.push({k:'alone',a:[id]});if(P.shade)out.push({k:'shade',a:[id]},{k:'lit',a:[id]});for(let d=0;P.dk>1&&d<P.dk;d++)out.push({k:'deck',a:[id,d]});
     for(let q=0;q<K;q++){if(q===p)continue;const jd=P.crew[q];out.push({k:'north',a:[id,jd]},{k:'west',a:[id,jd]});if(p<q)for(const k of['same','diff','diag'])out.push({k,a:[id,jd]})}}
-  return out.filter(cl=>!(P.einzeln&&(cl.k==='alone'||cl.k==='diff'||cl.k==='same'))&&cosmodokuHolds(P,cl,A)&&!cosmodokuQDirect(P,cl,A))}
+  /* Fragt der Fall, wer allein im Zielraum war, darf keine Aussage über eine Person diese allein in den Zielraum stellen (etwa „neben dem Funkgerät“, wenn es nur im Funkraum steht) */
+  const pins=cl=>!P.q&&P.ask!=='luege'&&COSMODOKU_UNARY[cl.k]&&P.free.filter(v=>cosmodokuUnary(P,cl,v)).every(v=>P.modOf[v]===P.culpritMod);
+  return out.filter(cl=>!(P.einzeln&&(cl.k==='alone'||cl.k==='diff'||cl.k==='same'))&&cosmodokuHolds(P,cl,A)&&!cosmodokuQDirect(P,cl,A)&&!pins(cl))}
+/* Abkürzung: Legen schon zwei Aussagen (mit den Grundregeln) eine Person in den Zielraum fest, ist die Frage beantwortet, bevor das Rätsel richtig anfängt.
+   Gilt für die Grundfrage „Wer war allein im …“; clues sind die wahren Aussagen. */
+function cosmodokuShortcut(P,clues){const z=P.q&&P.q.k==='zeuge'?P.pidx[P.q.a]:-1;if(P.q&&z<0||P.ask==='luege')return false;
+  const room=d=>d.length&&d.every(v=>P.modOf[v]===P.modOf[d[0]])?P.modOf[d[0]]:null;
+  for(let i=0;i<clues.length;i++)for(let j=i;j<clues.length;j++){const L=cosmodokuLogic(P,i===j?[clues[i]]:[clues[i],clues[j]]);if(L.dead)continue;
+    /* Zeugenfrage: Raum der genannten Person und eine zweite Person darin stehen schon fest */
+    if(z>=0){const m=room(L.D[z]);if(m&&L.D.some((d,k)=>k!==z&&room(d)===m))return true;continue}
+    if(L.D.some(d=>d.length&&d.every(v=>P.modOf[v]===P.culpritMod)))return true}
+  return false}
 /* Wählt Hinweise, bis die Logikprüfung die Aufstellung ohne Raten findet, und streicht danach überflüssige */
 function cosmodokuPickClues(P,A,W,rng,sort){const cands=cosmodokuCandidates(P,A),clues=[];
   for(let it=0;it<60;it++){const L=cosmodokuLogic(P,clues);if(L.solved)break;const D=L.D;let best=null,bs=-1;
@@ -433,6 +462,7 @@ function cosmodokuFill(L,diff,seed,opt,rng,W){const N=L.def.N;
       clues.sort(cosmodokuBySpeaker(P));L.def.liar=opt.liar;L.def.lies=lies.map(x=>clues.indexOf(x)).sort((x,y)=>x-y);if(opt.ask)L.def.ask=opt.ask}
     else clues=cosmodokuPickClues(P,L.target,W,rng,!fog);if(!clues)return null;
     if(opt.funk&&!clues.some(cl=>cl.k==='shade'||cl.k==='lit'))return null;
+    if(!opt.ask&&cosmodokuShortcut(P,L.def.liar?cosmodokuTruth(P,clues,L.def.lies):clues))return null;
     if(fog){const f=cosmodokuFogOrder(P,clues);if(!f)return null;L.def.fog=f}
 
     const def=Object.assign(L.def,{clues,seed:seed>>>0,diff});if(opt.rules)def.rules=opt.rules.slice();return def}
@@ -446,6 +476,9 @@ function cosmodokuSolved(def,placed){const C=cosmodokuCheck(def);return!!C.solut
    sucht Zeilen und Spalten ab, denkt erst spät in Paaren und probiert zuletzt aus. Jeder Schritt kostet Zeit,
    je schwerer der Gedanke, desto mehr. Mit kleiner Wahrscheinlichkeit verliest er einen Hinweis oder verrutscht beim Setzen.
    Merkt er den Widerspruch, prüft er, nimmt die falschen Figuren weg und denkt neu. Ergebnis: Zeit in Sekunden und was er dafür brauchte. */
+/* Tempo: Mit Mark und seinem Sohn und vier Testpersonen gemessen brauchen Menschen im Mittel das 1,75-Fache der reinen Denkschritte,
+   weil sie Aussagen lesen, auf dem Plan suchen und Notizen führen. Zwei Decks kosten beim Suchen noch einmal ein Drittel mehr, Lügenfälle beim Prüfen mehr als gedacht. */
+const COSMODOKU_TEMPO=1.75,COSMODOKU_TEMPO_DECKS=1.3,COSMODOKU_TEMPO_LUEGE=1.8;
 const COSMODOKU_HUMAN={
   schnell:{think:.6,place:1.2,misread:.025,slip:.02},
   normal:{think:1,place:1.6,misread:.015,slip:.01},
@@ -456,7 +489,7 @@ function cosmodokuHuman(def,profile,seed){const pr=COSMODOKU_HUMAN[profile||'nor
   const add=(s,kind)=>{st.time+=s*pr.think;if(kind)st.steps[kind]++};
   /* Lügner: Widerspruch finden (Paare vergleichen) und mit den übrigen Hinweisen entscheiden, welche Seite nicht stimmen kann */
   /* Stufe 2 und 3 brauchen mehr Proben: Wer lügt, zeigt sich erst beim Durchspielen mehrerer Annahmen */
-  if(def.liar){add(3.5);add(def.liar===1?10+all*.8+(rng()<.5?0:20):def.liar===2?30+all*2.2+(rng()<.5?0:40):25+all*1.8+(rng()<.5?0:35),'luege')}
+  if(def.liar){add(3.5);add(COSMODOKU_TEMPO_LUEGE*(def.liar===1?10+all*.8+(rng()<.5?0:20):def.liar===2?30+all*2.2+(rng()<.5?0:40):25+all*1.8+(rng()<.5?0:35)),'luege')}
   let D=P.crew.map(()=>P.free.slice()),A=new Array(K).fill(-1);
   const vis=()=>def.fog?Math.min(m,def.fog+A.filter(v=>v>=0).length):m;
   const rowN=k=>A.filter(v=>v>=0&&P.rowKey[v]===k).length,colN=k=>A.filter(v=>v>=0&&P.colKey[v]===k).length;
@@ -504,7 +537,7 @@ function cosmodokuHuman(def,profile,seed){const pr=COSMODOKU_HUMAN[profile||'nor
     for(const v of E[i0]){add(30,'probe');const T=Object.assign({},def,{clues:P.clues.slice(0,vis()).concat([{k:'in',a:[P.crew[p0],P.modOf[v]]}])}),Pt=cosmodokuPrep(T);
       const L=cosmodokuLogic(Pt,Pt.clues);const sure=A.every((w,q)=>w<0||L.D[q].includes(w));if(L.dead||!sure||!L.D[p0].includes(v)){D[p0]=D[p0].filter(x=>x!==v);hit=true;break}}
     if(!hit){add(10);place(p0,E[i0][Math.floor(rng()*E[i0].length)])}}
-  add(8);st.time=Math.round(st.time);st.done=A.every((v,p)=>v===truth[p]);return st}
+  add(8);st.time=Math.round(st.time*COSMODOKU_TEMPO*(P.dk>1?COSMODOKU_TEMPO_DECKS:1));st.done=A.every((v,p)=>v===truth[p]);return st}
 /* Viele Durchläufe: Median und Spannweite der Zeit je Spielertyp */
 function cosmodokuHumanStats(def,profile,runs){const t=[];let err=0;for(let s=0;s<(runs||15);s++){const r=cosmodokuHuman(def,profile,s+1);t.push(r.time);err+=r.errors}t.sort((a,b)=>a-b);
   return{median:t[Math.floor(t.length/2)],min:t[0],max:t[t.length-1],errors:err/t.length}}
@@ -639,6 +672,6 @@ function cosmodokuTexts(places){const T=cosmodokuT,has=k=>I18n.has('cosmodoku.'+
     p.intro=T(`ort.${p.id}.einleitung`);p.outro=T(`ort.${p.id}.abschluss`);p.crawl=T(`ort.${p.id}.vorspann`).split("\n");for(const m of p.missions)fall(m.id,m)}}
 cosmodokuTexts();
 if(typeof module!=='undefined')module.exports={cosmodokuFogKeys,cosmodokuCandidates,COSMODOKU_QKIND,cosmodokuRooms,cosmodokuAnswerOf,cosmodokuQDirect,cosmodokuQFor,cosmodokuLetters,cosmodokuWordCells,cosmodokuReadWord,cosmodokuShareText,cosmodokuTexts,cosmodokuT,cosmodokuTH,cosmodokuName,cosmodokuRefCrew,COSMODOKU_HINT,COSMODOKU_DECK_KEYS,COSMODOKU_TUT,cosmodokuEstimate,COSMODOKU_HUMAN,cosmodokuHuman,cosmodokuHumanStats,COSMODOKU_UNARY,COSMODOKU_DECKS,cosmodokuTouch,cosmodokuCompat,COSMODOKU_MODS,COSMODOKU_OBJS,COSMODOKU_GOALS,COSMODOKU_THEMES,COSMODOKU_CREW,COSMODOKU_DIFFS,COSMODOKU_FALL1,COSMODOKU_WEIGHTS,COSMODOKU_DAYPLAN,COSMODOKU_SPECIAL,COSMODOKU_SKY,COSMODOKU_ACH,COSMODOKU_ACH_ALL,
-  cosmodokuGoal,cosmodokuTheme,cosmodokuPrep,cosmodokuFill,cosmodokuRuleKey,cosmodokuLevel,COSMODOKU_LEVELS,cosmodokuHolds,cosmodokuLogic,cosmodokuCount,cosmodokuFogOk,cosmodokuCheck,cosmodokuClueText,cosmodokuGenerate,cosmodokuPickLiar,cosmodokuPickLiar2,cosmodokuPickLiar3,cosmodokuFalseOf,cosmodokuNeg,cosmodokuTruth,cosmodokuLies,cosmodokuSpeaker,cosmodokuModPool,cosmodokuLieOf,COSMODOKU_LIE,cosmodokuBinary,cosmodokuCompat,cosmodokuSolved,cosmodokuPar,cosmodokuStars,
+  cosmodokuGoal,cosmodokuTheme,cosmodokuPrep,cosmodokuFill,cosmodokuOrt,cosmodokuColDist,cosmodokuSpreadColors,cosmodokuShortcut,cosmodokuRuleKey,cosmodokuLevel,COSMODOKU_LEVELS,cosmodokuHolds,cosmodokuLogic,cosmodokuCount,cosmodokuFogOk,cosmodokuCheck,cosmodokuClueText,cosmodokuGenerate,cosmodokuPickLiar,cosmodokuPickLiar2,cosmodokuPickLiar3,cosmodokuFalseOf,cosmodokuNeg,cosmodokuTruth,cosmodokuLies,cosmodokuSpeaker,cosmodokuModPool,cosmodokuLieOf,COSMODOKU_LIE,cosmodokuBinary,cosmodokuCompat,cosmodokuSolved,cosmodokuPar,cosmodokuStars,
   cosmodokuPairStrict,cosmodokuDayNo,cosmodokuDateOf,cosmodokuWeekday,cosmodokuWeekStart,cosmodokuDaily,cosmodokuFunk,cosmodokuSpecialOf,cosmodokuSpecial,cosmodokuStreak,cosmodokuSkyOf,
   cosmodokuPlaceSolved,cosmodokuPlaceOpen,cosmodokuMissionOpen,cosmodokuCampStars,cosmodokuAchNew};

@@ -39,7 +39,9 @@ html,body.cosmodokuBook{background:#fff!important;color:#17222c!important;height
 .cosmodokuBook .bkTitle{font-size:22pt;margin-bottom:3.5mm}
 .cosmodokuBook .bkChips{display:flex;flex-wrap:wrap;gap:1.6mm;margin-bottom:4.5mm}
 .cosmodokuBook .bkChips span{border:.25mm solid var(--ln);background:#fff;padding:1.1mm 2.2mm;color:#3c4957}
-.cosmodokuBook .bkChips span b{color:#17222c;font-weight:600}
+.cosmodokuBook .bkChips span b{color:#17222c;font-weight:600}.cosmodokuBook .bkChips span.bkSpec{border-color:var(--ac);color:var(--ac);font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#fff}
+.cosmodokuBook .bkVerw{margin-top:2.4mm;font-size:6.2pt;letter-spacing:.06em;color:#6a7785}
+.cosmodokuBook .bkNeu{display:flex;gap:2.4mm;align-items:baseline;margin-top:2.2mm;padding:1.6mm 2.4mm;border-left:.8mm solid var(--ac);background:#f6f7f9;font-size:8.4pt;line-height:1.38}.cosmodokuBook .bkNeu b{flex:none;font-size:6.4pt;letter-spacing:.12em;color:var(--ac)}
 .cosmodokuBook .bkStory{font-size:10.2pt;line-height:1.55;margin:0}
 /* Crew mit Aussagen */
 .cosmodokuBook .bkCrew{display:grid;gap:3.4mm 3.2mm;align-items:start;flex:1;align-content:space-evenly}
@@ -62,8 +64,8 @@ html,body.cosmodokuBook{background:#fff!important;color:#17222c!important;height
 .cosmodokuBook .bkSay{position:relative;background:#f1f4f7;border-left:.7mm solid var(--c);padding:1.2mm 2mm 1.3mm 2.2mm;font-size:8.4pt;line-height:1.38}
 .cosmodokuBook .bkSay em{font:600 6pt/1 'IBM Plex Mono',monospace;font-style:normal;color:var(--ac);margin-right:1.3mm;letter-spacing:.06em}
 .cosmodokuBook .bkSay small{display:block;margin-top:.8mm;font:500 5.6pt/1.2 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#2f86ad}
-.cosmodokuBook .bkRef svg{width:1.25em;height:1.25em;vertical-align:-.3em;margin-right:.3mm}
-.cosmodokuBook .bkRef i{display:inline-block;width:.8em;height:.8em;border:.25mm solid #44515c;margin-right:.6mm;vertical-align:-.06em}
+.cosmodokuBook .bkRef svg{width:1.55em;height:1.55em;vertical-align:-.42em;margin-right:.4mm}
+.cosmodokuBook .bkRef i{display:inline-block;width:.95em;height:.95em;border:.25mm solid #44515c;margin-right:.6mm;vertical-align:-.06em}
 /* Aussagen in Spalten: oben links beginnen, jede Person mit ihren Aussagen zusammen, dann die nächste; cosmodokuBookFit wählt 2 bis 4 Spalten */
 .cosmodokuBook .bkFill{flex:1;min-height:0;overflow:hidden;background:#fff;border-top:.3mm dashed #c9d0d8;margin-top:1mm;padding-top:1.6mm;color:#8994a0;font-size:6pt}.cosmodokuBook .bkFill i{display:block;height:7mm;border-bottom:.2mm solid #d6dce2;box-sizing:border-box}
 .cosmodokuBook .bkCols{flex:1;min-height:0;column-count:2;column-gap:5mm;column-fill:balance;overflow:hidden}
@@ -126,7 +128,7 @@ html,body.cosmodokuBook{background:#fff!important;color:#17222c!important;height
 .cosmodokuBook .bkLegend svg{width:8mm;height:8mm;flex:none;background:#f1f4f7;border:.25mm solid var(--ln);padding:.6mm}
 .cosmodokuBook .bkLegend small{display:block;color:#6a7785}
 .cosmodokuBook .bkToc{list-style:none;margin:0;padding:0}
-.cosmodokuBook .bkToc li{display:flex;align-items:baseline;gap:2mm;padding:2.6mm 0;border-bottom:.25mm dashed var(--ln)}
+.cosmodokuBook .bkToc li{display:flex;align-items:baseline;gap:2mm;padding:2.1mm 0;border-bottom:.25mm dashed var(--ln)}
 .cosmodokuBook .bkToc li b{font:700 12pt 'Oxanium',sans-serif;min-width:30mm}
 .cosmodokuBook .bkToc li span{flex:1;color:#4d5b69}
 .cosmodokuBook .bkTocS li{padding:1.1mm 0;font-size:8.6pt}.cosmodokuBook .bkTocS li b{font-size:10pt}
@@ -158,7 +160,8 @@ function cosmodokuBookBoard(def,maxW,maxH,mode,solution,mono){const P=cosmodokuP
   const small=mode!=='plan',top=decks>1?(small?9:12):(small?6:8),left=small?6:8,gapD=small?8:12,dw=left+N*10,bw=decks*dw+(decks-1)*gapD+3,bh=top+N*10+(mode==='plan'?5:3),scale=Math.min(maxW/bw,maxH/bh);
   const uid='b'+Math.random().toString(36).slice(2,8),who={};if(solution)for(const[id,c]of Object.entries(solution))who[c]=id;
   let s=`<svg viewBox="0 0 ${bw} ${bh}" width="${(bw*scale).toFixed(1)}mm" height="${(bh*scale).toFixed(1)}mm" xmlns="http://www.w3.org/2000/svg"><defs>
-    <pattern id="${uid}h" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".75" height="2.6" fill="rgba(20,28,64,.32)"/></pattern>
+    <pattern id="${uid}h" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".95" height="2.6" fill="rgba(26,30,78,.44)"/></pattern>
+    <pattern id="${uid}d" width="2" height="2" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".28" fill="rgba(26,30,78,.45)"/></pattern>
     <pattern id="${uid}o" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".5" height="3" fill="rgba(23,34,44,.18)"/></pattern></defs>`;
   let pills='';const fsC=small?2.6:3.1,placed=[];
   for(let d=0;d<decks;d++){const ox=d*(dw+gapD),X0=ox+left;
@@ -166,7 +169,7 @@ function cosmodokuBookBoard(def,maxW,maxH,mode,solution,mono){const P=cosmodokuP
     for(let x=0;x<N;x++)s+=`<text x="${X0+x*10+5}" y="${top-1.5}" font-size="${fsC}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="500" fill="#6a7785">${cosmodokuCols[x]}</text>`;
     for(let y=0;y<N;y++)s+=`<text x="${X0-1.8}" y="${top+y*10+6.1}" font-size="${fsC}" text-anchor="end" font-family="IBM Plex Mono,monospace" font-weight="500" fill="#6a7785">${y+1}</text>`;
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=y*W+d*N+x,m=P.map[y][d*N+x],out=m==='#',X=X0+x*10,Y=top+y*10,o=P.objAt[c];
-      if(mode==='blank'){s+=`<rect x="${X}" y="${Y}" width="10" height="10" fill="${out?'#e6eaee':'#fff'}"/>`+(out?`<rect x="${X}" y="${Y}" width="10" height="10" fill="url(#${uid}o)"/>`:'');continue}
+      if(mode==='blank'){s+=`<rect x="${X}" y="${Y}" width="10" height="10" fill="${out?'#e6eaee':'#fff'}"/>`+(out?`<rect x="${X}" y="${Y}" width="10" height="10" fill="url(#${uid}o)"/>`:'')+(!out&&P.shadeOf[c]?`<rect x="${X}" y="${Y}" width="10" height="10" fill="url(#${uid}d)"/>`:'');continue}
       /* mono: ohne Kachelbilder, damit eine Schwarz-Weiß-Seite rein grau bleibt */
       if(mono)s+=out?`<rect x="${X}" y="${Y}" width="10.05" height="10.05" fill="#d4d8dc"/><rect x="${X}" y="${Y}" width="10" height="10" fill="url(#${uid}o)"/>`:`<rect x="${X}" y="${Y}" width="10.05" height="10.05" fill="${P.mods[m]==='garten'?'#dfe8d6':COSMODOKU_MODS[P.mods[m]].col}"/>`;
       else s+=out?`<image href="${cosmodokuTileUrl(tk,'out',cosmodokuTileVar(x,y))}" x="${X}" y="${Y}" width="10.05" height="10.05"/>`
@@ -185,36 +188,28 @@ function cosmodokuBookBoard(def,maxW,maxH,mode,solution,mono){const P=cosmodokuP
       if(x<N-1){const m2=P.map[y][d*N+x+1];if(m2!==m&&!(m==='#'&&m2==='#'))walls+=`M${X+10} ${Y}v10`;else s+=`<path d="M${X+10} ${Y}v10" stroke="${thin}" stroke-width=".22"/>`}
       if(y<N-1){const m2=P.map[y+1][d*N+x];if(m2!==m&&!(m==='#'&&m2==='#'))walls+=`M${X} ${Y+10}h10`;else s+=`<path d="M${X} ${Y+10}h10" stroke="${thin}" stroke-width=".22"/>`}}
     s+=`<path d="${walls}" stroke="${wall}" stroke-width="${mode==='blank'?.75:1.05}" stroke-linecap="square" fill="none"/><rect x="${X0}" y="${top}" width="${N*10}" height="${N*10}" rx=".6" fill="none" stroke="${wall}" stroke-width="${mode==='blank'?1:1.5}"/>`;
-    /* Raumschilder sitzen wie Türschilder auf einer Wand unter dem Raum. Jeder Raum probiert alle Wandstücke, zuerst solche, auf die das Schild passt,
-       dann von unten nach oben, und nimmt das erste, an dem es kein anderes Schild berührt. Passt nirgends etwas, wird die Schrift kleiner. */
-    if(mode==='plan'){const seen=new Set(),fs0=N>=8?1.9:2.15,M=(xx,yy)=>P.map[yy][d*N+xx],
-        meet=(a,b,g)=>a.x<b.x+b.w+g&&b.x<a.x+a.w+g&&a.y<b.y+b.h+g/2&&b.y<a.y+a.h+g/2,
-        ov=(a,list)=>list.reduce((t,b)=>t+Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)),0);
-      const objs=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=P.objAt[y*W+d*N+x];if(!o)continue;const X=X0+x*10,Y=top+y*10;objs.push({x:X+2.2,y:Y+2.2,w:5.6,h:5.6});if(COSMODOKU_OBJS[o].block)objs.push({x:X+6.9,y:Y+6.9,w:2.4,h:2.4})}
-
-      const rooms=[];for(let y=N-1;y>=0;y--)for(let x=0;x<N;x++){const m=M(x,y);if(m!=='#'&&!seen.has(m)){seen.add(m);rooms.push(m)}}
-      /* Schwierige Räume zuerst: langer Name, wenig Platz */
-      const room=m=>{let c=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M(x,y)===m)c++;return COSMODOKU_MODS[P.mods[m]].name.length*fs0*.74-c*3};
-      rooms.sort((a,b)=>room(b)-room(a));
-      const lay=order=>{const mine=[];
-        for(const m of order){const all=placed.concat(mine.map(q=>q.pick)),hit=(a,strict)=>all.some(b=>meet(a,b,.6))||(strict&&objs.some(b=>meet(a,b,0)));
-          const runs=[];for(const up of[0,1])for(let yy=N-1;yy>=0;yy--)for(let xx=0;xx<N;xx++){const edge=k=>M(k,yy)===m&&(up?yy>0&&M(k,yy-1)!==m:yy===N-1||M(k,yy+1)!==m);if(!edge(xx))continue;let r=1;while(xx+r<N&&edge(xx+r))r++;runs.push({x:xx,y:yy-up,r,up});xx+=r-1}
-          const nm=COSMODOKU_MODS[P.mods[m]].name.toUpperCase();let pick=null,last=null;
-          /* Zuerst eine Stelle, die auch kein Objekt und kein ✕ verdeckt, sonst eine, die nur andere Schilder meidet */
-          for(const strict of[1,0])for(const f of[fs0,fs0*.86,fs0*.74,fs0*.64]){if(pick)break;const w=nm.length*f*.74+2.4,h=f*1.56;
-            const cs=runs.flatMap(R=>[0,-2.5,2.5,-5,5,-7.5,7.5,-10,10,-12.5,12.5].map(o=>{const mid=X0+R.x*10+R.r*5,cx=Math.max(X0+w/2+.6,Math.min(X0+N*10-w/2-.6,mid+o)),cy=top+R.y*10+10;
-                return{x:cx-w/2,y:cy-f*.78,w,h,cx,cy,f,ok:Math.min(cx+w/2,X0+(R.x+R.r)*10)-Math.max(cx-w/2,X0+R.x*10)>=Math.min(4,R.r*10-1),fit:w<=R.r*10+2?1:0,up:R.up,yy:R.y,r:R.r,o:Math.abs(cx-mid)}}))
-              .filter(c=>c.ok).sort((a,b)=>a.up-b.up||b.fit-a.fit||a.o-b.o||b.yy-a.yy||b.r-a.r);
-            last=last||cs;pick=cs.find(c=>!hit(c,strict))}
-          /* Notfall: die Stelle mit der kleinsten Überdeckung */
-          pick=pick||last.reduce((a,b)=>ov(b,all)<ov(a,all)?b:a);mine.push({m,nm,pick})}
-        return mine};
-      /* Berühren sich am Ende doch zwei Schilder, kommt der später gesetzte Raum beim nächsten Versuch zuerst dran */
-      let order=rooms,best=null;
-      for(let t=0;t<6;t++){const res=lay(order),late=[];res.forEach((q,i)=>{if(placed.concat(res.slice(0,i).map(r=>r.pick)).some(b=>meet(q.pick,b,0)))late.push(q.m)});
-        if(!best||late.length<best.n)best={res,n:late.length};if(!late.length)break;order=[...new Set([...late,...order])]}
-      for(const{nm,pick}of best.res){placed.push(pick);const fs=pick.f;
-        pills+=`<rect x="${pick.x.toFixed(2)}" y="${pick.y.toFixed(2)}" width="${pick.w.toFixed(2)}" height="${pick.h.toFixed(2)}" rx="${(fs*.78).toFixed(2)}" fill="#fff" stroke="${T.wall}" stroke-width=".3"/><text x="${pick.cx.toFixed(2)}" y="${(pick.cy+fs*.36).toFixed(2)}" font-size="${fs.toFixed(2)}" text-anchor="middle" font-family="Oxanium,sans-serif" font-weight="600" letter-spacing=".1" fill="#17222c">${nm}</text>`}}}
+    /* Raumschilder liegen im eigenen Raum, unten in einer Reihe seiner Felder (oder hochkant am rechten Rand einer Spalte), damit klar ist, zu welchem Raum sie gehören.
+       Bevorzugt werden Felder ohne Objekt, Spur oder ✕; reicht der Platz nicht, wird die Schrift kleiner. Schilder berühren einander nicht. */
+    if(mode==='plan'){const fs0=N>=8?1.9:2.15,M=(xx,yy)=>P.map[yy][d*N+xx],busy=[];
+      for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=y*W+d*N+x,X=X0+x*10,Y=top+y*10;if(P.objAt[c]||(P.tracks&&P.tracks.includes(c)))busy.push({x:X+1.3,y:Y+1.3,w:7.4,h:7.4})}
+      const area=(a,list,g)=>list.reduce((t,b)=>t+Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)+g)*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)+g),0);
+      const size=m=>{let c=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M(x,y)===m)c++;return c};
+      const rooms=[...new Set(P.map.flatMap(r=>[...r.slice(d*N,d*N+N)]))].filter(m=>m!=='#').sort((a,b)=>COSMODOKU_MODS[P.mods[b]].name.length*2-size(b)-(COSMODOKU_MODS[P.mods[a]].name.length*2-size(a)));
+      for(const m of rooms){const nm=COSMODOKU_MODS[P.mods[m]].name.toUpperCase();let best=null;
+        for(const f of[fs0,fs0*.88,fs0*.77,fs0*.67,fs0*.58]){const w=nm.length*f*.74+2.4,h=f*1.56;let here=null;
+          for(const rot of[0,1])for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(M(x,y)!==m)continue;
+            /* Läufe: waagerecht ab dem linken Ende einer Reihe, hochkant ab dem oberen Ende einer Spalte */
+            if(!rot&&x>0&&M(x-1,y)===m||rot&&y>0&&M(x,y-1)===m)continue;let r=1;while(rot?y+r<N&&M(x,y+r)===m:x+r<N&&M(x+r,y)===m)r++;
+            const lo=(rot?top+y*10:X0+x*10)+.6,hi=(rot?top+(y+r)*10:X0+(x+r)*10)-.6;if(hi-lo<w)continue;
+            for(let t=lo+w/2;t<=hi-w/2+.01;t+=1.25){const c=rot?{x:X0+x*10+10-h-.7,y:t-w/2,w:h,h:w,cx:X0+x*10+10-h/2-.7,cy:t}:{x:t-w/2,y:top+y*10+10-h-.7,w,h,cx:t,cy:top+y*10+10-h/2-.7};
+              const lab=area(c,placed,.6),obj=area(c,busy,0),pen=lab*100+obj*.6+(1-f/fs0)*60+rot*4+Math.abs(t-(lo+hi)/2)*.01;
+              if(!here||pen<here.pen)here=Object.assign(c,{pen,lab,obj,rot,f,tw:w,th:h})}}
+          if(here&&(!best||here.pen<best.pen))best=here}
+        /* Notfall: kein Lauf im Raum ist lang genug, dann kleinste Schrift mitten auf dem Raum */
+        if(!best){const cs=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M(x,y)===m)cs.push([x,y]);const[x,y]=cs[Math.floor(cs.length/2)],f=fs0*.58,w=nm.length*f*.74+2.4,h=f*1.56;
+          best={x:X0+x*10+5-w/2,y:top+y*10+10-h-.7,w,h,tw:w,th:h,cx:X0+x*10+5,cy:top+y*10+10-h/2-.7,f,rot:0}}
+        placed.push({x:best.x,y:best.y,w:best.w,h:best.h});const f=best.f,pw=best.tw,ph=best.th;
+        pills+=`<g${best.rot?` transform="rotate(-90 ${best.cx.toFixed(2)} ${best.cy.toFixed(2)})"`:''}><rect x="${(best.cx-pw/2).toFixed(2)}" y="${(best.cy-ph/2).toFixed(2)}" width="${pw.toFixed(2)}" height="${ph.toFixed(2)}" rx="${(f*.78).toFixed(2)}" fill="#fff" fill-opacity=".92" stroke="${T.wall}" stroke-width=".25"/><text x="${best.cx.toFixed(2)}" y="${(best.cy+f*.36).toFixed(2)}" font-size="${f.toFixed(2)}" text-anchor="middle" font-family="Oxanium,sans-serif" font-weight="600" letter-spacing=".1" fill="#17222c">${nm}</text></g>`}}}
   return s+pills+'</svg>'}
 function cosmodokuBookImg(paint){const cv=document.createElement('canvas');paint(cv);return cv.toDataURL('image/png')}
 /* Sternenhimmel für dunkle Seiten, mit festem Zufall */
@@ -222,7 +217,7 @@ function cosmodokuBookSky(seed){return cosmodokuBookImg(cv=>{cv.width=210;cv.hei
   for(let i=0;i<190;i++){const v=rnd();x.fillStyle=v>.94?'#ffc857':v>.8?'#9fb8ff':'#e9e1cf';x.globalAlpha=.2+rnd()*.7;x.fillRect(Math.floor(rnd()*210),Math.floor(rnd()*297),1,1)}})}
 const cosmodokuBookStar=`<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z" fill="none" stroke="#17222c" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
 /* ${cosmodokuBookH('flugroute')}, der aktuelle Ort hervorgehoben */
-function cosmodokuBookRoute(cur){const P=COSMODOKU_PLACES,w=170,step=w/(P.length-1);let s=`<svg viewBox="-8 -6 ${w+16} 27" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M0 4H${w}" stroke="rgba(220,230,255,.35)" stroke-width=".5" stroke-dasharray="1.5 1.5"/>`;
+function cosmodokuBookRoute(cur){const P=COSMODOKU_PLACES,w=170,step=w/(P.length-1);let s=`<svg viewBox="-13 -6 ${w+26} 27" width="100%" xmlns="http://www.w3.org/2000/svg"><path d="M0 4H${w}" stroke="rgba(220,230,255,.35)" stroke-width=".5" stroke-dasharray="1.5 1.5"/>`;
   P.forEach((p,i)=>{const x=i*step,on=i===cur,done=i<cur;s+=`<circle cx="${x}" cy="4" r="${on?3:1.8}" fill="${on?COSMODOKU_BOOK_ACCENT[p.id]:done?'#9aa6ba':'#0b1322'}" stroke="${on?'#fff':'#9aa6ba'}" stroke-width=".5"/>`+
     `<text x="${x}" y="${P.length>6&&i%2?17.5:12.5}" font-size="${P.length>6?3:3.4}" text-anchor="middle" font-family="IBM Plex Mono,monospace" letter-spacing=".4" fill="${on?'#e9e4d8':'#7d889c'}">${p.name.toUpperCase()}</text>`});return s+'</svg>'}
 /* Wer in welchem Kapitel neu an Bord kommt */
@@ -270,7 +265,7 @@ function cosmodokuBookSplit({page,panel,head,p,def,P,k,own,say,talk,tag,A,tk,ask
     <div class="bkRow" style="flex:1;min-height:0">${def.decks?notesP:`${notesP}${legP}`}</div>${def.decks?`<div style="margin-top:4.5mm">${legP.replace('width:52mm','')}</div>`:''}`};
   if(flip){page(plan);page(text)}else{page(text);page(plan)}}
 /* Verteilt die Bordberichte auf Seiten: zwei Spalten, grob nach Zeichen gezählt, die erste Seite trägt die Überschrift */
-function cosmodokuBookReportPages(){const ents=[];COSMODOKU_PLACES.forEach(p=>p.missions.forEach((m,mi)=>ents.push({p,mi,m,cost:m.epilog.length+260})));
+function cosmodokuBookReportPages(){const ents=[];COSMODOKU_PLACES.forEach(p=>p.missions.forEach((m,mi)=>ents.push({p,mi,m,cost:m.epilog.length+200})));ents.sort((a,b)=>cosmodokuBookNr[a.m.id]-cosmodokuBookNr[b.m.id]);
   /* So viele Seiten wie nötig (höchstens etwa 7600 Zeichen je Seite, die erste trägt die Überschrift), dann gleichmäßig verteilt */
   const total=ents.reduce((a,e)=>a+e.cost,0)+1200,pages=Math.ceil(total/7600),per=total/pages,out=[[]];let used=1200;
   for(const e of ents){if(used+e.cost>per*1.04&&out[out.length-1].length&&out.length<pages){out.push([]);used=0}out[out.length-1].push(e);used+=e.cost}
@@ -278,6 +273,13 @@ function cosmodokuBookReportPages(){const ents=[];COSMODOKU_PLACES.forEach(p=>p.
 /* Karte einer Person ohne eigene Aussage: Sie steht trotzdem auf dem Plan. Spricht sie erst im Nebel, verweist die Karte auf die Liste. */
 /* Schwierigkeit als fünf Punkte: bis n gefüllt, ab lo (Bereich eines Kapitels) bis n halb */
 const cosmodokuBookLv=(n,lo)=>`<span class="bkLv">${[1,2,3,4,5].map(i=>`<i class="${i<=(lo||n)?'on':i<=n?'half':''}"></i>`).join('')}</span>`;
+/* Sonderregeln eines Falls, die man beim Aufschlagen sehen soll */
+let cosmodokuBookFirst={};
+/* Auflösungen und Bordberichte stehen in gemischter Reihenfolge unter einer festen Nummer. Wer seinen Fall nachschlägt, sieht daneben nur Fälle,
+   die er nicht zuordnen kann, statt der Lösung des nächsten Falls. Jeder Fall nennt im Bericht seine Nummer und die Seiten. */
+const cosmodokuBookNr=(()=>{const ids=COSMODOKU_PLACES.flatMap(p=>p.missions.map(m=>m.id)),rng=mulberry32(hashStr('cosmodoku-nummern')),o={};
+  cosmodokuShuffle(rng,ids.slice()).forEach((id,i)=>o[id]=i+1);return o})();
+const cosmodokuBookSpecials=def=>[def.liar?'luege'+def.liar:null,def.ask==='luege'?'frage_luege':null,def.teilen&&def.cap!==2?'teilen':null,def.two?'komplizen':null,def.fog?(cosmodokuBookIce(def)?'nebel':'rauschen'):null].filter(Boolean);
 const cosmodokuBookSilent=(P,def,id)=>{const fog=def.fog&&P.clues.slice(def.fog).some(cl=>cosmodokuBookOwner(P,cl)===id);
   return`<div class="bkSilent">${cosmodokuBookH(fog?(cosmodokuBookIce(def)?'ohne_aussage_nebel':'ohne_aussage_rauschen'):'ohne_aussage')}</div>`};
 /* Eisnebel auf Europa, sonst (Rückreise) Sensorrauschen: gleiche Regel, anderer Name */
@@ -296,9 +298,10 @@ function cosmodokuBookHtml(){const pages=[];let n=0;const ac=pid=>COSMODOKU_BOOK
   const newc=cosmodokuBookNewcomers(),firstAt={};newc.forEach((l,i)=>l.forEach(id=>firstAt[id]=i));
   const chapStart=i=>6+i*14,solStart=6+COSMODOKU_PLACES.length*14;
   /* Hinter den Auflösungen (neun je Seite) folgen die Bordberichte, getrennt davon, damit man beim Nachschlagen keine Geschichte vorausliest */
-  const allM=COSMODOKU_PLACES.flatMap(p=>p.missions),hasFog=allM.some(m=>m.def.fog),SOLS=9,repPages=cosmodokuBookReportPages(),repStart=solStart+Math.ceil(allM.length/SOLS);
+  const allM=COSMODOKU_PLACES.flatMap(p=>p.missions),hasFog=allM.some(m=>m.def.fog),SOLS=9,repPages=cosmodokuBookReportPages(),repStart=solStart+Math.ceil(allM.length/SOLS),
+    solPage=id=>solStart+Math.floor((cosmodokuBookNr[id]-1)/SOLS),repPage=id=>repStart+repPages.findIndex(ps=>ps.some(e=>e.m.id===id));
   /* Die Abdeckkarte liegt auf der letzten Seite vor der Rückseite, damit beim Ausschneiden hinten nur Sternenhimmel verloren geht */
-  const lastRep=repStart+repPages.length-1;let pad=0;while((lastRep+pad+2)%4)pad++;cosmodokuBookCardPage=hasFog?lastRep+pad+1:0;
+  const lastRep=repStart+repPages.length;let pad=0;while((lastRep+pad+2)%4)pad++;cosmodokuBookCardPage=hasFog?lastRep+pad+1:0;
   /* 1 Umschlag */
   page({dark:true,style:';padding:0',body:`<div style="position:absolute;inset:8mm;border:.3mm solid rgba(220,230,255,.25)"></div>
     <div style="padding:26mm 20mm 0"><div class="bkMono" style="color:#ffc857;font-size:8pt;margin-bottom:5mm">${cosmodokuBookH('umschlag_ueber')}</div>
@@ -308,8 +311,8 @@ function cosmodokuBookHtml(){const pages=[];let n=0;const ac=pid=>COSMODOKU_BOOK
     <div class="bkMono" style="position:absolute;left:20mm;right:20mm;bottom:18mm;display:flex;justify-content:space-between;color:#8f9bb0;font-size:7pt"><span>${cosmodokuBookH('umschlag_1',{n:COSMODOKU_PLACES.reduce((a,p)=>a+p.missions.length,0)})}</span><span>${cosmodokuBookH('umschlag_2',{n:COSMODOKU_PLACES.length})}</span><span>${cosmodokuBookH('umschlag_3',{n:COSMODOKU_CREW.length})}</span><span>${cosmodokuBookH('umschlag_4')}</span></div>`});
   /* 2 Willkommen und Regeln */
   page({bw:true,hd:['Cosmodoku',cosmodokuBookT('missionskontrolle')],ft:cosmodokuBookT('willkommen'),body:`<div class="bkKick bkMono">${cosmodokuBookH('willkommen_kick')}</div><h1 class="bkTitle" style="font-size:26pt">${cosmodokuBookH('willkommen_titel')}</h1>
-    <p class="bkStory" style="margin-bottom:4mm;font-size:9.9pt">${cosmodokuBookH('willkommen_text')}</p>
-    ${panel(cosmodokuBookT('so_loesen'),`<ol class="bkSteps" style="font-size:9pt;gap:2mm">
+    <p class="bkStory" style="margin-bottom:3.5mm;font-size:9.5pt">${cosmodokuBookH('willkommen_text')}</p>
+    ${panel(cosmodokuBookT('so_loesen'),`<ol class="bkSteps" style="font-size:8.8pt;gap:1.8mm">
       <li><b>1</b><span>${cosmodokuBookH('regel_1')}</span></li>
       <li><b>2</b><span>${cosmodokuBookH('regel_2')}</span></li>
       <li><b>3</b><span>${cosmodokuBookH('regel_3')}</span></li>
@@ -324,13 +327,15 @@ function cosmodokuBookHtml(){const pages=[];let n=0;const ac=pid=>COSMODOKU_BOOK
       <p style="font-size:8.6pt;margin-top:2mm">${cosmodokuBookH('probe_frage')}</p><div class="bkMono" style="transform:rotate(180deg);text-align:right;color:#6a7785;margin-top:2mm">${cosmodokuBookH('probe_loesung')}</div></div></div>`,'',cosmodokuBookT('warmwerden'))})()}`});
   /* 3 Objekte, Außenflächen, Inhalt */
   page({hd:['Cosmodoku',cosmodokuBookT('bordhandbuch')],ft:cosmodokuBookT('legende'),body:`
-    ${panel(cosmodokuBookT('objekte'),`<div class="bkLegend">${Object.entries(COSMODOKU_OBJS).map(([k,o])=>`<span>${cosmodokuSvg(k,true)}<span>${I18n.esc(o.name)}<small>${cosmodokuBookH(o.block?'sperrt':'begehbar')}</small></span></span>`).join('')}</div>`,'',cosmodokuBookT('typen',{n:Object.keys(COSMODOKU_OBJS).length}))}
+    ${panel(cosmodokuBookT('objekte'),`<div class="bkLegend">${Object.entries(COSMODOKU_OBJS).map(([k,o])=>`<span>${cosmodokuSvg(k,true)}<span>${I18n.esc(o.name)}<small>${cosmodokuBookH(o.block?'sperrt':'begehbar')}</small></span></span>`).join('')}<span><svg viewBox="0 0 24 24">${cosmodokuArt.spur}</svg><span>${cosmodokuBookH('spur_name')}<small>${cosmodokuBookH('spur_text')}</small></span></span><span><svg viewBox="0 0 10 10"><defs><pattern id="lgh" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".95" height="2.6" fill="rgba(26,30,78,.44)"/></pattern></defs><rect width="10" height="10" fill="#e9e9ec"/><rect width="10" height="10" fill="url(#lgh)"/></svg><span>${cosmodokuBookH('schatten_name')}<small>${cosmodokuBookH('schatten_text')}</small></span></span></div>`,'',cosmodokuBookT('typen',{n:Object.keys(COSMODOKU_OBJS).length}))}
     ${panel(cosmodokuBookT('aussenflaechen'),`<div class="bkLegend">${COSMODOKU_PLACES.map(p=>{const tk=COSMODOKU_TILES[p.id]?p.id:p.theme||'mars';return`<span><img src="${cosmodokuTileUrl(tk,'out',0)}" style="width:8mm;height:8mm;border:.25mm solid var(--ln)"><span>${COSMODOKU_THEMES[tk].outName}<small>${p.name}</small></span></span>`}).join('')}</div>`,'',cosmodokuBookT('dort_niemand'))}
     ${panel(cosmodokuBookT('inhalt'),`<ul class="bkToc"><li><b>${cosmodokuBookH('die_crew')}</b><span>${cosmodokuBookH('crew_unter')}</span><em>04</em></li>${COSMODOKU_PLACES.map((p,i)=>`<li><b>${p.name}</b><span>${p.base} · ${p.rule}</span><em>${cosmodokuBookPad(chapStart(i))}</em></li>`).join('')}<li><b>${cosmodokuBookH('aufloesungen')}</b><span>${cosmodokuBookH('erst_fertig')}</span><em>${solStart}</em></li><li><b>${cosmodokuBookH('bordberichte')}</b><span>${cosmodokuBookH('bordberichte_unter')}</span><em>${repStart}</em></li></ul>`,'',cosmodokuBookT('kurs'))}`});
   /* 4 und 5 Die Crew */
   const all=newc.flat();
   for(let h=0;h<2;h++)page({hd:['Cosmodoku',cosmodokuBookT('manifest')],ft:cosmodokuBookT('die_crew'),body:`${h?'':`<div class="bkKick bkMono">${cosmodokuBookH('manifest_kick')}</div><h1 class="bkTitle" style="font-size:26pt">${cosmodokuBookH('die_crew')}</h1>`}
     <div class="bkRoster">${all.slice(h*8,h*8+8).map(id=>{const c=cosmodokuCrewBy[id];return`<div class="bkP">${cosmodokuBookPor(id,26)}<div><div class="bkName">${I18n.esc(c.name)}</div><div class="bkRole bkMono">${cosmodokuBookH('an_bord_ab',{rolle:c.role,ort:COSMODOKU_PLACES[firstAt[id]].name})}</div><p>${I18n.esc(c.quirk)}.</p></div></div>`}).join('')}</div>`});
+  /* Erstes Auftreten jeder Sonderregel in der Kampagne */
+  cosmodokuBookFirst={};for(const p of COSMODOKU_PLACES)for(const m of p.missions)for(const x of cosmodokuBookSpecials(m.def))if(!cosmodokuBookFirst[x])cosmodokuBookFirst[x]=m.id;
   /* Kapitel und Aufträge */
   const sols=[];
   COSMODOKU_PLACES.forEach((p,pi)=>{const A=ac(p.id),tk=COSMODOKU_TILES[p.id]?p.id:'mars',crewAll=new Set(p.missions.flatMap(m=>m.def.crew));
@@ -356,29 +361,38 @@ function cosmodokuBookHtml(){const pages=[];let n=0;const ac=pid=>COSMODOKU_BOOK
       /* Alle Personen des Falls bekommen eine Karte, auch ohne eigene Aussage: Sonst sähe man nicht, dass sie mitspielt */
       const cards=P.crew.map(id=>`<div class="bkCard"><div class="bkWho">${cosmodokuBookPor(id,k<=8?14:11)}<div><div class="bkName">${I18n.esc(cosmodokuName(id))}</div><div class="bkRole bkMono">${I18n.esc(cosmodokuCrewBy[id].role)}</div></div></div>${own[id].length?own[id].map(say).join(''):cosmodokuBookSilent(P,def,id)}</div>`).join('');
       const tag=cosmodokuBookT('fall_tag',{ort:p.name,nr:mi+1}),lbl=cosmodokuBookT('auftrag_nr',{nr:cosmodokuBookPad(mi+1),n:cosmodokuBookPad(p.missions.length)});
+      /* Sonderregeln als eigene Marke in der Kopfzeile; beim ersten Auftreten in der Kampagne steht die Regel zusätzlich hervorgehoben im Logbuch */
+      const specs=cosmodokuBookSpecials(def),neu=specs.filter(x=>cosmodokuBookFirst[x]===m.id);
+      const chips=`<div class="bkChips bkMono">${[['plan',cosmodokuSize(def)],['crew',k],['aussagen',P.clues.length],['stufe',null],['zielzeit',cosmodokuBookTime(def.par)]].map(([c,v])=>`<span>${cosmodokuBookH('chip_'+c)} ${v===null?cosmodokuBookLv(cosmodokuLevel(def)):`<b>${I18n.esc(v)}</b>`}</span>`).join('')}${specs.map(x=>`<span class="bkSpec">${cosmodokuBookH('sonder_'+x)}</span>`).join('')}</div>`;
+      const logb=panel(cosmodokuBookT('logbuch'),`<p class="bkStory">${I18n.esc(m.story)}</p>${neu.map(x=>`<div class="bkNeu"><b class="bkMono">${cosmodokuBookH('neu')}</b><span>${cosmodokuBookH('neu_'+x)}</span></div>`).join('')}`,'',cosmodokuBookT('eintrag',{code:p.id.slice(0,3).toUpperCase()+'-'+cosmodokuBookPad(mi+1)}));
       const head=`<div class="bkKick bkMono">${I18n.esc(lbl)} · ${I18n.esc(p.base)}</div><h1 class="bkTitle">${cosmodokuBookEsc(m.title)}</h1>
-        <div class="bkChips bkMono">${[['plan',cosmodokuSize(def)],['crew',k],['aussagen',P.clues.length],['stufe',null],['zielzeit',cosmodokuBookTime(def.par)]].map(([c,v])=>`<span>${cosmodokuBookH('chip_'+c)} ${v===null?cosmodokuBookLv(cosmodokuLevel(def)):`<b>${I18n.esc(v)}</b>`}</span>`).join('')}</div>
-        ${panel(cosmodokuBookT('logbuch'),`<p class="bkStory">${I18n.esc(m.story)}</p>`,'',cosmodokuBookT('eintrag',{code:p.id.slice(0,3).toUpperCase()+'-'+cosmodokuBookPad(mi+1)}))}`;
+        ${chips}
+        ${logb}`;
       if(split){cosmodokuBookSplit({page,panel,head,p,def,P,k,own,say,talk,tag,A,tk,ask,mi,fogList,flip:cosmodokuBookOpt.split==='paare'&&mi%2===1});sols.push({p,mi,m,def,C,A});return}
       page({ac:A,hd:[cosmodokuBookT('missionslog'),`${p.name} · ${p.base}`],ft:tag,body:`<div class="bkKick bkMono">${I18n.esc(lbl)} · ${I18n.esc(p.base)}</div><h1 class="bkTitle">${cosmodokuBookEsc(m.title)}</h1>
-        <div class="bkChips bkMono">${[['plan',cosmodokuSize(def)],['crew',k],['aussagen',P.clues.length],['stufe',null],['zielzeit',cosmodokuBookTime(def.par)]].map(([c,v])=>`<span>${cosmodokuBookH('chip_'+c)} ${v===null?cosmodokuBookLv(cosmodokuLevel(def)):`<b>${I18n.esc(v)}</b>`}</span>`).join('')}</div>
-        ${panel(cosmodokuBookT('logbuch'),`<p class="bkStory">${I18n.esc(m.story)}</p>`,'',cosmodokuBookT('eintrag',{code:p.id.slice(0,3).toUpperCase()+'-'+cosmodokuBookPad(mi+1)}))}
+        ${chips}
+        ${logb}
         ${panel(cosmodokuBookT('crew_aussagen'),`<div class="bkCols${k<=8?' bkBig':''}">${cards}</div>${fogList}`,'',I18n.tn('cosmodoku.buch.personen',k),'flex:1;display:flex;flex-direction:column;margin-bottom:0;min-height:0')}`});
       const rule=cosmodokuBookH('regel_'+cosmodokuRuleKey(def)),mtk=COSMODOKU_THEMES[def.theme]?def.theme:tk;
       const fogRule=def.fog?`<li><span>${cosmodokuBookH(cosmodokuBookIce(def)?'regel_nebel':'regel_rauschen',{n:def.fog,seite:cosmodokuBookCardPage})}</span></li>`:'';
-      const bh=def.decks?92:def.N>=9?138:def.liar?120:132,notes=def.decks?[150,58]:[86,92];
-      const report=panel(cosmodokuBookT('bericht'),`<div class="bkAsk">${I18n.esc(ask)}</div><div class="bkLine"></div>${def.letters?`<div class="bkWord"><span class="bkMono">${cosmodokuBookH('loesungswort')}</span><div>${'<i></i>'.repeat(k)}</div></div>`:''}<div class="bkFields bkMono"><span>${cosmodokuBookH('chip_zielzeit')}<b>${cosmodokuBookTime(def.par)}</b></span><span>${cosmodokuBookH('deine_zeit')}<b>__:__</b></span><span>${cosmodokuBookH('sterne')}<span class="bkStarBox">${cosmodokuBookStar.repeat(3)}</span></span></div>`,'',cosmodokuBookT('antwort'),def.decks?'flex:0 0 66mm':'');
+      /* Große Pläne bekommen mehr Platz: zwei Decks höher, ab 8×8 ein breiteres Notizraster neben schmaleren Regeln. Was nicht passt, verkleinert cosmodokuBookFit. */
+      const big=def.N>=8,bh=def.decks?104:def.N>=9?138:def.liar?120:132,notes=def.decks?[172,66]:big?[118,118]:[86,92];
+      const report=panel(cosmodokuBookT('bericht'),`<div class="bkAsk">${I18n.esc(ask)}</div><div class="bkLine"></div>${def.letters?`<div class="bkWord"><span class="bkMono">${cosmodokuBookH('loesungswort')}</span><div>${'<i></i>'.repeat(k)}</div></div>`:''}<div class="bkFields bkMono"><span>${cosmodokuBookH('chip_zielzeit')}<b>${cosmodokuBookTime(def.par)}</b></span><span>${cosmodokuBookH('deine_zeit')}<b>__:__</b></span><span>${cosmodokuBookH('sterne')}<span class="bkStarBox">${cosmodokuBookStar.repeat(3)}</span></span></div><div class="bkVerw bkMono">${cosmodokuBookH('verweis',{nr:cosmodokuBookNr[m.id],s1:solPage(m.id),s2:repPage(m.id)})}</div>`,'',cosmodokuBookT('antwort'),def.decks?'flex:0 0 66mm':'');
       const rules=panel(cosmodokuBookT('bordregeln'),`<ul class="bkRules"${def.liar?' style="font-size:7.7pt;line-height:1.32"':''}><li><span>${rule}</span></li><li><span>${mtk==='erde'?I18n.esc(COSMODOKU_THEMES.erde.outRule):cosmodokuBookH('aussen_leer',{aussen:COSMODOKU_THEMES[mtk].outName})}</span></li>${def.tracks?`<li><span>${cosmodokuTH(def.theme==='ares'?'ui.regel_spuren_erde':'ui.regel_spuren')}</span></li>`:''}${def.liar?`<li><span>${cosmodokuTH(['','ui.regel_luege','ui.regel_luege2','ui.regel_luege3'][def.liar])}</span></li>`:''}<li><span>${cosmodokuBookH('regel_sperren')}</span></li>${fogRule}${def.shade?`<li><span>${cosmodokuBookH('regel_schatten')}</span></li>`:''}</ul>`,'',p.rule);
-      const notesP=panel(cosmodokuBookT('notizraster'),`<div class="bkBoard" style="flex:1;align-items:center">${cosmodokuBookBoard(def,notes[0],notes[1],'blank')}</div>`,'bkNotesP',cosmodokuBookT('bleistift'),'display:flex;flex-direction:column');
+      const notesP=panel(cosmodokuBookT('notizraster'),`<div class="bkBoard" style="flex:1;align-items:center">${cosmodokuBookBoard(def,notes[0],notes[1],'blank')}</div>`,'bkNotesP',cosmodokuBookT('bleistift'),'display:flex;flex-direction:column'+(big&&!def.decks?';flex:1.45 1 0':''));
       page({ac:A,hd:[cosmodokuBookT('missionslog'),`${p.name} · ${p.base}`],ft:tag,body:`${panel(cosmodokuBookT('stationsplan',{station:p.base}),`<div class="bkBoard">${cosmodokuBookBoard(def,170,bh,'plan')}</div>`,'bkBoardP',cosmodokuBookT('sensordaten',{fall:tag}))}
         ${def.decks?`${notesP}<div class="bkRow">${rules}${report}</div>`:`<div class="bkRow bkRowEnd" style="flex:1;min-height:0;margin-bottom:4.5mm">${notesP}<div class="bkRight" style="flex:1;display:flex;flex-direction:column;gap:4.5mm">${rules}${report}</div></div>`}`});
       sols.push({p,mi,m,def,C,A})})});
   /* Auflösungen, neun je Seite: Plan, Antwort, Lügner, Lösungswort */
+  sols.sort((a,b)=>cosmodokuBookNr[a.m.id]-cosmodokuBookNr[b.m.id]);
   for(let i=0;i<sols.length;i+=SOLS)page({bw:true,hd:['Cosmodoku',cosmodokuBookT('aufloesungen')],ft:cosmodokuBookT('aufloesungen'),body:`${i?'':`<div class="bkKick bkMono">${cosmodokuBookH('erst_fertig')}</div><h1 class="bkTitle">${cosmodokuBookH('aufloesungen')}</h1>`}<div class="bkSols">${sols.slice(i,i+SOLS).map(x=>
-    `<div class="bkP" style="--ac:${x.A}"><div class="bkPH bkMono"><span>${cosmodokuBookH('fall_tag',{ort:x.p.name,nr:x.mi+1})}</span></div><div class="bkBoard">${cosmodokuBookBoard(x.def,x.def.decks?50:38,x.def.decks?25:38,'solved',x.C.solution,mono)}</div><div class="bkAns">${I18n.esc(cosmodokuAnswerLine(x.def,x.C))}${x.def.liar&&x.def.ask!=='luege'?' '+cosmodokuBookH('luege_loesung',{person:cosmodokuName(x.C.liar)}):''}</div>${x.m.word?`<div class="bkWordA bkMono">${cosmodokuBookH('wort_aufloesung',{wort:x.m.word.toUpperCase()})}</div>`:''}</div>`).join('')}</div>`});
+    `<div class="bkP" style="--ac:${x.A}"><div class="bkPH bkMono"><span>${cosmodokuBookH('nummer',{nr:cosmodokuBookNr[x.m.id]})}</span></div><div class="bkBoard">${cosmodokuBookBoard(x.def,x.def.decks?50:38,x.def.decks?25:38,'solved',x.C.solution,mono)}</div><div class="bkAns">${I18n.esc(cosmodokuAnswerLine(x.def,x.C))}${x.def.liar&&x.def.ask!=='luege'?' '+cosmodokuBookH('luege_loesung',{person:cosmodokuName(x.C.liar)}):''}</div>${x.m.word?`<div class="bkWordA bkMono">${cosmodokuBookH('wort_aufloesung',{wort:x.m.word.toUpperCase()})}</div>`:''}</div>`).join('')}</div>`});
   /* Bordberichte, der Reihe nach in zwei Spalten */
   repPages.forEach((ents,k)=>page({bw:true,hd:['Cosmodoku',cosmodokuBookT('bordberichte')],ft:cosmodokuBookT('bordberichte'),body:`${k?'':`<div class="bkKick bkMono">${cosmodokuBookH('bordberichte_kick')}</div><h1 class="bkTitle">${cosmodokuBookH('bordberichte')}</h1>`}<div class="bkReps">${ents.map(({p,mi,m})=>
-    `<div class="bkRep" style="--ac:${ac(p.id)}"><div class="bkMono"><b>${cosmodokuBookH('fall_tag',{ort:p.name,nr:mi+1})}</b> · ${cosmodokuBookEsc(m.title)}</div><p>${I18n.esc(m.epilog)}</p></div>`).join('')}</div>`}));
+    `<div class="bkRep" style="--ac:${ac(p.id)}"><div class="bkMono"><b>${cosmodokuBookH('nummer',{nr:cosmodokuBookNr[m.id]})}</b></div><p>${I18n.esc(m.epilog)}</p></div>`).join('')}</div>`}));
+  /* Das Ende der Geschichte steht nach den Bordberichten im Buch, nicht auf der Rückseite */
+  {const last=COSMODOKU_PLACES[COSMODOKU_PLACES.length-1];page({bw:true,dark:true,ac:'#ffc857',body:`<div style="margin-top:60mm;max-width:150mm"><div class="bkMono" style="color:#ffc857;margin-bottom:4mm">${cosmodokuBookH('letzter_eintrag')}</div><h1 style="font-size:28pt;color:#f3ecdd">${cosmodokuBookH('schluss_titel')}</h1>
+    <p class="bkStory" style="margin-top:6mm;color:#cfd6e2">${I18n.esc(last.outro)}</p></div>`})}
   /* Notizseiten, bis die Seitenzahl durch vier teilbar ist. Die letzte davon trägt die Abdeckkarte für den Eisnebel zum Ausschneiden,
      auf ihrer Rückseite (der Rückseite des Buchs) liegt an dieser Stelle nur Sternenhimmel. */
   const last=COSMODOKU_PLACES[COSMODOKU_PLACES.length-1],notesPage=()=>page({bw:true,hd:['Cosmodoku',cosmodokuBookT('notizen')],ft:cosmodokuBookT('notizen'),body:panel(cosmodokuBookT('notizen'),'','',cosmodokuBookT('missionskontrolle'),'flex:1')});
@@ -387,8 +401,8 @@ function cosmodokuBookHtml(){const pages=[];let n=0;const ac=pid=>COSMODOKU_BOOK
       <div class="bkCutBox"><span class="bkMono">✂ ${cosmodokuBookH('ausschneiden')}</span><div class="bkCover"><svg class="bkIce" viewBox="0 0 180 66" preserveAspectRatio="none"><g fill="none" stroke="#9fc4e0" stroke-width=".35" stroke-linecap="round" opacity=".55"><path d="M0 14l22 6 9-8 18 10 14-3M40 52l6-15 17-6 5-12M120 0l-6 12 10 9 22-4 9 8 25-5M150 52l-4-12-15-5M95 30l16 4 8 11M70 8l11 7"/></g></svg><h2>${cosmodokuBookH('abdeckkarte_titel')}</h2><p>${cosmodokuBookH('abdeckkarte_text')}</p></div></div>
       ${panel(cosmodokuBookT('notizen'),'','',cosmodokuBookT('missionskontrolle'),'flex:none;height:38mm;margin-bottom:0')}`})}
   while((n+1)%4)notesPage();
-  page({bw:true,dark:true,ac:'#ffc857',body:`<div style="margin-top:50mm;max-width:150mm"><div class="bkMono" style="color:#ffc857;margin-bottom:4mm">${cosmodokuBookH('letzter_eintrag')}</div><h1 style="font-size:28pt;color:#f3ecdd">${cosmodokuBookH('schluss_titel')}</h1>
-    <p class="bkStory" style="margin-top:6mm;color:#cfd6e2">${I18n.esc(last.outro)}</p></div>
+  page({bw:true,dark:true,ac:'#ffc857',body:`<div style="margin-top:50mm;max-width:150mm"><div class="bkMono" style="color:#ffc857;margin-bottom:4mm">${cosmodokuBookH('umschlag_ueber')}</div><h1 style="font-size:28pt;color:#f3ecdd">${cosmodokuBookH('untertitel')}</h1>
+    <p class="bkStory" style="margin-top:6mm;color:#cfd6e2">${cosmodokuBookH('rueckseite_text')}</p></div>
     <div style="margin-top:auto;max-width:150mm;color:#8f9bb0;font-size:8.6pt">${cosmodokuBookH('impressum')}</div>`});
   return pages.join('')}
 /* Nach dem Laden der Schriften: Spaltenzahl der Aussagen wählen und Notizraster verkleinern, bis nichts über Rahmen oder Fußzeile ragt */
@@ -398,6 +412,8 @@ function cosmodokuBookFit(){let changed=0;
   for(const c of document.querySelectorAll('.cosmodokuBook .bkCols')){let f=cols(c);
     /* Passen die Aussagen nicht, wird zuerst die Liste im Eisnebel enger gesetzt */
     const fl=c.nextElementSibling?.classList.contains('bkFogL')?c.nextElementSibling:null;if(!fits(c)&&fl){fl.classList.add('bkTight');f=cols(c)}
+    /* Reicht das nicht, wird das Logbuch derselben Seite etwas kleiner gesetzt */
+    const st=c.closest('.bkPage')?.querySelector('.bkStory');for(let g=.96;!fits(c)&&st&&g>.8;g-=.04){st.style.fontSize=(g*100).toFixed(0)+'%';f=cols(c);changed++}
     c.dataset.fit=c.style.columnCount+'/'+f.toFixed(2);if(!fits(c))console.warn('Aussagen passen nicht: '+(c.closest('.bkPage')?.querySelector('h1')?.textContent||''))
     /* Bleibt unter den Aussagen viel Platz, wird er zu Notizlinien statt zu leerem Papier */
     const top=c.getBoundingClientRect().top,used=Math.max(0,...[...c.querySelectorAll('.bkCard')].map(x=>x.getBoundingClientRect().bottom))-top,free=c.clientHeight-used,mm=96/25.4;
@@ -411,7 +427,8 @@ function cosmodokuBookFit(){let changed=0;
     if(c.scrollWidth>c.clientWidth+1)console.warn('Bordberichte passen nicht auf die Seite')}
   for(const pg of document.querySelectorAll('.cosmodokuBook .bkPage')){const ft=pg.querySelector('.bkFt'),notes=[...pg.querySelectorAll('.bkNotesP svg')],plan=pg.querySelector('.bkBoardP svg');
     const shrink=(svs,f)=>{for(const sv of svs)for(const a of['width','height'])sv.setAttribute(a,(parseFloat(sv.getAttribute(a))*f).toFixed(1)+'mm');changed++};
-    for(let t=0;t<8;t++){const lim=(ft?ft.getBoundingClientRect().top:pg.getBoundingClientRect().bottom)-1;
+    for(let t=0;t<8;t++){const pr=pg.getBoundingClientRect(),pb=pr.bottom-parseFloat(getComputedStyle(pg).paddingBottom),
+        lim=Math.min(ft?ft.getBoundingClientRect().top:pb,ft?pb-ft.getBoundingClientRect().height:pb)-1;
       /* Raster, das aus seinem eigenen Paneel ragt */
       let f=1;for(const sv of notes){const pr=sv.closest('.bkP').getBoundingClientRect(),r=sv.getBoundingClientRect(),pad=12;f=Math.min(f,(pr.bottom-pad-r.top)/r.height,(pr.right-pad-Math.max(r.left,pr.left+pad))/r.width)}
       if(f<.999){shrink(notes,Math.max(.4,f-.01));continue}
