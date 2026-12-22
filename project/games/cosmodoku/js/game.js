@@ -73,7 +73,7 @@ function cosmodokuOpen(key,def){def=def||cosmodokuDefOf(key);if(!def){toast(cosm
   if(key==='sim')cosmodokuDefs.sim=def;let st=def.mode==='funk'?null:cosmodokuSave.get('sv.'+key,null);if(!st||st.won)st=cosmodokuNewState(def);
   const P=cosmodokuPrep(def),C=cosmodokuCheck(def);cosmodokuG={key,def,P,C,st,fb:{},glow:-1,par:st.par||(st.par=cosmodokuPar(def)),rules:new Set(def.rules||[])};if(!P.crew.includes(st.sel))st.sel=P.crew[0];
   $('#cosmodokuCoach').hidden=def.mode!=='tut';$('#cosmodoku').classList.remove('cosmodokuPaused');$('#cosmodokuPause small').textContent=cosmodokuT('ui.pause');cosmodokuSave.set('cur',key==='sim'?{key,def}:{key});cosmodokuStore();
-  $('#cosmodokuTitle').textContent=cosmodokuHeadline(def);$('#cosmodokuGoal').textContent=cosmodokuGoalText(def,'ask');show('cosmodoku');
+  $('#cosmodokuTitle').textContent=cosmodokuHeadline(def);$('#cosmodokuGoal').textContent=cosmodokuGoalText(def,'ask');$('#cosmodokuTags').innerHTML=cosmodokuSpecials(def).map(x=>`<i>${I18n.esc(cosmodokuT('sonder.'+x))}</i>`).join('');show('cosmodoku');
   setTimeout(cosmodokuScanIn,40);
   if(cosmodokuG.rules.has('ohnex'))setTimeout(()=>toast(cosmodokuT('ui.ohnex_start')),400);
   if(def.liar&&!st.won)setTimeout(()=>toast(cosmodokuT(def.liar===3?'ui.luege_start3':'ui.luege_start'),3600),400);

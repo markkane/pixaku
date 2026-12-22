@@ -244,3 +244,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 #sheet #cosmodokuAccuse .cosmodokuNumI{background:var(--glass);border:1px solid var(--line);color:inherit;font:700 18px var(--display,var(--body))}
 #sheet #cosmodokuAccuse.cosmodokuRoomsL{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
 #sheet #cosmodokuAccuse.cosmodokuRoomsL button{font-size:12px;line-height:1.15;text-align:center;overflow-wrap:anywhere;hyphens:auto}
+
+/* Sonderregeln als Marke in Kopfzeile und Briefing, Stufe als Punkte */
+#cosmodokuTags i,#cosmodokuBriefTags i{display:inline-block;font:600 10px/1.5 'IBM Plex Mono',monospace;font-style:normal;letter-spacing:.06em;text-transform:uppercase;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin:2px 4px 0 0;opacity:.9}
+#cosmodokuTags{display:block}#cosmodokuBriefTags{margin:8px 0 2px}#cosmodokuBriefLv{letter-spacing:2px}
