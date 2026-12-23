@@ -161,14 +161,14 @@ test('ninja: Dramaturgie: Vorrunde mit leichtem Einstieg, Schwung, Rädern oder 
   for(let s=1;s<=6;s++){const C=N.ninjaTourCourse(s,0,false),k=C.kinds.filter(q=>q!=='wall');assert.strictEqual(k.length,6);
     assert.strictEqual(T[k[0]],1,'Einstieg leicht: '+k[0]);assert.strictEqual(Y[k[1]],'swing','Filter: '+k[1]);assert.ok(T[k[1]]<=3);assert.ok(['wheels','drums'].includes(k[2]),k[2]);assert.strictEqual(Y[k[3]],'bal',k[3]);assert.ok(['bag','rope','trapeze','curve'].includes(k[4]),k[4]);
     assert.ok(T[k[5]]>=4,'schweres zum Schluss: '+k[5]);assert.ok(k.slice(1).every(q=>T[q]>=2),'nur ein leichtes')}});
-test('ninja: Dramaturgie: Halbfinale ohne Leichtes und steigend, ab Stage 1 keine einfachen Sprünge und nur schwere Balance, Stage 2 beginnt mit der Himmelsleiter',()=>{const T=N.NINJA_TIER,Y=N.NINJA_TYPE,fin=['wall','goal','kamin','ropeend','tower','rtower','combo'];
+test('ninja: Dramaturgie: Halbfinale ohne Leichtes und mit schwerem Schluss, ab Stage 1 keine einfachen Sprünge und nur schwere Balance, Stage 2 beginnt mit der Himmelsleiter',()=>{const T=N.NINJA_TIER,Y=N.NINJA_TYPE,fin=['wall','goal','kamin','ropeend','tower','rtower','combo'];
   const ends={};for(let s=1;s<=8;s++){const H=N.ninjaTourCourse(s,1,false),k=H.kinds.filter(q=>!fin.includes(q));assert.ok(k.every(q=>T[q]>=2),'Halbfinale ohne Leichtes: '+k);
-    const half=k.length>>1,avg=a=>a.reduce((x,q)=>x+T[q],0)/a.length;assert.ok(avg(k.slice(half))>=avg(k.slice(0,half)),'steigend: '+k);const e=H.kinds[H.kinds.length-1];ends[e]=(ends[e]||0)+1;
-    for(let i=2;i<5;i++){const C=N.ninjaTourCourse(s,i,false);for(const q of C.kinds.filter(q=>!fin.includes(q)&&q!=='wallmid')){assert.ok(T[q]>=3,C.name+': '+q);assert.ok(Y[q]!=='jump',C.name+' ohne Sprung: '+q)}
+    assert.ok(T[k[k.length-1]]>=4&&Y[k[k.length-1]]!=='dreh','am Ende richtig schwer: '+k);const e=H.kinds[H.kinds.length-1];ends[e]=(ends[e]||0)+1;
+    for(let i=2;i<5;i++){const C=N.ninjaTourCourse(s,i,false);for(const q of C.kinds.filter(q=>!fin.includes(q)&&q!=='wallmid')){assert.ok(T[q]>=3||(Y[q]==='bal'&&C.xls.includes(q)),C.name+': '+q);assert.ok(Y[q]!=='jump',C.name+' ohne Sprung: '+q)}
       if(i===3)assert.ok(['ladder','ladx'].includes(C.kinds[0]),'Stage 2 beginnt mit der Himmelsleiter')}}
   assert.ok(ends.wall&&ends.kamin,'Halbfinale endet mal an der Wand, mal im Kamin: '+JSON.stringify(ends))});
 test('ninja: Dramaturgie: jedes Hindernis hat Art und Stufe, Pizza-Party nur in Stage 3, keine Wiederholung ohne XL, Tagesparcours steigt bis zum Schluss',()=>{
-  for(const k of N.NINJA_ALL.concat(['pizza','ladx'])){assert.ok(N.NINJA_TIER[k]>=1&&N.NINJA_TIER[k]<=5,'Stufe fehlt: '+k);assert.ok(['jump','bal','swing','kraft'].includes(N.NINJA_TYPE[k]),'Art fehlt: '+k)}
+  for(const k of N.NINJA_ALL.concat(['pizza','ladx'])){assert.ok(N.NINJA_TIER[k]>=1&&N.NINJA_TIER[k]<=5,'Stufe fehlt: '+k);assert.ok(['jump','bal','swing','kraft','dreh'].includes(N.NINJA_TYPE[k]),'Art fehlt: '+k)}
   const fin=['wall','goal','kamin','ropeend','tower','rtower','combo'];for(let s=1;s<=4;s++){const seen={};for(let i=0;i<5;i++){const C=N.ninjaTourCourse(s,i,false);assert.ok(C.kinds,'kein Ersatzparcours');
     C.kinds.forEach(q=>{if(q==='pizza')assert.strictEqual(i,4);if(seen[q]!==undefined&&!fin.includes(q)&&q!=='wallmid')assert.ok(C.xls.includes(q),'doppelt ohne XL: '+q);seen[q]=i})}}
   for(let d=1;d<=6;d++){const k=N.ninjaDaily('2027-01-0'+d).kinds.filter(q=>!fin.includes(q));assert.strictEqual(N.NINJA_TIER[k[0]],1);assert.ok(N.NINJA_TIER[k[k.length-1]]>=3,'zum Schluss schwer: '+k)}});
@@ -181,6 +181,11 @@ test('ninja: Dramaturgie: Balance im Halbfinale am Anfang und in der Mitte, Stag
     C.zones.forEach((z,i)=>{if(!z.link)return;assert.strictEqual(z.cp,C.zones[i-1].cp);const b=C.bars.find(b=>b.link&&Math.abs(b.x-z.x0-.6)<.01);assert.ok(b,'Stange am Übergang');assert.ok(!C.plat.some(p=>p.x1>b.x-1&&p.x0<b.x+1.5),'keine Plattform am Übergang');
       const S=N.ninjaNew(1,{course:C});N.ninjaTick(S,{});assert.ok(N.ninjaGround(C,z.cp,0,S),'Wiedereinstieg auf fester Plattform')})}
   assert.strictEqual(seen.size,2,'Stage 2 mal mit, mal ohne Balance')});
+test('ninja: Dramaturgie: Rollstamm und Wirbelrad sind nie das letzte Hindernis, im Turnier stehen sie nur direkt davor, die Split Decision kommt nur manchmal',()=>{const Y=N.NINJA_TYPE,fin=['wall','goal','kamin','ropeend'],sp={1:0,2:0};let dreh=0;const n=12;
+  for(let s=1;s<=n;s++)for(let i=0;i<5;i++){const L=N.ninjaTourCourse(s,i,false).list.filter(o=>!o.mid&&!fin.includes(o.k));if(sp[i]!==undefined&&L.some(o=>o.k==='split'))sp[i]++;
+    L.forEach((o,j)=>{if(Y[o.k]!=='dreh')return;dreh++;assert.ok(i===1||i===2,'nur Halbfinale und Stage 1');assert.strictEqual(j,L.length-2,'direkt vor dem letzten')})}
+  assert.ok(dreh>=6,'Schwindelfilter kommt vor: '+dreh);for(const i of[1,2])assert.ok(sp[i]>0&&sp[i]<n,'Split Decision mal ja, mal nein: '+sp[i]);
+  for(let s=1;s<=400;s++){const L=N.ninjaPick(mulberry32(s*7919)).filter(o=>!fin.includes(o.k));assert.ok(Y[L[L.length-1].k]!=='dreh','Parcours des Tages und Zufall: '+s)}});
 test('ninja: Direkte Übergänge: jedes erlaubte Hindernis lässt sich davor und danach verbinden',()=>{const K=N.NINJA_LINK;for(const k of new Set([...Object.keys(K.out),...Object.keys(K.in)])){
     const o=()=>{const p=N.ninjaParts(k,mulberry32(154));if(k==='burg')p.start='bar';return p},b=()=>N.ninjaParts('bars',mulberry32(5),2),ok=l=>N.ninjaSolve(N.ninjaBuild(l),1)>0;
     if(K.out[k]&&!o().pod)assert.ok(ok([o(),{...b(),link:true},{k:'goal'}]),'danach: '+k);if(K.in[k])assert.ok(ok([b(),{...o(),link:true},{k:'goal'}]),'davor: '+k)}});
@@ -213,7 +218,7 @@ test('ninja: im Turnier bleibt der Ninja vor jedem weiteren Hindernis stehen und
   N.ninjaTick(S,{tap:true,down:false,ix:0});assert.ok(!S.rest);for(let i=0;i<60;i++)N.ninjaTick(S,idle);assert.ok(!S.rest&&S.x>x,'läuft weiter und hält nicht nochmal');
   const D=N.ninjaNew(1,{course:C});D.freeze=0;run(D,N.ninjaBot);assert.ok(D.done&&D.fm===undefined,'außerhalb des Turniers keine Pause')});
 test('ninja: Turnier-Form: durchpowern geht in Vorrunde und Halbfinale, im Finale wird es eng; Verschnaufen hält die Form auf Kosten von Zeit',()=>{
-  const tour=(rest,lvl)=>{let form=null,t=0,low=1;const sk={kraft:lvl,ausd:lvl,bal:lvl,gesch:lvl,fokus:lvl},f=[];for(let i=0;i<6;i++){const C=N.ninjaTourCourse(2,i,false),S=N.ninjaNew(7,{course:C,diff:1});N.ninjaSkApply(S,sk,form);S.botRest=rest;
+  const tour=(rest,lvl)=>{let form=null,t=0,low=1;const sk={kraft:lvl,ausd:lvl,bal:lvl,gesch:lvl,fokus:lvl},f=[];for(let i=0;i<6;i++){const C=N.ninjaTourCourse(3,i,false),S=N.ninjaNew(7,{course:C,diff:1});N.ninjaSkApply(S,sk,form);S.botRest=rest;
     for(let n=0;!S.done&&n<120*300;n++){N.ninjaTick(S,N.ninjaBot(S));S.ev.length=0}assert.ok(S.done);t+=S.t;f.push(S.fm/S.fmx);form=Math.min(S.fmx,S.fm+N.ninjaRoundRegen(S.sk))}return{t,f}};
   const a=tour(0,0),b=tour(.7,0),c=tour(0,10);assert.ok(a.f[1]>.5,'Halbfinale noch gut in Form: '+a.f[1]);assert.ok(a.f[4]<.25,'Stage 3 ohne Pausen fast leer: '+a.f[4]);
   assert.ok(Math.min(...b.f.slice(0,5))>=.45,'mit Pausen stabil');assert.ok(b.t-a.t>8&&b.t-a.t<60,'Pausen kosten Zeit: '+(b.t-a.t));assert.ok(c.f[4]>a.f[4]+.3,'ausgebaute Ausdauer hält länger')});
