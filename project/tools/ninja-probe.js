@@ -10,7 +10,7 @@
      DIFF=2 node tools/ninja-probe.js          auf Profi
    Ausgabe: Erfolgsquote ohne Sturz je Hindernis und Könnerstufe, dazu eine Schwierigkeitszahl. */
 const path = require('path')
-const N = require(path.join(__dirname, '../games/ninja/core.js'))
+const N = require(process.env.CORE || path.join(__dirname, '../games/ninja/core.js'))
 
 /* Könnerstufen: Zeitfehler je Handlung (Standardabweichung in Sekunden), Reaktionszeit beim Balancieren,
    Fehler in der Zugstärke und in der Wischstärke (relativ), Zittern beim Ziehen (wechselt alle 0,1 s) */
@@ -67,10 +67,14 @@ function windowOf(states, I, d0, W, horizon) {
 }
 
 /* Ein Lauf durch einen Parcours. Ergebnis: geschafft ohne Sturz, und in welchem Abschnitt es schiefging */
-function probeRun(C, diff, skill, seed) {
+function probeRun(C, diff, skill, seed, opt) {
+  /* opt (nur Turnier): lives = so viele Stürze gehen weiter, sk = Fähigkeiten, form = Form am Start, limit = Zeitlimit */
+  const O = Object.assign({ lives: 1, sk: null, form: undefined, limit: 0 }, opt)
   const r = rng(seed)
   const H = N.NINJA.H
   const S = N.ninjaNew(1, { course: C, diff })
+  if (O.sk) N.ninjaSkApply(S, O.sk, O.form)
+  S.botRest = 0.6
   S.freeze = 0
   S.botPick = { split: r() < 0.5 ? 'a' : 'b', wall: 'wall' }
   const L = 40, W = 30, horizon = 200
@@ -130,9 +134,14 @@ function probeRun(C, diff, skill, seed) {
     N.ninjaTick(S, inp)
     const slip = S.ev.includes('slip')
     S.ev.length = 0
-    if (S.falls > f0 || slip) return { ok: false, zone: S.zone || (S.C.zones[S.zi] && S.C.zones[S.zi].type), t: S.t }
+    if (O.limit && S.t > O.limit) return { ok: false, zone: 'Zeit', t: S.t, falls: S.falls, S }
+    if (O.lives > 1 && S.falls > f0 && S.falls < O.lives) {
+      plan = null
+      down = false
+      quiet = -1
+    } else if (S.falls > f0 || (slip && O.lives < 2)) return { falls: S.falls, S, ok: false, zone: S.zone || (S.C.zones[S.zi] && S.C.zones[S.zi].type), t: S.t }
   }
-  return { ok: S.done && !S.falls, zone: S.done ? null : 'Zeit', t: S.t }
+  return { falls: S.falls, S, ok: S.done && (O.lives > 1 || !S.falls), zone: S.done ? null : 'Zeit', t: S.t }
 }
 
 /* Erfolgsquote eines Hindernisses im Training (ein Hindernis, dann der Buzzer) */
@@ -151,7 +160,48 @@ function probeTier(q) {
   return miss < 0.05 ? 1 : miss < 0.15 ? 2 : miss < 0.3 ? 3 : miss < 0.5 ? 4 : 5
 }
 
-if (require.main === module) {
+/* Ein ganzes Turnier: drei Leben für alle Runden, Form läuft mit. Ergebnis: erreichte Runde, übrige Leben, Zeitreserve je Runde */
+function probeTour(season, diff, skill, sk, seed) {
+  let lives = 3, form = null
+  const spare = [], where = []
+  for (let i = 0; i < N.NINJA_TOUR.length; i++) {
+    const C = N.ninjaTourCourse(season, i, false), limit = N.ninjaLimit(C, diff)
+    let won = false
+    while (lives > 0 && !won) {
+      const q = probeRun(C, diff, skill, seed * 31 + i * 7 + lives, { lives, sk, form, limit })
+      lives -= q.falls
+      if (q.ok) {
+        won = true
+        spare.push(1 - q.t / limit)
+        form = Math.min(q.S.fmx, q.S.fm + N.ninjaRoundRegen(q.S.sk))
+      } else {
+        where.push(q.zone)
+        if (q.zone === 'Zeit') lives--
+        else if (lives > 0) lives = 0
+      }
+    }
+    if (!won) return { stage: i, lives: 0, spare, where }
+  }
+  return { stage: N.NINJA_TOUR.length, lives, spare, where }
+}
+
+if (require.main === module && process.argv[2] === 'turnier') {
+  /* node tools/ninja-probe.js turnier 12 5   zwölf Turniere je Könner, alle Fähigkeiten auf 5 */
+  const runs = +(process.argv[3] || 12), lv = +(process.argv[4] || 0), diff = +(process.env.DIFF || 1), sk = {}
+  for (const k of N.NINJA_SKILLS) sk[k.id] = lv
+  for (const s of (process.env.WER || Object.keys(SKILLS).join()).split(',')) {
+    const reach = N.NINJA_TOUR.map(() => 0), sp = N.NINJA_TOUR.map(() => []), w = {}
+    let wins = 0
+    for (let j = 0; j < runs; j++) {
+      const q = probeTour(1 + (j % 6), diff, SKILLS[s], sk, 101 + j)
+      for (let i = 0; i < q.stage; i++) reach[i]++
+      q.spare.forEach((v, i) => sp[i].push(v))
+      q.where.forEach(z => (w[z] = (w[z] || 0) + 1))
+      if (q.stage === N.NINJA_TOUR.length) wins++
+    }
+    console.log(SKILLS[s].name.padEnd(11), 'Fähigkeiten ' + lv, 'geschafft je Runde (%):', reach.map(v => Math.round((100 * v) / runs)).join(' '), '| Zeitreserve (%):', sp.map(a => (a.length ? Math.round((100 * a.reduce((x, y) => x + y, 0)) / a.length) : '-')).join(' '), '| Ende:', JSON.stringify(w))
+  }
+} else if (require.main === module) {
   const kinds = process.argv[2] ? process.argv[2].split(',') : N.NINJA_ALL.concat(['pizza', 'rlog', 'whirl'])
   const runs = +(process.argv[3] || 24)
   const diff = +(process.env.DIFF || 1)
@@ -172,4 +222,4 @@ if (require.main === module) {
   if (process.env.JSON) console.log(JSON.stringify(Object.fromEntries(rows.map(x => [x.k, x.tier]))))
 }
 
-module.exports = { SKILLS, probeRun, probeKind, probeTier }
+module.exports = { SKILLS, probeRun, probeKind, probeTier, probeTour }

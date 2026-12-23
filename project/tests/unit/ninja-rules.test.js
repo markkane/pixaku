@@ -176,7 +176,7 @@ test('ninja: Dramaturgie: jedes Hindernis hat Art und Stufe, Pizza-Party nur in 
 test('ninja: Himmelsleiter: Wurf über zwei Stufen rastet zwei Stufen höher ein, am Turm kostet Werfen Kraft und Pausen bringen sie zurück',()=>{const C=N.ninjaBuild([N.ninjaParts('tower',mulberry32(1))]),k=gripAt(C,'ladder');const S=N.ninjaNew(1,{course:C});S.freeze=0;N.ninjaGrab(S,k);
   for(let i=0;i<50;i++)N.ninjaTick(S,{down:true,lvl:1});const st0=S.st;N.ninjaTick(S,{down:false,lvl:1});assert.ok(S.lf&&S.lup===1);assert.ok(st0-S.st>=N.NINJA.LAD_COST[1]-.001);
   for(let i=0;i<200&&S.lf;i++){const tap=Math.abs(S.lby-2*N.NINJA.LAD_STEP)<.03&&S.lvv<=0;N.ninjaTick(S,{tap})}assert.strictEqual(S.rk,2);
-  S.st=.3;for(let i=0;i<240;i++)N.ninjaTick(S,{});assert.ok(S.st>.5,'Pause erholt')});
+  S.st=.3;for(let i=0;i<240;i++)N.ninjaTick(S,{});assert.ok(S.st>.45,'Pause erholt')});
 test('ninja: Erfolge haben eindeutige Kennungen und Rekordbonus ist festgelegt',()=>{assert.ok(N.NINJA_PAY.rek>0)});
 test('ninja: Rettung setzt an die letzte sichere Haltung im Hindernis zurück, misslungene Rettung lässt wirklich fallen',()=>{const C=course('flybar'),k=gripAt(C,'flybar'),b=C.bars[k];const S=N.ninjaNew(1,{course:C});S.freeze=0;
   for(let i=0;i<120*30&&!(S.mode==='fly'&&S.fk>=1);i++)N.ninjaTick(S,N.ninjaBot(S));assert.strictEqual(S.mode,'fly');for(let i=0;i<120;i++)N.ninjaTick(S,{down:true,ix:0});const fk=S.fk;
@@ -413,3 +413,20 @@ test('ninja: Burgsturm: einmal außen um den Burgturm, vorn näher an der Kamera
   assert.ok(ninjaUntil(S,S=>S.mode==='bclimb'&&S.bar===k+1),'zur zweiten Zugbrücke');
   /* von der ersten Brücke direkt zur zweiten: nicht greifbar */
   const T=N.ninjaNew(1,{course:C});T.freeze=0;assert.ok(ninjaUntil(T,S=>S.mode==='air'&&S.lastBar===k-1));const w2=C.bars[k+1];T.x=w2.x-.3;T.y=w2.grips[2]-N.NINJA.REACH;T.vx=0;T.vy=0;assert.notStrictEqual(N.ninjaBarInReach(T),k+1)});
+
+/* ---------- Kraft an Seil und Himmelsleiter ---------- */
+const K=require('../../tools/ninja-kraft.js');
+test('ninja: Seil: Hämmern leert den Kraftbalken auf halber Höhe, ein ruhiger Rhythmus trägt bis oben',()=>{const end={k:'ropeend',H:10};
+  const fast=K.rope(end,()=>.13,0,1),mid=K.rope(end,()=>.33,0,1);assert.ok(!fast.ok&&fast.h<9,'hämmern scheitert: '+fast.h);assert.ok(mid.ok&&mid.t<8,'Rhythmus reicht: '+mid.t);
+  assert.ok(K.rope(end,(S,i)=>i%4===0&&i?1.5:.17,0,1).ok,'kurze Sprints mit Pausen gehen auch')});
+test('ninja: Himmelsleiter: nach zwei Vierern ist die Kraft fast weg, nur Vierer trägt keine zehn Stufen, gemischt geht es',()=>{
+  const S=[];const r=K.ladder(12,(T,i)=>{S.push(T.st);return 4},0,1);assert.ok(S[2]<.15,'nach zwei Vierern: '+S[2]);assert.ok(!r.ok);
+  assert.ok(!K.ladder(10,()=>4,0,1).ok,'nur Vierer');const mix=[4,2,1,1,1,1];assert.ok(K.ladder(10,(T,i)=>mix[i%6],0,1).ok,'gemischt');
+  assert.ok(K.ladder(6,()=>4,0,1).t<K.ladder(6,()=>1,0,1).t,'perfekt gefangen sind weite Würfe schneller');
+  const C=N.NINJA.LAD_COST;for(let i=1;i<4;i++)assert.ok(C[i]/(i+1)>C[i-1]/i,'je Stufe teurer')});
+test('ninja: Zusatzturnier: erst nach dem Sieg, neue Parcours und Prämien in derselben Woche, Montag wieder das Wochenturnier',()=>{
+  const ts={season:4,best:5,wins:1,v:2,won:4,paid:5,xpGot:[1,1],rekN:2};assert.ok(N.ninjaTourRoll(ts,4));assert.strictEqual(ts.best,5,'alter Stand bleibt');assert.ok(!N.ninjaTourRoll(ts,4));
+  assert.ok(N.ninjaTourMore(ts));assert.deepStrictEqual([ts.week,ts.extra,ts.best,ts.paid,ts.rekN,ts.wins],[4,1,-1,0,0,1]);assert.deepStrictEqual(ts.xpGot,[]);assert.ok(!N.ninjaTourMore(ts),'erst gewinnen');
+  assert.notDeepStrictEqual(N.ninjaTourCourse(ts.season,0,true).kinds.concat(N.ninjaTourCourse(ts.season,1,true).kinds),N.ninjaTourCourse(4,0,true).kinds.concat(N.ninjaTourCourse(4,1,true).kinds));
+  assert.strictEqual(N.ninjaTourLabel(ts),'Staffel 4 · Zusatzturnier 1');const s1=ts.season;ts.won=ts.season;N.ninjaTourMore(ts);assert.notStrictEqual(ts.season%2,s1%2,'Turm wechselt');
+  assert.ok(N.ninjaTourRoll(ts,5));assert.deepStrictEqual([ts.season,ts.extra],[5,0])});
