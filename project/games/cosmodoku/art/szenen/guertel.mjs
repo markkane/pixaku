@@ -46,7 +46,7 @@ export default ({ ebene }) => {
     schein(MX - 6, MY + 30, 170, '#ff8a35', .9, 54), E(MX - 6, MY + 30, 66, 12, '#ff9a45'), E(MX - 6, MY + 31, 48, 8, '#ffe08a'), E(MX - 6, MY + 32, 26, 4, '#fffbe6'),
     ...[-118, -72, 78, 116].map((q, i) => D.mast(MX + q, MY + (i % 3 ? 2 : 12), 54 + i % 2 * 14, 13, '#2a1833', '#ffc98a') + schein(MX + q, MY - 54 - i % 2 * 14 + (i % 3 ? 2 : 12), 22, '#ffe08a', .9) + K(MX + q, MY - 54 - i % 2 * 14 + (i % 3 ? 2 : 12), 2.6, '#fffbe6')),
     /* kleine Station am Grubenrand */
-    D.modul(31, 372, 474, 70, 25, { huelle: C, fenster: 3, spanten: 3, fg: .15 }), P('M372 499l-4 11h12ZM430 499l-2 13h12Z', C.kern), D.kuppel(32, 392, 475, 14, 13, { gruen: [], licht: '#ffd06b' }))
+    G('rotate(27 408 502)', P('M378 497l-4 12h12ZM430 497l-2 12h12Z', C.kern), D.modul(31, 372, 474, 70, 25, { huelle: C, fenster: 3, spanten: 3, fg: .15 }), D.kuppel(32, 392, 475, 14, 13, { gruen: [], licht: '#ffd06b' })))
   /* Sprengung: Druckstrahlen, Staub, glühende Trümmer */
   const bal = [], q = rnd(12)
   for (let i = 0; i < 18; i++) {
@@ -64,16 +64,16 @@ export default ({ ebene }) => {
 
   /* Die Pallas: Schleppgerüst, Container, Bohrarm, Fördertrichter */
   const s = [], cont = ['#e85a35', '#f0b84a', '#2f8f98', '#c23f45', '#f08a45', '#356a9c']
-  s.push(...[[-200, 30, -330, 138], [-150, 36, -290, 192], [-100, 38, -262, 262]].map(([a, b, c, d]) => S(`M${a} ${b}Q${(a + c) / 2 + 18} ${(b + d) / 2 + 20} ${c} ${d}`, '#0c1029', 3.4) + S(`M${a} ${b}Q${(a + c) / 2 + 18} ${(b + d) / 2 + 18} ${c} ${d}`, '#ffdca4', 1.1)))
+  s.push(...[[-200, 30, -326, 156], [-150, 36, -302, 206], [-100, 38, -284, 270]].map(([a, b, c, d]) => S(`M${a} ${b}Q${(a + c) / 2 + 18} ${(b + d) / 2 + 20} ${c} ${d}`, '#0c1029', 3.4) + S(`M${a} ${b}Q${(a + c) / 2 + 18} ${(b + d) / 2 + 18} ${c} ${d}`, '#ffdca4', 1.1) + K(c, d, 5, '#2a1833') + K(c + 1, d - 1, 2.6, '#ffdca4')))
   s.push(R(-40, -9, 350, 18, C.kern, 3), R(-40, -9, 350, 5, C.saum, 2), ...Array.from({ length: 15 }, (_, i) => S(`M${-34 + i * 23} 9l11 -15l11 15`, C.mittel, 1.6)))
   for (let i = 0; i < 6; i++) for (const y of [-1, 1]) {
     const x = 8 + i * 33, c = cont[(i * 2 + (y > 0 ? 3 : 0)) % 6], t = y < 0 ? -41 : 11
     s.push(R(x, t, 29, 30, c, 2), R(x, t, 29, 9, Z.mix(c, '#ffffff', .4), 2), R(x + 21, t, 8, 30, Z.mix(c, '#1a1030', .1)), R(x, t + 21, 29, 9, Z.mix(c, '#1a1030', .55), 2), ...[7, 14].map(a => R(x + a, t + 3, 1.8, 24, Z.mix(c, '#1a1030', .4))), R(x + 1, t, 27, 1.8, '#fff3d6'))
   }
   /* Triebwerke rechts */
-  s.push(...[-26, 0, 26].map(y => P(`M306 ${y - 9}h20l22 -8v34l-22 -8h-20Z`, C.dunkel) + P(`M306 ${y - 9}h20l22 -8v10h-42Z`, C.hell) + P(`M306 ${y + 5}h42v12l-22 -8h-20Z`, C.kern) + E(348, y, 4, 16, '#241a38') + E(348, y, 2.600, 11, '#4fc4d4')))
+  s.push(...[-26, 0, 26].map(y => P(`M306 ${y - 9}h20l22 -8v34l-22 -8h-20Z`, C.dunkel) + P(`M306 ${y - 9}h20l22 -8v10h-42Z`, C.hell) + P(`M306 ${y + 5}h42v12l-22 -8h-20Z`, C.kern) + R(346, y - 17, 4, 34, '#241a38', 2) + R(349, y - 11, 3, 22, '#4fc4d4', 1.5)))
   /* Radiatoren oben */
-  s.push(...[0, 1, 2, 3].map(i => P(eckig([[222 + i * 20, -9], [237 + i * 20, -9], [246 + i * 20, -92], [231 + i * 20, -92]]), '#f2d9b4') + P(eckig([[222 + i * 20, -9], [229 + i * 20, -9], [238 + i * 20, -92], [231 + i * 20, -92]]), '#a77a6e') + S(`M${226 + i * 20} -46h15`, C.kern, 1.4)))
+  s.push(...[0, 1, 2, 3].map(i => P(eckig([[222 + i * 20, -9], [237 + i * 20, -9], [237 + i * 20, -92], [222 + i * 20, -92]]), '#f2d9b4') + P(eckig([[222 + i * 20, -9], [229 + i * 20, -9], [229 + i * 20, -92], [222 + i * 20, -92]]), '#a77a6e') + S(`M${222 + i * 20} -46h15`, C.kern, 1.4)))
   /* Rumpf und Brücke */
   s.push(D.modul(41, -214, -40, 206, 82, { huelle: C, fenster: 5, streifen: '#f0a53a', spanten: 5, fg: .1, rund: 17 }))
   s.push(beschnitten('M-120 -40l12 -34h66l12 34Z', R(-130, -80, 110, 44, C.mittel), P('M-70 -80h50v44h-40Z', C.hell), R(-130, -52, 110, 14, C.dunkel, 0, { opacity: .6 })), P('M-104 -66h56l5 15h-66Z', '#1c2747'), P('M-101 -64h22l-8 11h-19Z', '#ffd77a'), P('M-74 -64h23l4 11h-34Z', '#ffc05a'), S('M-108 -74h66', C.saum, 2.4), D.schuessel(-136, -52, 13, -120, C), S('M-136 -50v12M-62 -74v-34M-52 -74v-20', C.mittel, 2.2), ...[0, 1, 2, 3, 4, 5].map(i => P(`M${-206 + i * 12} 30l8 -10h6l-8 10Z`, i % 2 ? '#241a38' : '#f0a53a')))

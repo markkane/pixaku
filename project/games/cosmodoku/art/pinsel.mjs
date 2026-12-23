@@ -279,6 +279,70 @@ const wirbel = (p, [la, lo, a, b, cs], dreh) => {
   return out.join('')
 }
 
+/* Planet mit Ringen, räumlich gerechnet, eine Kamera und eine Sonne für alles.
+   auf: Grad, um die man von oben auf die Ringebene blickt (negativ: von unten), neig: Drehung im Bild, licht: Richtung zur Sonne [rechts, oben, zum Betrachter].
+   ringe: [[innen, aussen, Farbe, Deckkraft], ...] in Planetenhalbmessern. Der Rest geht an gasplanet, dessen Bänder dadurch parallel zu den Ringen liegen. */
+export const ringplanet = (seed, cx, cy, r, o) => {
+  const B = o.auf * Math.PI / 180, N = o.neig * Math.PI / 180, l = Math.hypot(...o.licht), L = o.licht.map(v => v / l), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  const u = [Math.sin(N), Math.cos(N), 0], e1 = [Math.cos(N), -Math.sin(N), 0], e2 = [-Math.sin(B) * u[0], -Math.sin(B) * u[1], Math.cos(B)]
+  const Q = (q, w) => e1.map((v, i) => q * (Math.cos(w) * v + Math.sin(w) * e2[i])), bild = p => [(cx + p[0] * r) * 10, (cy - p[1] * r) * 10], pi = Math.PI
+  const band = (a, b, v, w) => {
+    const n = Math.max(3, Math.round((w - v) / .21)), T = Array.from({ length: n + 1 }, (_, i) => lerp(v, w, i / n))
+    return kurve(T.map(t => bild(Q(b, t)))) + 'L' + kurve(T.reverse().map(t => bild(Q(a, t)))).slice(1) + 'Z'
+  }
+  /* Planetenschatten auf den Ringen: Halbe Breite des Schattens auf jedem Ring */
+  const w0 = Math.atan2(-dot(L, e2), -dot(L, e1)), breite = q => {
+    let d = 0
+    for (; d < pi; d += .008) {
+      const p = Q(q, w0 + d), t = dot(p, L)
+      if (t > 0 || q * q - t * t > 1) break
+    }
+    return d
+  }
+  const haelfte = von => o.ringe.map(([a, b, c, al]) => {
+    const d = breite((a + b) / 2), bb = b + 1 / r, teile = [P(band(a, bb, von - .02, von + pi + .02), c, { opacity: al })]
+    for (const k of [-2, 0, 2]) {
+      const v = Math.max(von, w0 - d + k * pi), w = Math.min(von + pi, w0 + d + k * pi)
+      if (w - v > .01) teile.push(P(band(a, bb, v, w), mix(c, o.schatten || '#120a28', .86), { opacity: al }))
+    }
+    return teile.join('')
+  }).join('')
+  /* Ringschatten auf der Kugel: jeder Ringpunkt wandert mit dem Sonnenstrahl auf die Oberfläche */
+  const wurf = (q, w) => {
+    const p = Q(q, w), t = dot(p, L), D = t * t - q * q + 1
+    if (t <= 0) return null
+    /* Strahlen, die den Planeten verfehlen, enden an der Schattengrenze, Punkte auf der Rückseite am Rand */
+    let g = p.map((v, i) => v - (t - Math.sqrt(Math.max(0, D))) * L[i]), h = Math.hypot(...g)
+    g = g.map(v => v / h)
+    h = Math.hypot(g[0], g[1])
+    return bild(g[2] < 0 ? [g[0] / h * 1.03, g[1] / h * 1.03] : g)
+  }
+  const w1 = Math.atan2(dot(L, e2), dot(L, e1)), schatten = []
+  for (const [a, b, , al] of o.ringe) {
+    const X = [], Y = []
+    for (let i = -40; i <= 40; i++) {
+      const A = wurf(a, w1 + i * .04), C = wurf(b, w1 + i * .04)
+      if (A && C) { X.push(A); Y.push(C) }
+    }
+    if (X.length > 2) schatten.push(P(eckig(X, false) + 'L' + eckig(Y.reverse(), false).slice(1) + 'Z', o.ringschatten || '#3a1a3e', { opacity: F(al > .8 ? .58 : .28) }))
+  }
+  /* Zehnfach gezeichnet und verkleinert, damit die schmalen Bänder beim Runden der Pfade nicht aufreißen */
+  const fein = d => G('scale(.1)', d)
+  return fein(haelfte(pi)) + gasplanet(seed, cx, cy, r, { ...o, kipp: o.auf, roll: o.neig, licht: [L[0], -L[1]], weit: Math.hypot(L[0], L[1]) }) + beschnitten(kreisPfad(cx, cy, r), fein(schatten.join(''))) + fein(haelfte(0))
+}
+/* Ringe nach Art des Saturn: dunkler C-Ring, heller B-Ring, Cassini-Teilung, A-Ring mit Enckelücke. n: Anzahl der Bänder */
+export const saturnringe = (n, farben) => {
+  const out = [], s = 1.04 / n
+  for (let i = 0; i < n; i++) {
+    const a = 1.24 + i * s, b = a + s, m = noise(i * 74 / n * .9, 0, 5)
+    for (const [v, w, h, al] of [[1.24, 1.5, .2 + m * .24, .6], [1.5, 1.95, .6 + m * .4, 1], [2.03, 2.21, .46 + m * .32, 1], [2.222, 2.28, .5 + m * .3, 1]]) {
+      const x = Math.max(a, v), y = Math.min(b, w)
+      if (y - x > .003) out.push([x, y, rampe(farben, h), al])
+    }
+  }
+  return out
+}
+
 /* ---------- Gelände ---------- */
 /* Bergkette: gipfel [[x,y],...] von links nach rechts, dazwischen zerklüftet. Licht kommt von links (seite -1) oder rechts (1).
    Farben: grund, licht, tief (Kerben). unten: Unterkante */
@@ -418,7 +482,11 @@ export const brocken = (seed, cx, cy, r, c, o = {}) => {
     const w = q() * 6.28, g = Math.sqrt(q()) * r * .86, x = cx + Math.cos(w) * g * st[0], y = cy + Math.sin(w) * g * st[1], l = clamp(.5 - ((x - cx) * lx + (y - cy) * ly) / r * -.62), a = r * (.08 + q() * .2), b = q() * 3
     out.push(P(eckig([0, 1, 2, 3].map(k => [x + Math.cos(b + k * 1.6 + q() * .5) * a, y + Math.sin(b + k * 1.6 + q() * .5) * a * .6])), l > .6 ? (q() < .6 ? c.licht : c.grund) : l > .35 ? (q() < .5 ? c.grund : c.dunkel) : c.tief, { opacity: F(.35 + q() * .4) }))
   }
-  for (const [kx, ky, kr] of o.krater || []) out.push(krater(cx + kx * r, cy + ky * r, kr * r, kr * r * .74, c, [lx, ly]))
+  for (const [kx, ky, kr] of o.krater || []) {
+    /* Zum Rand hin sieht man die runden Krater immer schräger, die kurze Achse zeigt zur Mitte */
+    const w = Math.atan2(ky / st[1], kx / st[0]), f = Math.sqrt(1 - Math.min(.9, Math.hypot(kx / st[0], ky / st[1])) ** 2), X = cx + kx * r, Y = cy + ky * r
+    out.push(G(`translate(${F(X)} ${F(Y)}) rotate(${F(w * 57.296)})`, krater(0, 0, kr * r * f * .95, kr * r * .95, c, [lx * Math.cos(w) + ly * Math.sin(w), ly * Math.cos(w) - lx * Math.sin(w)])))
+  }
   if (r > 14) out.push(koernung(seed + 2, Math.round(Math.min(4200, r * r / 5)), [cx - r * 1.2, cy - r * 1.2, r * 2.4, r * 2.4], (x, y) => .8 * weich(.5, 1.3, Math.hypot(x - zx, y - zy) / r), c.tief, [.4, .9 + r * .002], .85))
   /* Lichtsaum */
   const s = T.filter(([x, y]) => ((x - cx) * lx + (y - cy) * ly) / r > .22), k = Math.max(1, r * .02)

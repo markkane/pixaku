@@ -41,6 +41,14 @@ Das Licht kommt in jeder Szene aus einer Richtung, und die Lage der Dinge muss p
 den Ringen, Sonnenseite der Planeten auf der Karte). Schattierung entsteht aus Körnung und Pinselzügen, Verläufe bleiben Himmel und Boden vorbehalten.
 Die Himmelskörper der Karte müssen zu `COSMODOKU_MAPPOS` in `js/camp.js` passen.
 
+Jede Szene hat genau eine Kamera. Daraus folgt für alles, was man zeichnet:
+
+- Die Sonne wird zu Beginn der Szene festgelegt. Lichtkanten zeigen zu ihr, Schlagschatten von ihrem Fußpunkt am Horizont weg.
+- Was unter dem Horizont steht, sieht man von oben, was darüber liegt, von unten. Kreise am Boden sind Ellipsen, die zum Horizont hin flacher werden.
+- Ein Drehkörper hat nur ein Ellipsenverhältnis (`SICHT` bei der Ares). Sieht man hinten in die Düse, sieht man auch vom Ring die Rückseite.
+- Ringplaneten zeichnet `ringplanet`. Es rechnet Ringe, Bänder, Ringschatten und Planetenschatten räumlich aus Blickwinkel und Sonnenrichtung.
+- Leute in gleicher Entfernung sind gleich groß, Türen passen zu ihnen.
+
 ## Neu bauen
 
 ```

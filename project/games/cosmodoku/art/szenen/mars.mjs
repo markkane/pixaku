@@ -25,6 +25,12 @@ const tafel = (seed, x0, x1, y, h, unten, c) => {
 }
 const clamp01 = v => Math.max(0, Math.min(1, v))
 
+/* Schlagschatten: Die Sonne steht tief hinter der Szene, Schatten laufen von ihrem Fußpunkt weg auf den Betrachter zu */
+const schatten = (a, b, y, k = 1.35, op = .5) => {
+  const p = (x, f) => [SX + (x - SX) * f, 466 + (y - 466) * f]
+  return P(eckig([p(a, 1), p(b, 1), p(lerp(a, b, .88), k), p(lerp(a, b, .12), k)]), '#3c1530', { opacity: op })
+}
+
 export default ({ ebene }) => {
   /* Himmel */
   const dicht = (x, y) => (1 - weich(120, 330, y)) * (1 - weich(520, 1000, x) * .8)
@@ -44,7 +50,8 @@ export default ({ ebene }) => {
 
   /* Tafelberge, nach vorn dunkler */
   ebene('static', 24, '',
-    tafel(31, 40, 236, 356, 74, 470, { grund: '#b5685d', licht: '#f0a878', tief: '#8d4a55', dunst: '#f3b98a', saum: '#ffe3b4' }),
+    /* Die Sonne steht rechts von diesem Berg, also gespiegelt zeichnen */
+    G('translate(276 0) scale(-1 1)', tafel(31, 40, 236, 356, 74, 470, { grund: '#b5685d', licht: '#f0a878', tief: '#8d4a55', dunst: '#f3b98a', saum: '#ffe3b4' })),
     tafel(32, 420, 640, 338, 92, 480, { grund: '#a65a58', licht: '#ee9d70', tief: '#7f414f', dunst: '#f0ab7c', saum: '#ffdca8' }),
     tafel(33, 712, 800, 368, 60, 476, { grund: '#a9605a', licht: '#ea9a6e', tief: '#83444f', dunst: '#eaa277', saum: '#ffdca8' }),
   )
@@ -92,12 +99,13 @@ export default ({ ebene }) => {
   /* Die Basis */
   const bx = 176, by = 560
   ebene('static', 100, '',
-    E(430, by + 12, 330, 17, '#3c1530', { opacity: .7 }), P(strich([[180, by + 8], [470, by + 26], [820, by + 20]], [0, 26, 0]), '#3c1530', { opacity: .55 }),
+    P(kurve([[168, 572], [150, 600], [176, 626], [290, 638], [410, 628], [452, 602], [430, 572]]) + 'Z', '#3c1530', { opacity: .5 }), schatten(404, 722, by + 11, 1.32), schatten(634, 646, by + 11, 1.9, .4),
     schein(300, by + 6, 240, '#ffd06b', .5, 34),
     D.modul(61, 466, by - 82, 150, 44, { huelle: c, fenster: 4, spanten: 4, streifen: '#2f8f8c' }),
     R(520, by - 40, 14, 12, c.kern), R(560, by - 40, 14, 12, c.kern),
-    D.kuppel(62, 296, by + 4, 128, 118),
-    P(`M160 ${by + 12}q0 -16 12 -16h250q12 0 12 16Z`, c.dunkel), P(`M162 ${by + 6}q2 -10 10 -10h250q9 0 10 10Z`, c.hell), P(`M160 ${by + 12}q0 -3 4 -5h268q3 2 3 5Z`, c.kern),
+    D.kuppel(62, 296, by + 4, 128, 118, { fuss: 10 }),
+    /* Sockel: Kreis, leicht von oben gesehen */
+    P('M160 564Q296 586 432 564L434 573Q296 599 158 573Z', c.dunkel), P('M160 564Q296 586 432 564V568Q296 590 160 568Z', c.hell), P('M159 570Q296 594 433 570L434 573Q296 599 158 573Z', c.kern),
     D.modul(63, 402, by - 50, 262, 64, { huelle: c, fenster: 6, streifen: '#f2572f', spanten: 5 }),
     /* Schleuse */
     D.modul(64, 652, by - 38, 72, 50, { huelle: c, rund: 9, spanten: 2 }), R(676, by - 24, 26, 34, c.kern, 5), R(679, by - 21, 20, 29, '#ffc65a', 4), R(679, by - 21, 20, 11, '#fff2bd', 4), schein(689, by + 12, 54, '#ffc65a', .7, 13),
@@ -110,8 +118,8 @@ export default ({ ebene }) => {
     P(strich([[140, by + 16], [290, by + 7], [470, by + 18], [640, by + 12], [790, by + 24]], [0, 13, 17, 12, 0]), '#d9714a'), P(strich([[170, by + 12], [260, by + 5], [360, by + 11]], [0, 5, 0]), '#ffc58a'), P(strich([[560, by + 13], [640, by + 6], [720, by + 14]], [0, 5, 0]), '#ffb779'))
   /* Rover und Solarfeld */
   const pan = (x, y, s) => G(`translate(${x} ${y}) scale(${s})`, S('M0 0V24M34 0V24', '#4a2038', 3), P('M-18 4L-4 -16H60L48 4Z', '#173f5f'), P('M-18 4L-4 -16H18L6 4Z', '#4f9bb0'), S('M-11 -6H54M6 4L18 -16M27 4L38 -16', '#bfe8dd', 1.2, { opacity: .7 }), P('M-18 4H48L47 7H-19Z', '#ffcf94'), P(strich([[4, 2], [26, -4], [46, 3]], [0, 8, 0], { m: 2 }), '#e08a55'))
-  ebene('static', 100, '', ...[[196, 634, .82], [268, 646, .92], [118, 650, .95]].map(q => pan(...q)),
-    G('translate(770 556)', E(30, 34, 54, 7, '#35122c', { opacity: .7 }), P('M-14 24V6q0 -5 5 -6l14 -3L16 -20q2 -5 8 -5h26q6 0 9 6l7 17q9 2 9 9v17Z', c.mittel), P('M-14 12V6q0 -5 5 -6l14 -3L16 -20q2 -5 8 -5h18L36 0L30 12Z', c.hell), P('M-14 17H75V24H-14Z', c.kern), P('M20 -18q1 -3 5 -3h11V-3H11Z', '#2b3a5c'), P('M22 -17q1 -2 3 -2h6L22 -5H14Z', '#8fc0c4'), P('M41 -21h8q4 0 6 4l6 14H41Z', '#1c2740'), R(-14, 9, 89, 3.5, '#f2572f'),
+  ebene('static', 100, '', ...[[196, 634, .82], [268, 646, .92], [118, 650, .95]].flatMap(q => [schatten(q[0] - 16 * q[2], q[0] + 48 * q[2], q[1] + 24 * q[2], 1.16, .4), pan(...q)]),
+    G('translate(770 556)', P(eckig([[-14, 32], [74, 32], [150, 58], [70, 58]]), '#35122c', { opacity: .5 }), P('M-14 24V6q0 -5 5 -6l14 -3L16 -20q2 -5 8 -5h26q6 0 9 6l7 17q9 2 9 9v17Z', c.mittel), P('M-14 12V6q0 -5 5 -6l14 -3L16 -20q2 -5 8 -5h18L36 0L30 12Z', c.hell), P('M-14 17H75V24H-14Z', c.kern), P('M20 -18q1 -3 5 -3h11V-3H11Z', '#2b3a5c'), P('M22 -17q1 -2 3 -2h6L22 -5H14Z', '#8fc0c4'), P('M41 -21h8q4 0 6 4l6 14H41Z', '#1c2740'), R(-14, 9, 89, 3.5, '#f2572f'),
       ...[0, 30, 60].map(x => K(x, 25, 10.5, '#2a1428') + K(x, 25, 4.5, c.dunkel) + S(`M${x - 8} 19A10 10 0 0 1 ${x + 2} 15`, '#ffb779', 1.6)), P(strich([[-20, 32], [20, 27], [80, 33]], [0, 7, 0], { m: 2 }), '#d06a48')))
   ebene('blink', 100, '1', schein(1004, 362, 26, '#ff5a3a', .9), K(1004, 362, 3.6, '#fff0dc'))
   ebene('blink', 100, '3.4', schein(640, by - 178, 30, '#ff5a3a', .9), K(640, by - 178, 4, '#fff0dc'))

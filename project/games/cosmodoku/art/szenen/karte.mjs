@@ -1,7 +1,7 @@
 /* Karte der Reise, hochkant. Die Lage der Himmelskörper muss zu COSMODOKU_MAPPOS in js/camp.js passen:
    Mars 76/86, Mond 46/64, Erde 30/72, Gürtel 70/56, Europa 37/33, Saturn 50/8 Prozent. */
 import * as Z from '../pinsel.mjs'
-const { P, S, K, E, R, G, F, strich, kurve, koernung, schein, verlauf, sterne, schwung, gasplanet, brocken, erde, krater, beschnitten, weich, fbm, noise, rnd, lerp, rampe, kreisPfad, kreisverlauf } = Z
+const { P, S, K, E, R, G, F, strich, kurve, koernung, schein, verlauf, sterne, schwung, gasplanet, ringplanet, saturnringe, brocken, erde, krater, beschnitten, weich, fbm, noise, rnd, lerp, rampe, kreisPfad, kreisverlauf } = Z
 export const groesse = [600, 1050]
 const W = 600, H = 1050, SX = 86, SY = 1012
 
@@ -57,15 +57,9 @@ export default ({ ebene }) => {
     gasplanet(5, 360, 303, 93, { grund: '#f3dcb8', roll: 12, kipp: 6, licht: [-.42, .9], weit: .62, schatten: '#140a30', wirr: 1.3, saum: '#fff6e0', wider: '#7a5ac0', glanz: '#fff6e0', striche: 70, strichfarben: ['#fff2d8', '#8f3f38', '#e8a06a', '#c96b48'], baender: [[90, 60, '#a9705c'], [54, 44, '#f6e4c4'], [40, 32, '#c98a66'], [24, 7, '#b3543c'], [18, 11, '#d47a4c'], [3, -5, '#fff2d8'], [-8, -21, '#a34a3a'], [-28, -36, '#e6b384'], [-42, -54, '#c07a5a'], [-62, -90, '#95625a']], wirbel: [[-22, -6, 17, 8, ['#f6dcb4', '#d9774f', '#b83a30', '#e8794c']]] }),
     schein(222, 346, 40, '#bfeaff', .5), K(222, 346, 17, '#2f4f94'), beschnitten(kreisPfad(222, 346, 17), K(218, 351, 17, '#a9d9f0'), K(216, 354, 14, '#f4fdff'), S('M205 350Q218 342 238 348M210 338Q222 350 226 364M206 358Q220 352 236 358', '#b8705a', 1.100)))
   /* Saturn mit Ringen */
-  const CX = 300, CY = 84, CR = 40, NE = -13 * Math.PI / 180
-  const ring = (q, w) => {
-    const a = w * Math.PI / 180, x = Math.cos(a) * q * CR, y = Math.sin(a) * q * CR * .27
-    return [CX + x * Math.cos(NE) - y * Math.sin(NE), CY + x * Math.sin(NE) + y * Math.cos(NE)]
-  }
-  const bahn = (v, b) => Array.from({ length: 15 }, (_, i) => {
-    const q = 1.34 + i * .076
-    return i === 9 ? '' : `<path d="${kurve(Array.from({ length: 13 }, (_, k) => ring(q, lerp(v, b, k / 12))))}" fill="none" stroke="${rampe(['#7d5560', '#d99a70', '#ffdca4', '#fff4d8'], i < 3 ? .2 + i * .1 : .5 + noise(i * .9, 0, 5) * .5)}" stroke-width="3.400" opacity=".96"/>`
-  }).join('')
-  ebene('static', 100, '', schein(CX, CY, 130, '#ffc070', .4), bahn(179, 361), P(kurve([ring(1.25, 250), ring(2.4, 262)]) + 'L' + kurve([ring(2.4, 292), ring(1.25, 306)]).slice(1) + 'Z', '#0d0924', { opacity: .7 }),
-    gasplanet(8, CX, CY, CR, { grund: '#f6cf90', roll: 13, kipp: 15, licht: [-.25, .97], weit: .62, schatten: '#160a30', wirr: 1, saum: '#fff6dc', wider: '#a05a9a', striche: 26, strichfarben: ['#fff4d4', '#c97a4c', '#e08a5a'], baender: [[90, 62, '#a86a5e'], [54, 38, '#f7dca4'], [32, 16, '#d98a58'], [6, -12, '#fff0c6'], [-22, -40, '#e8a566'], [-54, -90, '#c97a50']] }), bahn(-1, 181))
+  /* Die Sonne steht unten links. Wir sehen die Ringe deshalb von unten, auf ihre beleuchtete Seite */
+  ebene('static', 100, '', schein(300, 84, 130, '#ffc070', .4), ringplanet(8, 300, 84, 40, {
+    auf: -15.7, neig: -13, licht: [-.3, -.42, .86], ringe: saturnringe(20, ['#3a2850', '#7d5560', '#c48a68', '#ecc08a', '#ffe6b8', '#fff6e0']),
+    grund: '#f6cf90', schatten: '#160a30', wirr: 1, saum: '#fff6dc', wider: '#a05a9a', striche: 26, strichfarben: ['#fff4d4', '#c97a4c', '#e08a5a'], baender: [[90, 62, '#a86a5e'], [54, 38, '#f7dca4'], [32, 16, '#d98a58'], [6, -12, '#fff0c6'], [-22, -40, '#e8a566'], [-54, -90, '#c97a50']],
+  }))
 }
