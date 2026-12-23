@@ -60,15 +60,15 @@ function labPayout(r){if(!LB||LB.tut!==undefined)return 0;const w=labWallet(),P=
   w.coins+=n;labWalletSave(w);return n}
 
 /* Silberschlüssel und Glücksklee aufheben */
-function labKeyPick(){LB.skey=true;tone(988,.1,'triangle',.05);tone(1319,.16,'triangle',.05,.08);labSpark(LB.L.skey,'#e8f0ff',16,3);toast('Silberschlüssel! Damit geht die verschlossene Truhe auf.',2600)}
-function labCloverPick(){const w=labWallet();LB.cloverHere=true;w.clover=true;labWalletSave(w);tone(784,.1,'sine',.05);tone(1175,.18,'sine',.05,.09);labSpark(LB.L.clover,'#5aff7a',18,3);toast('Glücksklee! Im nächsten Level gibt es doppelt so viele Taler.',3200)}
+function labKeyPick(){LB.skey=true;klang('schluessel');labSpark(LB.L.skey,'#e8f0ff',16,3);toast('Silberschlüssel! Damit geht die verschlossene Truhe auf.',2600)}
+function labCloverPick(){const w=labWallet();LB.cloverHere=true;w.clover=true;labWalletSave(w);klang('klee');labSpark(LB.L.clover,'#5aff7a',18,3);toast('Glücksklee! Im nächsten Level gibt es doppelt so viele Taler.',3200)}
 
 /* Truhe öffnen: Taler beim ersten Mal, dazu das Relikt, wenn eines darin liegt. Eine volle Reliktreihe einer Welt bringt Taler extra. Liegt im Level ein Silberschlüssel, bleibt die Truhe ohne ihn zu. */
-function labChestOpen(){const L=LB.L;if(L.skey>=0&&!LB.skey){if(!LB.lockT||performance.now()-LB.lockT>2500){LB.lockT=performance.now();tone(180,.12,'square',.04);toast('Die Truhe ist verschlossen. Irgendwo liegt ein Silberschlüssel.',2400)}return}
-  const w=labWallet();LB.chestOpen=true;tone(523,.12,'triangle',.06);tone(784,.16,'triangle',.06,.1);tone(1047,.24,'triangle',.05,.22);labSpark(L.chest,'#ffd84d',26,4);labSpark(L.chest,'#fff6c8',12,2);
+function labChestOpen(){const L=LB.L;if(L.skey>=0&&!LB.skey){if(!LB.lockT||performance.now()-LB.lockT>2500){LB.lockT=performance.now();klang('truhezu');toast('Die Truhe ist verschlossen. Irgendwo liegt ein Silberschlüssel.',2400)}return}
+  const w=labWallet();LB.chestOpen=true;klang('truhe');labSpark(L.chest,'#ffd84d',26,4);labSpark(L.chest,'#fff6c8',12,2);
   let n=0,msg='';const ri=labRelicIdx(L);
   if(LB.rnd)n=LPAY.rnd.chest;else if(!w.chest.includes(LB.n)){n=LPAY.chest[0]+LB.wi*LPAY.chest[1]+(L.skey>=0?LPAY.key:0);w.chest.push(LB.n)}
-  if(ri>=0&&!LB.rnd&&!w.rel.includes(ri)){w.rel.push(ri);const wi=Math.floor(ri/3),set=[0,1,2].every(k=>w.rel.includes(wi*3+k));msg=`Relikt gefunden: ${LREL[wi][ri%3]}!`;if(set){n+=LPAY.set;msg+=` Alle drei aus ${LTH[wi].name}, dafür gibt es ${LPAY.set} Taler extra.`}
+  if(ri>=0&&!LB.rnd&&!w.rel.includes(ri)){w.rel.push(ri);klang('relikt');const wi=Math.floor(ri/3),set=[0,1,2].every(k=>w.rel.includes(wi*3+k));msg=`Relikt gefunden: ${LREL[wi][ri%3]}!`;if(set){n+=LPAY.set;msg+=` Alle drei aus ${LTH[wi].name}, dafür gibt es ${LPAY.set} Taler extra.`}
     const un=LGARB.filter(g=>g.relics===w.rel.length);for(const g of un){w.own.push(g.id);msg+=` Neu in der Garderobe: ${g.name}.`}}
   w.coins+=n;labWalletSave(w);toast(msg?(n?`Schatztruhe, +${n} Kronentaler. `:'')+msg:n?`Schatztruhe, +${n} Kronentaler!`:'Die Truhe kennst du schon, sie ist leer.',msg?4200:2200)}
 
@@ -86,9 +86,9 @@ function labWardrobe(tab){const w=labWallet(),mon=new Date().getMonth();tab=tab|
     <div class="lgTabs">${LSLOT.concat([['rel','Relikte']]).map(([k,n])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>${body}
     <div class="btns"><button class="primary" id="lgClose">Fertig</button></div>`);
   s.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{closeSheet();labWardrobe(b.dataset.tab)});
-  s.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const x=labWallet();x.wear[tab]=b.dataset.wear;labWalletSave(x);sfx.tick();closeSheet();labWardrobe(tab)});
-  s.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const x=labWallet(),g=LGARB.find(i=>i.id===b.dataset.buy);if(x.coins<g.price){toast(`Dafür fehlen noch ${g.price-x.coins} Kronentaler.`,1800);sfx.bad();return}
-    x.coins-=g.price;x.own.push(g.id);x.wear[tab]=g.id;labWalletSave(x);tone(660,.1,'triangle',.06);tone(990,.18,'triangle',.06,.08);closeSheet();labWardrobe(tab)});
+  s.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const x=labWallet();x.wear[tab]=b.dataset.wear;labWalletSave(x);klang('anziehen');closeSheet();labWardrobe(tab)});
+  s.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const x=labWallet(),g=LGARB.find(i=>i.id===b.dataset.buy);if(x.coins<g.price){toast(`Dafür fehlen noch ${g.price-x.coins} Kronentaler.`,1800);klang('nein');return}
+    x.coins-=g.price;x.own.push(g.id);x.wear[tab]=g.id;labWalletSave(x);klang('kauf');closeSheet();labWardrobe(tab)});
   s.querySelector('#lgClose').onclick=()=>{closeSheet();if(typeof labCamp==='function'&&$('#lcamp').classList.contains('on'))labCampCoins()}}
 function labCampCoins(){const e=$('#lcCoins');if(e)e.textContent=labWallet().coins+' Taler'}
 
@@ -134,5 +134,5 @@ function labDance(id,u,x,y,z){const e=Math.max(0,1-u/LDANCE_T),r={y:0,spin:0,fli
   if(id==='pirouette'){r.y=Math.sin(Math.min(1,u/LDANCE_T)*Math.PI)*.35;r.spin=Math.min(1,u/LDANCE_T)*Math.PI*4}
   else if(id==='salto'){const k=Math.min(1,u/LDANCE_T);r.y=Math.sin(k*Math.PI)*1.1;r.flip=k<.15?0:Math.min(1,(k-.15)/.7)*Math.PI*2}
   else{r.y=Math.abs(Math.sin(u*7))*.7*e;if(id==='feuerwerk'){LB.fw=LB.fw||0;const due=[.1,.4,.7].filter(q=>u>=q).length;while(LB.fw<due){LB.fw++;const col=new THREE.Color(['#ff5a2a','#ffd84d','#5ad8ff','#ff4f8b'][LB.fw%4]),cx=x+(Math.random()-.5)*1.6,cz=z+(Math.random()-.5)*1.2;
-      for(let k=0;k<26;k++){const a=k/26*Math.PI*2,v=1.6+Math.random()*.8;LAB.parts.push({x:cx,y:y+1.8,z:cz,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6+.8,vz:Math.sin(a*1.7)*v*.5,t:0,l:.7+Math.random()*.3,c:col,s:.09,fl:1})}tone(300+LB.fw*120,.18,'triangle',.04)}}}
+      for(let k=0;k<26;k++){const a=k/26*Math.PI*2,v=1.6+Math.random()*.8;LAB.parts.push({x:cx,y:y+1.8,z:cz,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6+.8,vz:Math.sin(a*1.7)*v*.5,t:0,l:.7+Math.random()*.3,c:col,s:.09,fl:1})}klang('rakete')}}}
   return r}

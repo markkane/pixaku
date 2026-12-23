@@ -39,10 +39,10 @@ zoellner:{
   init(B,L){const W=L.W;for(const[y,a,b]of L.boss.rail)for(let x=a;x<=b;x++)L.grid[y*W+x]=1;B.carts=L.boss.rail.map(([y,a,b])=>({y,x:a,a,b,done:false,vx:a}));for(const k of B.carts)L.grid[k.y*W+k.x]=2;B.zy=4;B.zd=1},
   step(B,L,now,dt,c,px,py){const col=L.boss.col[b2Ph(B)];if(c<(B.zh||0)){}else{const y0=B.zy;B.zy+=B.zd*L.boss.sp[b2Ph(B)]*dt;if(B.zy>=L.H-2){B.zy=L.H-2;B.zd=-1}if(B.zy<=1){B.zy=1;B.zd=1}
       /* Steht Pia in einer Reihe, bleibt er dort kurz stehen und versperrt sie */
-      if(!LB.roll&&px!==col&&(y0-py)*(B.zy-py)<=0&&c>(B.zn||0)){B.zy=py;B.zh=c+900;B.zn=c+2600;tone(200,.1,'square',.04)}}
+      if(!LB.roll&&px!==col&&(y0-py)*(B.zy-py)<=0&&c>(B.zn||0)){B.zy=py;B.zh=c+900;B.zn=c+2600;ltone(200,.1,'square',.04)}}
     if(b2Near(col,B.zy,.6,now))labCaught(now,'Der Zöllner hat dich erwischt. Zurück zum Start.')},
   bump(B,L,end,dx,dy,now){const W=L.W,t=end+dx+dy*W,k=B.carts.find(k=>k.y*W+k.x===t);if(!k||k.done)return;
-    if(dy){toast('Der Karren rollt nur auf seiner Schiene.',1700);return}const nx=k.x+dx;if(nx<k.a||nx>k.b)return;L.grid[t]=1;k.x=nx;L.grid[k.y*W+nx]=2;tone(260,.12,'square',.05);
+    if(dy){toast('Der Karren rollt nur auf seiner Schiene.',1700);return}const nx=k.x+dx;if(nx<k.a||nx>k.b)return;L.grid[t]=1;k.x=nx;L.grid[k.y*W+nx]=2;ltone(260,.12,'square',.05);
     if(nx===k.b){k.done=true;labSpark(k.y*W+nx,'#ffd84d',22,4);labBossHit(now);if(B.hp>0)B.phase++}},
   build(c){const{M,S,T,L,bo}=c,D=L.boss;bo.carts=[];
     D.rail.forEach(([y,a,b])=>{for(let x=a;x<=b;x++){const r=b2Tile(c,'#2a1c14',.6);r.scale.set(1,1,.14);r.visible=true;b2Put(r,x,y,.111)}const p=b2Tile(c,'#ffd84d',.75,.8);p.visible=true;b2Put(p,b,y,.112);
@@ -56,13 +56,13 @@ zoellner:{
     B.vc=B.vc===undefined?L.boss.col[0]:B.vc+(L.boss.col[b2Ph(B)]-B.vc)*Math.min(1,dt*6);bo.lane.forEach((m,i)=>b2Put(m,L.boss.col[b2Ph(B)],i+1,.108));bo.g.position.set(LAB.X(B.vc),dead?-2.2*Math.min(1,(now-B.hitAt)/700):Math.abs(Math.sin(t*7))*.07,LAB.Z(B.zy));bo.g.rotation.y=dead?t*10:B.zd>0?0:Math.PI}},
 krake:{
   init(B,L){B.on=[0,0,0];B.tt=null;B.next=LB.clock+2600;B.water=[];for(let i=0;i<L.grid.length;i++)if(L.grid[i]===3)B.water.push(i)},
-  arrive(B,L,cell,now){const c=LB.clock;L.boss.win.forEach((q,k)=>{if(cell!==q[1]*L.W+q[0])return;if(B.on[k]>c){B.on[k]=c+10000;return}B.on[k]=c+10000;labSpark(cell,'#58e6ff',20,4);tone(520,.2,'triangle',.06);labBossHit(now);B.phase=3-Math.max(0,B.hp)})},
+  arrive(B,L,cell,now){const c=LB.clock;L.boss.win.forEach((q,k)=>{if(cell!==q[1]*L.W+q[0])return;if(B.on[k]>c){B.on[k]=c+10000;return}B.on[k]=c+10000;labSpark(cell,'#58e6ff',20,4);ltone(520,.2,'triangle',.06);labBossHit(now);B.phase=3-Math.max(0,B.hp)})},
   step(B,L,now,dt,c,px,py){const W=L.W,adj=i=>Math.abs(i%W-px)+Math.abs(((i/W)|0)-py)===1,TEL=[1200,1050,900][b2Ph(B)];
     /* Jede Winde dreht sich nach zehn Sekunden zurück */
-    B.on.forEach((v,k)=>{if(v&&v<=c&&B.hp>0){B.on[k]=0;B.hp++;B.phase=3-B.hp;labHud();tone(160,.3,'sawtooth',.05);toast('Eine Winde hat sich zurückgedreht. Du brauchst alle drei auf einmal.',2200)}});
+    B.on.forEach((v,k)=>{if(v&&v<=c&&B.hp>0){B.on[k]=0;B.hp++;B.phase=3-B.hp;labHud();ltone(160,.3,'sawtooth',.05);toast('Eine Winde hat sich zurückgedreht. Du brauchst alle drei auf einmal.',2200)}});
     if(!B.tt&&c>=B.next){const near=B.water.filter(adj),pick=()=>B.water[(Math.random()*B.water.length)|0],cells=[near.length?near[(c|0)%near.length]:pick()];
-      const o=near.find(i=>i!==cells[0]);cells.push(o!==undefined?o:pick());B.tt={cells,cell:cells[0],t:c,done:0};tone(180,.5,'sine',.05)}
-    if(B.tt&&!B.tt.done&&c-B.tt.t>=TEL){B.tt.done=c;tone(90,.25,'square',.07);if(B.tt.cells.some(adj)&&now>LB.safe)labCaught(now,'Ein Fangarm hat dich gepackt. Bleib nicht neben blubberndem Wasser stehen.')}
+      const o=near.find(i=>i!==cells[0]);cells.push(o!==undefined?o:pick());B.tt={cells,cell:cells[0],t:c,done:0};ltone(180,.5,'sine',.05)}
+    if(B.tt&&!B.tt.done&&c-B.tt.t>=TEL){B.tt.done=c;ltone(90,.25,'square',.07);if(B.tt.cells.some(adj)&&now>LB.safe)labCaught(now,'Ein Fangarm hat dich gepackt. Bleib nicht neben blubberndem Wasser stehen.')}
     if(B.tt&&B.tt.done&&c-B.tt.done>600){B.tt=null;B.next=c+L.boss.gap[b2Ph(B)]}},
   build(c){const{M,S,T,L,W,bo}=c;bo.win=L.boss.win.map(q=>{const g=new T.Group(),tl=b2Tile(c,'#ffd84d',.6,.9);tl.visible=true;b2Put(tl,q[0],q[1],.112);M('cyl','#6a4a2a',.5,.3,.5,0,.26,0,null,g).rotation.z=Math.PI/2;M('cyl','#c8a060',.56,.1,.56,-.2,.26,0,null,g).rotation.z=Math.PI/2;M('cyl','#c8a060',.56,.1,.56,.2,.26,0,null,g).rotation.z=Math.PI/2;g.position.set(LAB.X(q[0]),.02,LAB.Z(q[1]));g.scale.setScalar(.7);S.add(g);return{g,tl}});
     bo.tas=[0,1].map(()=>{const ta=new T.Group();for(let k=0;k<5;k++)M('sph','#d85a8a',.46-k*.06,.4,.46-k*.06,Math.sin(k*.8)*.08,.2+k*.3,0,null,ta);M('sph','#ffc0d8',.2,.2,.2,.1,1.6,0,null,ta);S.add(ta);return ta});bo.rings=[0,1].map(()=>b2Tile(c,'#ff3a4a',.5,2.6));
@@ -78,11 +78,11 @@ eisenhans:{
   step(B,L,now,dt,c){const W=L.W,m=L.marks.B,kx=m%W,ky=(m/W)|0;let d=Math.atan2(LB.by-ky,LB.bx-kx)-B.a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const w=L.boss.om[b2Ph(B)]*Math.PI/180*dt;B.a+=Math.abs(d)<w?d:Math.sign(d)*w;
     /* Schwerthieb: Steht Pia bis zu drei Felder vor ihm in seiner Reihe oder Spalte, holt er aus und schlägt durch die ganze Linie */
     const px=LB.pos%W,py=(LB.pos/W)|0,ax=px-kx,ay=py-ky,inl=!LB.roll&&((ax===0&&ay!==0)||(ay===0&&ax!==0))&&Math.abs(ax)+Math.abs(ay)<=3&&Math.abs(d)<.5;
-    if(B.sw){if(c-B.sw.t>=[750,650,560][b2Ph(B)]){const sx=Math.round(LB.bx)-kx,sy=Math.round(LB.by)-ky,k=sx*B.sw.dx+sy*B.sw.dy;tone(900,.12,'sawtooth',.06);B.sws=c;if(k>=1&&k<=3&&sx*B.sw.dy===sy*B.sw.dx&&now>LB.safe)labCaught(now,'Sein Schwert hat dich erwischt. Bleib nicht vor ihm stehen.');B.sw=null;B.swn=c+1300}}
-    else if(inl&&c>(B.swn||0)){B.sw={t:c,dx:Math.sign(ax),dy:Math.sign(ay)};tone(500,.2,'square',.04)}},
+    if(B.sw){if(c-B.sw.t>=[750,650,560][b2Ph(B)]){const sx=Math.round(LB.bx)-kx,sy=Math.round(LB.by)-ky,k=sx*B.sw.dx+sy*B.sw.dy;ltone(900,.12,'sawtooth',.06);B.sws=c;if(k>=1&&k<=3&&sx*B.sw.dy===sy*B.sw.dx&&now>LB.safe)labCaught(now,'Sein Schwert hat dich erwischt. Bleib nicht vor ihm stehen.');B.sw=null;B.swn=c+1300}}
+    else if(inl&&c>(B.swn||0)){B.sw={t:c,dx:Math.sign(ax),dy:Math.sign(ay)};ltone(500,.2,'square',.04)}},
   bump(B,L,end,dx,dy,now){if(end+dx+dy*L.W!==L.marks.B)return;const dot=Math.cos(B.a)*dx+Math.sin(B.a)*dy;
     if(dot>.05){labSpark(L.marks.B,'#ff5a4a',26,4);labBossHit(now);if(B.hp>0){B.phase++;B.a+=Math.PI}}
-    else{tone(700,.1,'square',.05);toast(dot<-.3?'Sein Schild hält. Du musst ihm in den Rücken rollen.':'Die Rüstung hält. Nur sein Rücken ist verwundbar.',1900)}},
+    else{ltone(700,.1,'square',.05);toast(dot<-.3?'Sein Schild hält. Du musst ihm in den Rücken rollen.':'Die Rüstung hält. Nur sein Rücken ist verwundbar.',1900)}},
   build(c){const{M,S,T,L,bo}=c,g=new T.Group(),m=L.marks.B;M('cyl','#8a94a4',.7,.8,.7,0,.5,0,null,g);M('cyl','#6a7484',.78,.16,.78,0,.2,0,null,g);M('sph','#aab4c4',.52,.52,.52,0,1.14,0,null,g);M('box','#15151a',.3,.07,.1,0,1.16,.24,null,g);M('cone','#e0403a',.14,.4,.14,0,1.56,-.05,null,g);
     M('box','#3a5aa8',.62,.74,.1,0,.6,.42,{emissive:'#3a5aa8',emissiveIntensity:.2},g);M('box','#ffd84d',.14,.5,.12,0,.6,.44,null,g);M('box','#ffd84d',.44,.14,.12,0,.66,.44,null,g);M('box','#d8e0e8',.08,.9,.08,.5,.8,.2,{emissive:'#d8e0e8',emissiveIntensity:.3},g);
     bo.gem=M('sph','#ff3a2a',.3,.3,.14,0,.62,-.37,{emissive:'#ff3a2a',emissiveIntensity:1.6},g);const h=labHalo('#ff5a4a',1.5,.6);h.position.set(0,.62,-.5);g.add(h);g.position.set(c.wx(m),0,c.wz(m));S.add(g);bo.g=g;bo.mark=b2Tile(c,'#ff5a4a',.5,.7);bo.mark.visible=true;bo.sw=[0,1,2].map(()=>b2Tile(c,'#ffffff',.5,.9))},
@@ -105,7 +105,7 @@ frost:{
   at(B,u){const p=B.path,n=p.length;u=((u%n)+n)%n;const i=Math.floor(u),f=u-i,a=p[i],b=p[(i+1)%n];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]},
   step(B,L,now,dt){const dr=B.phase%2?-1:1,n=4+2*b2Ph(B);B.wp+=dr*L.boss.sp[b2Ph(B)]*dt;B.seg=[];for(let k=0;k<n;k++)B.seg.push(this.at(B,B.wp-dr*k*.8));for(const[x,y]of B.seg)if(b2Near(x,y,.55,now)){labCaught(now,'Der Frostwurm hat dich erwischt. Zurück zum Start.');break}},
   bump(B,L,end,dx,dy,now){const W=L.W,a=L.arr[end];if(a>=0){dx=LDIR[a][0];dy=LDIR[a][1]}const t=end+dx+dy*W,k=['A','B','C'].find(k=>B.cr[k]&&L.marks[k]===t);if(!k)return;
-    if(LB.lastN>=L.boss.run){B.cr[k]=0;B.crT=now;L.grid[t]=1;labSpark(t,'#bdf3ff',30,5);tone(1200,.2,'triangle',.06);labBossHit(now);if(B.hp>0)B.phase++}else{tone(900,.08,'triangle',.05);toast('Zu wenig Schwung. Nimm Anlauf über eine Eisrinne.',1900)}},
+    if(LB.lastN>=L.boss.run){B.cr[k]=0;B.crT=now;L.grid[t]=1;labSpark(t,'#bdf3ff',30,5);ltone(1200,.2,'triangle',.06);labBossHit(now);if(B.hp>0)B.phase++}else{ltone(900,.08,'triangle',.05);toast('Zu wenig Schwung. Nimm Anlauf über eine Eisrinne.',1900)}},
   build(c){const{M,S,T,L,bo}=c;bo.cr={};for(const k of'ABC'){const g=new T.Group(),m=L.marks[k];M('oct','#9ae8ff',.7,1.3,.7,0,.75,0,{emissive:'#4ac8ff',emissiveIntensity:.9},g);M('oct','#d8f8ff',.36,.7,.36,.3,.4,.1,{emissive:'#4ac8ff',emissiveIntensity:.7},g);M('oct','#d8f8ff',.3,.6,.3,-.28,.36,-.1,{emissive:'#4ac8ff',emissiveIntensity:.7},g);const h=labHalo('#7adfff',2.2,.5);h.position.y=.7;g.add(h);g.position.set(c.wx(m),0,c.wz(m));S.add(g);bo.cr[k]=g}
     bo.seg=[];for(let k=0;k<8;k++){const g=new T.Group();M('sph',k?'#bfe9ff':'#e8f8ff',.9-k*.07,.8-k*.06,.9-k*.07,0,.42,0,{emissive:'#6ac8ff',emissiveIntensity:.35},g);if(!k){for(const s of[-1,1]){M('sph','#15233a',.14,.18,.1,s*.2,.56,.36,null,g);M('cone','#ffffff',.1,.26,.1,s*.14,.22,.4,null,g).rotation.x=Math.PI}const h=labHalo('#9adfff',1.8,.35);h.position.y=.4;g.add(h)}else M('cone','#7ad0ff',.2,.4,.2,0,.9-k*.05,0,null,g);S.add(g);bo.seg.push(g)}
     for(const q of B2.frost.ring(L))if((q[0]+q[1])%2===0){const m=b2Tile(c,'#7adfff',.35,.24);m.rotation.y=Math.PI/4;m.visible=true;b2Put(m,q[0],q[1],.108)}},
@@ -115,11 +115,11 @@ frost:{
 troll:{
   init(B,L){const W=L.W;for(let y=1;y<L.H-1;y++)for(let x=1;x<W-1;x++)L.grid[y*W+x]=1;B.rocks=[];B.tt=null;B.next=LB.clock+2200;B.vx=L.boss.col[0]},
   step(B,L,now,dt,c){const W=L.W;while(B.rocks.length&&(c-B.rocks[0].t>24000||B.rocks.length>7))L.grid[B.rocks.shift().cell]=1;
-    if(!B.tt&&c>=B.next&&!LB.roll&&LB.pos!==L.start&&L.grid[LB.pos]===1){B.tt={cell:LB.pos,t:c};tone(160,.4,'sawtooth',.05)}
+    if(!B.tt&&c>=B.next&&!LB.roll&&LB.pos!==L.start&&L.grid[LB.pos]===1){B.tt={cell:LB.pos,t:c};ltone(160,.4,'sawtooth',.05)}
     /* Lawine: Alle paar Sekunden rauscht Geröll durch Pias ganze Spalte */
-    if(!B.av&&c>=(B.avn||(B.avn=c+5200))){B.av={col:Math.round(LB.bx),t:c};tone(90,.9,'sawtooth',.05)}
-    if(B.av&&c-B.av.t>=[1400,1250,1100][b2Ph(B)]){const col=B.av.col;B.av=null;B.avs={col,t:c};B.avn=c+[6500,5600,4800][b2Ph(B)];LB.shake=now;tone(55,.5,'square',.09);if(Math.abs(LB.bx-col)<.6&&now>LB.safe&&LB.pos!==L.start)labCaught(now,'Die Lawine hat dich mitgerissen. Zurück zum Start.')}
-    if(B.tt&&c-B.tt.t>=[1150,1000,880][b2Ph(B)]){const q=B.tt.cell;B.tt=null;B.next=c+L.boss.gap[b2Ph(B)];LB.shake=now;tone(70,.3,'square',.08);
+    if(!B.av&&c>=(B.avn||(B.avn=c+5200))){B.av={col:Math.round(LB.bx),t:c};ltone(90,.9,'sawtooth',.05)}
+    if(B.av&&c-B.av.t>=[1400,1250,1100][b2Ph(B)]){const col=B.av.col;B.av=null;B.avs={col,t:c};B.avn=c+[6500,5600,4800][b2Ph(B)];LB.shake=now;ltone(55,.5,'square',.09);if(Math.abs(LB.bx-col)<.6&&now>LB.safe&&LB.pos!==L.start)labCaught(now,'Die Lawine hat dich mitgerissen. Zurück zum Start.')}
+    if(B.tt&&c-B.tt.t>=[1150,1000,880][b2Ph(B)]){const q=B.tt.cell;B.tt=null;B.next=c+L.boss.gap[b2Ph(B)];LB.shake=now;ltone(70,.3,'square',.08);
       if(Math.abs(q%W-LB.bx)<.7&&Math.abs(((q/W)|0)-LB.by)<.7){if(now>LB.safe)labCaught(now,'Ein Felsbrocken hat dich getroffen. Zurück zum Start.')}else{L.grid[q]=2;B.rocks.push({cell:q,t:c});labSpark(q,'#a89a8a',14)}}},
   bump(B,L,end,dx,dy,now){if(dy!==-1||end!==L.W+L.boss.col[b2Ph(B)])return;labSpark(end,'#ffd84d',26,4);for(const r of B.rocks)L.grid[r.cell]=1;B.rocks=[];B.tt=null;B.av=null;B.avn=LB.clock+4200;B.next=LB.clock+2800;b2Hit(now)},
   build(c){const{M,S,T,L,bo}=c,g=new T.Group();M('dod','#7a6a5a',1.1,1.1,.9,0,.6,0,null,g);M('dod','#8a7a6a',.7,.6,.6,0,1.3,.1,null,g);for(const k of[-1,1]){M('sph','#ffe36b',.14,.16,.08,k*.16,1.36,.4,{emissive:'#ffc21a',emissiveIntensity:1.2},g);M('dod','#6a5a4a',.4,.7,.4,k*.7,.7,.1,null,g);M('cone','#fff6e6',.1,.2,.1,k*.12,1.12,.38,null,g)}
@@ -135,11 +135,11 @@ geist:{
   spawn(B,L,n){const W=L.W,H=L.H,cs=[[W-2,H-2],[W-2,1],[1,H-2],[1,1]].sort((a,b)=>Math.hypot(b[0]-LB.bx,b[1]-LB.by)-Math.hypot(a[0]-LB.bx,a[1]-LB.by));B.gs=[];for(let k=0;k<n;k++)B.gs.push({x:cs[k][0],y:cs[k][1],a:0,small:n>1,on:true})},
   init(B,L){this.spawn(B,L,1);B.bm=L.boss.bomb.map(q=>({cell:q[1]*L.W+q[0],x:q[0],y:q[1],fz:0,cd:0,boom:-9999}))},
   caught(B,L){const on=B.gs.map(g=>g.on);this.spawn(B,L,B.phase?2:1);B.gs.forEach((g,k)=>{g.on=on[k]!==false});for(const b of B.bm)b.fz=0},
-  arrive(B,L,cell){const c=LB.clock;for(const b of B.bm)if(b.cell===cell&&!b.fz&&c>=b.cd&&!B.bm.some(o=>o.fz)){b.fz=c;tone(900,.1,'square',.05)}},
+  arrive(B,L,cell){const c=LB.clock;for(const b of B.bm)if(b.cell===cell&&!b.fz&&c>=b.cd&&!B.bm.some(o=>o.fz)){b.fz=c;ltone(900,.1,'square',.05)}},
   step(B,L,now,dt,c){const lit=B.bm.find(b=>b.fz);
     B.gs.forEach((g,k)=>{if(!g.on)return;const sp=L.boss.sp[b2Ph(B)]*(g.small?1.12:1)*(lit?2:1),tx=lit?lit.x:LB.bx+(g.small&&k?Math.sin(c*.0011)*1.6:0),ty=lit?lit.y:LB.by+(g.small&&k?Math.cos(c*.0011)*1.6:0),dx=tx-g.x,dy=ty-g.y,d=Math.hypot(dx,dy);if(d>.05){const s=Math.min(d,sp*dt);g.x+=dx/d*s;g.y+=dy/d*s;g.a=Math.atan2(dx,dy)}});
     if(B.gs.some(g=>g.on&&b2Near(g.x,g.y,.55,now))){labCaught(now,'Der Grubengeist hat dich berührt. Zurück zum Start.');return}
-    for(const b of B.bm)if(b.fz&&c-b.fz>=2000){b.fz=0;b.cd=c+3500;b.boom=c;LB.shake=now;tone(60,.4,'square',.09);labSpark(b.cell,'#ffb84a',30,5);
+    for(const b of B.bm)if(b.fz&&c-b.fz>=2000){b.fz=0;b.cd=c+3500;b.boom=c;LB.shake=now;ltone(60,.4,'square',.09);labSpark(b.cell,'#ffb84a',30,5);
       if(Math.hypot(LB.bx-b.x,LB.by-b.y)<1.5&&now>LB.safe){labCaught(now,'Zu nah an der Bombe. Zurück zum Start.');return}
       const hit=B.gs.filter(g=>g.on&&Math.hypot(g.x-b.x,g.y-b.y)<1.3);if(!hit.length){toast('Kein Geist war nah genug. Zünde, wenn einer näher ist.',1900);continue}
       for(const g of hit){if(B.hp<=0)break;g.on=false;labBossHit(now)}LB.safe=Math.max(LB.safe,now+1300);
@@ -154,11 +154,11 @@ irrlicht:{
   holes(B,L){const W=L.W;for(const s of L.boss.holes)for(const q of s){const i=q[1]*W+q[0];if(L.grid[i]===4)L.grid[i]=1}B.hs=[];for(const q of L.boss.holes[(B.jn||0)%L.boss.holes.length]){const i=q[1]*W+q[0];if(i!==LB.pos){L.grid[i]=4;B.hs.push(q)}}},
   pick(B,L){let n;do n=(Math.random()*L.boss.pad.length)|0;while(n===B.cur);B.nx=n;B.t=LB.clock},
   init(B,L){B.cur=0;B.from=0;B.jump=-9999;B.lit=L.boss.pad.map(()=>0);this.holes(B,L);this.pick(B,L)},
-  arrive(B,L,cell){L.boss.pad.forEach((q,k)=>{if(cell===q[1]*L.W+q[0]){B.lit[k]=LB.clock+[2200,1900,1600][b2Ph(B)];tone(700+k*40,.1,'triangle',.05)}})},
+  arrive(B,L,cell){L.boss.pad.forEach((q,k)=>{if(cell===q[1]*L.W+q[0]){B.lit[k]=LB.clock+[2200,1900,1600][b2Ph(B)];ltone(700+k*40,.1,'triangle',.05)}})},
   step(B,L,now,dt,c){if(c-B.t<L.boss.wait[b2Ph(B)])return;const q=L.boss.pad[B.nx];B.from=B.cur;B.cur=B.nx;B.jump=c;
     B.jn=(B.jn||0)+1;this.holes(B,L);
     if(B.lit[B.cur]>c){labSpark(q[1]*L.W+q[0],'#7dffb0',28,5);labBossHit(now);if(B.hp>0)B.phase++}
-    else{tone(120,.2,'square',.06);if(Math.hypot(LB.bx-q[0],LB.by-q[1])<1.3&&now>LB.safe)labCaught(now,'Die Irrlichtmutter ist neben dir gelandet. Zurück zum Start.')}
+    else{ltone(120,.2,'square',.06);if(Math.hypot(LB.bx-q[0],LB.by-q[1])<1.3&&now>LB.safe)labCaught(now,'Die Irrlichtmutter ist neben dir gelandet. Zurück zum Start.')}
     B.lit[B.cur]=0;this.pick(B,L)},
   build(c){const{M,S,T,L,bo}=c;bo.pad=L.boss.pad.map(q=>{const p=M('cyl','#3f9a48',.9,.05,.9,LAB.X(q[0]),.13,LAB.Z(q[1]),{emissive:'#7dffb0',emissiveIntensity:0});p.material=p.material.clone();LAB.disp.push(p.material);const h=labHalo('#7dffb0',2,.0);h.position.set(LAB.X(q[0]),.4,LAB.Z(q[1]));S.add(h);return{p,h}});
     const g=new T.Group();M('sph','#5a8a6a',.9,.7,.9,0,.5,0,{emissive:'#7dffb0',emissiveIntensity:.3},g);M('cone','#4a7a5a',.8,.5,.8,0,.95,0,null,g);for(const k of[-1,1])M('sph','#fff6a0',.2,.24,.12,k*.2,.6,.38,{emissive:'#fff6a0',emissiveIntensity:1.4},g);const h=labHalo('#9dffb0',2.6,.5);h.position.y=.6;g.add(h);S.add(g);bo.g=g;
@@ -170,8 +170,8 @@ irrlicht:{
     bo.hole.forEach(([d,r],k)=>{const q=B.hs[k];d.visible=r.visible=!!q;if(q){d.position.set(LAB.X(q[0]),.118,LAB.Z(q[1]));r.position.set(LAB.X(q[0]),.13,LAB.Z(q[1]));r.rotation.z=t*2}})}},
 katapult:{
   init(B,L){for(const k of'CPQR')L.grid[L.marks[k]]=2;B.pal={P:1,Q:1,R:1};B.tt=null;B.next=LB.clock+2200;B.shot=-9999},
-  step(B,L,now,dt,c){const W=L.W;if(!B.tt&&c>=B.next&&!LB.roll&&LB.pos!==L.start){B.tt={cell:LB.pos,t:c,spread:B.phase>=1};B.shot=c;tone(220,.3,'sawtooth',.05)}
-    if(B.tt&&c-B.tt.t>=[1250,1100,950][b2Ph(B)]){const q=B.tt.cell,qx=q%W,qy=(q/W)|0,sp=B.tt.spread;B.tt=null;B.next=c+L.boss.gap[b2Ph(B)];LB.shake=now;tone(70,.3,'square',.08);labSpark(q,'#ff9a3a',18,4);
+  step(B,L,now,dt,c){const W=L.W;if(!B.tt&&c>=B.next&&!LB.roll&&LB.pos!==L.start){B.tt={cell:LB.pos,t:c,spread:B.phase>=1};B.shot=c;ltone(220,.3,'sawtooth',.05)}
+    if(B.tt&&c-B.tt.t>=[1250,1100,950][b2Ph(B)]){const q=B.tt.cell,qx=q%W,qy=(q/W)|0,sp=B.tt.spread;B.tt=null;B.next=c+L.boss.gap[b2Ph(B)];LB.shake=now;ltone(70,.3,'square',.08);labSpark(q,'#ff9a3a',18,4);
       if(b2Near(qx,qy,.7,now)||(sp&&(b2Near(qx-1,qy,.7,now)||b2Near(qx+1,qy,.7,now)))){labCaught(now,'Volltreffer. Zurück zum Start.');return}if(sp){labSpark(q-1,'#ff9a3a',12,3);labSpark(q+1,'#ff9a3a',12,3)}
       for(const k of'PQR'){const m=L.marks[k];if(B.pal[k]&&Math.abs(m%W-qx)+Math.abs(((m/W)|0)-qy)===1){B.pal[k]=0;L.grid[m]=1;labSpark(m,'#c9a070',26,4);labBossHit(now);if(B.hp>0)B.phase++;break}}}},
   build(c){const{M,S,T,L,bo}=c,g=new T.Group(),m=L.marks.C;M('box','#6a4a2a',.9,.2,.9,0,.2,0,null,g);for(const k of[-1,1]){M('box','#55402e',.1,.9,.1,k*.36,.6,0,null,g);M('cyl','#3a2a20',.4,.1,.4,k*.46,.22,.3,null,g).rotation.z=Math.PI/2}M('box','#55402e',.82,.1,.1,0,1,0,null,g);
@@ -188,13 +188,13 @@ morvan:{
   init(B,L){B.st='idle';B.t=LB.clock;this.place(B,L);this.port(B,L)},caught(B,L){this.place(B,L);if(B.st==='charge'){B.st='idle';B.second=false;B.t=LB.clock}},
   step(B,L,now,dt,c,px,py){const cy=L.boss.cyc[b2Ph(B)];
     if(B.phase>=1){b2MirStep(B,L,dt);b2MirMove(B,L);if(b2Near(B.mx,B.my,.55,now)){labCaught(now,'Die Schattenkugel hat dich berührt. Zurück zum Start.');return}}
-    if(B.st==='idle'){if(c-B.t>=cy&&!LB.roll&&now>LB.safe){B.st='charge';B.t=c;B.row=py;B.col=px;tone(300,1.1,'sawtooth',.04)}}
-    else if(B.st==='charge'){if(c-B.t>=(B.second?560:[1250,1100,950][b2Ph(B)])){B.st='strike';B.t=c;LB.shake=now;tone(60,.3,'square',.09);tone(1400,.15,'sawtooth',.05);if((py===B.row||px===B.col)&&now>LB.safe)labCaught(now,'Morvans Blitz hat dich getroffen. Zurück zum Start.')}}
+    if(B.st==='idle'){if(c-B.t>=cy&&!LB.roll&&now>LB.safe){B.st='charge';B.t=c;B.row=py;B.col=px;ltone(300,1.1,'sawtooth',.04)}}
+    else if(B.st==='charge'){if(c-B.t>=(B.second?560:[1250,1100,950][b2Ph(B)])){B.st='strike';B.t=c;LB.shake=now;ltone(60,.3,'square',.09);ltone(1400,.15,'sawtooth',.05);if((py===B.row||px===B.col)&&now>LB.safe)labCaught(now,'Morvans Blitz hat dich getroffen. Zurück zum Start.')}}
     else if(c-B.t>=450){/* In der letzten Phase folgt sofort ein zweiter Blitz auf Pias neue Stelle */
-      if(B.phase>=2&&!B.second&&now>LB.safe){B.second=true;B.st='charge';B.t=c;B.row=py;B.col=px;tone(400,.5,'sawtooth',.04)}else{B.second=false;B.st='idle';B.t=c}}},
+      if(B.phase>=2&&!B.second&&now>LB.safe){B.second=true;B.st='charge';B.t=c;B.row=py;B.col=px;ltone(400,.5,'sawtooth',.04)}else{B.second=false;B.st='idle';B.t=c}}},
   bump(B,L,end,dx,dy,now){if(end+dx+dy*L.W!==L.marks.M)return;
-    if(dy===1){if(B.st==='idle'){tone(700,.1,'square',.05);toast('Sein Schild hält. Triff ihn, während er den Blitz lädt.',2000)}else{labSpark(L.marks.M,'#ffd84d',30,5);B.st='idle';B.second=false;B.t=LB.clock;b2Hit(now,()=>{b2Home();B2.morvan.place(B,L);B2.morvan.port(B,L)})}}
-    else{tone(700,.1,'square',.05);toast('Von vorn ist er unverwundbar. Finde den Weg in seinen Rücken.',2000)}},
+    if(dy===1){if(B.st==='idle'){ltone(700,.1,'square',.05);toast('Sein Schild hält. Triff ihn, während er den Blitz lädt.',2000)}else{labSpark(L.marks.M,'#ffd84d',30,5);B.st='idle';B.second=false;B.t=LB.clock;b2Hit(now,()=>{b2Home();B2.morvan.place(B,L);B2.morvan.port(B,L)})}}
+    else{ltone(700,.1,'square',.05);toast('Von vorn ist er unverwundbar. Finde den Weg in seinen Rücken.',2000)}},
   build(c){const{M,S,T,L,W,bo}=c,g=new T.Group(),m=L.marks.M;M('cone','#4a2a7a',.9,1.2,.9,0,.62,0,null,g);M('sph','#d8c0a8',.42,.42,.42,0,1.3,0,null,g);M('cone','#2a1a4a',.56,.8,.56,0,1.85,0,null,g);M('cyl','#2a1a4a',.8,.05,.8,0,1.5,0,null,g);M('cone','#e8e8f0',.24,.5,.14,0,1.02,.2,null,g).rotation.x=Math.PI;
     for(const k of[-1,1])M('sph','#ff3a5a',.08,.1,.06,k*.11,1.34,.19,{emissive:'#ff3a5a',emissiveIntensity:1.6},g);M('cyl','#6a4a2a',.07,1.6,.07,.5,.8,.1,null,g);bo.orb=M('sph','#ffd84d',.26,.26,.26,.5,1.7,.1,{emissive:'#ffb000',emissiveIntensity:1.4},g);bo.oh=labHalo('#ffd84d',1.6,.7);bo.oh.position.set(.5,1.7,.1);g.add(bo.oh);
     bo.sh=M('sph','#7a5aff',1.7,2.3,1.7,0,1,0,{emissive:'#7a5aff',emissiveIntensity:.6,transparent:true,opacity:.28,depthWrite:false},g);bo.sh.material=bo.sh.material.clone();LAB.disp.push(bo.sh.material);g.position.set(c.wx(m),0,c.wz(m));S.add(g);bo.g=g;

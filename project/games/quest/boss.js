@@ -19,34 +19,34 @@ function labStierPhase(){const L=LB.L,B=LB.boss,W=L.W,P=L.boss.ph[B.phase];L.por
   B.bp=P.home[1]*W+P.home[0];B.bx=P.home[0];B.by=P.home[1];B.sc=1;B.mode='idle';B.dir=0;B.from=B.bp;B.ws=0;B.wt=LB.clock+1400;LB.roll=null;LB.queue=[];LB.bump=null;LB.pos=L.start;LB.bx=L.start%W;LB.by=(L.start/W)|0;LB.tp=1;LB.safe=performance.now()+1200}
 function labKoenigPhase(){const L=LB.L,B=LB.boss,W=L.W;for(const i of B.props)L.grid[i]=1;B.props=labKoenigProps(L,L.boss.ph[B.phase]);for(const i of B.props)L.grid[i]=2;L.noProp=new Set(B.props);L.gc.clear();
   B.up=[0,0];B.kx=W-2;B.kd=-1;B.stun=0;LB.roll=null;LB.queue=[];LB.bump=null;LB.pos=L.start;LB.bx=L.start%W;LB.by=(L.start/W)|0;LB.tp=1;LB.safe=performance.now()+1200}
-function labBossHit(now){const B=LB.boss;B.hp--;B.hitAt=now;LB.shake=now;sfx.ok(6);tone(220,.3,'sawtooth',.07);tone(660,.25,'triangle',.06,.1);labHud();
+function labBossHit(now){const B=LB.boss;B.hp--;B.hitAt=now;LB.shake=now;klang('treffer');labHud();
   if(B.hp<=0){setTimeout(()=>{if(LB&&LB.boss===B&&!LB.won)labWin()},900);return}
   toast(B.hp===2?'Treffer! Noch zwei.':'Treffer! Noch einer.',1600)}
 /* Aufprall: zählt beim Schrat nur von der Pilzseite */
 function labBossBump(end,dx,dy,now){const B=LB.boss,L=LB.L,c=LB.clock;if(B2[B.type]){if(B.hp>0&&B2[B.type].bump)B2[B.type].bump(B,L,end,dx,dy,now);return}if(B.type!=='schrat'||B.hp<=0||end+dx+dy*L.W!==L.marks.B)return;
   if(LDIR[B.side][0]===-dx&&LDIR[B.side][1]===-dy&&now-B.hitAt>600){labSpark(L.marks.B,'#58e6ff',26,4);labBossHit(now);if(B.hp>0){B.side=L.boss.seq[3-B.hp];B.tel=null;B.next=c+2200}}
-  else{tone(160,.15,'square',.05);toast('Hier ist seine Rinde zu dick. Such die Seite mit dem Leuchtpilz.',1800);B.next=Math.min(B.next,c+500)}}
+  else{ltone(160,.15,'square',.05);toast('Hier ist seine Rinde zu dick. Such die Seite mit dem Leuchtpilz.',1800);B.next=Math.min(B.next,c+500)}}
 function labBossArrive(cell,now){const B=LB.boss,L=LB.L;if(B2[B.type]){if(B.hp>0&&B2[B.type].arrive)B2[B.type].arrive(B,L,cell,now);return}if(B.type!=='koenig'||B.hp<=0||B.stun)return;const p=L.boss.ph[B.phase],y=L.boss.lane;
-  for(let k=0;k<2;k++)if(cell===y*L.W+p[k]&&!B.up[k]){B.up[k]=LB.clock+6000;tone(500+k*160,.12,'triangle',.06);labSpark(cell,'#ffd84d',12)}}
+  for(let k=0;k<2;k++)if(cell===y*L.W+p[k]&&!B.up[k]){B.up[k]=LB.clock+6000;ltone(500+k*160,.12,'triangle',.06);labSpark(cell,'#ffd84d',12)}}
 function labBossStep(now,dt){const B=LB.boss,L=LB.L,W=L.W,c=LB.clock,px=Math.round(LB.bx),py=Math.round(LB.by);if(B.hp<=0)return;
   if(B2[B.type]){if(B.pause){if(c<B.pause)return;B.pause=0;if(B.then){const f=B.then;B.then=null;f()}}B2[B.type].step(B,L,now,dt,c,px,py);return}
   if(B.type==='schrat'){
-    if(!B.tel&&c>=B.next){B.alt=!B.alt;B.tel={row:B.alt,v:B.alt?py:px,t:c,done:0};tone(140,.5,'sawtooth',.04)}
-    if(B.tel&&!B.tel.done&&c-B.tel.t>=1150){B.tel.done=c;LB.shake=now;tone(70,.3,'square',.08);if((B.tel.row?py:px)===B.tel.v&&now>LB.safe)labCaught(now,'Die Wurzeln haben dich erwischt. Zurück zum Start.')}
+    if(!B.tel&&c>=B.next){B.alt=!B.alt;B.tel={row:B.alt,v:B.alt?py:px,t:c,done:0};ltone(140,.5,'sawtooth',.04)}
+    if(B.tel&&!B.tel.done&&c-B.tel.t>=1150){B.tel.done=c;LB.shake=now;ltone(70,.3,'square',.08);if((B.tel.row?py:px)===B.tel.v&&now>LB.safe)labCaught(now,'Die Wurzeln haben dich erwischt. Zurück zum Start.')}
     if(B.tel&&B.tel.done&&c-B.tel.done>520){B.tel=null;B.next=c+[0,1500,2000,2600][B.hp]}}
   else if(B.type==='stier'){const P=L.boss.ph[B.phase],ph=Math.min(2,B.phase),TEL=[520,440,380][ph],WALK=[520,430,360][ph],bx=B.bp%W,by=(B.bp/W)|0;
     if(B.mode==='idle'){const u=B.ws?Math.min(1,(c-B.ws)/(WALK*.8)):1,fx=B.from%W,fy=(B.from/W)|0;B.bx=fx+(bx-fx)*u;B.by=fy+(by-fy)*u;B.sc=1;
       if(b2Near(B.bx,B.by,.6,now)){labCaught(now,'Der Stier hat dich auf die Hörner genommen. Zurück zum Start.');labStierPhase();return}
       if(now>LB.safe&&u>=1){let d=-1;if(!LB.roll){if(py===by&&px!==bx)d=px>bx?0:1;else if(px===bx&&py!==by)d=py>by?2:3;
           if(d>=0)for(let x=bx+LDIR[d][0],y=by+LDIR[d][1];x!==px||y!==py;x+=LDIR[d][0],y+=LDIR[d][1])if(L.grid[y*W+x]!==1){d=-1;break}}
-        if(d>=0){B.mode='tel';B.dir=d;B.t=c;tone(110,.4,'sawtooth',.07);tone(90,.3,'square',.05,.15)}
+        if(d>=0){B.mode='tel';B.dir=d;B.t=c;ltone(110,.4,'sawtooth',.07);ltone(90,.3,'square',.05,.15)}
         else if(c>=B.wt){/* Er trabt Schritt für Schritt auf Pias Reihe oder Spalte zu */
           const dx=px-bx,dy=py-by,sx=dx>0?0:1,sy=dy>0?2:3,o=[];if(Math.abs(dy)<=Math.abs(dx)){if(dy)o.push(sy);if(dx)o.push(sx)}else{if(dx)o.push(sx);if(dy)o.push(sy)}
-          for(const k of o){const nc=B.bp+LDIR[k][0]+LDIR[k][1]*W;if(L.grid[nc]===1&&L.port[nc]<0){B.from=B.bp;B.bp=nc;B.ws=c;B.dir=k;tone(120,.05,'square',.03);break}}B.wt=c+WALK}}}
-    else if(B.mode==='tel'){if(c-B.t>=TEL){const s=labSlide(L,B.bp,B.dir,0,true);if(!s.cells.length){B.mode='idle';B.wt=c+400}else{B.plan=labRollPlan(L,B.bp,s.cells,[1,.86,.74][ph]);B.rt=0;B.mode='run';tone(200,.4,'sawtooth',.05)}}}
+          for(const k of o){const nc=B.bp+LDIR[k][0]+LDIR[k][1]*W;if(L.grid[nc]===1&&L.port[nc]<0){B.from=B.bp;B.bp=nc;B.ws=c;B.dir=k;ltone(120,.05,'square',.03);break}}B.wt=c+WALK}}}
+    else if(B.mode==='tel'){if(c-B.t>=TEL){const s=labSlide(L,B.bp,B.dir,0,true);if(!s.cells.length){B.mode='idle';B.wt=c+400}else{B.plan=labRollPlan(L,B.bp,s.cells,[1,.86,.74][ph]);B.rt=0;B.mode='run';ltone(200,.4,'sawtooth',.05)}}}
     else if(B.mode==='run'){B.rt+=dt;const st=B.plan.state(Math.min(B.rt,B.plan.T));B.bx=st.x;B.by=st.y;B.sc=st.sc;
       if(now>LB.safe&&Math.abs(B.bx-LB.bx)<.6&&Math.abs(B.by-LB.by)<.6){labCaught(now,'Der Stier hat dich überrannt. Zurück zum Start.');labStierPhase();return}
-      if(B.rt>=B.plan.T){const pts=B.plan.pts,e=pts[pts.length-1];B.bp=e;B.from=e;B.ws=0;B.bx=e%W;B.by=(e/W)|0;B.sc=1;LB.shake=now;tone(70,.25,'square',.08);
+      if(B.rt>=B.plan.T){const pts=B.plan.pts,e=pts[pts.length-1];B.bp=e;B.from=e;B.ws=0;B.bx=e%W;B.by=(e/W)|0;B.sc=1;LB.shake=now;ltone(70,.25,'square',.08);
         if(e%W+LDIR[B.dir][0]===P.door[0]&&((e/W)|0)+LDIR[B.dir][1]===P.door[1]){labSpark(e,'#e0403a',26,4);labBossHit(now);if(B.hp>0){B.mode='stun';B.t=c}}else{B.mode='idle';B.wt=c+450}}}
     else if(B.mode==='stun'&&c-B.t>1300){B.phase++;labStierPhase()}}
   else{const p=L.boss.ph[B.phase],y=L.boss.lane;
