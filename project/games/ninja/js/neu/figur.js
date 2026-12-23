@@ -1,0 +1,202 @@
+/* ================= Ninja Gewinner 2033, neue Grafik: der Ninja =================
+   Bleibt ein Strichmännchen, aber mit Pinselstrichen, Tuschekontur, Licht und Schatten. Die Gelenke J kommen aus dem Spiel.
+   haltung() verfeinert sie nur fürs Auge: echter Laufschritt, Absprung und Landung, weiche Übergänge. Griffe bleiben, wo sie sind. */
+const ninjaFigur = (() => {
+  const Z = ninjaNB, { TAU, mix, clamp, misch } = Z
+  const TEILE = ['hip', 'sh', 'head', 'hl', 'hr', 'fl', 'fr'], HAENDE = ['hl', 'hr'], weich = v => v * v * (3 - 2 * v)
+
+  /* ---------- Haltung ---------- */
+  /* Bein im Laufschritt, q von 0 bis 1 ist ein Doppelschritt. Während der Fuß steht, bleibt er genau am Boden stehen. */
+  const STAND = 0.38, SCHRITT = TAU / 2.7
+  function bein(q, k) {
+    q -= Math.floor(q)
+    const w = SCHRITT * STAND / 2
+    if (q < STAND) { const a = q / STAND; return [mix(w, -w, a), a > 0.75 ? (a - 0.75) * 0.3 : 0] }
+    const a = (q - STAND) / (1 - STAND)
+    return [mix(-w, w * 1.12, weich(a)), k * (0.46 * Math.sin(Math.PI * Math.pow(a, 0.72)) + 0.06 * (1 - a))]
+  }
+  function laufen(J, S, t) {
+    const lean = 0.17 * Math.min(1.3, S.vx / NINJA.RUN), k = clamp(S.vx / 2.6, 0.25, 1), q = S.x / SCHRITT, fx = S.x, fy = J.hip[1] - Math.cos(0.16 * S.vx / NINJA.RUN) * 0.95
+    const hub = Math.cos(TAU * 2 * (q - 0.44)) * 0.05 * k, dreh = Math.sin(TAU * q) * 0.035, hip = [fx + 0.02, fy + 0.9 + hub], sh = [hip[0] + Math.sin(lean) * 0.56 + dreh, hip[1] + Math.cos(lean) * 0.56], head = [sh[0] + Math.sin(lean * 0.6) * 0.24 + 0.02, sh[1] + 0.235]
+    const a = bein(q, k), b = bein(q + 0.5, k), arm = s => { const o = -0.12 + 0.95 * k * Math.sin(TAU * q + s) + lean, e = o + 1.35 + 0.25 * Math.sin(TAU * q + s); return [sh[0] + Math.sin(o) * 0.3 + Math.sin(e) * 0.29, sh[1] - Math.cos(o) * 0.3 - Math.cos(e) * 0.29] }
+    return { hip, sh, head, fl: [fx + a[0], fy + a[1]], fr: [fx + b[0], fy + b[1]], hl: arm(-Math.PI / 2 + 0.2), hr: arm(Math.PI / 2 + 0.2) }
+  }
+  function fliegen(J, S, greif) {
+    const k = clamp((S.vy + 3.5) / 7, 0, 1), N = { ...J, fl: [J.hip[0] + mix(0.3, 0.46, k), J.hip[1] - mix(0.88, 0.46, k)], fr: [J.hip[0] + mix(-0.02, -0.5, k), J.hip[1] - mix(0.8, 0.64, k)] }
+    if (S.carry) return N
+    const hoch = J.hl[1] > J.sh[1] + 0.3
+    if (!hoch) { N.hl = [J.sh[0] + mix(0.5, 0.36, k), J.sh[1] + mix(0.1, 0.4, k)]; N.hr = [J.sh[0] - mix(0.46, 0.3, k), J.sh[1] + mix(0.22, -0.3, k)] }
+    /* kurz vor dem Griff streckt er sich danach */
+    if (greif) { const dx = greif[0] - J.sh[0], dy = greif[1] - J.sh[1], l = Math.hypot(dx, dy) || 1, w = Math.min(l, 0.62) / l; N.hl = [J.sh[0] + dx * w + 0.05, J.sh[1] + dy * w]; N.hr = [J.sh[0] + dx * w - 0.06, J.sh[1] + dy * w + 0.03] }
+    return N
+  }
+  let V = { S: null }
+  function haltung(J, S, t, greif) {
+    let N = J
+    const lauf = S.mode === 'run' && !S.fin && !S.onBeam && !S.rest && !(S.freeze > 0) && S.vx > 0.4 && Math.abs(J.fl[0] - J.fr[0]) < 1.2, p = lauf && S.C ? ninjaGround(S.C, S.x, S.y, S) : null
+    if (lauf && !(p && (p.ball || p.beam)) && !(p && p.top && S.C.goal && (S.done || S.x >= S.C.goal.x - 0.55))) N = laufen(J, S, t)
+    else if (S.mode === 'air' && !S.fin) N = fliegen(J, S, greif)
+    if (V.S !== S || t < V.t || t - V.t > 0.25) V = { S, t, art: '', off: null, land: -9, wucht: 0 }
+    const dt = t - V.t, art = (S.fin ? 'fin' : S.mode) + S.bar + (S.hj || 0) + (S.rest ? 'r' : ''), aus = {}
+    if (V.J && V.art && art !== V.art && Math.hypot(V.J.hip[0] - N.hip[0], V.J.hip[1] - N.hip[1]) < 0.9) { V.off = {}; for (const k of TEILE) V.off[k] = [V.J[k][0] + (V.vx || 0) * dt - N[k][0], V.J[k][1] + (V.vy || 0) * dt - N[k][1]]; V.o0 = t }
+    if (V.art.startsWith('air') && S.mode === 'run') { V.land = t; V.wucht = clamp(-(V.fall || 0) / 9, 0.25, 1) }
+    const fest = S.mode !== 'run' && S.mode !== 'air', a = V.off ? Math.exp(-(t - V.o0) * 15) : 0, ah = fest ? Math.exp(-(t - V.o0) * 34) : a, q = (t - V.land) / 0.26, tief = q < 1 && S.mode === 'run' ? 0.2 * V.wucht * Math.sin(Math.PI * Math.pow(q, 0.6)) : 0
+    for (const k of TEILE) {
+      const f = HAENDE.includes(k) ? ah : a
+      aus[k] = [N[k][0] + (V.off && f > 0.01 ? V.off[k][0] * f : 0), N[k][1] + (V.off && f > 0.01 ? V.off[k][1] * f : 0)]
+      if (tief && k !== 'fl' && k !== 'fr') aus[k][1] -= tief * (k === 'hip' ? 1 : 1.15)
+    }
+    V.J = aus; V.art = art; V.t = t; V.vx = S.vx || 0; V.vy = S.mode === 'air' ? S.vy : 0; if (S.mode === 'air') V.fall = S.vy
+    return aus
+  }
+
+  /* ---------- Pinselstriche ---------- */
+  function strich(p0, p1, p2, w0, w1, w2) {
+    const cx = 2 * p1[0] - (p0[0] + p2[0]) / 2, cy = 2 * p1[1] - (p0[1] + p2[1]) / 2, L = [], R = [], n = 12
+    for (let i = 0; i <= n; i++) {
+      const q = i / n, a = (1 - q) * (1 - q), b = 2 * q * (1 - q), d = q * q, v = q < 0.5
+      const kx = v ? mix(p0[0], p1[0], q * 2) : mix(p1[0], p2[0], q * 2 - 1), ky = v ? mix(p0[1], p1[1], q * 2) : mix(p1[1], p2[1], q * 2 - 1)
+      L.push([mix(a * p0[0] + b * cx + d * p2[0], kx, 0.45), mix(a * p0[1] + b * cy + d * p2[1], ky, 0.45), v ? mix(w0, w1, q * 2) : mix(w1, w2, q * 2 - 1)])
+    }
+    for (let i = 0; i <= n; i++) { const A = L[Math.max(0, i - 1)], B = L[Math.min(n, i + 1)], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; R.push([-(B[1] - A[1]) / l, (B[0] - A[0]) / l]) }
+    return { L, R }
+  }
+  /* d macht den Strich dicker, von und bis malen nur einen Abschnitt (0 bis 12) */
+  function mal(c, s, d, ox = 0, oy = 0, von = 0, bis = 12) {
+    const { L, R } = s
+    c.beginPath()
+    for (let i = von; i <= bis; i++) { const w = Math.max(0.2, L[i][2] / 2 + d); c.lineTo(L[i][0] + R[i][0] * w + ox, L[i][1] + R[i][1] * w + oy) }
+    for (let i = bis; i >= von; i--) { const w = Math.max(0.2, L[i][2] / 2 + d); c.lineTo(L[i][0] - R[i][0] * w + ox, L[i][1] - R[i][1] * w + oy) }
+    c.closePath(); c.fill(); c.beginPath()
+    for (const i of [von, bis]) { if (i === bis && bis < 12) continue; c.moveTo(L[i][0] + ox, L[i][1] + oy); c.arc(L[i][0] + ox, L[i][1] + oy, Math.max(0.2, L[i][2] / 2 + d), 0, TAU) }
+    c.fill()
+  }
+  /* Knie oder Ellenbogen, vorn ist die Blickrichtung */
+  function gelenk(a, b, l, vorn, m) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 0.01, h = Math.min(m, Math.sqrt(Math.max(0.0009, l * l - d * d / 4)))
+    let nx = -dy / d, ny = dx / d
+    if (nx * vorn[0] + ny * vorn[1] < 0) { nx = -nx; ny = -ny }
+    return [(a[0] + b[0]) / 2 + nx * h, (a[1] + b[1]) / 2 + ny * h]
+  }
+
+  /* ---------- Stirnband als Stoff ---------- */
+  const baender = new Map()
+  function stoff(id, ax, ay, t, wind) {
+    let B = baender.get(id)
+    if (!B || Math.hypot(B.p[0][0] - ax, B.p[0][1] - ay) > 1.6 || t < B.t || t - B.t > 1) { B = { t, p: Array.from({ length: 8 }, (_, i) => [ax - i * 0.12, ay - i * 0.03, ax - i * 0.12, ay - i * 0.03]) }; if (baender.size > 40) baender.clear(); baender.set(id, B) }
+    let dt = Math.min(0.05, t - B.t); B.t = t
+    while (dt > 0.0005) {
+      const h = Math.min(dt, 0.0085); dt -= h
+      B.p.forEach((q, i) => {
+        if (!i) return
+        const vx = (q[0] - q[2]) * 0.94, vy = (q[1] - q[3]) * 0.94; q[2] = q[0]; q[3] = q[1]
+        q[0] += vx + (-wind * 2.2 - 5) * h * h * 3 + Math.sin(t * 11 + i * 0.9 + id.length) * h * h * 2.4; q[1] += vy - 3.2 * h * h + Math.cos(t * 9 + i * 1.3) * h * h * 7
+      })
+      B.p[0][0] = ax; B.p[0][1] = ay
+      for (let r = 0; r < 3; r++) for (let i = 1; i < B.p.length; i++) {
+        const a = B.p[i - 1], b = B.p[i], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 0.001, e = (d - 0.125) / d, g = i > 1 ? 0.5 : 0
+        a[0] += dx * e * g; a[1] += dy * e * g; b[0] -= dx * e * (1 - g); b[1] -= dy * e * (1 - g)
+      }
+    }
+    return B.p
+  }
+
+  /* ---------- Kleidung aus dem Shop: mit der klassischen Zeichnung vormalen, dann Kontur und Licht dazu ---------- */
+  let blatt = null, umriss = null
+  function aufkleber(c, u, X, Y, mitte, gross, winkel, kontur, malen) {
+    const d = c.getTransform().a || 1, n = Math.ceil(gross * u * d)
+    if (!blatt) { blatt = document.createElement('canvas'); umriss = document.createElement('canvas') }
+    if (blatt.width < n) { blatt.width = blatt.height = umriss.width = umriss.height = n }
+    const b = blatt.getContext('2d'), k = umriss.getContext('2d'), N = blatt.width, h = gross / 2, mx = X(mitte[0]), my = Y(mitte[1])
+    b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'source-over'; b.globalAlpha = 1; b.clearRect(0, 0, N, N); b.save()
+    b.setTransform(d, 0, 0, d, n / 2, n / 2); b.rotate(winkel); malen(b, x => (x - mitte[0]) * u, y => -(y - mitte[1]) * u); b.restore()
+    b.setTransform(1, 0, 0, 1, 0, 0)
+    /* Schatten unten rechts, nur auf dem Gemalten */
+    b.globalCompositeOperation = 'source-atop'; const g = b.createLinearGradient(n * 0.35, n * 0.3, n * 0.62, n * 0.7); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(20,5,40,.3)'); b.fillStyle = g; b.fillRect(0, 0, n, n); b.globalCompositeOperation = 'source-over'
+    const x = mx - h * u, y = my - h * u, s = gross * u
+    if (kontur) {
+      k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, N, N); k.drawImage(blatt, 0, 0, n, n, 0, 0, n, n); k.globalCompositeOperation = 'source-in'; k.fillStyle = Z.M.ink; k.fillRect(0, 0, n, n)
+      const o = u * 0.034; for (let i = 0; i < 8; i++) c.drawImage(umriss, 0, 0, n, n, x + Math.cos(i * TAU / 8) * o, y + Math.sin(i * TAU / 8) * o, s, s)
+    }
+    c.drawImage(blatt, 0, 0, n, n, x, y, s, s)
+  }
+
+  function zeichnen(c, u, X, Y, J0, t, speed, L, F) {
+    const M = Z.M, P = p => [X(p[0]), Y(p[1])], geist = L.skin === '#cfe6ff' || (L.head === 'none' && L.hair === 'glatze' && L.top === 'none' && !F)
+    const J = F && F.C && F.mode !== 'pick' ? haltung(J0, F, t, Z.greif) : J0, { hip, sh, head, hl, hr, fl, fr } = J
+    const tor = [sh[0] - hip[0], sh[1] - hip[1]], tl = Math.hypot(tor[0], tor[1]) || 1, up = [tor[0] / tl, tor[1] / tl], vor = [up[1], -up[0]], rueck = [-vor[0], -vor[1]]
+    const kl = gelenk(hip, fl, 0.5, vor, 0.27), kr = gelenk(hip, fr, 0.5, vor, 0.27), el = gelenk(sh, hl, 0.33, hl[1] > sh[1] + 0.15 ? vor : rueck, 0.17), er = gelenk(sh, hr, 0.33, rueck, 0.17)
+    const S = (a, b, d, w0, w1, w2) => strich(P(a), P(b), P(d), w0 * u, w1 * u, w2 * u)
+    const fuss = (k, f) => { const dx = f[0] - k[0], dy = f[1] - k[1], l = Math.hypot(dx, dy) || 1; let tx = -dy / l, ty = dx / l; if (tx * vor[0] + ty * vor[1] < 0) { tx = -tx; ty = -ty } return S([f[0] - tx * 0.03, f[1] - ty * 0.03 + 0.02], [f[0] + tx * 0.07, f[1] + ty * 0.05 + 0.02], [f[0] + tx * 0.17, f[1] + ty * 0.1 + 0.015], 0.085, 0.08, 0.045) }
+    const beinH = S(hip, kr, fr, 0.165, 0.128, 0.082), fussH = fuss(kr, fr), armH = S(sh, er, hr, 0.115, 0.095, 0.066), beinV = S(hip, kl, fl, 0.178, 0.137, 0.087), fussV = fuss(kl, fl), armV = S(sh, el, hl, 0.125, 0.1, 0.07)
+    const brust = [(hip[0] + sh[0]) / 2 + vor[0] * 0.03, (hip[1] + sh[1]) / 2 + vor[1] * 0.03], rumpf = S([hip[0], hip[1] - 0.01], brust, sh, 0.168, 0.178, 0.205), hals = S(sh, [(sh[0] + head[0]) / 2, (sh[1] + head[1]) / 2], head, 0.12, 0.09, 0.1)
+    const [hx, hy] = P(head), r = u * 0.205, o = u * 0.034, rx = -u * 0.018, ry = -u * 0.012
+    if (geist) {
+      c.fillStyle = L.skin; c.globalAlpha *= 0.55
+      for (const s of [beinH, fussH, armH, beinV, fussV, armV, rumpf]) mal(c, s, 0)
+      c.beginPath(); c.arc(hx, hy, r, 0, TAU); c.fill(); return
+    }
+    /* Farben: Haut, Kleidung, jeweils mit Schattenton für die hinteren Glieder */
+    const gold = L.skin === '#ffd34d', haut = L.skin === '#f4f7fb' ? Z.PAPIER : L.skin, rand = misch(haut, M.rim, 0.75), dunkel = f => misch(f, M.ink, 0.3)
+    const anzug = L.top === 'anzug', voll = ['anzug', 'xmaspulli', 'gi', 'nikolaus'].includes(L.top), oben = L.top === 'none' ? null : L.top === 'gi' ? '#f4f7fb' : L.top === 'nikolaus' ? '#e0202e' : L.topC, ohneArm = L.top === 'tank'
+    const hose = anzug ? L.topC : L.pants === 'none' ? null : L.pantsC, hb = anzug || L.pants === 'lang' ? 11 : 5, ab = voll ? 10 : 4, schuh = ['sneaker', 'stiefel'].includes(L.shoes)
+    const dh = u * 0.022, db = u * 0.028, stoffAuf = (s, col, d, von, bis) => { c.fillStyle = misch(col, '#ffffff', 0.4); mal(c, s, d, 0, 0, von, bis); c.fillStyle = col; mal(c, s, d - u * 0.013, -rx, -ry, von, bis) }
+    let hautF = haut
+    if (gold) { const yt = hy - r, yb = Math.max(P(fl)[1], P(fr)[1]), m = Math.sin(t * 1.3 + hip[0] * 0.8) * 0.07, g = c.createLinearGradient(hx - u * 0.4, yt, hx + u * 0.4, yb); g.addColorStop(0, '#fffbe0'); g.addColorStop(0.17 + m, '#ffd34d'); g.addColorStop(0.33 + m, '#a8740c'); g.addColorStop(0.47 + m, '#ffeb94'); g.addColorStop(0.62 + m, '#c08a0a'); g.addColorStop(0.8 + m, '#fff3b8'); g.addColorStop(1, '#8f6206'); hautF = g }
+    const sp = (teil, mitte, gross, winkel = 0, kontur = !['stern', 'halo'].includes(L.head) || teil !== 'k') => aufkleber(c, u, X, Y, mitte, gross, winkel, kontur, (b, x, y) => ninjaBody(b, u, x, y, J, t, speed, L, F, teil)), mitteK = [(hip[0] + sh[0]) / 2, (hip[1] + sh[1]) / 2]
+    if (['cape', 'schwert', 'zuckerstange', 'sack'].includes(L.extra)) sp('h', mitteK, 4.4)
+
+    /* Kontur in Tusche unter allem */
+    c.fillStyle = M.ink
+    for (const s of [armH, fussH, fussV, hals]) mal(c, s, o); for (const s of [beinH, beinV]) mal(c, s, o + (hose ? dh : 0)); mal(c, rumpf, o + (oben ? db : 0)); if (oben && !ohneArm) mal(c, armH, o + dh, 0, 0, 0, ab)
+    c.beginPath(); c.ellipse(hx, hy, r + o, r * 1.06 + o, 0, 0, TAU); c.fill()
+
+    /* Kopfwinkel nur bei Überschlägen, sonst bleibt der Kopf aufrecht */
+    const hw = Math.atan2(head[0] - sh[0], head[1] - sh[1]), kw = hw - clamp(hw, -0.5, 0.5), dreh = (a, b) => [head[0] + a * Math.cos(kw) + b * Math.sin(kw), head[1] - a * Math.sin(kw) + b * Math.cos(kw)]
+    if (L.head === 'band') {
+      const rot = L.headC, rotD = misch(rot, M.ink, 0.38), [ax, ay] = dreh(-0.17, 0.08)
+      for (const [n, w, col, dy] of [['b', 0.1, rotD, -0.05], ['a', 0.125, rot, 0]]) {
+        const q = stoff((F ? 'lauf' : 'bild') + Math.round(u) + n, ax, ay + dy, t, n === 'b' ? speed * 0.7 : speed), A = [], B = []
+        q.forEach((p, i) => { const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = i / (q.length - 1), ww = w * (0.45 + 0.75 * Math.sin(Math.min(1, k * 1.25) * Math.PI * 0.6)) / 2; A.push([p[0] - (b[1] - a[1]) / l * ww, p[1] + (b[0] - a[0]) / l * ww]); B.push([p[0] + (b[1] - a[1]) / l * ww, p[1] - (b[0] - a[0]) / l * ww]) })
+        const e = q[q.length - 1], f = q[q.length - 2], kerb = [mix(e[0], f[0], 0.55), mix(e[1], f[1], 0.55)], weg = () => { c.beginPath(); for (const p of [...A, kerb, ...B]) c.lineTo(X(p[0]), Y(p[1])); c.closePath() }
+        B.reverse(); c.fillStyle = col; c.strokeStyle = M.ink; c.lineWidth = o * 1.4; c.lineJoin = 'round'; weg(); c.stroke(); c.fill()
+        if (n === 'a') { c.strokeStyle = misch(col, '#ffffff', 0.45); c.lineWidth = u * 0.018; c.beginPath(); A.slice(0, 7).forEach(p => c.lineTo(X(p[0]), Y(p[1]) + u * 0.02)); c.stroke() }
+      }
+    }
+    /* hintere Glieder im Schatten */
+    c.fillStyle = gold ? hautF : misch(haut, M.shade, 0.8); mal(c, armH, 0); mal(c, beinH, 0); mal(c, fussH, 0)
+    if (hose) { c.fillStyle = dunkel(hose); mal(c, beinH, dh, 0, 0, 0, hb) } if (oben && !ohneArm) { c.fillStyle = dunkel(oben); mal(c, armH, dh, 0, 0, 0, ab) }
+    const schuhe = (s, f) => { const st = L.shoes === 'stiefel', b = s === fussH ? beinH : beinV; c.fillStyle = M.ink; mal(c, s, o + u * 0.022); if (st) mal(c, b, o + u * 0.02, 0, 0, 9, 12); c.fillStyle = f; mal(c, s, u * 0.022); if (st) mal(c, b, u * 0.02, 0, 0, 9, 12); c.fillStyle = '#ffffff'; const q = s.L; c.lineWidth = u * 0.03; c.lineCap = 'round'; c.strokeStyle = '#f4f7fb'; c.beginPath(); q.forEach((p, i) => { const n = s.R[i], w = (p[2] / 2 + u * 0.008) * (n[1] < 0 ? -1 : 1); i ? c.lineTo(p[0] + n[0] * w, p[1] + n[1] * w) : c.moveTo(p[0] + n[0] * w, p[1] + n[1] * w) }); c.stroke(); c.lineCap = 'butt' }
+    if (schuh) schuhe(fussH, dunkel(L.shoesC))
+    /* Körper mit Lichtkante */
+    const licht = s => { if (gold) { c.fillStyle = hautF; mal(c, s, 0); return } c.fillStyle = rand; mal(c, s, 0); c.fillStyle = haut; mal(c, s, -u * 0.012, -rx, -ry) }
+    licht(rumpf); licht(hals); licht(beinV); licht(fussV)
+    if (hose) { stoffAuf(beinV, hose, dh, 0, hb); stoffAuf(rumpf, hose, dh, 0, 2) }
+    if (oben) { stoffAuf(rumpf, oben, db, 0, 12); if (['nikolaus', 'gi', 'xmaspulli', 'hawaii'].includes(L.top)) sp('t', mitteK, 1.8, 0, false) }
+    if (schuh) schuhe(fussV, L.shoesC); else if (L.shoes !== 'none') sp('s', [(fl[0] + fr[0]) / 2, (fl[1] + fr[1]) / 2], Math.max(2.2, Math.abs(fl[0] - fr[0]) + 1.6, Math.abs(fl[1] - fr[1]) + 1.8), 0, L.shoes !== 'leucht')
+
+    /* Kopf */
+    if (['afro', 'dutt'].includes(L.hair)) sp('o', head, 1.6, kw)
+    c.fillStyle = M.ink; c.beginPath(); c.arc(hx, hy, r + o * 0.6, 0, TAU); c.fill()
+    c.fillStyle = gold ? hautF : rand; c.beginPath(); c.ellipse(hx, hy, r, r * 1.05, 0, 0, TAU); c.fill(); if (!gold) { c.fillStyle = haut; c.beginPath(); c.ellipse(hx - rx, hy - ry, r * 0.94, r * 0.99, 0, 0, TAU); c.fill() }
+    c.save(); c.translate(hx, hy); c.rotate(kw)
+    if (L.head === 'band') {
+      c.save(); c.beginPath(); c.ellipse(0, 0, r + 0.5, r * 1.05 + 0.5, 0, 0, TAU); c.clip(); const g = c.createLinearGradient(-r, 0, r, 0); g.addColorStop(0, misch(L.headC, M.ink, 0.35)); g.addColorStop(0.45, L.headC); g.addColorStop(1, misch(L.headC, '#ffffff', 0.35)); c.fillStyle = g
+      c.beginPath(); c.moveTo(-r * 1.2, -r * 0.62); c.quadraticCurveTo(0, -r * 0.46, r * 1.2, -r * 0.66); c.lineTo(r * 1.2, -r * 0.2); c.quadraticCurveTo(0, r * 0.02, -r * 1.2, -r * 0.16); c.fill(); c.restore()
+    }
+    /* Augen: blinzeln, schauen in Flugrichtung, beim Jubeln zugekniffen */
+    const jubel = F && F.fin && F.fin.hit, bl = (t * 0.31 + 0.2) % 1 > 0.965 ? 0.15 : 1, blick = F && F.mode === 'air' ? clamp((F.vy || 0) / 9, -1, 1) * r * 0.09 : 0
+    c.fillStyle = c.strokeStyle = M.ink
+    for (const e of [0.3, 0.72]) { c.beginPath(); if (jubel) { c.lineWidth = r * 0.12; c.lineCap = 'round'; c.arc(r * e, r * 0.3, r * 0.13, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); c.lineCap = 'butt' } else { c.ellipse(r * e, r * 0.24 - blick, r * 0.09, r * 0.18 * bl, 0, 0, TAU); c.fill() } }
+    if (jubel) { c.beginPath(); c.arc(r * 0.52, r * 0.5, r * 0.2, 0, Math.PI); c.fill() }
+    c.restore()
+    if (!['glatze', 'afro'].includes(L.hair) || !['band', 'none'].includes(L.head)) sp('k', head, 2.6, kw)
+    if (L.head === 'maske') { c.fillStyle = M.ink; for (const e of [0.3, 0.68]) { c.beginPath(); c.arc(hx + r * e, hy - r * 0.08, r * 0.1, 0, TAU); c.fill() } }
+    if (L.head === 'band') { const [ax, ay] = dreh(-0.17, 0.08); c.fillStyle = M.ink; c.beginPath(); c.arc(X(ax), Y(ay), u * 0.075, 0, TAU); c.fill(); c.fillStyle = L.headC; c.beginPath(); c.ellipse(X(ax), Y(ay), u * 0.048, u * 0.06, 0.3, 0, TAU); c.fill() }
+
+    /* vorderer Arm */
+    c.fillStyle = M.ink; mal(c, armV, o * 0.75); if (oben && !ohneArm) mal(c, armV, o * 0.75 + dh, 0, 0, 0, ab); licht(armV); if (oben && !ohneArm) { stoffAuf(armV, oben, dh, 0, ab); if (L.top === 'nikolaus') { c.fillStyle = '#f4f7fb'; mal(c, armV, dh * 1.7, 0, 0, 9, 10) } }
+    if (L.extra === 'schal') sp('v', mitteK, 4.4); else if (['schnee', 'glitzer', 'lichter'].includes(L.extra) || gold) ninjaBody(c, u, X, Y, J, t, speed, L, F, 'v')
+  }
+  return { zeichnen }
+})()

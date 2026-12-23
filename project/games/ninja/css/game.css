@@ -128,3 +128,10 @@ html.k3 #ninjaRep button{border-radius:0}
 #ninjaOwnEnds button.on{background:rgba(255,200,87,.22);border-color:#ffc857}
 #ninjaOwnEnds small{opacity:.75;font-size:12px}
 html.k3 #ninjaOwnLine .ninjaOSb,html.k3 #ninjaOwnAdd,html.k3 #ninjaOwnLine .ninjaOSx{border-radius:0}
+
+/* Neue Grafik (Einstellungen): Kopfleiste und Hinweise passend zur Kulisse */
+#ninja.ninjaNeu .bar{background:linear-gradient(180deg,rgba(24,30,66,.86),rgba(8,10,28,.9));border:2px solid #060a1a;border-radius:16px;box-shadow:0 4px 0 rgba(4,6,18,.75),inset 0 2px 0 rgba(255,255,255,.2)}
+#ninja.ninjaNeu .bar .t b,#ninja.ninjaNeu .bar .n{font-family:Figtree,var(--body);font-weight:800;font-style:italic;letter-spacing:0}
+#ninja.ninjaNeu #ninjaTime{color:#f7c25a}
+#ninja.ninjaNeu #ninjaTime.ninjaLow{color:#ff6a5a}
+#ninja.ninjaNeu #ninjaHint{background:rgba(8,10,28,.88);border:2px solid #060a1a;border-radius:14px;box-shadow:0 3px 0 rgba(4,6,18,.7),inset 0 1px 0 rgba(255,255,255,.18)}

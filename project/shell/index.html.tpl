@@ -73,6 +73,12 @@
 %%INCLUDE games/ninja/js/figure.js%%
 %%INCLUDE games/ninja/js/gear.js%%
 %%INCLUDE games/ninja/js/finale.js%%
+%%INCLUDE games/ninja/js/neu/basis.js%%
+%%INCLUDE games/ninja/js/neu/kulisse.js%%
+%%INCLUDE games/ninja/js/neu/geraete.js%%
+%%INCLUDE games/ninja/js/neu/figur.js%%
+%%INCLUDE games/ninja/js/neu/knall.js%%
+%%INCLUDE games/ninja/js/neu/bild.js%%
 %%INCLUDE games/ninja/js/shop.js%%
 %%INCLUDE games/ninja/js/ach.js%%
 %%INCLUDE games/ninja/js/own.js%%
