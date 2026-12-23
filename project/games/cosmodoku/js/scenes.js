@@ -1,12 +1,13 @@
 /* ================= Cosmodoku: Illustrationen im Vektorstil =================
-   COSMODOKU_ART (js/art.js, erzeugt aus art/illustrationen.vex) liefert jede Szene in Ebenen. Jede Ebene wird einmal
+   COSMODOKU_ART (js/art.js, erzeugt aus art/szenen) liefert jede Szene in Ebenen. Jede Ebene wird einmal
    in der passenden Größe gerastert und danach nur noch verschoben oder ein- und ausgeblendet. Das hält das Zeichnen billig. */
 const COSMODOKU_ART_OF={mars:'mars',mond:'mond',orbit:'orbit',guertel:'guertel',europa:'europa',saturn:'saturn',rueckreise:'rueckreise'};
 const cosmodokuArtImgs={};
 /* Ebene: [Art, Ausschnitt [x,y,b,h] in Einheiten der Szene, SVG, Tiefe in Prozent, Wert]. Tiefe 100 bewegt sich mit der Kamera, kleinere Werte liegen weiter hinten, größere davor. */
 function cosmodokuArtLoad(id){return cosmodokuArtImgs[id]||(cosmodokuArtImgs[id]=Promise.all(COSMODOKU_ART[id].layers.map(([tag,box,svg,dep,arg])=>new Promise(ok=>{
   if(!svg)return ok({tag,box,im:null,dep,arg});const im=new Image();im.onload=()=>ok({tag,box,im,dep,arg});im.onerror=()=>ok(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}))).then(L=>L.filter(Boolean)))}
-/* Bewegung je Art der Ebene, t in Sekunden. dx/dy in Einheiten der Szene, sc skaliert um den Punkt arg ("x_y"). */
+/* Bewegung je Art der Ebene, t in Sekunden. dx/dy in Einheiten der Szene. sc skaliert, rot dreht (Grad) und schub neigt um den Punkt arg ("x_y").
+   flach: Drehung in einer schräg gesehenen Scheibe, [Neigung in Grad, Stauchung]. */
 function cosmodokuArtMove(tag,t,arg){const s=Math.sin,n=parseFloat(arg)||0;
   if(tag==='tw1')return{a:.55+.45*s(t*1.1)};
   if(tag==='tw2')return{a:.55-.45*s(t*1.1+.6)};
@@ -18,7 +19,35 @@ function cosmodokuArtMove(tag,t,arg){const s=Math.sin,n=parseFloat(arg)||0;
   if(tag==='roll')return{dx:26*s(t*.25+n),dy:.8*Math.abs(s(t*7))};
   if(tag==='fly'){const w=(n||-28)*Math.PI/180,k=14*s(t*.45);return{dx:k*Math.cos(w),dy:k*Math.sin(w),a:.9+.1*s(t*9)}}
   if(tag==='puff'){const k=(t*.35)%1;return{sc:.75+.45*k,a:Math.min(1,k*4)*(1-k)**.6*1.4}}
+  if(tag==='puff2')return{sc:1+.035*s(t*.9),a:.86+.14*s(t*1.7)};
+  if(tag==='glow')return{sc:1+.05*s(t*.7),a:.94+.06*s(t*1.3)};
+  if(tag==='sink')return{dx:9*s(t*.4),dy:16*s(t*.17),rot:2.6*s(t*.8)};
+  if(tag==='wiege'){const w=String(arg).split('_');return{schub:.014*(+w[2]||1)*(s(t*.9)+.5*s(t*2.1+1))}}
+  if(tag==='strudel'){const w=String(arg).split('_').map(Number);return{rot:-t*w[4],flach:[w[2],w[3]]}}
   return{}}
+/* Teilchen, die die App selbst zeichnet. arg "x_y_b_h_#Farbe_n": Feld, Farbe und Anzahl (bei staub und schnee das Vorzeichen der Richtung).
+   Jedes Teilchen ist eine reine Funktion der Zeit, es gibt also keinen Zustand, den die Szene mitführen müsste. */
+const cosmodokuArtZ=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
+function cosmodokuArtTeilchen(c,tag,arg,t,X,Y,S){const w=String(arg).split('_'),[x,y,b,h]=w.map(Number),n=+w[5]||30,N=Math.min(90,Math.abs(n)),z=cosmodokuArtZ,s=Math.sin;c.fillStyle=c.strokeStyle=w[4];c.lineCap='round';
+  for(let i=0;i<N;i++){const p=z(i,1),q=z(i,2),g=z(i,3),v=z(i,4);let u,o,a,r;
+    if(tag==='staub'){const k=(p+t*(.012+.03*g)*(n<0?-1:1)+9e3)%1;u=x+k*b;o=y+q*h+s(t*.5+i)*9;a=s(k*Math.PI)*(.25+.5*v);r=.7+g*1.7}
+    else if(tag==='schnee'){const k=(p+t*(.02+.03*g))%1;u=x+((q*b+t*(6+12*v)*(n<0?-1:1))%b+b)%b;o=y+k*h;a=s(k*Math.PI)*(.35+.6*Math.max(0,s(t*2.2+i*1.9)));r=.7+g*1.5}
+    else if(tag==='gluehen'){u=x+p*b+26*s(t*(.2+.2*g)+i);o=y+q*h+15*s(t*(.31+.2*v)+i*2.1);a=Math.max(0,s(t*(.7+.6*g)+i*1.7))**2;r=1.5+g}
+    else{u=x+p*b;o=y+q*h;a=Math.max(0,s(t*(1.1+1.6*g)+i*2.3))**5;r=.8+g*1.3}
+    if(a<.03)continue;const R=Math.max(.5,r*S),U=X(u),O=Y(o);
+    if(tag==='gluehen'){c.globalAlpha=a*.22;c.beginPath();c.arc(U,O,R*4,0,7);c.fill()}
+    c.globalAlpha=Math.min(1,a);
+    if(tag==='funken'&&g>.55){const l=R*4*a;c.lineWidth=Math.max(.5,R*.5);c.beginPath();c.moveTo(U-l,O);c.lineTo(U+l,O);c.moveTo(U,O-l);c.lineTo(U,O+l);c.stroke()}
+    c.beginPath();c.arc(U,O,R,0,7);c.fill()}
+  c.globalAlpha=1}
+/* Glitzern der Eisbrocken im Ring, sie laufen auf ihren Bahnen um den Planeten. arg "Mitte x_y_Halbmesser_Stauchung_Neigung" */
+function cosmodokuArtRingglanz(c,arg,t,X,Y,S){const[mx,my,r,fl,ne]=String(arg).split('_').map(Number),n=ne*Math.PI/180,z=cosmodokuArtZ;c.fillStyle='#fffaf0';
+  for(let i=0;i<80;i++){const q=1.5+z(i,1)*.78;if(q>1.93&&q<2.03)continue;const w=z(i,2)*6.283-t*.16/q**1.5,x=Math.cos(w)*q*r,y=Math.sin(w)*q*r*fl,u=x*Math.cos(n)-y*Math.sin(n),v=x*Math.sin(n)+y*Math.cos(n);
+    if(Math.sin(w)<0&&(u*u+v*v<r*r||u>r*.8))continue;const a=Math.max(0,Math.sin(t*(1+z(i,3))+i*2))**4;if(a<.05)continue;
+    c.globalAlpha=a;c.beginPath();c.arc(X(mx+u),Y(my+v),Math.max(.6,(1+z(i,4)*1.6)*S),0,7);c.fill()}
+  c.globalAlpha=1}
+const COSMODOKU_ART_FREI={meteor:(c,arg,t,X,Y,S)=>cosmodokuArtMeteor(c,t,X,Y,S),ringglanz:cosmodokuArtRingglanz};
+for(const k of['staub','schnee','gluehen','funken'])COSMODOKU_ART_FREI[k]=(c,arg,t,X,Y,S)=>cosmodokuArtTeilchen(c,k,arg,t,X,Y,S);
 /* Meteor über dem Marshimmel: Nur wo es Luft gibt, glüht ein Meteor auf. */
 function cosmodokuArtMeteor(c,t,X,Y,S){const k=t%7.3;if(k>1.1)return;const seed=Math.floor(t/7.3),x0=200+(seed*397)%800,y0=40+(seed*211)%160,l=Math.min(1,k/.5)*170,f=1-Math.max(0,(k-.7)/.4);
   const x1=x0+l*.88,y1=y0+l*.47,g=c.createLinearGradient(X(x0),Y(y0),X(x1),Y(y1));g.addColorStop(0,'rgba(255,240,200,0)');g.addColorStop(1,'rgba(255,248,230,'+f+')');
@@ -43,10 +72,14 @@ function cosmodokuArtPlay(cv,id,alive,o={}){const A=COSMODOKU_ART[id];if(!A)retu
       c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,cw,ch);
       for(const r of R){const mv=reduce?{}:cosmodokuArtMove(r.tag,t,r.arg),fx=cam?Math.min(1,Math.max(0,.5+(P-.5)*Math.min(1,r.dep))):(o.fx==null?.5:o.fx),
           ox=(cw-A.w*S)*fx-(cam?(P-.5)*Math.max(0,r.dep-1)*(A.w*S-cw):0),oy=(ch-A.h*S)*fy;
-        if(r.tag==='meteor'){if(!reduce)cosmodokuArtMeteor(c,t,x=>ox+x*S,y=>oy+y*S,S);continue}
+        const frei=COSMODOKU_ART_FREI[r.tag];if(frei){if(!reduce)frei(c,r.arg,t,x=>ox+x*S,y=>oy+y*S,S);continue}
         if(!r.o)continue;c.globalAlpha=mv.a==null?1:Math.max(0,Math.min(1,mv.a));const k=mv.sc||1,qx=ox+(r.px||0)*S,qy=oy+(r.py||0)*S,
           x=qx+((r.x+(mv.dx||0)-(r.px||0))*S)*k,y=qy+((r.y+(mv.dy||0)-(r.py||0))*S)*k;
-        c.drawImage(r.o,x,y,r.bw*S*k,r.bh*S*k)}
+        if(!mv.rot&&!mv.schub){c.drawImage(r.o,x,y,r.bw*S*k,r.bh*S*k);continue}
+        c.save();c.translate(qx,qy);
+        if(mv.flach){const g=mv.flach[0]*Math.PI/180;c.rotate(g);c.scale(1,mv.flach[1]);c.rotate(mv.rot*Math.PI/180);c.scale(1,1/mv.flach[1]);c.rotate(-g)}
+        else if(mv.rot)c.rotate(mv.rot*Math.PI/180);else c.transform(1,0,-mv.schub,1,0,0);
+        c.translate(-qx,-qy);c.drawImage(r.o,x,y,r.bw*S*k,r.bh*S*k);c.restore()}
       c.globalAlpha=1;if(o.over){const ox=(cw-A.w*S)*(o.fx==null?.5:o.fx),oy=(ch-A.h*S)*fy;o.over(c,x=>ox+x*S,y=>oy+y*S,S,reduce?0:t)}
       if(!reduce)requestAnimationFrame(f)})(t0)});
   return true}

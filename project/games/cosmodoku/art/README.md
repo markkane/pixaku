@@ -1,22 +1,51 @@
 # Illustrationen von Cosmodoku
 
-`illustrationen.vex` ist die Quelle aller Vektorbilder (Titel, die sechs Orte, die Karte der Reise und die kleine Ares für die Karte), geschrieben in der Sprache von
-[vex](https://github.com/uilianks/vex) (MIT). Die Datei endet auf `.vex`, damit sie nicht als Spielcode gilt.
+Alle Vektorbilder (Titel, die sieben Orte, die Karte der Reise und die kleine Ares für die Karte) sind Programme, die SVG zeichnen. Sie brauchen
+nur Node und keine Fremdbibliothek.
 
-Jede Szene gibt es als Ganzes und in Ebenen (`<name>-<nr>-<art>`). Die Art sagt der App, wie sich die Ebene bewegt:
-Der Name einer Ebene lautet `<Art>@<Tiefe>@<Wert>`. Arten: `static` steht still, `tw1`/`tw2` funkeln gegenläufig, `drift` treibt langsam,
-`blink` blinkt, `pulse` atmet, `bob` schwebt, `hop` hüpft, `roll` pendelt, `fly` fliegt (Wert: Richtung in Grad), `puff` quillt aus dem Punkt `x_y` auf,
-`meteor` ist leer und lässt die App einen Meteor zeichnen. Die Tiefe in Prozent steuert die Parallaxe bei der Kamerafahrt: 100 bewegt sich mit der Kamera,
-kleinere Werte liegen weiter hinten, größere davor.
+| Datei | Inhalt |
+|---|---|
+| `pinsel.mjs` | Zeichenwerkzeug: Pinselstriche mit wechselnder Breite, gestreute Körnung, Planeten in echter Kugelprojektion, Berge, Wolken, Felsen, Leuchten |
+| `dinge.mjs` | Wiederkehrende Dinge: Module, Fenster, Kuppeln, Antennen, Figuren mit und ohne Raumanzug, die Ares |
+| `szenen/*.mjs` | Je Bild eine Datei, 1200 × 800 Einheiten (Karte 600 × 1050, kleine Ares 220 × 80) |
+| `kurz.mjs` | Verkürzt die Pfade, ohne dass man es sieht |
+| `bauen.mjs` | Sammelt alles als JSON |
 
-Die App zeigt die Bilder auf der Startseite, im Ortsblatt (mit Kamerafahrt) und als Karte der Reise. Das Buch setzt alle Ebenen zu einem
-ruhenden SVG zusammen (`cosmodokuArtSvg`).
+## Ebenen
 
-Neu bauen:
+Eine Szene ruft `ebene(art, tiefe, wert, ...svg)` von hinten nach vorn auf. Die Art sagt der App, wie sich die Ebene bewegt (`cosmodokuArtMove` in
+`js/scenes.js`). Die Tiefe in Prozent steuert die Parallaxe bei der Kamerafahrt: 100 bewegt sich mit der Kamera, kleinere Werte liegen weiter hinten,
+größere davor.
+
+| Art | Bewegung | Wert |
+|---|---|---|
+| `static` | steht still | |
+| `tw1`, `tw2` | Sterne funkeln gegenläufig | |
+| `drift` | treibt langsam hin und her | Weite |
+| `bob`, `hop`, `roll` | schwebt, hüpft, pendelt am Boden | Versatz der Phase |
+| `blink`, `pulse` | blinkt, atmet | Versatz der Phase |
+| `glow` | Licht atmet | `x_y` |
+| `fly` | fliegt mit Schub | Richtung in Grad |
+| `puff`, `puff2` | quillt auf und vergeht, dampft ruhig | `x_y` |
+| `sink` | Fallschirm pendelt und sinkt | Drehpunkt `x_y` |
+| `wiege` | Pflanzen im Wind | Fußpunkt und Stärke `x_y_n` |
+| `strudel` | dreht sich in einer schräg gesehenen Scheibe | `x_y_Neigung_Stauchung_Grad je Sekunde` |
+
+Einige Ebenen haben keinen Inhalt, die App zeichnet sie selbst: `meteor`, `ringglanz` (glitzerndes Eis auf den Ringbahnen, `x_y_Halbmesser_Stauchung_Neigung`)
+und die Teilchen `staub`, `schnee`, `funken`, `gluehen` mit dem Wert `x_y_Breite_Höhe_#Farbe_Anzahl`. Das Buch zeigt sie nicht, die Bilder müssen also
+auch ohne sie vollständig sein.
+
+## Worauf es ankommt
+
+Das Licht kommt in jeder Szene aus einer Richtung, und die Lage der Dinge muss physikalisch stimmen (Wurfparabeln auf Europa, Schatten des Saturn auf
+den Ringen, Sonnenseite der Planeten auf der Karte). Schattierung entsteht aus Körnung und Pinselzügen, Verläufe bleiben Himmel und Boden vorbehalten.
+Die Himmelskörper der Karte müssen zu `COSMODOKU_MAPPOS` in `js/camp.js` passen.
+
+## Neu bauen
 
 ```
-git clone https://github.com/uilianks/vex /tmp/vex && (cd /tmp/vex && npm install --omit=dev --ignore-scripts)
-python3 tools/cosmodoku-art.py /tmp/vex
+python3 tools/cosmodoku-art.py
 ```
 
-Das Werkzeug schreibt `games/cosmodoku/js/art.js` neu. Diese Datei wird nicht von Hand geändert.
+Das Werkzeug schreibt `games/cosmodoku/js/art.js` neu. Diese Datei wird nicht von Hand geändert. Eine einzelne Szene gibt
+`node games/cosmodoku/art/bauen.mjs mars` als JSON aus.

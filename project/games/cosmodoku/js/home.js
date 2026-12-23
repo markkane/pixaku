@@ -26,7 +26,7 @@ function cosmodokuLogo(anim,run){const cv=$('#logo'),W=HOME.col,H=Math.round(W*5
     c.globalAlpha=e;c.fillStyle=gr;c.beginPath();c.arc(cx,cy+(1-e)*8,r,0,7);c.fill();c.fillStyle='rgba(150,60,30,.6)';c.beginPath();c.arc(cx-r*.3,cy-r*.2,r*.22,0,7);c.arc(cx+r*.35,cy+r*.35,r*.16,0,7);c.fill();
     c.fillStyle='#2a0f3a';c.fillText('COSMODOKU',x0+2,cy+3);const tg=c.createLinearGradient(x0,0,x0+tw,0);tg.addColorStop(0,'#ffdc80');tg.addColorStop(1,'#ff8a5c');c.fillStyle=tg;c.fillText('COSMODOKU',x0,cy);c.globalAlpha=1;
     if(k<1)requestAnimationFrame(f)})(t0)}
-/* Vorschau: die Titelillustration mit Saturn, Ringstation und der Ares, in Bewegung */
+/* Vorschau: die Titelillustration mit Galaxie, Saturn und der Ares, in Bewegung */
 function cosmodokuHero(){const run=++heroRun,cv=$('#hero');
   cosmodokuArtPlay(cv,'titel',()=>run===heroRun&&!!$('#home')&&$('#home').classList.contains('on'),{fx:.42,cam:true})}
 /* Alte Stände des Tagesdienstes aufräumen, damit der Speicher nicht wächst. Die Schlüssel stehen in 'svDays'. */

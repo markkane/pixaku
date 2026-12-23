@@ -3,7 +3,7 @@
    Ein Ort öffnet ein Blatt mit seinen Aufträgen, ein Auftrag eine Einsatzbesprechung. Fortschritt in Shell.store('cosmodoku') unter 'camp': {lv:{<Auftrag>:{s,t}}} */
 const cosmodokuCampGet=()=>Object.assign({lv:{}},cosmodokuSave.get('camp',{}));
 /* Lage der Orte auf der Karte in Prozent der Breite und Höhe: Himmelskörper x, y und das Schild x, y.
-   Muss zur Karte in art/illustrationen.vex passen (Szene „karte“, 600 × 1050). */
+   Muss zur Karte in art/szenen/karte.mjs passen (600 × 1050). */
 const COSMODOKU_MAPPOS={mars:[76,86,72,92.5],mond:[46,64,52,69],orbit:[30,72,26,79],guertel:[70,56,72,52],europa:[37,33,28,38.5],saturn:[50,8,50,15.5],rueckreise:[30,72,20,63]};
 const cosmodokuPlaceDone=(pi,camp)=>{const p=COSMODOKU_PLACES[pi];return p.missions.length>0&&p.missions.every(m=>camp.lv[m.id])};
 /* Der Ort, an dem die Ares gerade steht: der letzte offene Ort */
