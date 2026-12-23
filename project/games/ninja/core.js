@@ -46,6 +46,11 @@ const NINJA={G:20,RUN:5.5,SPRINT:10,ACC:6,JUMP:7,REACH:1.9,ARM:1.5,PUMP:5.2,DAMP
         {id:'profi',name:'Profi',land:0,coyote:.015,buf:.04,grab:.76,beamK:4,wob:1.4,wallTol:.15,tramp:.09,lad:.16,str:1.2,ball:1.25,tipT:.35,lim:.9,save:1.7,mk:0,net:.075,chim:.27,jolt:.13,gtol:.2,pz:.2,pza:6,hlr:.5,hk:.18,sab:.19}]};
 const NINJA_KINDS={steps:'Inselsprung',stairs:'Stufeninseln',chaos:'Chaosbälle',beam:'Wackelbalken',roll:'Drehwalze',tramp:'Trampolin',bars:'Hangelstangen',rope:'Seilschwung',rings:'Ringschaukel',
   ladder:'Himmelsleiter',ledges:'Fingerleisten',surf:'Surfbrett',wall:'Die Wand',goal:'Ziel',tower:'Der Drachenturm',split:'Split Decision',mega:'Mega-Wand',drums:'Hängetrommeln',monkey:'Sprossenleiter',wheels:'Räder',bag:'Boxsack und Seil',rtower:'Das Himmelsseil',ladx:'Himmelsleiter mit Anschluss',qsteps:'Schrägsprünge',tpole:'Kippstange',lgrip:'Stammrutsche',flybar:'Stangenflug',stamp:'Stempel',drip:'Tropfsteine',glasses:'Brillenweg',combo:'Seil und Himmelsleiter',trapeze:'Trapez und Netz',curve:'Kurvenrutsche',log:'Pendel-Stamm',maze:'Rohr-Labyrinth',window:'Hangel-Fenster',domino:'Domino-Weg',planks:'Planken-Gang',sling:'Schleudergang',mikado:'Hangel-Mikado',kamin:'Der Kamin',ropeend:'Das Seil',pizza:'Pizza-Party',saber:'Säbelzahn-Flieger',hlab:'Hangel-Labyrinth',rodeo:'Rodeo',rjagd:'Ringjagd',burg:'Burgsturm'};
+/* Direkte Übergänge ohne Plattform (Stage 3): vom letzten Griff des einen Hindernisses an eine Verbindungsstange, von dort an den ersten Griff des nächsten.
+   out: Abstand vom letzten Griff zur Stange, in: Abstand von der Stange zum ersten Griff, Y: Höhe der Stange. Nur was hier steht, lässt sich verbinden. Ausgemessen mit dem Testläufer. */
+const NINJA_LINK={Y:3.3,
+  out:{bars:2.6,rings:3,window:2.7,ledges:1.7,maze:1.7,hlab:1.8,drums:2.8,wheels:2.8,stamp:2.6,drip:1.2,glasses:1.1,rjagd:2.5,mikado:2.6,flybar:2.3,rodeo:3.2,monkey:2.8},
+  in:{bars:2.7,rings:2.8,window:2.6,ledges:2.2,maze:2.2,hlab:2.2,drums:2.7,wheels:2.6,stamp:2.4,drip:2.2,glasses:2.2,rjagd:2.5,mikado:2.4,flybar:2.4,rodeo:2.8,pizza:2.8,burg:2.7}};
 /* Baut einen Parcours aus einer Liste von Hindernissen. Jedes Hindernis beginnt mit einer Anlaufplattform und endet dort, wo die nächste beginnt.
    Alles, woran man sich festhält, steht in C.bars mit einer Art (kind): Stange, Seil, Leiter, Leiste oder Rutschgriff. */
 function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,goal:null,list};let x=0;
@@ -170,6 +175,10 @@ function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,go
   /* Teile, die nach einem Stück dazukamen, gehören zu Weg a oder b der Split Decision */
   const tag=(t,np,nb)=>{for(let j=np;j<C.plat.length;j++)C.plat[j].alt=t;for(let j=nb;j<C.bars.length;j++)C.bars[j].alt=t};
   list.forEach((o,i)=>{const z={id:o.k+i,type:o.k,name:o.name||NINJA_KINDS[o.k],x0:x,cp:x+(i?.6:1)};
+    if(o.link&&i){/* ohne Plattform weiter: Verbindungsstange, dann das Hindernis ohne seinen Anlauf. Nach einem Sturz geht es an der letzten Plattform davor weiter. */
+      const pv=list[i-1],pz=C.zones[i-1],bx=x-pv.land+NINJA_LINK.out[pv.k];B({kind:'bar',x:bx,y:NINJA_LINK.Y,L:N.ARM,amax:N.BAR_AU,link:true});
+      const np=C.plat.length,nb=C.bars.length;piece(o,0,{},i);const g=C.bars[nb],off=g.hooks?g.hooks[0][0]:g.plates?g.plates[0].path[0][0]:g.x0!==undefined?g.x0:g.x;C.plat.length=np;C.bars.length=nb;
+      x=piece(o,bx+NINJA_LINK.in[o.k]-off,z,i);C.plat.splice(np,1);pz.x1=z.x0=bx-.6;z.cp=pz.cp;z.link=true;z.x1=x;C.zones.push(z);return}
     /* Zusätzlicher Anlauf vor jedem Hindernis, damit man sich etwa eine Sekunde auf das nächste einstellen kann */
     const lead=['wall','goal','split','kamin','ropeend','rtower','combo'].includes(o.k)?0:i?5.5:6;if(lead){P(x,x+lead,0);x+=lead}
     if(o.k==='split'){P(x,x+4,0);z.pick=true;z.opts=[o.a.k,o.b.k];let np=C.plat.length,nb=C.bars.length;const xa=piece(o.a,x+4,{},i);tag('a',np,nb);np=C.plat.length;nb=C.bars.length;const xb=piece(o.b,x+4,{},i);tag('b',np,nb);
@@ -276,15 +285,16 @@ const NINJA_ONLY={pizza:['f3'],burg:['f1','f2','f3']},NINJA_ONLY_P={pizza:.4,bur
 /* Plätze füllen: jeder Platz sagt, welche Arten (t) und welche Schwierigkeit (lv: von, bis) er will, oder nennt Hindernisse (k).
    Erst frische Hindernisse, dann im Turnier schon gelaufene als XL. Findet sich nichts, wird der Bereich um eine Stufe geweitet, dann die Art freigegeben.
    spec.min: keine leichteren Hindernisse in dieser Runde. */
-function ninjaSlots(r,spec){const pick=a=>a[Math.floor(r()*a.length)],ex=spec.ex||[],ks=[],xl=new Set(),slots=spec.slots.filter(sl=>!sl.opt||r()<sl.opt),
+function ninjaSlots(r,spec){const pick=a=>a[Math.floor(r()*a.length)],ex=spec.ex||[],ks=[],xl=new Set(),slots=spec.slots.filter(sl=>!sl.opt||r()<sl.opt).map(sl=>sl.or&&r()<sl.or[1]?Object.assign({},sl,{t:[sl.or[0]]}):sl),
+    /* spec.fest: Balance und Sprünge nur auf Plätzen, die sie nennen, auch wenn der Vorrat knapp wird */darf=(k,sl)=>!spec.fest||!['bal','jump'].includes(NINJA_TYPE[k])||(sl.t&&sl.t.includes(NINJA_TYPE[k])),
     sw=k=>k==='ladder'&&ex.includes('ladder')?'ladx':k,fam=k=>NINJA_FAM[k]&&ks.some(q=>NINJA_FAM[q]===NINJA_FAM[k]),
     pool=Object.keys(NINJA_TIER).filter(k=>k!=='ladx'&&(!NINJA_ONLY[k]||(NINJA_ONLY[k].includes(spec.id)&&r()<(NINJA_ONLY_P[k]||1)))&&NINJA_TIER[k]>=(spec.min||1)&&(!spec.not||!spec.not.includes(k)));
   for(const sl of slots){let got=null;
     for(let w=0;w<4&&!got;w++)for(const fresh of[true,false]){if(got)break;for(const strict of[true,false]){
-      const c=(sl.k||pool).map(sw).filter(k=>{const t=NINJA_TIER[k];if(ks.includes(k)||(fresh?ex.includes(k):!ex.includes(k)||(k==='ladx'&&!sl.k)||NINJA_ONLY[k])||(strict&&fam(k)))return false;/* Sonderhindernisse (nur in bestimmten Runden) kommen je Turnier höchstens einmal, nie als Wiederholung */if(sl.k)return true;
-        const lo=sl.lv[0]-(w===1||w===3?1:0),hi=sl.lv[1]+(w===1||w===3?1:0);return t>=Math.max(lo,spec.min||1)&&t<=hi&&(w>=2||!sl.t||sl.t.includes(NINJA_TYPE[k]))});
+      const c=(sl.k||pool).map(sw).filter(k=>{const t=NINJA_TIER[k];if(ks.includes(k)||(fresh?ex.includes(k):!ex.includes(k)||(k==='ladx'&&!sl.k)||NINJA_ONLY[k])||(strict&&fam(k))||(sl.not&&sl.not.includes(k)))return false;/* Sonderhindernisse (nur in bestimmten Runden) kommen je Turnier höchstens einmal, nie als Wiederholung */if(sl.k)return true;
+        const lo=sl.lv[0]-(w===1||w===3?1:0),hi=sl.lv[1]+(w===1||w===3?1:0);return t>=Math.max(lo,spec.min||1)&&t<=hi&&darf(k,sl)&&(w>=2||!sl.t||sl.t.includes(NINJA_TYPE[k]))});
       if(c.length){got=pick(c);if(!fresh)xl.add(got);break}}}
-    if(!got){got=pick(pool.filter(k=>!ks.includes(k)));if(ex.includes(got))xl.add(got)}ks.push(got)}
+    if(!got){got=pick(pool.filter(k=>!ks.includes(k)&&darf(k,sl)));if(ex.includes(got))xl.add(got)}ks.push(got)}
   return{ks,xl}}
 function ninjaPick(r,spec){spec=spec||NINJA_SPEC;const pick=a=>a[Math.floor(r()*a.length)],ex=spec.ex||[];let ks=[],xl=new Set(),n,fresh=[];
   if(spec.slots){({ks,xl}=ninjaSlots(r,spec));n=ks.length}else{
@@ -300,11 +310,14 @@ function ninjaPick(r,spec){spec=spec||NINJA_SPEC;const pick=a=>a[Math.floor(r()*
   const cn=k=>spec.cnt&&spec.cnt[k],list=ks.map(k=>xl.has(k)?ninjaHarder(ninjaParts(k,r,cn(k)),r):ninjaParts(k,r,cn(k))),e=spec.end;
   /* Split Decision: ersetzt ein Hindernis in der Mitte durch die Wahl zwischen Hangeln und Balance */
   if(spec.split&&n>=3&&r()<spec.split){const mt=a=>{const f=a.filter(k=>NINJA_TIER[k]>=(spec.min||1));return f.length?f:a},A=mt(['bars','rope','rings','wheels','window','curve','trapeze','bag','ledges','monkey','sling']),B=mt(['beam','roll','chaos','domino','planks','surf','log','rlog','whirl']),alt=X=>{const f=X.filter(k=>!ks.includes(k)&&!ex.includes(k));if(f.length)return ninjaParts(pick(f),r);const g=X.filter(k=>!ks.includes(k));if(!g.length)return null;const q=pick(g);return ex.includes(q)?ninjaHarder(ninjaParts(q,r),r):ninjaParts(q,r)};
-    const si=1+Math.floor(r()*(n-2)),sa=alt(A),sb=alt(B);if(sa&&sb)list[si]={k:'split',a:sa,b:sb}}
+    /* im Turnier steht sie auf dem Balance-Platz in der Mitte: wer nicht balancieren will, hangelt dort */const fx=(spec.slots||[]).findIndex(q=>q.sp),si=fx>=0?fx:1+Math.floor(r()*(n-2)),sa=alt(A),sb=alt(fx>=0?B.filter(k=>NINJA_TYPE[k]==='bal'):B);if(sa&&sb)list[si]={k:'split',a:sa,b:sb}}
   /* Wand zwischendurch: nur, wenn der Parcours nicht mit einer Wand endet */
   if(spec.mid&&spec.end.k!=='wall'&&n>=4&&r()<spec.mid)list.splice(2+Math.floor(r()*(n-3)),0,ninjaParts('wallmid',r));
-  const ek=Array.isArray(e.k)?pick(e.k):e.k,last=ek==='wall'?{k:'wall',run:11,h:pick(e.h),mega:true}:ninjaParts(ek,r);if(ek==='kamin'&&e.blocks)last.blocks=[4.3,7.3];list.push(last);return list}
-function ninjaGen(seed,spec){const r=mulberry32(seed>>>0);for(let i=0;i<40;i++){const L=ninjaPick(r,spec),C=ninjaBuild(L);C.kinds=L.flatMap(o=>o.k==="split"?[o.a.k,o.b.k]:[o.k]);C.xls=L.flatMap(o=>o.k==="split"?[o.a,o.b]:[o]).filter(o=>o.xl).map(o=>o.k);if(ninjaSolve(C,2,{split:'a',wall:'wall'})&&(!C.zones.some(z=>z.type==='split')||ninjaSolve(C,2,{split:'b',wall:'wall'}))){C.id='s'+(seed>>>0);return C}}const C=ninjaTrain();C.id='s'+(seed>>>0);return C}
+  const ek=Array.isArray(e.k)?pick(e.k):e.k,last=ek==='wall'?{k:'wall',run:11,h:pick(e.h),mega:true}:ninjaParts(ek,r);if(ek==='kamin'&&e.blocks)last.blocks=[4.3,7.3];
+  /* direkte Übergänge: zufällige Paare, die sich über eine Stange verbinden lassen */
+  if(spec.link){const c=list.map((o,i)=>i).filter(i=>i&&NINJA_LINK.out[list[i-1].k]&&!list[i-1].pod&&NINJA_LINK.in[list[i].k]);for(let q=0;q<spec.link&&c.length;q++){const o=list[c.splice(Math.floor(r()*c.length),1)[0]];o.link=true;if(o.k==='burg')o.start='bar'}}
+  list.push(last);return list}
+function ninjaGen(seed,spec){const r=mulberry32(seed>>>0);for(let i=0;i<40;i++){const L=ninjaPick(r,spec);if(spec&&spec.link&&i<30&&L.filter(o=>o.link).length<spec.link)continue;const C=ninjaBuild(L);C.kinds=L.flatMap(o=>o.k==="split"?[o.a.k,o.b.k]:[o.k]);C.xls=L.flatMap(o=>o.k==="split"?[o.a,o.b]:[o]).filter(o=>o.xl).map(o=>o.k);if(ninjaSolve(C,2,{split:'a',wall:'wall'})&&(!C.zones.some(z=>z.type==='split')||ninjaSolve(C,2,{split:'b',wall:'wall'}))){C.id='s'+(seed>>>0);return C}}const C=ninjaTrain();C.id='s'+(seed>>>0);return C}
 /* Parcours des Tages: gleicher Startwert für alle an einem Datum */
 function ninjaDaily(date){const C=ninjaGen(hashStr('ninja-'+date));C.id='d'+date;C.name='Parcours des Tages';return C}
 /* Zählbare Einheiten für das Training: wie viele Kühe, Pizzastücke, Haken usw. hintereinander, als [Einzahl, Mehrzahl, kleinste, größte, übliche Anzahl im Wettkampf].
@@ -327,18 +340,20 @@ function ninjaOwn(ks,end){ks=(ks||[]).filter(k=>k&&NINJA_KINDS[k]&&!NINJA_OWN_EN
   const seed=hashStr('ninja-own-'+ks.join(',')+'|'+end),r=mulberry32(seed),list=ks.map(k=>ninjaParts(k,r));
   list.push(end==='goal'?{k:'goal'}:end==='wall'?{k:'wall',run:11,h:4.6,mega:true}:Object.assign(ninjaParts(end,r),end==='kamin'?{blocks:[4.3,7.3]}:{}));
   const C=ninjaBuild(list);C.kinds=list.flatMap(o=>o.k==='split'?[o.a.k,o.b.k]:[o.k]);C.id='o'+(seed>>>0);C.name='Eigener Parcours';return C}
-/* Turnier: sechs Runden, die man am Stück ohne Sturz und innerhalb des Zeitlimits schaffen muss */
-/* Ablauf wie bei Ninja Warrior Germany:
-   Vorrunde: Einstieg zum Warmwerden, ein Filter mit Geschick (Trapez und Netz und ähnliche), Balance, mittleres Kraft-Hindernis, noch einmal Balance, ein schweres auf Stage-1-Niveau, dann die Wand.
-   Halbfinale: nichts Leichtes mehr, Filter und mittlere bis schwere Hindernisse im Wechsel, steigend. Ende an der Wand oder im Kamin, selten am Seil.
-   Stage 1 bis 3: keine einfachen Sprung-Hindernisse mehr, Balance nur noch schwer, je weiter, desto mehr Kraft, Hangeln und Finalniveau. */
+/* Turnier: sechs Runden am Stück mit drei Leben. Vorrunde und Halbfinale haben kein Zeitlimit (lim 0), danach läuft die Uhr. */
+/* Aufbau nach den Vorgaben des Sohns (Dezember 2026), wie bei Ninja Warrior Germany:
+   Vorrunde: leichter Einstieg, Schwung-Hindernis, Räder oder Trommeln, Balance, noch einmal leichterer Schwung wie Boxsack und Seil, ein richtig schweres, dann die Wand.
+   Halbfinale: Balance am Anfang und einmal mittendrin (dort steht die Split Decision), sonst Mittleres zum Hangeln und Schwingen, am Ende ein richtig schweres.
+   Stage 1: zweimal Balance, sonst Hangeln. Stage 2: beginnt mit der Himmelsleiter, in der Hälfte der Fälle einmal Balance.
+   Stage 3: nur noch Hangeln, und zwischen manchen Hindernissen gibt es keine Plattform (link: so viele direkte Übergänge über eine Stange).
+   fest: Balance und Sprünge kommen nur auf Plätze, die sie ausdrücklich nennen. */
 const NINJA_TOUR=[
-  {id:'vor',name:'Vorrunde',n:[6,6],slots:[NINJA_SL('jump',1,1),NINJA_SL('swing',2,2),NINJA_SL('bal',2,3),NINJA_SL('kraft',2,3),NINJA_SL('bal jump',2,3),NINJA_SL(null,4,4)],end:{k:'wall',h:[4.25]},lim:2.1},
-  {id:'halb',name:'Halbfinale',n:[8,8],min:2,slots:[NINJA_SL('swing jump bal',2,2),NINJA_SL(null,3,3),NINJA_SL('swing',2,3),NINJA_SL('bal kraft',3,3),NINJA_SL('bal',3,4),NINJA_SL(null,4,4),NINJA_SL('kraft swing',3,4),NINJA_SL(null,4,5)],split:1,
-    end:{k:['wall','wall','wall','wall','kamin','kamin','kamin','kamin','ropeend'],h:[4.6],blocks:true},lim:1.95},
-  {id:'f1',name:'Stage 1',n:[7,7],min:3,slots:[NINJA_SL('bal',3,4),NINJA_SL('swing',3,3),NINJA_SL('kraft',3,4),NINJA_SL('bal',3,4),NINJA_SL('swing kraft',4,4),NINJA_SL('kraft swing',4,5),NINJA_SL(null,4,5)],split:1,mid:.7,end:{k:['kamin','ropeend'],blocks:true},lim:1.8},
-  {id:'f2',name:'Stage 2',n:[5,5],min:3,slots:[{k:['ladder']},NINJA_SL('kraft swing',3,4),NINJA_SL('kraft',3,4),NINJA_SL('swing kraft',4,5),NINJA_SL(null,4,5)],end:{k:'goal'},lim:1.7},
-  {id:'f3',name:'Stage 3',n:[5,5],min:3,slots:[NINJA_SL('kraft swing',4,5),NINJA_SL('swing',4,5),NINJA_SL('kraft',3,5),NINJA_SL(null,4,5),NINJA_SL(null,4,5)],end:{k:'goal'},lim:1.65},
+  {id:'vor',name:'Vorrunde',n:[6,6],fest:true,slots:[NINJA_SL('jump',1,1),NINJA_SL('swing',2,2,{not:['wheels']}),{k:['wheels','drums']},NINJA_SL('bal',2,3),{k:['bag','rope','trapeze','curve']},NINJA_SL('swing kraft bal',4,4)],end:{k:'wall',h:[4.25]},lim:0},
+  {id:'halb',name:'Halbfinale',n:[8,8],min:2,fest:true,slots:[NINJA_SL('bal',2,3),NINJA_SL('swing',2,3),NINJA_SL('kraft',3,3),NINJA_SL('swing jump',2,3),NINJA_SL('bal',3,4,{sp:true}),NINJA_SL('kraft swing',3,3),NINJA_SL('swing kraft',3,4),NINJA_SL('swing kraft',4,5)],split:1,
+    end:{k:['wall','wall','wall','wall','kamin','kamin','kamin','kamin','ropeend'],h:[4.6],blocks:true},lim:0},
+  {id:'f1',name:'Stage 1',n:[7,7],min:3,fest:true,slots:[NINJA_SL('bal',3,4),NINJA_SL('swing',3,3),NINJA_SL('kraft',3,4),NINJA_SL('bal',3,4,{sp:true}),NINJA_SL('swing kraft',4,4),NINJA_SL('kraft swing',4,5),NINJA_SL('swing kraft',4,5)],split:1,mid:.7,end:{k:['kamin','ropeend'],blocks:true},lim:1.8},
+  {id:'f2',name:'Stage 2',n:[5,5],min:3,fest:true,slots:[{k:['ladder']},NINJA_SL('kraft swing',3,4),NINJA_SL('kraft',3,4,{or:['bal',.5]}),NINJA_SL('swing kraft',4,5),NINJA_SL('swing kraft',4,5)],end:{k:'goal'},lim:1.7},
+  {id:'f3',name:'Stage 3',n:[5,5],min:3,fest:true,link:2,slots:[NINJA_SL('kraft swing',4,5),NINJA_SL('swing',4,5),NINJA_SL('kraft',3,5),NINJA_SL('swing kraft',4,5),NINJA_SL('swing kraft',4,5)],end:{k:'goal'},lim:1.65},
   {id:'top',name:'Der Drachenturm',n:[0,0],pool:['ledges','rings','bars','wheels'],end:{k:'tower'},lim:1.9,limS:20}];
 /* Turnier-Staffeln wechseln jeden Montag. Staffel 1 begann am Montag, 30. November 2026. */
 function ninjaSeason(date){const[y,m,d]=date.split('-').map(Number);return Math.max(1,Math.floor((Date.UTC(y,m-1,d)-Date.UTC(2026,10,30))/6048e5)+1)}
@@ -357,8 +372,8 @@ const NINJA_TMEMO={};
 function ninjaTourCourse(season,i,won){const mk=season+'-'+i+(won?'w':'');if(NINJA_TMEMO[mk])return NINJA_TMEMO[mk];let st=NINJA_TOUR[i];if(st.end&&st.end.k==='tower')st=Object.assign({},st,{end:{k:ninjaTowerKind(season,won)}});
   const ex=[];for(let j=0;j<i&&NINJA_TOUR[i].n[1]>0;j++)ex.push(...(ninjaTourCourse(season,j,won).kinds||[]));if(ex.length)st=Object.assign({},st,{ex});
   const C=NINJA_TMEMO[mk]=ninjaGen(hashStr('ninja-tour-'+season+'-'+st.id+(won?'-w':'')),st);C.id='t'+season+st.id;C.name=st.name;C.stage=i;return C}
-/* Der Drachenturm hat ein festes Zeitlimit (Leiter 16, Seil 20, beides 24 Sekunden), alle anderen Runden richten sich nach dem Testläufer */
-function ninjaLimit(C,diff){const st=NINJA_TOUR[C.stage];if(!st)return 0;/* Drachenturm: fast unmöglich, nur mit nahezu perfektem Rhythmus und weiten Würfen. Profi wird hier nicht knapper als Normal. */
+/* Der Drachenturm hat ein festes Zeitlimit (Leiter 16, Seil 20, beides 24 Sekunden), Vorrunde und Halbfinale haben keins (0), die übrigen Runden richten sich nach dem Testläufer */
+function ninjaLimit(C,diff){const st=NINJA_TOUR[C.stage];if(!st||(!st.lim&&!st.limS))return 0;/* Drachenturm: fast unmöglich, nur mit nahezu perfektem Rhythmus und weiten Würfen. Profi wird hier nicht knapper als Normal. */
   if(st.limS){const tk=C.zones[C.zones.length-1].type,base=tk==='combo'?24:tk==='rtower'?20:st.limS;return Math.ceil(base*Math.max(1,NINJA.DIFF[diff].lim))}return Math.ceil(ninjaRef(C)*st.lim*NINJA.DIFF[diff].lim)}
 function ninjaZoneI(C,x){for(let i=0;i<C.zones.length;i++)if(x>=C.zones[i].x0&&x<C.zones[i].x1)return i;return x<0?0:C.zones.length-1}
 function ninjaZone(C,x){return C.zones[ninjaZoneI(C,x)]}
@@ -1074,5 +1089,5 @@ function ninjaSpinRelease(S,b,tti){const N=NINJA,G=NINJA_SPIN,[cx,cy]=ninjaSpinC
 /* Testläufer: kreist im Soll-Tempo und gleicht die Anzeige aus, springt ab, sobald der Sprung sicher landet */
 function ninjaSpinBot(S,I){const b=S.C.bars[S.bar];I.down=true;if(S.rwe<0){const g=ninjaSpinGoal(S,b);I.spin=g.q0*(1+1.2*S.rwl+g.dist/g.A)}
   if(S.rwe>=0||b.x1-b.x0-S.rws<=NINJA_SPIN.ZONE){const T=ninjaClone(S);ninjaTick(T,{down:true,up:true,spin:I.spin});const o=ninjaSimAir(T,300);if(ninjaGood(S,o,null))I.up=true}return I}
-if(typeof module!=='undefined')module.exports={ninjaTourReset,ninjaTourRoll,ninjaTourMore,ninjaTourLabel,ninjaBwFlip,ninjaBwSag,ninjaBwRot,ninjaBkLen,ninjaBkPt,NINJA_REP,ninjaRepOf,ninjaTapOk,ninjaSabA,ninjaSabPt,ninjaSabV,ninjaSwCap,NINJA_SKILLS,NINJA_SK_MAX,NINJA_FORM,NINJA_XP,ninjaSkCost,ninjaSkZero,ninjaNinjaLevel,ninjaFormPen,ninjaEffD,ninjaFormMax,ninjaFormRate,ninjaPauseRate,ninjaRoundRegen,ninjaSkApply,ninjaXpRound,ninjaXpOut,NINJA_SPIN,ninjaSpinC,ninjaSpinGoal,ninjaSpinHands,ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaNeedHold,ninjaCanGo,NINJA_TKEYS,NINJA_NOSNAP,ninjaRescuePlan,ninjaRescueStep,NINJA_SNAPS,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaOwn,NINJA_OWN_END,NINJA_OWN_MAX,NINJA_TIER,NINJA_TYPE,NINJA_ONLY,ninjaSlots,ninjaHlReach,ninjaHlHand,ninjaHookNear,ninjaPzA,ninjaPzLow,ninjaPzTop,ninjaPzDev,ninjaPzWin,ninjaTourCourse,ninjaLimit,
+if(typeof module!=='undefined')module.exports={NINJA_LINK,NINJA_ONLY,ninjaTourReset,ninjaTourRoll,ninjaTourMore,ninjaTourLabel,ninjaBwFlip,ninjaBwSag,ninjaBwRot,ninjaBkLen,ninjaBkPt,NINJA_REP,ninjaRepOf,ninjaTapOk,ninjaSabA,ninjaSabPt,ninjaSabV,ninjaSwCap,NINJA_SKILLS,NINJA_SK_MAX,NINJA_FORM,NINJA_XP,ninjaSkCost,ninjaSkZero,ninjaNinjaLevel,ninjaFormPen,ninjaEffD,ninjaFormMax,ninjaFormRate,ninjaPauseRate,ninjaRoundRegen,ninjaSkApply,ninjaXpRound,ninjaXpOut,NINJA_SPIN,ninjaSpinC,ninjaSpinGoal,ninjaSpinHands,ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaNeedHold,ninjaCanGo,NINJA_TKEYS,NINJA_NOSNAP,ninjaRescuePlan,ninjaRescueStep,NINJA_SNAPS,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaOwn,NINJA_OWN_END,NINJA_OWN_MAX,NINJA_TIER,NINJA_TYPE,NINJA_ONLY,ninjaSlots,ninjaHlReach,ninjaHlHand,ninjaHookNear,ninjaPzA,ninjaPzLow,ninjaPzTop,ninjaPzDev,ninjaPzWin,ninjaTourCourse,ninjaLimit,
   ninjaZone,ninjaZoneI,ninjaNew,ninjaDanger,ninjaRescue,ninjaOn,ninjaWallH,ninjaLogTh,ninjaClone,ninjaSimAir,ninjaPathPt,ninjaPathLen,ninjaLedgeLen,ninjaRail,ninjaSway,ninjaRungX,ninjaVel,ninjaGrab,ninjaWobble,ninjaRoll,ninjaTip,ninjaSurf,ninjaGround,ninjaHands,ninjaGrabPt,ninjaBarInReach,ninjaWallPt,ninjaTick,ninjaStep,ninjaBot,ninjaSolve,ninjaRef,ninjaMedal};

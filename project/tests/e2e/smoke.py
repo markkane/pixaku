@@ -96,7 +96,7 @@ async def main():
         check('Ninja: nach dem Sieg gibt es Rekordjagd und neues Turnier',await ev("!!document.querySelector('#ninjaTourGo')&&!!document.querySelector('#ninjaTourMore')"))
         await pg.click('#ninjaTourMore');await wait(1500);check('Ninja: Zusatzturnier startet mit eigenen Parcours',await ev("ninjaKind==='tour'&&ninjaTour.season===ninjaTourSave().week+1001&&ninjaTour.stage===0"))
         await pg.click('#ninjaBack');await wait(400);await ev("ninjaSave.set('tour',{season:0,best:-1,wins:0})")
-        await pg.click('#ninjaTourBtn');await wait(400);await pg.click('#ninjaTourGo');await wait(3600);check('Ninja: Turnier startet mit Zeitlimit und drei Leben',await ev("ninjaKind==='tour'&&ninjaS.limit>20&&ninjaTour.lives===3"))
+        await pg.click('#ninjaTourBtn');await wait(400);await pg.click('#ninjaTourGo');await wait(3600);check('Ninja: Turnier startet mit drei Leben, die Vorrunde ohne Zeitlimit',await ev("ninjaKind==='tour'&&!ninjaS.limit&&ninjaTour.lives===3"))
         check('Ninja: Turnier hat Form, Verschnaufen vor dem nächsten Hindernis, Weiterlaufen per Tippen',await ev("(()=>{const S=ninjaS;if(S.fm===undefined)return false;const T=ninjaClone(S);T.freeze=0;T.botRest=0.95;for(let i=0;i<120*60&&!T.rest&&!T.done;i++){ninjaTick(T,ninjaBot(T));T.ev.length=0}if(!T.rest)return false;for(let i=0;i<30;i++)ninjaTick(T,{down:false,tap:false,ix:0});const x=T.x;ninjaTick(T,{tap:true,down:false,ix:0});ninjaTick(T,{down:false,tap:false,ix:0});return !T.rest&&T.x>x})()"))
         await ev("ninjaRes.used=true")
         for _ in range(40):
