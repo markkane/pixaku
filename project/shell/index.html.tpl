@@ -75,6 +75,7 @@
 %%INCLUDE games/ninja/js/finale.js%%
 %%INCLUDE games/ninja/js/neu/basis.js%%
 %%INCLUDE games/ninja/js/neu/kulisse.js%%
+%%INCLUDE games/ninja/js/neu/halle.js%%
 %%INCLUDE games/ninja/js/neu/geraete.js%%
 %%INCLUDE games/ninja/js/neu/figur.js%%
 %%INCLUDE games/ninja/js/neu/knall.js%%

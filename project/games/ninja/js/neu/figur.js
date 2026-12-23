@@ -30,6 +30,57 @@ const ninjaFigur = (() => {
     if (greif) { const dx = greif[0] - J.sh[0], dy = greif[1] - J.sh[1], l = Math.hypot(dx, dy) || 1, w = Math.min(l, 0.62) / l; N.hl = [J.sh[0] + dx * w + 0.05, J.sh[1] + dy * w]; N.hr = [J.sh[0] + dx * w - 0.06, J.sh[1] + dy * w + 0.03] }
     return N
   }
+  /* ---------- Hangeln und Klettern: die Hände greifen abwechselnd ---------- */
+  /* Eine Hand im Greifzyklus: hält von +a bis -a fest, während der Körper vorbeizieht, dann greift sie über. Liefert Versatz und wie weit sie gelöst ist. */
+  function hand(q, zyklus, halt) {
+    q -= Math.floor(q)
+    const a = zyklus * halt / 2
+    if (q < halt) return [mix(a, -a, q / halt), 0]
+    const w = (q - halt) / (1 - halt)
+    return [mix(-a, a, weich(w)), Math.sin(Math.PI * w)]
+  }
+  function greifen(J, S, t, dt) {
+    const m = S.mode, b = S.bar >= 0 && S.C.bars ? S.C.bars[S.bar] : null
+    if (!b) return J
+    if (V.gm !== m + S.bar) { V.gm = m + S.bar; V.gs = null; V.gv = 0 }
+    /* geglättete Strecke, damit Züge per Tipp nicht springen, und wie schnell es gerade vorangeht */
+    const folge = (s, rate) => { if (V.gs === null) { V.gs = V.g0 = s } const alt = V.gs; V.gs += (s - V.gs) * (1 - Math.exp(-dt * rate)); V.gv += ((dt > 0 ? Math.min(1, Math.abs(V.gs - alt) / dt / 0.5) : 0) - V.gv) * (1 - Math.exp(-dt * 14)); return V.gs }
+    if (m === 'ledge' || m === 'hlab') {
+      let s, len, pt
+      if (m === 'ledge') { s = S.ls; len = ninjaLedgeLen(b); pt = b.path ? v => ninjaPathPt(b, v) : v => [b.x0 + v, b.y] }
+      else { const [x0, y0, x1, y1] = b.segs[S.hj]; len = Math.hypot(x1 - x0, y1 - y0); s = S.hs * len; pt = v => [x0 + (x1 - x0) * v / len, y0 + (y1 - y0) * v / len] }
+      if (V.gj !== S.hj) { V.gj = S.hj; V.gs = null }
+      /* er hängt etwas tiefer als in der klassischen Haltung, damit die Arme fast gestreckt sind */
+      const J0 = J; J = {}; for (const e of TEILE) J[e] = [J0[e][0], J0[e][1] - (HAENDE.includes(e) ? 0 : 0.11)]
+      folge(s, 60); const Z2 = 1.12, q = s / Z2, A = hand(q, Z2, 0.6), B = hand(q + 0.5, Z2, 0.6), k = V.gv, sw = Math.sin(TAU * q) * k, N = { ...J }, setz = (o, d) => { const p = pt(clamp(s + o[0], 0, len)); return [p[0] + d, p[1] - 0.17 * o[1] * k] }
+      N.hl = setz(A, 0.03); N.hr = setz(B, -0.03)
+      /* Schultern rollen, Hüfte und Beine pendeln gegen */
+      const c0 = pt(s)[0], v = (p, dx, dy = 0) => [p[0] + dx, p[1] + dy]
+      N.sh = v(J.sh, 0.05 * sw, 0.03 * Math.cos(2 * TAU * q) * k); N.head = v(J.head, 0.06 * sw, 0.03 * Math.cos(2 * TAU * q) * k); N.hip = v(J.hip, -0.09 * sw)
+      const zieh = -0.12 * k; N.fl = v(J.fl, zieh - 0.3 * sw, 0.1 * k * Math.max(0, sw)); N.fr = v(J.fr, zieh + 0.24 * sw, 0.1 * k * Math.max(0, -sw)); if (Math.abs(c0 - J.hl[0]) > 1.5) return J
+      return N
+    }
+    if (m === 'net') {
+      const q = S.ns / 0.6, f = S.nf / 0.6; folge(S.ns + S.nf, 60); const A = hand(q, 0.6, 0.6), B = hand(q + 0.5, 0.6, 0.6), C = hand(f, 0.6, 0.6), D = hand(f + 0.5, 0.6, 0.6), k = V.gv, hx = b.x0 + S.ns, fx = b.x0 + S.nf
+      return { ...J, hl: [hx + 0.03 + A[0], b.y - 0.18 * A[1] * k], hr: [hx + 0.03 + B[0], b.y - 0.18 * B[1] * k], fl: [fx - 0.05 + C[0] * 0.8, b.y - 0.03 - 0.2 * C[1] * k], fr: [fx - 0.05 + D[0] * 0.8, b.y - 0.03 - 0.2 * D[1] * k] }
+    }
+    if (m === 'crope' || m === 'tpole') {
+      /* je Zug greift eine Hand über die andere, die untere zieht den Körper hoch. Die Füße klemmen und rücken nach. */
+      const zug = m === 'crope' ? NINJA.CROPE_STEP : 0.38, ziel = m === 'crope' ? S.ch : S.tph, s = folge(ziel, 13), q = (s - V.g0) / (2 * zug), d = s - ziel, a = m === 'crope' ? 0 : S.pa, e = [Math.sin(a), Math.cos(a)], n = [e[1], -e[0]]
+      const an = (h, o) => (m === 'crope' ? [b.x + o, h] : [b.x + h * e[0] + o * n[0], h * e[1] + o * n[1]]), N = {}; for (const k of TEILE) N[k] = [J[k][0] + e[0] * d, J[k][1] + e[1] * d]
+      const A = hand(q, 2 * zug, 0.5), B = hand(q + 0.5, 2 * zug, 0.5), f = 2 * q - Math.floor(2 * q), nach = f < 0.6 ? mix(0, -0.6 * zug, f / 0.6) : mix(-0.6 * zug, 0, weich((f - 0.6) / 0.4)), arbeit = Math.sin(Math.PI * f)
+      N.hl = an(s - 0.08 + A[0], 0.2 * A[1]); N.hr = an(s - 0.08 + B[0], 0.16 * B[1]); N.sh = [N.sh[0] - 0.03 * arbeit * n[0], N.sh[1] + 0.04 * arbeit]; N.fl = an(s - 1.62 + nach, 0.05); N.fr = an(s - 1.74 + nach, -0.03); N.hip = [N.hip[0] - 0.1 * arbeit * n[0], N.hip[1] + 0.05 * arbeit]
+      return N
+    }
+    if (m === 'bclimb') {
+      const k = S.bwk || 0, q = weich(clamp((S.t - (S.bwT || -9)) / 0.18, 0, 1)), y = j => b.grips[clamp(j, 0, b.grips.length - 1)], x = b.x - 0.05, vorn = [x - 0.16 * Math.sin(Math.PI * q), k ? mix(y(k - 2), y(k), q) : y(0)], halt = [x, k ? y(k - 1) : y(0) - 0.1], g = k % 2
+      const tritt = j => [b.x - 0.1, J.hl[1] - 1.42 + (j === g ? 0.22 : 0) * q + (j === g ? 0 : 0.22) * (1 - q)]
+      return { ...J, hl: g ? halt : vorn, hr: g ? vorn : halt, fl: tritt(1), fr: tritt(0) }
+    }
+    /* Sprossenleiter: die Hand, die vorgreift, hält die nächste Sprosse */
+    if (m === 'monkey' && S.rk % 2) return { ...J, hl: J.hr, hr: J.hl }
+    return J
+  }
   let V = { S: null }
   function haltung(J, S, t, greif) {
     let N = J
@@ -37,12 +88,14 @@ const ninjaFigur = (() => {
     if (lauf && !(p && (p.ball || p.beam)) && !(p && p.top && S.C.goal && (S.done || S.x >= S.C.goal.x - 0.55))) N = laufen(J, S, t)
     else if (S.mode === 'air' && !S.fin) N = fliegen(J, S, greif)
     if (V.S !== S || t < V.t || t - V.t > 0.25) V = { S, t, art: '', off: null, land: -9, wucht: 0 }
-    const dt = t - V.t, art = (S.fin ? 'fin' : S.mode) + S.bar + (S.hj || 0) + (S.rest ? 'r' : ''), aus = {}
+    const dt = t - V.t
+    if (N === J && !S.fin) N = greifen(J, S, t, dt)
+    const art = (S.fin ? 'fin' : S.mode) + S.bar + (S.hj || 0) + (S.rest ? 'r' : ''), aus = {}
     if (V.J && V.art && art !== V.art && Math.hypot(V.J.hip[0] - N.hip[0], V.J.hip[1] - N.hip[1]) < 0.9) { V.off = {}; for (const k of TEILE) V.off[k] = [V.J[k][0] + (V.vx || 0) * dt - N[k][0], V.J[k][1] + (V.vy || 0) * dt - N[k][1]]; V.o0 = t }
     if (V.art.startsWith('air') && S.mode === 'run') { V.land = t; V.wucht = clamp(-(V.fall || 0) / 9, 0.25, 1) }
     const fest = S.mode !== 'run' && S.mode !== 'air', a = V.off ? Math.exp(-(t - V.o0) * 15) : 0, ah = fest ? Math.exp(-(t - V.o0) * 34) : a, q = (t - V.land) / 0.26, tief = q < 1 && S.mode === 'run' ? 0.2 * V.wucht * Math.sin(Math.PI * Math.pow(q, 0.6)) : 0
     for (const k of TEILE) {
-      const f = HAENDE.includes(k) ? ah : a
+      const f = HAENDE.includes(k) ? (k === 'hr' && S.mode === 'hlab' ? a : ah) : a
       aus[k] = [N[k][0] + (V.off && f > 0.01 ? V.off[k][0] * f : 0), N[k][1] + (V.off && f > 0.01 ? V.off[k][1] * f : 0)]
       if (tief && k !== 'fl' && k !== 'fr') aus[k][1] -= tief * (k === 'hip' ? 1 : 1.15)
     }
@@ -125,7 +178,7 @@ const ninjaFigur = (() => {
     const M = Z.M, P = p => [X(p[0]), Y(p[1])], geist = L.skin === '#cfe6ff' || (L.head === 'none' && L.hair === 'glatze' && L.top === 'none' && !F)
     const J = F && F.C && F.mode !== 'pick' ? haltung(J0, F, t, Z.greif) : J0, { hip, sh, head, hl, hr, fl, fr } = J
     const tor = [sh[0] - hip[0], sh[1] - hip[1]], tl = Math.hypot(tor[0], tor[1]) || 1, up = [tor[0] / tl, tor[1] / tl], vor = [up[1], -up[0]], rueck = [-vor[0], -vor[1]]
-    const kl = gelenk(hip, fl, 0.5, vor, 0.27), kr = gelenk(hip, fr, 0.5, vor, 0.27), el = gelenk(sh, hl, 0.33, hl[1] > sh[1] + 0.15 ? vor : rueck, 0.17), er = gelenk(sh, hr, 0.33, rueck, 0.17)
+    const kl = gelenk(hip, fl, 0.5, vor, 0.27), kr = gelenk(hip, fr, 0.5, vor, 0.27), beuge = h => (h[1] > sh[1] + 0.15 && (h[0] - sh[0]) * vor[0] + (h[1] - sh[1]) * vor[1] > (h === hr ? 0.06 : -0.04) ? vor : rueck), el = gelenk(sh, hl, 0.33, beuge(hl), 0.17), er = gelenk(sh, hr, 0.33, beuge(hr), 0.17)
     const S = (a, b, d, w0, w1, w2) => strich(P(a), P(b), P(d), w0 * u, w1 * u, w2 * u)
     const fuss = (k, f) => { const dx = f[0] - k[0], dy = f[1] - k[1], l = Math.hypot(dx, dy) || 1; let tx = -dy / l, ty = dx / l; if (tx * vor[0] + ty * vor[1] < 0) { tx = -tx; ty = -ty } return S([f[0] - tx * 0.03, f[1] - ty * 0.03 + 0.02], [f[0] + tx * 0.07, f[1] + ty * 0.05 + 0.02], [f[0] + tx * 0.17, f[1] + ty * 0.1 + 0.015], 0.085, 0.08, 0.045) }
     const beinH = S(hip, kr, fr, 0.165, 0.128, 0.082), fussH = fuss(kr, fr), armH = S(sh, er, hr, 0.115, 0.095, 0.066), beinV = S(hip, kl, fl, 0.178, 0.137, 0.087), fussV = fuss(kl, fl), armV = S(sh, el, hl, 0.125, 0.1, 0.07)

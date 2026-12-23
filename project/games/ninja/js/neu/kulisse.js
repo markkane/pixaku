@@ -230,7 +230,7 @@ const ninjaKulisse = (() => {
     const { c, W, u, cam, t, X, Y } = G, M = Z.M, y = Y(6.6); if (y < -u * 2 || y > G.H + u * 2) return
     const k0 = Math.floor(cam / 7) - 1, k1 = (cam + W / u) / 7 + 1
     for (let k = k0; k < k1; k++) Z.kegel(c, X(k * 7 + 3.5), y, u * 7.6, u * 5, jubel > 0.05 ? Math.sin(t * 3 + k) * 0.4 : 0, M.beam, 0.5)
-    if (Z.kulisse === 'studio') {
+    if (Z.kulisse !== 'arena') {
       const tr = kachel('straeger' + M.id, u * 7, u * 0.9, (q, w, h) => { gitter(q, 0, h * 0.42, w, h * 0.42, u * 0.5, M.ink, u * 0.12); gitter(q, 0, h * 0.4, w, h * 0.4, u * 0.5, misch(M.plank, '#ffffff', 0.3), u * 0.055) })
       band(G, tr, cam * u, y - tr.h * 0.72)
       for (let k = k0; k < k1; k++) { const x = X(k * 7 + 3.5); Z.kasten(c, u, x - u * 0.24, y + u * 0.02, u * 0.48, u * 0.3, M.body[0], 0.07); c.fillStyle = '#fff6dc'; c.beginPath(); c.ellipse(x, y + u * 0.33, u * 0.2, u * 0.07, 0, 0, TAU); c.fill(); glow(c, x, y + u * 0.34, u * 1.1, M.beam, 0.9) }
@@ -244,6 +244,7 @@ const ninjaKulisse = (() => {
 
   /* ---------- Wasser ---------- */
   function wasser(G) {
+    if (Z.kulisse === 'halle') return
     const { c, W, H, u, t, wy, X, S } = G, M = Z.M, g = c.createLinearGradient(0, wy, 0, Math.max(H, wy + 10)); g.addColorStop(0, M.sea[0]); g.addColorStop(1, M.sea[1]); c.fillStyle = g; c.fillRect(0, wy, W, H)
     const sx = Z.kulisse === 'arena' ? W * M.sunPos[0] : null, col = M.sun ? M.sun[0] : M.foam
     if (sx !== null) { c.fillStyle = col; for (let i = 0; i < 9; i++) { const w = u * (2.6 - i * 0.17) * (0.7 + 0.3 * Math.sin(t * 1.4 + i * 2)); c.globalAlpha = 0.34 * (1 - i / 9); pille(c, sx - w / 2 + Math.sin(t + i * 1.7) * u * 0.2, wy + u * (0.12 + i * 0.2), w, u * 0.05); c.fill() } }
@@ -255,6 +256,7 @@ const ninjaKulisse = (() => {
     }
   }
   function wellen(G, i0, i1) {
+    if (Z.kulisse === 'halle') { ninjaHalle.wuerfel(G, i0, i1); return }
     const { c, W, H, u, cam, t, wy } = G, M = Z.M
     for (let i = i0; i < i1; i++) {
       const y = wy + u * (0.02 + i * 0.62), off = cam * u * (1 + i * 0.16) + t * u * (0.25 + i * 0.12) * (i % 2 ? 1 : -1), L = u * (1.5 + i * 0.35), A = u * (0.09 + i * 0.03), pts = []
@@ -269,5 +271,5 @@ const ninjaKulisse = (() => {
     for (let i = 0; i < 12; i++) { const b = W + u * 6, w = u * (1.4 + (i % 4) * 0.7), y = wy + u * (1.9 + i * 0.42), x = (((i * 211 - cam * u * (1.3 + i * 0.03)) % b) + b) % b - u * 3; if (y > H) break; c.globalAlpha = (0.16 - i * 0.011) * (0.6 + 0.4 * Math.sin(t * 1.6 + i * 1.7)); c.fillStyle = M.foam; pille(c, x + Math.sin(t * 0.8 + i) * u * 0.4, y, w, u * 0.055); c.fill() }
     c.globalAlpha = 1
   }
-  return { hinten: (G, jubel, siegel) => (Z.kulisse === 'studio' ? studio(G, jubel, siegel) : arena(G, jubel)), traeger, wasser, wellen, stern, gitter }
+  return { hinten: (G, jubel, siegel) => (Z.kulisse === 'halle' ? ninjaHalle.hinten(G, jubel) : Z.kulisse === 'studio' ? studio(G, jubel, siegel) : arena(G, jubel)), traeger, wasser, wellen, stern, gitter }
 })()

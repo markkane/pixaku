@@ -1,10 +1,13 @@
 /* ================= Ninja Gewinner 2033, neue Grafik: Grundlagen =================
    Die neue Grafik zeichnet dieselben Läufe wie die klassische, nur anders. Regeln, Physik und Gelenkpunkte bleiben gleich.
-   Welche Grafik gilt, steht in den Einstellungen (ninjaStil): klassisch, studio (Fernsehstudio) oder arena (Holzschnitt-Arena).
-   Aufteilung: basis.js Farben und Zeichenhilfen, kulisse.js Hintergrund, geraete.js Hindernisse, figur.js Ninja, knall.js Buzzer-Finale, bild.js setzt alles zusammen.
+   Welche Grafik gilt, steht in den Einstellungen (ninjaStil): klassisch oder neu. Die Kulisse wählt das Spiel nach der Spielart (ninjaKulisseFuer): studio, halle oder arena.
+   Aufteilung: basis.js Farben und Zeichenhilfen, kulisse.js Hintergrund, halle.js Trainingshalle, geraete.js Hindernisse, figur.js Ninja, knall.js Buzzer-Finale, bild.js setzt alles zusammen.
    G ist überall das Bild: Zeichenfläche c, Maßstab u (Bildpunkte je Meter), X und Y rechnen Meter in Bildpunkte um, S ist der Lauf, t die Zeit. */
-const NINJA_STILE = [['klassisch', 'Klassisch'], ['studio', 'TV-Studio'], ['arena', 'Holzschnitt']]
-const ninjaStil = () => ninjaSave.get('stil', 'klassisch')
+const NINJA_STILE = [['klassisch', 'Klassisch'], ['neu', 'Neu']]
+const ninjaStil = () => (ninjaSave.get('stil', 'klassisch') === 'klassisch' ? 'klassisch' : 'neu')
+/* Die Kulisse folgt der Spielart: Training in der Halle, Turnier und Parcours des Tages im Fernsehstudio, alles andere in der Holzschnitt-Arena */
+const NINJA_KULISSE = { train: 'halle', prac: 'halle', own: 'halle', tour: 'studio', day: 'studio' }
+const ninjaKulisseFuer = kind => NINJA_KULISSE[kind] || 'arena'
 const ninjaNB = (() => {
   const TAU = Math.PI * 2
   const mix = (a, b, k) => a + (b - a) * k
@@ -63,6 +66,10 @@ const ninjaNB = (() => {
       },
     ],
   }
+  LICHT.halle = [{
+    id: 'h0', crowd: ['#6b6f6a', '#565b5a', '#41484c'], sea: ['#2f5fa6', '#161e2a'], wave: ['#3f78c4', '#2f5fa6', '#1d3a66'], foam: '#e9a94c', ink: '#141a21', body: ['#b98a58', '#6e4a2c'], plank: '#d3a26a',
+    rim: '#ffe6b0', shade: '#b3b4bb', mist: '255,226,170', beam: '255,236,190', spark: '#fff0c8', lack: '#e2513a', lackD: '#97291f', lackH: '#ff9470',
+  }]
   const Z = {
     TAU, mix, clamp, zufall, misch, LICHT, M: LICHT.studio[0], kulisse: 'studio', d: 1,
     /* true, wenn das Gerät nicht mitkommt: dann entfallen Lichtscheine und Körnung */

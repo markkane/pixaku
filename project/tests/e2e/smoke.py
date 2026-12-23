@@ -175,15 +175,15 @@ async def main():
         await ev("ninjaStart('train',false,true)");await wait(300);check('Ninja: Geisterläufer läuft beim nächsten Training mit',await ev("!!ninjaGhost&&ninjaGhost.t===20"));await pg.click('#ninjaBack');await wait(300)
         await pg.click('#ninjaLookBtn');await wait(400);await pg.click('#ninjaEd [data-p="head"] [data-v="krone"]');await wait(200);check('Ninja: Editor speichert die Figur',await ev("ninjaLook().head==='krone'"));await pg.click('#ninjaEdOk');await wait(300)
         await pg.click('#ninjaRnd');await wait(600);check('Ninja: Zufall erzeugt einen eigenen Parcours',await ev("ninjaS.C.id.startsWith('s')&&ninjaS.C.zones.length>=5"));await pg.click('#ninjaBack');await wait(300)
-        # Neue Grafik: jedes Hindernis in beiden Kulissen zeichnen, dazu das Buzzer-Finale, und klassisch bleibt die Vorgabe
+        # Neue Grafik: jedes Hindernis in allen drei Kulissen zeichnen, dazu das Buzzer-Finale, und klassisch bleibt die Vorgabe
         check('Ninja: Klassische Grafik ist die Vorgabe',await ev("ninjaStil()==='klassisch'"))
         r=await ev("""(()=>{const cv=document.createElement('canvas');cv.width=390;cv.height=720;const c=cv.getContext('2d'),bad=[],st=c.stroke;let n=0;
-          for(const stil of['studio','arena']){ninjaSave.set('stil',stil);for(const k of Object.keys(NINJA_KINDS)){let C;try{C=ninjaPractice(k,5,0)}catch(e){continue}if(!C)continue;const S=ninjaNew(5,{course:C});S.freeze=0;
+          const alt=ninjaKind;ninjaSave.set('stil','neu');for(const stil of['day','rnd','prac']){ninjaKind=stil;for(const k of Object.keys(NINJA_KINDS)){let C;try{C=ninjaPractice(k,5,0)}catch(e){continue}if(!C)continue;const S=ninjaNew(5,{course:C});S.freeze=0;
             try{for(let i=0;i<4800&&!S.done;i++){ninjaTick(S,ninjaBot(S));S.ev.length=0;if(i%30===0){c.setTransform(1,0,0,1,0,0);ninjaDraw(c,390,720,S,S.x-3.4,900+i/120,[],true,Math.max(0,S.y-2.4));n++}}}catch(e){bad.push(stil+' '+k+': '+e.message)}}
             const S=ninjaNew(5,{course:ninjaPractice('bars',5,0)});S.x=S.C.goal.x-.3;S.done=true;S.fin={m:NINJA_MOVES[1],t0:0,x:S.x,hit:true};try{ninjaKnall.start(S,1,false);for(let t=1;t<6;t+=.25)ninjaDraw(c,390,720,S,S.x-3.4,t,[],true,0)}catch(e){bad.push(stil+' Finale: '+e.message)}ninjaKnall.stopp()}
-          ninjaSave.set('stil','klassisch');return{n,bad,arten:[...new Set(Object.keys(NINJA_KINDS).flatMap(k=>{try{return ninjaPractice(k,5,0).bars.map(b=>b.kind)}catch(e){return[]}}))].filter(k=>!ninjaGeraete.arten.includes(k))}})()""")
+          ninjaKind=alt;ninjaSave.set('stil','klassisch');return{n,bad,arten:[...new Set(Object.keys(NINJA_KINDS).flatMap(k=>{try{return ninjaPractice(k,5,0).bars.map(b=>b.kind)}catch(e){return[]}}))].filter(k=>!ninjaGeraete.arten.includes(k))}})()""")
         check('Ninja: Neue Grafik zeichnet alle Hindernisse und das Finale fehlerfrei',r['n']>500 and not r['bad'] and not r['arten']);print('   ',r['n'],r['bad'][:3],r['arten']) if r['bad'] or r['arten'] else None
-        await ev("openSettings()");await wait(400);await pg.click('#ninjaStilSeg [data-v="studio"]');await wait(200);check('Ninja: Grafikstil lässt sich in den Einstellungen umschalten',await ev("ninjaStil()==='studio'&&document.querySelector('#ninja').classList.contains('ninjaNeu')"))
+        await ev("openSettings()");await wait(400);await pg.click('#ninjaStilSeg [data-v="neu"]');await wait(200);check('Ninja: Grafikstil lässt sich in den Einstellungen umschalten',await ev("ninjaStil()==='neu'&&ninjaKulisseFuer('prac')==='halle'&&ninjaKulisseFuer('tour')==='studio'&&ninjaKulisseFuer('day')==='studio'&&ninjaKulisseFuer('rnd')==='arena'&&document.querySelector('#ninja').classList.contains('ninjaNeu')"))
         await pg.click('#ninjaStilSeg [data-v="klassisch"]');await wait(200);await ev("closeSheet()");await wait(300)
         await ev("ninjaStart('day',true)")
         for _ in range(90):

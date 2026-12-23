@@ -148,7 +148,7 @@ function ninjaEvents(S){for(const e of S.ev){
     else if(e==='pzspin'){tone(520,.05,'triangle',.04)}
     else if(e==='drop'){if(!ninjaAuto)ninjaWord(S,'Kraft weg!','#ff7a6a')}
     else if(e==='weak')buzz(25+Math.round((1-S.st)*40))
-    else if(e==='fall'){sfx.bad();buzz(20);ninjaPuff(S.x,-1,'#7fd3ff',16,5);if(ninjaKind==='tour'&&!ninjaAuto&&ninjaLife(S,'Sturz'))return;if(!ninjaAuto)toast(S.why==='beam'?'Balance verloren. Nochmal ab dem Hindernis.':'Platsch! Nochmal ab dem letzten Hindernis.',1500)}
+    else if(e==='fall'){sfx.bad();buzz(20);ninjaPuff(S.x,-1,'#7fd3ff',16,5);if(ninjaKind==='tour'&&!ninjaAuto&&ninjaLife(S,'Sturz'))return;if(!ninjaAuto)toast(S.why==='beam'?'Balance verloren. Nochmal ab dem Hindernis.':(ninjaStil()!=='klassisch'&&ninjaKulisseFuer(ninjaKind)==='halle'?'Plumps':'Platsch')+'! Nochmal ab dem letzten Hindernis.',1500)}
     else if(e==='slip'){sfx.bad();if(ninjaKind==='tour'&&!ninjaAuto&&ninjaLife(S,'Sturz'))return;if(!ninjaAuto)toast(S.mode==='chim'?'Abgerutscht! Kraft weg oder zu lange losgelassen. Von unten nochmal.':'Zu wenig Tempo oder zu spät gegriffen. Nochmal Anlauf nehmen.',1700)}
     else if(e==='hold'){tone(660,.08,'square',.05);buzz(20);if(!ninjaAuto)ninjaWord(S,'Abgefangen!','#7dffb0')}
     else if(e==='early'){if(!ninjaAuto)ninjaWord(S,'Zu früh','#ff7a6a')}
@@ -397,6 +397,7 @@ function ninjaMan(c,u,X,Y,S,t,L){ninjaCur=S;const N=NINJA,C=S.C;let fx=S.x,fy=S.
   if(S.mode==='hang'){const l=b.L-N.ARM,by=b.kind==='stamp'?b.y+ninjaStampOff(S,b):b.y;hangFrom([b.x+l*Math.sin(S.th),by-l*Math.cos(S.th)],S.th,Math.max(-.6,Math.min(.6,-S.om*.09)))}
   else if(S.mode==='ladder'){const by=b.y+S.rk*N.LAD_STEP+S.lby,k=S.lf?Math.max(0,Math.min(1,S.lvv/4)):S.lc;hl=hr=[b.x,by];sh=[b.x-.02,by-.5];hip=[b.x-.08,by-1.12+.15*k];head=[sh[0]-.06,sh[1]+.2];fl=[hip[0]+.25+.35*k,hip[1]-.8+.45*k];fr=[hip[0]+.15+.3*k,hip[1]-.82+.4*k]}
   else if(S.mode==='ledge'){const[hx,hy]=b.path?ninjaPathPt(b,S.ls):[b.x0+S.ls,b.y],sw=Math.sin(S.ls*7)*.12;hangFrom([hx,hy],0,0);hl=[hx-.12+sw,hy];hr=[hx+.12-sw,hy];fl=[hip[0]+.25,hip[1]-.8];fr=[hip[0]+.3,hip[1]-.7]}
+  else if(S.mode==='slide'&&b.curve){/* Kurvenrutsche: Hände am Griff auf der Schiene, der Körper hängt quer zur Schiene und schwingt mit jeder Biegung mit */const[rx,ry,ra]=ninjaRail(b,S.su);hangFrom([rx,ry-.35],Math.max(-.75,Math.min(.75,ra*.8)),Math.max(-.5,Math.min(.5,ra*.5)))}
   else if(S.mode==='slide'){const dx=b.x1-b.x0,dy=b.y1-b.y0,L2=Math.hypot(dx,dy),q=S.su/L2;hangFrom([b.x0+dx*q,b.y0+dy*q-.35],-.25,.4)}
   else if(S.mode==='wall'){const w=C.wall,[,,a]=ninjaWallPt(w,S.ws),ph=S.ws*2.6,lift=Math.max(0,Math.min(1,(S.y+N.REACH-(w.h-1.2))/1.2));tilt=.22;up([fx-.45*Math.sin(a),fy],tilt);
     const f1=ninjaWallPt(w,S.ws+.28*Math.sin(ph)),f2=ninjaWallPt(w,S.ws-.28*Math.sin(ph));fl=[f1[0]-.05,f1[1]];fr=[f2[0]-.05,f2[1]];

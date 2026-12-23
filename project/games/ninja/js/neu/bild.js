@@ -3,15 +3,15 @@
 const ninjaNeuBild = (() => {
   const Z = ninjaNB, { TAU, mix, clamp, misch, glow, pille } = Z
   let staub = [], vorher = null, letzte = 0, langsam = 0
-  function stimmung() {
-    const k = ninjaStil() === 'arena' ? 'arena' : 'studio', i = ninjaS && ninjaKind === 'tour' && !ninjaAuto ? (ninjaTour.stage >= 5 ? 2 : ninjaTour.stage >= 3 ? 1 : 0) : 0
-    Z.kulisse = k; Z.M = Z.LICHT[k][i]
+  function stimmung(full) {
+    const k = full ? ninjaKulisseFuer(ninjaKind) : 'studio', i = ninjaS && ninjaKind === 'tour' && !ninjaAuto ? (ninjaTour.stage >= 5 ? 2 : ninjaTour.stage >= 3 ? 1 : 0) : 0
+    Z.kulisse = k; Z.M = Z.LICHT[k][i] || Z.LICHT[k][0]
   }
   function effekte(G, dt) {
     const { c, u, X, Y, S, t } = G, M = Z.M, R = Math.random, neu = (k, x, y, vx, vy, T, s) => { if (staub.length < 160) staub.push({ k, x, y, vx, vy, t: 0, T, s }) }
     if (vorher && vorher.S === S) {
       if (vorher.mode === 'air' && S.mode === 'run') { const w = clamp(-vorher.vy / 8, 0.3, 1.2); for (let i = 0; i < 14 * w; i++) neu('staub', S.x + (R() - 0.5) * 0.3, S.y + 0.04, (R() - 0.5) * 4 * w, R() * 0.9, 0.35 + R() * 0.3, 0.05 + R() * 0.08); neu('ring', S.x, S.y + 0.03, 0, 0, 0.3, 0.7 * w) }
-      if (S.falls > vorher.falls) { for (let i = 0; i < 34; i++) neu('tropf', vorher.x + (R() - 0.5) * 0.7, -0.9, (R() - 0.5) * 3.4, 2 + R() * 5, 0.9, 0.03 + R() * 0.06); neu('ring', vorher.x, -0.9, 0, 0, 0.5, 1.6) }
+      if (S.falls > vorher.falls) { for (let i = 0; i < 34; i++) neu('tropf', vorher.x + (R() - 0.5) * 0.7, -0.9, (R() - 0.5) * 3.4, 2 + R() * 5, 0.9, 0.03 + R() * 0.06); neu('ring', vorher.x, -0.9, 0, 0, 0.5, 1.6); ninjaHalle.plumps(t, vorher.x) }
       if (S.mode === 'run' && !S.onBeam && S.vx > 3 && R() < dt * 11) neu('staub', S.x - 0.25, S.y + 0.03, -0.6, 0.3, 0.35, 0.05)
       if (vorher.mode === 'air' && S.mode !== 'air' && S.mode !== 'run' && ninjaJ) for (let i = 0; i < 6; i++) neu('funke', ninjaJ.hl[0], ninjaJ.hl[1], (R() - 0.5) * 3, R() * 2.4, 0.3 + R() * 0.2, 0.03)
     }
@@ -20,6 +20,7 @@ const ninjaNeuBild = (() => {
       p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'tropf' || p.k === 'funke') p.vy -= 11 * dt; else p.vx *= Math.pow(0.03, dt)
       const q = p.t / p.T, a = 1 - q; if (a <= 0) continue
       if (p.k === 'ring') { c.globalAlpha = a * 0.6; c.strokeStyle = '#ffffff'; c.lineWidth = u * 0.05 * a + 0.5; c.beginPath(); c.ellipse(X(p.x), Y(p.y), u * p.s * (0.3 + q), u * p.s * 0.16 * (0.3 + q), 0, 0, TAU); c.stroke(); continue }
+      if (p.k === 'tropf' && Z.kulisse === 'halle') { const s = u * p.s * 3.4; c.globalAlpha = Math.min(1, a * 2); c.save(); c.translate(X(p.x), Y(p.y)); c.rotate(p.t * 7 + p.s * 90); c.fillStyle = M.ink; c.fillRect(-s / 2 - 1, -s / 2 - 1, s + 2, s + 2); c.fillStyle = ninjaHalle.WUERFEL[Math.floor(p.s * 997) % 5]; c.fillRect(-s / 2, -s / 2, s, s); c.restore(); continue }
       c.globalAlpha = a * (p.k === 'staub' ? 0.5 : 0.95); c.fillStyle = p.k === 'staub' ? Z.PAPIER : p.k === 'funke' ? Z.GOLD_H : M.foam; c.beginPath(); c.arc(X(p.x), Y(p.y), u * p.s * (p.k === 'staub' ? 1.6 - a * 0.7 : 1), 0, TAU); c.fill()
     }
     c.globalAlpha = 1; staub = staub.filter(p => p.t < p.T)
@@ -79,7 +80,7 @@ const ninjaNeuBild = (() => {
     /* Kommt das Gerät länger nicht mit, wird das Bild einfacher */
     if (full && !document.hidden && t - letzte < 0.2) { langsam = clamp(langsam + (t - letzte > 0.027 ? 1 : -0.6), 0, 90); if (langsam >= 90) Z.spar = true } letzte = t
     if (Z.d !== d) Z.d = d
-    stimmung()
+    stimmung(full)
     const u = Math.max(22, Math.min(46, W / 11.5)), b0 = H * (full ? 0.66 : 0.74), base = b0 + camY * u, X = x => (x - cam) * u, Y = y => base - y * u
     const G = { c, u, W, H, S, cam, camY, t, X, Y, b0, wy: Y(-0.9), T: Y(NINJA.TRUSS), near: S.mode === 'air' ? ninjaBarInReach(S) : -1 }, vis = (a, b) => X(b) > -80 && X(a) < W + 80, mitAlpha = (o, f) => { const a = ninjaVz(S, o); if (!a) return; c.globalAlpha = a; f(); c.globalAlpha = 1 }
     const jubel = full ? ninjaKnall.jubel(G) : S.done ? 1 : 0, siegel = full && ninjaKnall.zeit(G) >= 0 && !ninjaKnall.aktiv.klein ? (ninjaKind === 'tour' && ninjaTour.stage >= 5 ? 'NINJA GEWINNER!' : 'GESCHAFFT!') : ''
@@ -108,7 +109,7 @@ const ninjaNeuBild = (() => {
   return zeichnen
 })()
 /* Zeile in den Einstellungen. Solange „Klassisch“ gewählt ist, ändert sich für niemanden etwas. */
-const ninjaStilZeile = () => `<div class="opt col"><span><b>Grafik in Ninja Gewinner</b><small>Zwei neue Kulissen zum Ausprobieren: Fernsehstudio und Holzschnitt-Arena. Am Spiel selbst ändert sich nichts.</small></span><div class="seg s3" id="ninjaStilSeg">${NINJA_STILE.map(([v, n]) => `<button data-v="${v}">${n}</button>`).join('')}</div></div>`
+const ninjaStilZeile = () => `<div class="opt col"><span><b>Grafik in Ninja Gewinner</b><small>Neu zum Ausprobieren: Fernsehstudio für Turnier und Tagesparcours, Kletterhalle fürs Training, japanischer Sonnenuntergang für Zufallsparcours.</small></span><div class="seg" style="grid-template-columns:1fr 1fr" id="ninjaStilSeg">${NINJA_STILE.map(([v, n]) => `<button data-v="${v}">${n}</button>`).join('')}</div></div>`
 function ninjaStilSetzen() { $('#ninja').classList.toggle('ninjaNeu', ninjaStil() !== 'klassisch') }
 function ninjaStilBind(s) {
   const box = s.querySelector('#ninjaStilSeg'); if (!box) return
