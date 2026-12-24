@@ -115,9 +115,11 @@ function ninjaStart(kind,auto,same){ninjaKind=kind;ninjaAuto=!!auto;ninjaOver=fa
 const ninjaHearts=()=>'♥'.repeat(Math.max(0,ninjaTour.lives))+'♡'.repeat(Math.max(0,3-ninjaTour.lives));
 function ninjaStop(){ninjaKnall.stopp();ninjaBoom=[];ninjaFlash=0;ninjaShake=0;$('#ninjaSave').hidden=true;$('#ninjaGo').hidden=true;$('#ninjaPick').hidden=true;ninjaRes={used:false,on:false};cancelAnimationFrame(ninjaRaf);ninjaRaf=0;ninjaS=null}
 const ninjaT=t=>t.toFixed(1).replace('.',',');
-function ninjaHud(){const S=ninjaS;if(!S)return;const left=S.limit?Math.max(0,S.limit-S.t):0;$('#ninjaTime').textContent=ninjaT(S.limit?left:S.t);$('#ninjaTime').classList.toggle('ninjaLow',!!S.limit&&left<10);
-  $('#ninjaSub').textContent=(ninjaAuto?'Vorführung':ninjaKind==='tour'?'Turnier '+ninjaHearts():NINJA.DIFF[S.diff].name)+(ninjaKind==='tour'&&!ninjaAuto?'':' · Stürze '+S.falls)+(ninjaAuto?'':ninjaRes.used?'':' · Rettung bereit')+(S.zone==='wall'&&S.wallType&&!ninjaAuto?(S.wallType==='mega'?' · Mega-Versuch':S.wtLeft===1?' · Letzter Versuch':' · Versuch '+(4-S.wtLeft)+' von 3'):'')+(S.perfect?' · Flow '+S.perfect:'');
-  $('#ninjaZone').textContent=S.zi>=0?S.C.zones[S.zi].name:''}
+/* schreibt nur, wenn sich der Text ändert: sonst müsste der Browser die Leiste 60 Mal pro Sekunde neu setzen */
+const ninjaHudT={};function ninjaSetz(id,s){if(ninjaHudT[id]!==s){ninjaHudT[id]=s;$('#'+id).textContent=s}}
+function ninjaHud(){const S=ninjaS;if(!S)return;const left=S.limit?Math.max(0,S.limit-S.t):0;ninjaSetz('ninjaTime',ninjaT(S.limit?left:S.t));const low=!!S.limit&&left<10;if(low!==ninjaHudT.low){ninjaHudT.low=low;$('#ninjaTime').classList.toggle('ninjaLow',low)}
+  ninjaSetz('ninjaSub',(ninjaAuto?'Vorführung':ninjaKind==='tour'?'Turnier '+ninjaHearts():NINJA.DIFF[S.diff].name)+(ninjaKind==='tour'&&!ninjaAuto?'':' · Stürze '+S.falls)+(ninjaAuto?'':ninjaRes.used?'':' · Rettung bereit')+(S.zone==='wall'&&S.wallType&&!ninjaAuto?(S.wallType==='mega'?' · Mega-Versuch':S.wtLeft===1?' · Letzter Versuch':' · Versuch '+(4-S.wtLeft)+' von 3'):'')+(S.perfect?' · Flow '+S.perfect:''));
+  ninjaSetz('ninjaZone',S.zi>=0?S.C.zones[S.zi].name:'')}
 function ninjaPuff(x,y,col,n,sp){for(let i=0;i<n;i++)ninjaFx.push({x,y,vx:(Math.random()-.5)*sp,vy:Math.random()*sp*.8,t:0,T:.5+Math.random()*.6,col,r:.08+Math.random()*.14})}
 function ninjaWord(S,text,col){ninjaFx.push({x:S.x,y:S.y+2.6,vx:0,vy:1.2,t:0,T:1,col,text,smoke:true})}
 function ninjaEvents(S){for(const e of S.ev){
@@ -304,7 +306,7 @@ function ninjaLoop(now){if(!ninjaS||!$('#ninja').classList.contains('on')){ninja
     if(S.limit&&!S.done&&S.t>S.limit){S.ev.length=0;ninjaTimeUp(S)}ninjaEvents(S)}
   for(const p of ninjaFx){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.smoke)p.vy-=6*dt;else p.vx*=.98}ninjaFx=ninjaFx.filter(p=>p.t<p.T);
   if(S.fin&&!S.fin.hit&&now/1000-S.fin.t0>=S.fin.m.hit){S.fin.hit=true;const neu=ninjaStil()!=='klassisch',q=S.fin.quick;if(neu)ninjaKnall.start(S,now/1000,q);else if(q)ninjaImpactMini(S);else ninjaImpact(S);if(S.fin.after)setTimeout(S.fin.after,neu?(q?800:3700):(q?450:2600))}ninjaBoomStep(dt);
-  ninjaHud();const cv=$('#ninjaCv'),d=Math.min(ninjaNB.spar&&ninjaStil()!=='klassisch'?1.25:2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+  ninjaHud();const cv=$('#ninjaCv'),d=Math.min(ninjaStil()!=='klassisch'?[2,1.6,1.25,1][ninjaNB.stufe]:2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
   const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);ninjaCam+=(S.x-3.4-ninjaCam)*Math.min(1,dt*6);ninjaCamY+=(Math.max(0,S.y-2.4)-ninjaCamY)*Math.min(1,dt*4);const sk=ninjaShake*.35;ninjaDraw(c,W,H,S,ninjaCam+(Math.random()-.5)*sk,now/1000,ninjaFx,true,ninjaCamY+(Math.random()-.5)*sk);
   if(ninjaAuto&&S.done&&now-ninjaEnd>5600){ninjaStop();show('home');return}ninjaRaf=requestAnimationFrame(ninjaLoop)}
 /* Zeichnet Halle, Parcours und Figur. Wird auch für die Vorschau auf der Startseite benutzt. */

@@ -135,3 +135,11 @@ html.k3 #ninjaOwnLine .ninjaOSb,html.k3 #ninjaOwnAdd,html.k3 #ninjaOwnLine .ninj
 #ninja.ninjaNeu #ninjaTime{color:#f7c25a}
 #ninja.ninjaNeu #ninjaTime.ninjaLow{color:#ff6a5a}
 #ninja.ninjaNeu #ninjaHint{background:rgba(8,10,28,.88);border:2px solid #060a1a;border-radius:14px;box-shadow:0 3px 0 rgba(4,6,18,.7),inset 0 1px 0 rgba(255,255,255,.18)}
+/* Kein Weichzeichner über dem laufenden Spiel: der müsste auf jedem Bild neu gerechnet werden */
+#ninja .bar.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,14,34,.82)}
+#ninja.ninjaNeu .bar.glass{background:linear-gradient(180deg,rgba(24,30,66,.92),rgba(8,10,28,.94))}
+/* Dunkler Rand: liegt fest über dem Bild, statt jedes Mal mitgemalt zu werden */
+#ninja.ninjaNeu::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 80% at 50% 55%,rgba(6,2,18,0) 45%,rgba(6,2,18,.5))}
+/* Neue Grafik: Kulisse auf eigener Fläche hinter dem Parcours */
+#ninjaBg{position:absolute;inset:0;width:100%;height:100%;display:none}
+#ninja.ninjaNeu #ninjaBg{display:block}

@@ -2,16 +2,25 @@
    ninjaNeuBild ersetzt ninjaDraw, solange in den Einstellungen nicht „Klassisch“ gewählt ist. Dazu gehören Staub, Schatten, Anzeigen und die Zeile in den Einstellungen. */
 const ninjaNeuBild = (() => {
   const Z = ninjaNB, { TAU, mix, clamp, misch, glow, pille } = Z
-  let staub = [], vorher = null, letzte = 0, langsam = 0
+  let staub = [], vorher = null, letzte = 0, mess = [], davor = 0, schluss = false
   function stimmung(full) {
     const k = full ? ninjaKulisseFuer(ninjaKind) : 'studio', i = ninjaS && ninjaKind === 'tour' && !ninjaAuto ? (ninjaTour.stage >= 5 ? 2 : ninjaTour.stage >= 3 ? 1 : 0) : 0
     Z.kulisse = k; Z.M = Z.LICHT[k][i] || Z.LICHT[k][0]
+  }
+  /* Misst den Abstand zwischen zwei Bildern. Schafft das Gerät keine 45 Bilder pro Sekunde, sinkt erst die Auflösung, ab Stufe 2 entfallen Lichtkegel.
+     Bringt eine Stufe nichts (etwa weil das Handy im Stromsparmodus auf 30 Bilder begrenzt), geht es eine Stufe zurück und bleibt dabei. */
+  function tempo(d) {
+    if (schluss || document.hidden || d <= 0 || d > 0.2) return
+    mess.push(d); if (mess.length < 50) return
+    const m = mess.sort((a, b) => a - b)[25]; mess = []
+    if (davor && m > davor * 0.92 && Z.stufe) { Z.stufe--; schluss = true } else if (m > 0.0222 && Z.stufe < 3) { davor = m; Z.stufe++ } else davor = 0
+    Z.spar = Z.stufe >= 2
   }
   function effekte(G, dt) {
     const { c, u, X, Y, S, t } = G, M = Z.M, R = Math.random, neu = (k, x, y, vx, vy, T, s) => { if (staub.length < 160) staub.push({ k, x, y, vx, vy, t: 0, T, s }) }
     if (vorher && vorher.S === S) {
       if (vorher.mode === 'air' && S.mode === 'run') { const w = clamp(-vorher.vy / 8, 0.3, 1.2); for (let i = 0; i < 14 * w; i++) neu('staub', S.x + (R() - 0.5) * 0.3, S.y + 0.04, (R() - 0.5) * 4 * w, R() * 0.9, 0.35 + R() * 0.3, 0.05 + R() * 0.08); neu('ring', S.x, S.y + 0.03, 0, 0, 0.3, 0.7 * w) }
-      if (S.falls > vorher.falls) { for (let i = 0; i < 34; i++) neu('tropf', vorher.x + (R() - 0.5) * 0.7, -0.9, (R() - 0.5) * 3.4, 2 + R() * 5, 0.9, 0.03 + R() * 0.06); neu('ring', vorher.x, -0.9, 0, 0, 0.5, 1.6); ninjaHalle.plumps(t, vorher.x) }
+      if (S.falls > vorher.falls) { for (let i = 0; i < 60; i++) neu('tropf', vorher.x + (R() - 0.5) * 0.7, -0.9, (R() - 0.5) * 3.4, 2 + R() * R() * 8, 1.1, 0.03 + R() * 0.06); neu('ring', vorher.x, -0.9, 0, 0, 0.5, 1.6); neu('ring', vorher.x, -0.9, 0, 0, 0.9, 2.6); ninjaHalle.plumps(t, vorher.x) }
       if (S.mode === 'run' && !S.onBeam && S.vx > 3 && R() < dt * 11) neu('staub', S.x - 0.25, S.y + 0.03, -0.6, 0.3, 0.35, 0.05)
       if (vorher.mode === 'air' && S.mode !== 'air' && S.mode !== 'run' && ninjaJ) for (let i = 0; i < 6; i++) neu('funke', ninjaJ.hl[0], ninjaJ.hl[1], (R() - 0.5) * 3, R() * 2.4, 0.3 + R() * 0.2, 0.03)
     }
@@ -74,38 +83,49 @@ const ninjaNeuBild = (() => {
     c.font = '600 13px Figtree,sans-serif'; c.fillStyle = Math.sin(t * 5) > -0.3 ? Z.GOLD : 'rgba(247,194,90,.6)'; c.fillText((S.fm >= S.fmx - 0.05 ? 'Volle Form! ' : '+' + ninjaT(S.restT) + ' s · ') + (ninjaDesk ? 'Leertaste zum Weiterlaufen' : 'Tippen zum Weiterlaufen'), W / 2, y + 38)
   }
 
+  /* Anfang und Ende eines Geräts. Was hier keine Zahl liefert, wird nie gezeichnet, deshalb prüft der Spieltest alle Arten. */
+  function spanne(b) { const a = b.x0 !== undefined ? b.x0 : b.x, e = b.kind === 'flybar' ? b.sup[b.sup.length - 1][0] : b.kind === 'glasses' ? b.hooks[b.hooks.length - 1][0] : b.kind === 'drip' ? b.plates[b.plates.length - 1].x1 : b.kind === 'hlab' ? b.segs[b.segs.length - 1][2] : b.x1 || (b.path ? b.path[b.path.length - 1][0] : b.x + 2), s = b.kind === 'flybar' ? b.sup[0][0] : b.kind === 'glasses' ? b.hooks[0][0] : b.kind === 'drip' ? b.plates[0].x0 : a; return [s, e] }
   /* ---------- das Bild ---------- */
   function zeichnen(c, W, H, S, cam, t, fx, full, camY) {
     const C = S.C, dt = clamp(t - letzte, 0, 0.05), d = c.getTransform().a || 1; camY = camY || 0
-    /* Kommt das Gerät länger nicht mit, wird das Bild einfacher */
-    if (full && !document.hidden && t - letzte < 0.2) { langsam = clamp(langsam + (t - letzte > 0.027 ? 1 : -0.6), 0, 90); if (langsam >= 90) Z.spar = true } letzte = t
+    if (full) tempo(t - letzte)
+    letzte = t; Z.bild++
     if (Z.d !== d) Z.d = d
     stimmung(full)
     const u = Math.max(22, Math.min(46, W / 11.5)), b0 = H * (full ? 0.66 : 0.74), base = b0 + camY * u, X = x => (x - cam) * u, Y = y => base - y * u
     const G = { c, u, W, H, S, cam, camY, t, X, Y, b0, wy: Y(-0.9), T: Y(NINJA.TRUSS), near: S.mode === 'air' ? ninjaBarInReach(S) : -1 }, vis = (a, b) => X(b) > -80 && X(a) < W + 80, mitAlpha = (o, f) => { const a = ninjaVz(S, o); if (!a) return; c.globalAlpha = a; f(); c.globalAlpha = 1 }
-    const jubel = full ? ninjaKnall.jubel(G) : S.done ? 1 : 0, siegel = full && ninjaKnall.zeit(G) >= 0 && !ninjaKnall.aktiv.klein ? (ninjaKind === 'tour' && ninjaTour.stage >= 5 ? 'NINJA GEWINNER!' : 'GESCHAFFT!') : ''
+    if (full) ninjaShow.merken(G)
+    const jubel = full ? Math.max(ninjaKnall.jubel(G), ninjaShow.jubel(t)) : S.done ? 1 : 0, siegel = full && ninjaKnall.zeit(G) >= 0 && !ninjaKnall.aktiv.klein ? (ninjaKind === 'tour' && ninjaTour.stage >= 5 ? 'NINJA GEWINNER!' : 'GESCHAFFT!') : ''
     Z.greif = null; if (G.near >= 0) { const b = C.bars[G.near]; Z.greif = ninjaGrabPt(b, S.x, S.y + NINJA.REACH, S) }
-    c.save(); c.globalAlpha = 1
-    if (full && C.goal) { const z = ninjaKnall.kamera(G); if (z > 1.001) { const px = X(C.goal.x), py = Y(ninjaGoalY(S) + 1); c.translate(px, py); c.scale(z, z); c.translate(-px, -py) } }
-    ninjaKulisse.hinten(G, jubel, siegel); if (full) ninjaKnall.hinten(G); ninjaKulisse.traeger(G, jubel)
-    if (G.wy < H) { ninjaKulisse.wasser(G); ninjaKulisse.wellen(G, 0, 1) }
+    /* Kulisse, Feuerwerk und Träger kommen auf eine eigene, gröbere Zeichenfläche hinter dem Parcours. Das spart den größten Teil der Bildpunkte. */
+    const zoom = full && C.goal ? ninjaKnall.kamera(G) * ninjaShow.punch(t) : 1, nah = q => { if (zoom > 1.001) { const vorn = !S.fin && Math.abs(S.x - C.goal.x) > 3, px = X(vorn ? S.x : C.goal.x), py = Y(vorn ? S.y + 1 : ninjaGoalY(S) + 1); q.translate(px, py); q.scale(zoom, zoom); q.translate(-px, -py) } }
+    const bg = full && c.canvas.id === 'ninjaCv' ? $('#ninjaBg') : null, halb = bg && Z.stufe >= 2 && Z.bild % 2 && bg.width > 1
+    if (!halb) {
+      let q = c, g = G
+      if (bg) { const e = Math.min(d, Z.stufe ? 1 : 1.25), w = Math.round(W * e), h = Math.round(H * e); if (bg.width !== w || bg.height !== h) { bg.width = w; bg.height = h } q = bg.getContext('2d', { alpha: false }); q.setTransform(e, 0, 0, e, 0, 0); g = { ...G, c: q } }
+      q.save(); q.globalAlpha = 1; nah(q)
+      ninjaKulisse.hinten(g, jubel, siegel); if (full) { ninjaShow.laser(g, jubel); ninjaKnall.hinten(g) } ninjaKulisse.traeger(g, jubel)
+      if (g.wy < H) { ninjaKulisse.wasser(g); ninjaKulisse.wellen(g, 0, 1) }
+      q.restore()
+    }
+    if (bg) c.clearRect(0, 0, W, H)
+    c.save(); c.globalAlpha = 1; nah(c)
     C.bars.forEach((b, k) => { if (b.kind === 'ledge' && vis(b.x0 - 1, b.x1 + 1)) mitAlpha(b, () => ninjaGeraete.tafel(G, b, k)); if (b.kind === 'ladder' && vis(b.x - 2, b.x + 2)) mitAlpha(b, () => ninjaGeraete.leiter(G, b, k)) })
-    for (const p of C.plat) if (vis(p.x0 - 1, p.x1 + (p.top ? 80 : 1))) mitAlpha(p, () => ninjaGeraete.plattform(G, p))
+    for (const p of C.plat) if (vis(p.x0 - 1, p.x1 + (p.top ? 80 : 1))) mitAlpha(p, () => { ninjaGeraete.plattform(G, p); if (full) ninjaShow.lauflicht(G, p) })
     if (C.wall && vis(C.wall.x - C.wall.r - 3, C.wall.x + 5)) ninjaGeraete.wand(G)
     if (C.goal && vis(C.goal.x - 3, C.goal.x + 3)) ninjaKnall.buzzer(G)
-    C.bars.forEach((b, k) => { const a = b.x0 !== undefined ? b.x0 : b.x, e = b.kind === 'flybar' ? b.sup[b.sup.length - 1][0] : b.kind === 'glasses' ? b.hooks[b.hooks.length - 1][0] : b.kind === 'drip' ? b.plates[b.plates.length - 1].x1 : b.kind === 'hlab' ? b.segs[b.segs.length - 1][2] : b.x1 || b.x + 2, s = b.kind === 'flybar' ? b.sup[0][0] : b.kind === 'glasses' ? b.hooks[0][0] : b.kind === 'drip' ? b.plates[0].x0 : a; if (vis(s - 5, e + 5)) mitAlpha(b, () => ninjaGeraete.geraet(G, b, k)) })
-    const look = ninjaLook(); if (full) ninjaGhostDraw(c, u, X, Y, S, t); schatten(G); ninjaCosmetic(c, u, X, Y, S, t, look)
+    C.bars.forEach((b, k) => { const [s, e] = spanne(b); if (vis(s - 5, e + 5)) mitAlpha(b, () => ninjaGeraete.geraet(G, b, k)) })
+    const look = ninjaLook(); if (full) { ninjaGhostDraw(c, u, X, Y, S, t); ninjaShow.fontaene(G); ninjaShow.band(G) } schatten(G); ninjaCosmetic(c, u, X, Y, S, t, look)
     const k = 1 - 0.1 * (S.dz || 0); if (k !== 1) { c.save(); c.translate(X(S.x), Y(S.y)); c.scale(k, k); c.translate(-X(S.x), -Y(S.y)) } ninjaMan(c, u, X, Y, S, t, look); if (k !== 1) c.restore()
     if (S.carry && S.mode === 'air') { const [hx, hy] = ninjaHands(S), [px, py] = ninjaCarryPt(S); ninjaGeraete.seilgriff(G, S.carry, px, py, hx, hy) }
     for (const p of C.plat) if (p.qs > 0 && vis(p.x0 - 1, p.x1 + 1)) ninjaGeraete.schraeg(G, p)
-    if (full) { ninjaGhostRec(S); effekte(G, dt) } if (G.wy < H) ninjaKulisse.wellen(G, 1, 3)
+    if (full) { ninjaGhostRec(S); effekte(G, dt); ninjaShow.zugriff(G) } if (G.wy < H) ninjaKulisse.wellen(G, 1, 3)
     if (!S.fin) anzeigen(G); if (full) ninjaKnall.vorn(G)
     for (const p of fx) if (p.text) { const q = p.t / p.T, z = q < 0.14 ? 0.5 + q * 4.6 : 1.14 - Math.min(0.14, (q - 0.14) * 1.5); c.globalAlpha = clamp((1 - q) * 2.4, 0, 1); wort(c, p.text, clamp(X(p.x), u * 2, W - u * 2), Y(p.y), u * 0.68 * z, p.col) } c.globalAlpha = 1
     c.restore()
-    const v = Z.kachel('vig', 160, 160, (q, w, h) => { const g = q.createRadialGradient(w / 2, h * 0.55, w * 0.36, w / 2, h * 0.55, w * 0.8); g.addColorStop(0, 'rgba(6,2,18,0)'); g.addColorStop(1, 'rgba(6,2,18,.5)'); q.fillStyle = g; q.fillRect(0, 0, w, h) }, 1); c.drawImage(v.cv, 0, 0, W, H)
-    if (!Z.spar && Z.kulisse === 'arena') { const kn = Z.kachel('korn', 220, 220, (q, w, h) => { const im = q.createImageData(w, h), r = Z.zufall(5); for (let i = 0; i < im.data.length; i += 4) { im.data[i] = im.data[i + 1] = im.data[i + 2] = r() > 0.5 ? 255 : 0; im.data[i + 3] = r() * 17 } q.putImageData(im, 0, 0) }, 1); c.fillStyle = c.createPattern(kn.cv, 'repeat'); c.fillRect(0, 0, W, H) }
     if (full && S.fm !== undefined) form(G)
   }
+  zeichnen.spanne = spanne
   return zeichnen
 })()
 /* Zeile in den Einstellungen. Solange „Klassisch“ gewählt ist, ändert sich für niemanden etwas. */

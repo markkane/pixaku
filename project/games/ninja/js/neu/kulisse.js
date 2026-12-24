@@ -2,7 +2,7 @@
    Fernsehstudio und Holzschnitt-Arena. Beide bestehen aus Ebenen, die sich je nach Entfernung verschieden schnell verschieben.
    jubel (0 bis 1) lässt das Publikum springen, siegel ist der Text auf den Leinwänden nach dem Buzzer. */
 const ninjaKulisse = (() => {
-  const Z = ninjaNB, { TAU, mix, zufall, misch, kachel, glow, pille } = Z
+  const Z = ninjaNB, { TAU, mix, zufall, misch, kachel, glow, pille } = Z, weich = v => v * v * (3 - 2 * v)
   /* Wiederholt eine Kachel über die ganze Breite */
   function band(G, k, versatz, y) {
     let x = -(((versatz % k.w) + k.w) % k.w)
@@ -38,13 +38,19 @@ const ninjaKulisse = (() => {
         c.strokeStyle = M.rim; c.globalAlpha = 0.4; c.lineWidth = Math.max(1, sz * 0.16); c.beginPath(); c.arc(x, yy, sz * 1.02, Math.PI * 1.15, Math.PI * 1.75); c.stroke(); c.globalAlpha = 1
         if (schild) { c.fillStyle = misch(grund, bunt[Math.floor(z() * 6)], 0.5); Z.rund(c, x - sz * 1.9, yy - sz * 4.3, sz * 3.8, sz * 2.3, sz * 0.3); c.fill(); c.fillStyle = M.ink; c.globalAlpha = 0.6; for (let q = 0; q < 3; q++) c.fillRect(x - sz * 1.3, yy - sz * (3.9 - q * 0.55), sz * (2.6 - q * 0.5), sz * 0.24); c.globalAlpha = 1 }
       }
-    })
+    }, Z.fern())
   }
   function tribuene(G, par, y0, reihen, gross, jubel, sitz) {
     const { u, cam, t, c } = G
+    if (jubel < 0.02) {
+      const ganz = kachel(`strib${Z.M.id}${reihen}${gross}${sitz}`, u * 18, u * (reihen * 0.62 * gross + 2.4 * gross), (q, w) => {
+        const G2 = { ...G, c: q, W: w, cam: 0, t: 0 }; for (let r = 0; r < reihen; r++) { const k = reihe(u, Math.min(2, r), 0.18, gross * (0.82 + r * 0.16), sitz), v = (r * u * 5.3) % k.w; for (let x = -v; x < w; x += k.w) q.drawImage(k.cv, x, r * u * 0.62 * gross, k.w, k.h) } return G2
+      }, Z.fern())
+      band(G, ganz, cam * u * par, y0); return
+    }
     for (let r = 0; r < reihen; r++) {
       const g = gross * (0.82 + r * 0.16), k = reihe(u, Math.min(2, r), jubel > 0.3 ? 0.75 : 0.18, g, sitz)
-      const hop = jubel > 0.02 ? Math.abs(Math.sin(t * (6.2 + r * 0.7) + r * 1.4)) * u * 0.22 * jubel : Math.sin(t * 1.2 + r * 2) * u * 0.012
+      const hop = Math.abs(Math.sin(t * (6.2 + r * 0.7) + r * 1.4)) * u * 0.22 * jubel
       const y = y0 + r * u * 0.62 * gross - hop
       band(G, k, cam * u * par + r * u * 5.3, y)
       if (sitz) { c.fillStyle = Z.M.ink; c.globalAlpha = 0.28; c.fillRect(0, y0 + r * u * 0.62 * gross + k.h * 0.86, G.W, u * 0.06); c.globalAlpha = 1 }
@@ -56,7 +62,7 @@ const ninjaKulisse = (() => {
     for (let i = 0; i < n; i++) {
       const tw = Math.max(0, Math.sin(t * (0.7 + (i % 5) * 0.23 + jubel * 7) + i * 1.9)); if (tw < 0.15) continue
       const x = (((i * 397.3 - cam * u * par) % b) + b) % b
-      for (let xx = x; xx < W; xx += b) { c.globalAlpha = tw * 0.9; c.beginPath(); c.arc(xx, y + h * ((i * 0.37) % 1), u * (0.03 + 0.03 * jubel), 0, TAU); c.fill() }
+      for (let xx = x; xx < W; xx += b) { glow(c, xx, y + h * ((i * 0.37) % 1), u * (0.13 + 0.16 * jubel), '255,250,225', tw) }
     }
     c.globalAlpha = 1
   }
@@ -93,24 +99,32 @@ const ninjaKulisse = (() => {
       if (i % 4 === 3) { const l = c.createLinearGradient(0, 0, 0, h); l.addColorStop(0, `rgba(${M.beam},0)`); l.addColorStop(0.6, `rgba(${M.beam},.75)`); l.addColorStop(1, `rgba(${M.beam},.95)`); c.fillStyle = l; c.fillRect(x + u * 0.42, 0, u * 0.1, h); c.globalAlpha = 0.2; c.fillRect(x + u * 0.2, 0, u * 0.55, h); c.globalAlpha = 1 }
     }
     const top = c.createLinearGradient(0, 0, 0, u * 4); top.addColorStop(0, M.wall[0]); top.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = top; c.fillRect(0, 0, w, u * 4)
-  })
+  }, Z.fern())
+  /* Inhalt einer Leinwand als fertiges Bild. art: 0 Schriftzug, 1 Stern, 2 Balken, 3 und 4 Jubelruf */
+  const FOLGE = [0, 1, 2]
+  const inhalt = (u, art, b, h, siegel) => kachel('slein' + Z.M.id + art + siegel + document.fonts.check('800 12px Figtree'), b, h, c => {
+    const M = Z.M, L = M.led, jub = art > 2, g = c.createLinearGradient(0, 0, b, h)
+    if (jub) { g.addColorStop(0, art === 3 ? '#ffb52e' : '#ff3d7a'); g.addColorStop(0.5, '#ff5a3c'); g.addColorStop(1, art === 3 ? '#c81f5a' : '#ffb52e') } else { g.addColorStop(0, art === 1 ? M.wall[1] : misch(M.wall[2], L[0], 0.12)); g.addColorStop(1, art === 1 ? M.wall[2] : M.wall[1]) }
+    c.fillStyle = g; c.fillRect(0, 0, b, h); c.globalAlpha = jub ? 0.35 : 0.26; c.fillStyle = jub ? '#fff3b0' : L[art % 2]
+    for (let q = -3; q < 7; q++) { const xx = (q + (art === 4 ? 0.5 : 0)) * b / 5; c.beginPath(); c.moveTo(xx, h); c.lineTo(xx + b * 0.09, h); c.lineTo(xx + b * 0.09 + h * 0.6, 0); c.lineTo(xx + h * 0.6, 0); c.fill() } c.globalAlpha = 1
+    const text = (s2, yy, px, col) => { c.font = `800 italic ${px}px Figtree,'Pixelify Sans',sans-serif`; const br = c.measureText(s2).width, k = Math.min(1, b * 0.9 / br); c.save(); c.translate(b / 2, yy); c.scale(k, 1); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = px * 0.16; c.strokeStyle = M.ink; c.strokeText(s2, 0, 0); c.fillStyle = col; c.fillText(s2, 0, 0); c.restore() }
+    if (jub) text(siegel, h / 2, h * (art === 3 ? 0.42 : 0.48), art === 3 ? '#ffffff' : '#fff0a0')
+    else if (art === 0) { text('NINJA', h * 0.33, h * 0.36, '#ffffff'); text('GEWINNER 2033', h * 0.7, h * 0.21, L[2]) }
+    else if (art === 2) { for (let q = 0; q < 15; q++) for (let w = 0; w < 7; w++) { const an = w < 2 + Math.abs(Math.sin(q * 1.3)) * 5; c.fillStyle = an ? L[w > 4 ? 1 : w > 2 ? 2 : 0] : 'rgba(255,255,255,.07)'; c.fillRect(b * (0.05 + q * 0.06), h * (0.86 - w * 0.115), b * 0.045, h * 0.08) } }
+    c.fillStyle = 'rgba(0,0,0,.16)'; for (let q = 0; q < h; q += 4) c.fillRect(0, q, b, 1.4)
+  }, Z.fern())
   function leinwand(G, i, x, y, b, h, siegel) {
-    const { c, u, t } = G, M = Z.M, L = M.led
-    glow(c, x, y, b * 0.85, M.mist, 0.5)
-    c.fillStyle = M.ink; Z.rund(c, x - b / 2 - u * 0.14, y - h / 2 - u * 0.14, b + u * 0.28, h + u * 0.28, u * 0.12); c.fill()
-    c.save(); c.beginPath(); c.rect(x - b / 2, y - h / 2, b, h); c.clip()
-    const g = c.createLinearGradient(x - b / 2, y - h / 2, x + b / 2, y + h / 2)
-    if (siegel) { g.addColorStop(0, '#ffb52e'); g.addColorStop(0.5, '#ff5a3c'); g.addColorStop(1, '#c81f5a') } else { g.addColorStop(0, M.wall[2]); g.addColorStop(1, M.wall[1]) }
-    c.fillStyle = g; c.fillRect(x - b / 2, y - h / 2, b, h)
-    c.globalAlpha = 0.3; c.fillStyle = siegel ? '#fff3b0' : L[i % 2]
-    for (let q = -1; q < 7; q++) { const xx = x - b / 2 + ((q + (t * (siegel ? 1.1 : 0.22)) % 1) * b) / 5; c.beginPath(); c.moveTo(xx, y + h / 2); c.lineTo(xx + b * 0.09, y + h / 2); c.lineTo(xx + b * 0.09 + h * 0.6, y - h / 2); c.lineTo(xx + h * 0.6, y - h / 2); c.fill() }
-    c.globalAlpha = 1
-    const text = (s, yy, px, col) => { c.font = `800 italic ${px}px Figtree,'Pixelify Sans',sans-serif`; const br = c.measureText(s).width, k = Math.min(1, b * 0.9 / br); c.save(); c.translate(x, yy); c.scale(k, 1); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = px * 0.16; c.strokeStyle = M.ink; c.strokeText(s, 0, 0); c.fillStyle = col; c.fillText(s, 0, 0); c.restore() }
-    if (siegel) { const p = 1 + 0.07 * Math.sin(t * 13); text(siegel, y, h * 0.42 * p, Math.sin(t * 9) > 0 ? '#ffffff' : '#fff0a0') }
-    else if (i % 2) { stern(c, x, y, h * 0.42, t * 0.5, '#f4f7fb', '#9fb0d0') }
-    else { text('NINJA', y - h * 0.17, h * 0.36, '#ffffff'); text('GEWINNER 2033', y + h * 0.2, h * 0.21, L[2]) }
-    c.restore()
-    if (!Z.spar) { const p = kachel('zeilen', 64, 64, d => { d.fillStyle = 'rgba(0,0,0,.16)'; for (let q = 0; q < 64; q += 4) d.fillRect(0, q, 64, 1.4) }, 1); c.save(); c.fillStyle = c.createPattern(p.cv, 'repeat'); c.fillRect(x - b / 2, y - h / 2, b, h); c.restore() }
+    const { c, u, t } = G, M = Z.M, x0 = x - b / 2, y0 = y - h / 2
+    glow(c, x, y, b * 0.85, M.mist, siegel ? 0.9 : 0.5); c.fillStyle = M.ink; c.fillRect(x0 - u * 0.12, y0 - u * 0.12, b + u * 0.24, h + u * 0.24)
+    if (siegel) { c.drawImage(inhalt(u, Math.floor(t * 5) % 2 ? 3 : 4, b, h, siegel).cv, x0, y0, b, h); return }
+    /* alle sechs Sekunden schiebt sich das nächste Bild herein */
+    const z = t / 6 + i * 1.37, n = Math.floor(z), f = z - n, q = f > 0.88 ? weich((f - 0.88) / 0.12) : 0, a = inhalt(u, FOLGE[n % 3], b, h, ''), e = q ? inhalt(u, FOLGE[(n + 1) % 3], b, h, '') : null, W2 = a.cv.width, H2 = a.cv.height
+    if (!q) c.drawImage(a.cv, x0, y0, b, h)
+    else { const p = Math.round(W2 * q); if (p < W2) c.drawImage(a.cv, p, 0, W2 - p, H2, x0, y0, b * (W2 - p) / W2, h); if (p > 0) c.drawImage(e.cv, 0, 0, p, H2, x0 + b * (W2 - p) / W2, y0, b * p / W2, h) }
+    const st = FOLGE[n % 3] === 1 ? -q * b : FOLGE[(n + 1) % 3] === 1 && q ? (1 - q) * b : null
+    if (st !== null && Math.abs(st) < b * 0.3) { const k = kachel('sstern' + Z.M.id, h * 0.92, h * 0.92, (d, w) => stern(d, w / 2, w / 2, w / 2, 0, '#f4f7fb', '#9fb0d0'), Z.fern()); c.save(); c.translate(x + st, y); c.rotate(t * 0.9); c.drawImage(k.cv, -k.w / 2, -k.h / 2, k.w, k.h); c.restore() }
+    /* Lichtreflex wandert über das Glas */
+    const l = (t * 0.32 + i * 0.4) % 1.6; if (l < 1) glow(c, x0 + b * l, y, h * 0.5 * Math.sin(l * Math.PI), '255,255,255', 0.35)
   }
   /* Gerüstturm mit Lautsprechern, Scheinwerfern und Fahne */
   const geruest = u => kachel('sturm' + Z.M.id, u * 4, u * 14, (c, w, h) => {
@@ -121,29 +135,30 @@ const ninjaKulisse = (() => {
     for (const s of [-1, 1]) for (let q = 0; q < 3; q++) { const x = m + s * u * 1.02 - u * 0.32, y = u * (5.45 + q * 0.62); c.fillStyle = M.ink; Z.rund(c, x, y, u * 0.64, u * 0.56, u * 0.06); c.fill(); c.fillStyle = dk; c.beginPath(); c.arc(x + u * 0.32, y + u * 0.28, u * 0.2, 0, TAU); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x + u * 0.32, y + u * 0.28, u * 0.07, 0, TAU); c.fill() }
     const f = c.createLinearGradient(0, u * 9.6, 0, u * 12.6); f.addColorStop(0, M.lack); f.addColorStop(1, M.lackD); c.fillStyle = f
     c.beginPath(); c.moveTo(m - u * 1.35, u * 9.56); c.lineTo(m - u * 0.55, u * 9.56); c.lineTo(m - u * 0.55, u * 12.4); c.lineTo(m - u * 0.95, u * 12); c.lineTo(m - u * 1.35, u * 12.4); c.fill(); stern(c, m - u * 0.95, u * 10.6, u * 0.33, 0.4, '#ffffff', '#ffd9a0')
-  })
+  }, Z.fern())
   /* Laufband mit Leuchtschrift an den Brüstungen */
   const laufband = (u, h, siegel) => kachel('slauf' + Z.M.id + siegel + document.fonts.check('800 12px Figtree'), u * 15, h, (c, w) => {
     const M = Z.M; c.fillStyle = M.ink; c.fillRect(0, 0, w, h); c.fillStyle = siegel ? '#ff5a3c' : misch(M.wall[2], M.led[0], 0.25); c.fillRect(0, h * 0.12, w, h * 0.76)
     c.font = `800 italic ${h * 0.62}px Figtree,'Pixelify Sans',sans-serif`; c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillStyle = '#ffffff'
     c.fillText(siegel || 'NINJA GEWINNER', w * 0.27, h * 0.53); c.fillStyle = M.led[2]; c.fillText(siegel ? 'BUZZER!' : 'SAISON 2033', w * 0.76, h * 0.53)
     for (const q of [0.02, 0.52]) stern(c, w * q + h * 0.5, h * 0.5, h * 0.34, 0.3, '#ffffff', M.led[2])
-  })
+  }, Z.fern())
   /* Kamerakran und Kameramann vor der Tribüne */
   const kamera = (u, i) => kachel('skam' + Z.M.id + i, u * 6, u * 5, (c, w, h) => {
     const M = Z.M, col = misch(M.ink, M.body[0], 0.35), li = misch(col, M.rim, 0.45), L = (x0, y0, x1, y1, b, f = col) => { c.lineCap = 'round'; Z.linie(c, x0 * u, y0 * u, x1 * u, y1 * u, f, b * u) }
     const kiste = (x, y, a) => { c.save(); c.translate(x * u, y * u); c.rotate(a); c.fillStyle = col; Z.rund(c, -u * 0.5, -u * 0.24, u * 0.85, u * 0.48, u * 0.08); c.fill(); c.fillRect(u * 0.3, -u * 0.13, u * 0.35, u * 0.26); c.fillStyle = li; c.fillRect(-u * 0.45, -u * 0.24, u * 0.75, u * 0.05); c.fillStyle = '#ff4030'; c.beginPath(); c.arc(-u * 0.36, -u * 0.08, u * 0.06, 0, TAU); c.fill(); c.restore() }
     if (i) { L(1, 4.9, 1.6, 3.4, 0.09); L(2.2, 4.9, 1.6, 3.4, 0.09); L(1.6, 4.9, 1.6, 3.2, 0.11); L(0.5, 4.1, 4.9, 1, 0.13); L(0.5, 4.05, 4.9, 0.95, 0.03, li); c.fillStyle = col; c.fillRect(u * 0.2, u * 3.9, u * 0.7, u * 0.6); kiste(5, 1.3, 0.5) }
     else { L(2.2, 4.9, 2.7, 3, 0.08); L(3.2, 4.9, 2.7, 3, 0.08); kiste(2.8, 2.7, 0.08); L(1.7, 4.9, 1.75, 3.6, 0.3); c.fillStyle = col; c.beginPath(); c.ellipse(u * 1.75, u * 3.15, u * 0.33, u * 0.6, 0, 0, TAU); c.fill(); c.beginPath(); c.arc(u * 1.85, u * 2.35, u * 0.22, 0, TAU); c.fill(); L(1.85, 2.95, 2.45, 2.85, 0.14); c.strokeStyle = li; c.lineWidth = u * 0.05; c.beginPath(); c.arc(u * 1.85, u * 2.35, u * 0.24, Math.PI, TAU); c.stroke() }
-  })
+  }, Z.fern())
   function studio(G, jubel, siegel) {
     const { c, W, H, u, cam, camY, t } = G, M = Z.M, b0 = G.b0, hoch = camY * u
-    c.fillStyle = M.wall[0]; c.fillRect(0, 0, W, H)
+    const unten = Math.min(H, G.wy + u * 0.1)
+    c.fillStyle = M.wall[0]; c.fillRect(0, 0, W, Math.max(0, Math.min(H, b0 - u * 9)))
     /* Rückwand */
     const yw = b0 + hoch * 0.14 + u * 0.4, k = wand(u); band(G, k, cam * u * 0.08, yw - k.h)
-    c.fillStyle = M.wall[1]; c.fillRect(0, yw - 1, W, Math.max(0, H - yw + 1))
+    c.fillStyle = M.wall[1]; if (yw < b0 - u * 2) c.fillRect(0, yw - 1, W, Math.max(0, unten - yw + 1))
     /* Traversen unter dem Hallendach */
-    const d = kachel('sdach' + M.id, u * 8, u * 1.6, (q, w) => { gitter(q, 0, u * 0.5, w, u * 0.5, u * 0.5, misch(M.wall[1], M.rim, 0.28), u * 0.045); for (let i = 0; i < 4; i++) { q.fillStyle = M.ink; Z.rund(q, u * (0.75 + i * 2), u * 0.75, u * 0.5, u * 0.42, u * 0.08); q.fill(); q.fillStyle = M.led[i % 3]; q.beginPath(); q.ellipse(u * (1 + i * 2), u * 1.18, u * 0.2, u * 0.08, 0, 0, TAU); q.fill() } })
+    const d = kachel('sdach' + M.id, u * 8, u * 1.6, (q, w) => { gitter(q, 0, u * 0.5, w, u * 0.5, u * 0.5, misch(M.wall[1], M.rim, 0.28), u * 0.045); for (let i = 0; i < 4; i++) { q.fillStyle = M.ink; Z.rund(q, u * (0.75 + i * 2), u * 0.75, u * 0.5, u * 0.42, u * 0.08); q.fill(); q.fillStyle = M.led[i % 3]; q.beginPath(); q.ellipse(u * (1 + i * 2), u * 1.18, u * 0.2, u * 0.08, 0, 0, TAU); q.fill() } }, Z.fern())
     for (let i = 0; i < 5; i++) { const y = yw - u * (12.4 + i * 4.6); if (y > -d.h && y < H) { c.globalAlpha = 0.85 - i * 0.12; band(G, d, cam * u * (0.1 + i * 0.012) + i * u * 3, y); c.globalAlpha = 1 } }
     /* Leinwände */
     const lb = Math.min(u * 6.4, W * 0.72), lh = lb * 0.44
@@ -169,13 +184,13 @@ const ninjaKulisse = (() => {
     if (siegel) waende()
     /* Unterrang mit Sitzreihen */
     const yu = b0 + hoch * 0.5 - u * 2.65
-    c.fillStyle = misch(M.crowd[2], M.ink, 0.35); c.fillRect(0, yu + u * 0.7, W, H)
+    c.fillStyle = misch(M.crowd[2], M.ink, 0.35); c.fillRect(0, yu + u * 0.7, W, Math.max(0, unten - yu - u * 0.7))
     tribuene(G, 0.45, yu, 4, 0.92, jubel, true)
     /* Dämpfer, damit sich Ninja und Geräte vom Publikum abheben */
-    { const g = c.createLinearGradient(0, yo - u * 2, 0, yo + u); g.addColorStop(0, 'rgba(4,6,20,0)'); g.addColorStop(1, 'rgba(4,6,20,1)'); c.fillStyle = g; c.globalAlpha = 0.26 - 0.15 * jubel; c.fillRect(0, yo - u * 2, W, H); c.globalAlpha = 1 }
+    { const g = c.createLinearGradient(0, yo - u * 2, 0, yo + u); g.addColorStop(0, 'rgba(4,6,20,0)'); g.addColorStop(1, 'rgba(4,6,20,1)'); c.fillStyle = g; c.globalAlpha = 0.26 - 0.15 * jubel; c.fillRect(0, yo - u * 2, W, Math.max(0, unten - yo + u * 2)); c.globalAlpha = 1 }
     handylichter(G, 0.45, yu + u * 0.2, u * 1.8, 18, jubel)
     const yb = yu + u * 3.05
-    band(G, lbk, cam * u * 0.45 - t * u * (siegel ? 2 : 0.4), yb); c.fillStyle = misch(M.body[1], M.ink, 0.4); c.fillRect(0, yb + lbh, W, H)
+    band(G, lbk, cam * u * 0.45 - t * u * (siegel ? 2 : 0.4), yb); c.fillStyle = misch(M.body[1], M.ink, 0.4); c.fillRect(0, yb + lbh, W, Math.max(0, unten - yb - lbh))
     /* Nebel über dem Boden, davor die Kameras */
     const m = c.createLinearGradient(0, yu, 0, yb + u); m.addColorStop(0, `rgba(${M.mist},0)`); m.addColorStop(1, `rgba(${M.mist},.2)`); c.fillStyle = m; c.fillRect(0, yu, W, Math.max(0, yb + u - yu))
     je(G, 19, 0.68, (i, x) => { const kk = kamera(u, ((i % 2) + 2) % 2); c.drawImage(kk.cv, x - kk.w / 2, b0 + hoch * 0.7 + u * 0.8 - kk.h, kk.w, kk.h) })
@@ -209,11 +224,11 @@ const ninjaKulisse = (() => {
       const m = c.createLinearGradient(0, y0 - hh * 0.75, 0, y0); m.addColorStop(0, `rgba(${M.mist},0)`); m.addColorStop(1, `rgba(${M.mist},.2)`); c.fillStyle = m; c.fillRect(0, y0 - hh * 0.75, W, hh * 0.75)
     })
     /* beim Finale wird der Himmel dunkel, damit Feuerwerk und Flammen leuchten */
-    if (jubel > 0.01) { c.globalAlpha = 0.62 * jubel; c.fillStyle = M.ink; c.fillRect(0, 0, W, H); c.globalAlpha = 1 }
-    je(G, 15, 0.3, (i, x) => torbogen(c, x, hor + u * 0.4 + hoch * 0.36, u * 1.05))
-    const y = hor - u * 2.7 + hoch * 0.45; c.fillStyle = M.crowd[2]; c.fillRect(0, y + u * 1.2, W, H)
+    const dunkel = ninjaKnall.jubel(G); if (dunkel > 0.01) { c.globalAlpha = 0.62 * dunkel; c.fillStyle = M.ink; c.fillRect(0, 0, W, H); c.globalAlpha = 1 }
+    const tb = kachel('atorb' + M.id, u * 5, u * 6, (q, w, h) => torbogen(q, w / 2, h - 2, u * 1.05), Z.fern()); je(G, 15, 0.3, (i, x) => { if (x > -tb.w && x < W + tb.w) c.drawImage(tb.cv, x - tb.w / 2, hor + u * 0.4 + hoch * 0.36 - tb.h + 2, tb.w, tb.h) })
+    const y = hor - u * 2.7 + hoch * 0.45; const unten = Math.min(H, G.wy + u * 0.1); c.fillStyle = M.crowd[2]; c.fillRect(0, y + u * 1.2, W, Math.max(0, unten - y - u * 1.2))
     tribuene(G, 0.45, y, 3, 0.95, jubel, false); handylichter(G, 0.45, y + u * 0.2, u * 1.5, 24, jubel)
-    c.fillStyle = M.crowd[2]; c.fillRect(0, y + u * 2.5, W, H)
+    c.fillStyle = M.crowd[2]; c.fillRect(0, y + u * 2.5, W, Math.max(0, unten - y - u * 2.5))
     const m = c.createLinearGradient(0, y, 0, hor + hoch * 0.45); m.addColorStop(0, `rgba(${M.mist},0)`); m.addColorStop(1, `rgba(${M.mist},.13)`); c.fillStyle = m; c.fillRect(0, y, W, Math.max(0, hor + hoch * 0.45 - y))
   }
 
@@ -245,7 +260,7 @@ const ninjaKulisse = (() => {
   /* ---------- Wasser ---------- */
   function wasser(G) {
     if (Z.kulisse === 'halle') return
-    const { c, W, H, u, t, wy, X, S } = G, M = Z.M, g = c.createLinearGradient(0, wy, 0, Math.max(H, wy + 10)); g.addColorStop(0, M.sea[0]); g.addColorStop(1, M.sea[1]); c.fillStyle = g; c.fillRect(0, wy, W, H)
+    const { c, W, H, u, t, wy, X, S } = G, M = Z.M, g = c.createLinearGradient(0, wy, 0, Math.max(H, wy + 10)); g.addColorStop(0, M.sea[0]); g.addColorStop(1, M.sea[1]); c.fillStyle = g; c.fillRect(0, wy, W, Math.min(u * 1.3, Math.max(0, H - wy)))
     const sx = Z.kulisse === 'arena' ? W * M.sunPos[0] : null, col = M.sun ? M.sun[0] : M.foam
     if (sx !== null) { c.fillStyle = col; for (let i = 0; i < 9; i++) { const w = u * (2.6 - i * 0.17) * (0.7 + 0.3 * Math.sin(t * 1.4 + i * 2)); c.globalAlpha = 0.34 * (1 - i / 9); pille(c, sx - w / 2 + Math.sin(t + i * 1.7) * u * 0.2, wy + u * (0.12 + i * 0.2), w, u * 0.05); c.fill() } }
     else for (let k = Math.floor(G.cam / 7) - 1; k < (G.cam + W / u) / 7 + 1; k++) { c.fillStyle = '#ffffff'; for (let i = 0; i < 5; i++) { const w = u * (1.7 - i * 0.2) * (0.7 + 0.3 * Math.sin(t * 1.7 + i * 2 + k)); c.globalAlpha = 0.28 * (1 - i / 5); pille(c, X(k * 7 + 3.5) - w / 2 + Math.sin(t * 1.3 + i * 1.7) * u * 0.16, wy + u * (0.14 + i * 0.22), w, u * 0.05); c.fill() } }
@@ -259,12 +274,15 @@ const ninjaKulisse = (() => {
     if (Z.kulisse === 'halle') { ninjaHalle.wuerfel(G, i0, i1); return }
     const { c, W, H, u, cam, t, wy } = G, M = Z.M
     for (let i = i0; i < i1; i++) {
-      const y = wy + u * (0.02 + i * 0.62), off = cam * u * (1 + i * 0.16) + t * u * (0.25 + i * 0.12) * (i % 2 ? 1 : -1), L = u * (1.5 + i * 0.35), A = u * (0.09 + i * 0.03), pts = []
+      const L = u * (1.5 + i * 0.35), A = u * (0.09 + i * 0.03), y = wy + u * (0.02 + i * 0.62) + Math.sin(t * 1.3 + i) * u * 0.02, off = cam * u * (1 + i * 0.16) + t * u * (0.25 + i * 0.12) * (i % 2 ? 1 : -1), n = Math.max(1, Math.ceil(u * 9 / L))
       if (y - u > H) return
-      if (i === 2) { const g = c.createLinearGradient(0, y, 0, y + u * 6); g.addColorStop(0, M.wave[2]); g.addColorStop(1, M.sea[1]); c.fillStyle = g } else c.fillStyle = M.wave[i]
-      c.beginPath(); c.moveTo(0, H)
-      for (let x = 0; x <= W + 10; x += 9) { const v = Math.abs(Math.sin(((x + off) / L) * Math.PI)), yy = y - A * (1 - v) * 1.7 + A * 0.7 + Math.sin(t * 1.3 + x * 0.01) * u * 0.02; pts.push([x, yy]); c.lineTo(x, yy) }
-      c.lineTo(W, H); c.fill(); c.strokeStyle = M.foam; c.globalAlpha = 0.6 - i * 0.16; c.lineWidth = u * (0.035 - i * 0.006); c.beginPath(); pts.forEach(([x, yy], k) => (k ? c.lineTo(x, yy) : c.moveTo(x, yy))); c.stroke(); c.globalAlpha = 1
+      const k = kachel('welle' + M.id + i, L * n, u * 0.9, (q, w, h) => {
+        const linie = () => { q.beginPath(); for (let x = -2; x <= w + 2; x += 2) { const v = Math.abs(Math.sin(x / L * Math.PI)), yy = u * 0.32 - A * (1 - v) * 1.7 + A * 0.7; x < 0 ? q.moveTo(x, yy) : q.lineTo(x, yy) } }
+        q.fillStyle = M.wave[i]; linie(); q.lineTo(w + 2, h); q.lineTo(-2, h); q.fill(); q.strokeStyle = M.foam; q.globalAlpha = 0.6 - i * 0.16; q.lineWidth = u * (0.035 - i * 0.006); linie(); q.stroke()
+      })
+      band(G, k, off, y - u * 0.32)
+      const yu = y + u * 0.57, bis = i < 2 ? Math.min(H, y + u * 1.1) : H
+      if (yu < bis) { if (i === 2) { const g = c.createLinearGradient(0, yu, 0, yu + u * 6); g.addColorStop(0, M.wave[2]); g.addColorStop(1, M.sea[1]); c.fillStyle = g } else c.fillStyle = M.wave[i]; c.fillRect(0, yu, W, bis - yu) }
     }
     /* Licht, das im tiefen Wasser tanzt */
     if (i1 < 3 || Z.spar) return

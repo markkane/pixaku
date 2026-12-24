@@ -72,26 +72,36 @@ const ninjaNB = (() => {
   }]
   const Z = {
     TAU, mix, clamp, zufall, misch, LICHT, M: LICHT.studio[0], kulisse: 'studio', d: 1,
-    /* true, wenn das Gerät nicht mitkommt: dann entfallen Lichtscheine und Körnung */
-    spar: false,
+    /* Tempostufe 0 bis 3, siehe tempo() in bild.js. Ab Stufe 2 ist spar gesetzt, dann entfallen Lichtkegel und Schwebeteilchen. */
+    stufe: 0, spar: false,
+    /* Hintergründe werden gröber gemalt: das spart Speicher und wirkt wie Tiefenunschärfe */
+    fern: () => Math.min(Z.d, 1.25),
     GOLD: '#f7c25a', GOLD_D: '#a8701f', GOLD_H: '#ffedb8', PAPIER: '#fff8ee', JETZT: '#8dffc4', STAHL: '#9aa6bc', HOLZ: '#b8743c',
   }
 
   /* ---------- vorbereitete Kacheln: einmal gemalt, danach nur noch kopiert ---------- */
   const kacheln = new Map()
+  /* bild zählt die Bilder. Kacheln, die länger nicht gebraucht wurden, werden freigegeben, sobald der Speicher voll ist. */
+  Z.bild = 0
+  let flaeche = 0
+  const GRENZE = 16e6
+  function aufraeumen() {
+    for (const [key, k] of kacheln) if (Z.bild - k.zuletzt > 240) { flaeche -= k.cv.width * k.cv.height; k.cv.width = k.cv.height = 0; kacheln.delete(key) }
+  }
   Z.kachel = (id, w, h, malen, d = Z.d) => {
     const key = id + '|' + Math.round(w) + '|' + Math.round(h) + '|' + d
     let k = kacheln.get(key)
-    if (k) return k
+    if (k) { k.zuletzt = Z.bild; return k }
     const cv = document.createElement('canvas')
     cv.width = Math.max(1, Math.ceil(w * d))
     cv.height = Math.max(1, Math.ceil(h * d))
     const c = cv.getContext('2d')
     c.scale(d, d)
     malen(c, w, h)
-    k = { cv, w, h }
-    if (kacheln.size > 70) kacheln.clear()
+    k = { cv, w, h, zuletzt: Z.bild }
     kacheln.set(key, k)
+    flaeche += cv.width * cv.height
+    if (flaeche > GRENZE || kacheln.size > 400) aufraeumen()
     return k
   }
   const schein = rgb => Z.kachel('schein' + rgb, 128, 128, c => {
@@ -162,7 +172,7 @@ const ninjaNB = (() => {
     c.fillRect(x + r * u, y + u * 0.015, w - 2 * r * u, Math.max(1, u * 0.028))
     c.globalAlpha /= 0.45
   }
-  Z.kugel = (c, u, x, y, r, col) => {
+  const kugelMalen = (c, u, x, y, r, col) => {
     c.fillStyle = Z.M.ink
     c.beginPath()
     c.arc(x, y, r + u * 0.035, 0, TAU)
@@ -258,7 +268,7 @@ const ninjaNB = (() => {
   }
   /* goldener Quergriff, das Zeichen für: hier greifen */
   Z.gold = (c, u, x0, y0, x1, y1, w = 0.12) => Z.stange(c, x0, y0, x1, y1, u * w, Z.GOLD)
-  Z.goldring = (c, u, x, y, r, w = 0.088) => {
+  const goldringMalen = (c, u, x, y, r, w = 0.088) => {
     c.strokeStyle = Z.M.ink
     c.lineWidth = u * (w + 0.045)
     c.beginPath()
@@ -278,6 +288,15 @@ const ninjaNB = (() => {
     c.arc(x, y, r * 1.05, -2.6, -1.7)
     c.stroke()
     c.globalAlpha /= 0.8
+  }
+  /* Kugeln und Ringe kommen sehr oft vor, deshalb als fertige Kacheln */
+  Z.kugel = (c, u, x, y, r, col) => {
+    const q = Math.round(r * 2) / 2, g = q + u * 0.06 + 1, k = Z.kachel('kugel' + col + q + Z.M.id, g * 2, g * 2, d => kugelMalen(d, u, g, g, q, col))
+    c.drawImage(k.cv, x - g, y - g, k.w, k.h)
+  }
+  Z.goldring = (c, u, x, y, r, w = 0.088) => {
+    const q = Math.round(r * 2) / 2, g = q + u * (w + 0.06) + 1, k = Z.kachel('gring' + q + w + Z.M.id, g * 2, g * 2, d => goldringMalen(d, u, g, g, q, w))
+    c.drawImage(k.cv, x - g, y - g, k.w, k.h)
   }
   /* grüner Ring: genau jetzt tippen */
   Z.jetzt = (G, x, y) => {

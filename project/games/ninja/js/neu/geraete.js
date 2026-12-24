@@ -323,11 +323,42 @@ const ninjaGeraete = (() => {
     else { for (let j = 0; j < 4; j++) { const q = j * Math.PI / 2 + Math.PI / 4; linie(c, 0, 0, Math.sin(q) * r, -Math.cos(q) * r, M.ink, u * 0.1); linie(c, 0, 0, Math.sin(q) * r, -Math.cos(q) * r, '#ffc79a', u * 0.05) } reif(c, u, 0, 0, r, ORANGE); for (const q of [-0.55, 0.55, Math.PI - 0.5, Math.PI + 0.5]) kugel(c, u, Math.sin(q) * r * 0.9, -Math.cos(q) * r * 0.9, u * 0.09, Z.GOLD) }
     kugel(c, u, 0, 0, u * 0.12, Z.STAHL); c.restore(); const [gx, gy] = ninjaSpinGrip(b); return [X(gx), Y(gy)]
   }
+  /* ---------- Unbewegtes nur einmal malen ---------- */
+  const nummern = new WeakMap()
+  let naechste = 1
+  const nummer = o => { let n = nummern.get(o); if (!n) nummern.set(o, (n = naechste++)); return n }
+  /* Malt einen Ausschnitt der Welt (Meter) in eine Kachel und kopiert ihn danach nur noch */
+  function fest(G, o, x0, x1, y0, y1, malen) {
+    const { c, u } = G, w = (x1 - x0) * u, h = (y1 - y0) * u
+    if (h * Z.d > 2600 || w * Z.d > 2600) { malen(G); return }
+    const k = Z.kachel('fest' + nummer(o) + Z.M.id, w, h, q => malen({ ...G, c: q, X: x => (x - x0) * u, Y: y => (y1 - y) * u, cam: x0 - 1, W: w + 2 * u, H: h, wy: (y1 + 0.9) * u, T: (y1 - NINJA.TRUSS) * u, near: -1 })), r = v => Math.round(v * Z.d) / Z.d
+    c.drawImage(k.cv, r(G.X(x0)), r(G.Y(y1)), k.w, k.h)
+  }
+  const TIEF = -1.95
+  function plattformFest(G, p) {
+    if ((p.top && G.S.C.wall) || p.roll || p.plank || p.domino || p.ball || p.board || p.tramp || p.qs > 0) { plattform(G, p); return }
+    fest(G, p, p.x0 - (p.ramp || p.qs ? 1.5 : 0.3), p.x1 + (p.pole || p.qs ? 0.9 : 0.3), TIEF, p.y + (p.qs || p.pole ? 2.1 : 0.2), g => plattform(g, p))
+  }
+  const AUSMASS = {
+    bar: b => [b.x - 1.1, b.x + 1.1, b.y - 2.2, 6.7],
+    crope: b => [b.x - 0.8, b.x + 0.8, b.y0 - 0.3, (b.top || 6.5) + 0.3],
+    pole: b => [b.x - 0.4, b.x + 0.4, b.y0 - 0.3, 6.7],
+    monkey: b => (b.sw ? null : [b.x - 0.7, b.x + (b.n - 1) * NINJA.RUNG + 0.7, b.y - 0.4, 6.7]),
+    net: b => [b.x0 - 0.3, b.x1 + 0.4, b.y - 0.5, 6.7],
+    bblock: b => [b.xl - 0.5, b.xr + 0.5, b.yb - 0.2, 6.7],
+    hlab: b => [b.segs[0][0] - 0.4, b.segs[b.segs.length - 1][2] + 0.4, Math.min(...b.segs.map(q => Math.min(q[1], q[3]))) - 0.3, 6.7],
+  }
+  function tafelFest(G, b, k) {
+    if (!b.path && G.S.mode === 'ledge' && G.S.bar === k && G.S.st < 0.3) { tafel(G, b, k); return }
+    fest(G, b, b.x0 - 0.5, b.x1 + 0.5, TIEF, 6.7, g => tafel(g, b, k))
+  }
   /* Zeichnet ein Gerät und den grünen Ring, wenn es gerade gegriffen werden kann */
   function geraet(G, b, k) {
     const f = GERAET[b.kind]; if (!f) return
-    const p = f(G, b, k, G.S.bar === k); if (G.near !== k) return
+    const a = G.S.bar !== k && AUSMASS[b.kind] && AUSMASS[b.kind](b); let p
+    if (a) fest(G, b, ...a, g => f(g, b, k, false)); else p = f(G, b, k, G.S.bar === k)
+    if (G.near !== k) return
     if (p) jetzt(G, p[0], p[1]); else { const [x, y] = ninjaGrabPt(b, G.S.x, G.S.y + NINJA.REACH, G.S); jetzt(G, G.X(x), G.Y(y)) }
   }
-  return { plattform, schraeg, leiter, tafel, wand, geraet, seilgriff, lippe, arten: Object.keys(GERAET) }
+  return { plattform: plattformFest, schraeg, leiter, tafel: tafelFest, wand, geraet, seilgriff, lippe, arten: Object.keys(GERAET) }
 })()

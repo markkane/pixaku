@@ -628,6 +628,14 @@ html.k3 #ninjaOwnLine .ninjaOSb,html.k3 #ninjaOwnAdd,html.k3 #ninjaOwnLine .ninj
 #ninja.ninjaNeu #ninjaTime{color:#f7c25a}
 #ninja.ninjaNeu #ninjaTime.ninjaLow{color:#ff6a5a}
 #ninja.ninjaNeu #ninjaHint{background:rgba(8,10,28,.88);border:2px solid #060a1a;border-radius:14px;box-shadow:0 3px 0 rgba(4,6,18,.7),inset 0 1px 0 rgba(255,255,255,.18)}
+/* Kein Weichzeichner über dem laufenden Spiel: der müsste auf jedem Bild neu gerechnet werden */
+#ninja .bar.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,14,34,.82)}
+#ninja.ninjaNeu .bar.glass{background:linear-gradient(180deg,rgba(24,30,66,.92),rgba(8,10,28,.94))}
+/* Dunkler Rand: liegt fest über dem Bild, statt jedes Mal mitgemalt zu werden */
+#ninja.ninjaNeu::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 80% at 50% 55%,rgba(6,2,18,0) 45%,rgba(6,2,18,.5))}
+/* Neue Grafik: Kulisse auf eigener Fläche hinter dem Parcours */
+#ninjaBg{position:absolute;inset:0;width:100%;height:100%;display:none}
+#ninja.ninjaNeu #ninjaBg{display:block}
 /* Stil von Cosmodoku. Jede Regel beginnt mit #cosmodoku, damit sie nur den eigenen Bildschirm und die eigenen Blätter trifft. */
 #cosmodoku{height:100dvh;flex-direction:column;gap:8px;padding:calc(10px + var(--sat)) 10px calc(10px + var(--sab));overflow:hidden}
 #cosmodoku.on{display:flex}
@@ -971,6 +979,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
   <div class="stats" id="recs"></div><div id="achList" class="achl"></div>
 </div></div></section>
 <section id="ninja" class="screen">
+  <canvas id="ninjaBg" aria-hidden="true"></canvas>
   <canvas id="ninjaCv"></canvas>
   <div class="bar glass"><button class="ib" id="ninjaBack" aria-label="Zurück"></button><div class="t"><b id="ninjaZone">Start</b><small id="ninjaSub">Stürze 0</small></div><b class="n" id="ninjaTime">0,0</b></div>
   <div id="ninjaHint" aria-live="polite"></div>
@@ -1021,7 +1030,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='24.12.2026 02:01 · 3301f';
+window.PX_VER='24.12.2026 02:20 · 8ea4d';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -6023,9 +6032,11 @@ function ninjaStart(kind,auto,same){ninjaKind=kind;ninjaAuto=!!auto;ninjaOver=fa
 const ninjaHearts=()=>'♥'.repeat(Math.max(0,ninjaTour.lives))+'♡'.repeat(Math.max(0,3-ninjaTour.lives));
 function ninjaStop(){ninjaKnall.stopp();ninjaBoom=[];ninjaFlash=0;ninjaShake=0;$('#ninjaSave').hidden=true;$('#ninjaGo').hidden=true;$('#ninjaPick').hidden=true;ninjaRes={used:false,on:false};cancelAnimationFrame(ninjaRaf);ninjaRaf=0;ninjaS=null}
 const ninjaT=t=>t.toFixed(1).replace('.',',');
-function ninjaHud(){const S=ninjaS;if(!S)return;const left=S.limit?Math.max(0,S.limit-S.t):0;$('#ninjaTime').textContent=ninjaT(S.limit?left:S.t);$('#ninjaTime').classList.toggle('ninjaLow',!!S.limit&&left<10);
-  $('#ninjaSub').textContent=(ninjaAuto?'Vorführung':ninjaKind==='tour'?'Turnier '+ninjaHearts():NINJA.DIFF[S.diff].name)+(ninjaKind==='tour'&&!ninjaAuto?'':' · Stürze '+S.falls)+(ninjaAuto?'':ninjaRes.used?'':' · Rettung bereit')+(S.zone==='wall'&&S.wallType&&!ninjaAuto?(S.wallType==='mega'?' · Mega-Versuch':S.wtLeft===1?' · Letzter Versuch':' · Versuch '+(4-S.wtLeft)+' von 3'):'')+(S.perfect?' · Flow '+S.perfect:'');
-  $('#ninjaZone').textContent=S.zi>=0?S.C.zones[S.zi].name:''}
+/* schreibt nur, wenn sich der Text ändert: sonst müsste der Browser die Leiste 60 Mal pro Sekunde neu setzen */
+const ninjaHudT={};function ninjaSetz(id,s){if(ninjaHudT[id]!==s){ninjaHudT[id]=s;$('#'+id).textContent=s}}
+function ninjaHud(){const S=ninjaS;if(!S)return;const left=S.limit?Math.max(0,S.limit-S.t):0;ninjaSetz('ninjaTime',ninjaT(S.limit?left:S.t));const low=!!S.limit&&left<10;if(low!==ninjaHudT.low){ninjaHudT.low=low;$('#ninjaTime').classList.toggle('ninjaLow',low)}
+  ninjaSetz('ninjaSub',(ninjaAuto?'Vorführung':ninjaKind==='tour'?'Turnier '+ninjaHearts():NINJA.DIFF[S.diff].name)+(ninjaKind==='tour'&&!ninjaAuto?'':' · Stürze '+S.falls)+(ninjaAuto?'':ninjaRes.used?'':' · Rettung bereit')+(S.zone==='wall'&&S.wallType&&!ninjaAuto?(S.wallType==='mega'?' · Mega-Versuch':S.wtLeft===1?' · Letzter Versuch':' · Versuch '+(4-S.wtLeft)+' von 3'):'')+(S.perfect?' · Flow '+S.perfect:''));
+  ninjaSetz('ninjaZone',S.zi>=0?S.C.zones[S.zi].name:'')}
 function ninjaPuff(x,y,col,n,sp){for(let i=0;i<n;i++)ninjaFx.push({x,y,vx:(Math.random()-.5)*sp,vy:Math.random()*sp*.8,t:0,T:.5+Math.random()*.6,col,r:.08+Math.random()*.14})}
 function ninjaWord(S,text,col){ninjaFx.push({x:S.x,y:S.y+2.6,vx:0,vy:1.2,t:0,T:1,col,text,smoke:true})}
 function ninjaEvents(S){for(const e of S.ev){
@@ -6212,7 +6223,7 @@ function ninjaLoop(now){if(!ninjaS||!$('#ninja').classList.contains('on')){ninja
     if(S.limit&&!S.done&&S.t>S.limit){S.ev.length=0;ninjaTimeUp(S)}ninjaEvents(S)}
   for(const p of ninjaFx){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.smoke)p.vy-=6*dt;else p.vx*=.98}ninjaFx=ninjaFx.filter(p=>p.t<p.T);
   if(S.fin&&!S.fin.hit&&now/1000-S.fin.t0>=S.fin.m.hit){S.fin.hit=true;const neu=ninjaStil()!=='klassisch',q=S.fin.quick;if(neu)ninjaKnall.start(S,now/1000,q);else if(q)ninjaImpactMini(S);else ninjaImpact(S);if(S.fin.after)setTimeout(S.fin.after,neu?(q?800:3700):(q?450:2600))}ninjaBoomStep(dt);
-  ninjaHud();const cv=$('#ninjaCv'),d=Math.min(ninjaNB.spar&&ninjaStil()!=='klassisch'?1.25:2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+  ninjaHud();const cv=$('#ninjaCv'),d=Math.min(ninjaStil()!=='klassisch'?[2,1.6,1.25,1][ninjaNB.stufe]:2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
   const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);ninjaCam+=(S.x-3.4-ninjaCam)*Math.min(1,dt*6);ninjaCamY+=(Math.max(0,S.y-2.4)-ninjaCamY)*Math.min(1,dt*4);const sk=ninjaShake*.35;ninjaDraw(c,W,H,S,ninjaCam+(Math.random()-.5)*sk,now/1000,ninjaFx,true,ninjaCamY+(Math.random()-.5)*sk);
   if(ninjaAuto&&S.done&&now-ninjaEnd>5600){ninjaStop();show('home');return}ninjaRaf=requestAnimationFrame(ninjaLoop)}
 /* Zeichnet Halle, Parcours und Figur. Wird auch für die Vorschau auf der Startseite benutzt. */
@@ -6949,26 +6960,36 @@ const ninjaNB = (() => {
   }]
   const Z = {
     TAU, mix, clamp, zufall, misch, LICHT, M: LICHT.studio[0], kulisse: 'studio', d: 1,
-    /* true, wenn das Gerät nicht mitkommt: dann entfallen Lichtscheine und Körnung */
-    spar: false,
+    /* Tempostufe 0 bis 3, siehe tempo() in bild.js. Ab Stufe 2 ist spar gesetzt, dann entfallen Lichtkegel und Schwebeteilchen. */
+    stufe: 0, spar: false,
+    /* Hintergründe werden gröber gemalt: das spart Speicher und wirkt wie Tiefenunschärfe */
+    fern: () => Math.min(Z.d, 1.25),
     GOLD: '#f7c25a', GOLD_D: '#a8701f', GOLD_H: '#ffedb8', PAPIER: '#fff8ee', JETZT: '#8dffc4', STAHL: '#9aa6bc', HOLZ: '#b8743c',
   }
 
   /* ---------- vorbereitete Kacheln: einmal gemalt, danach nur noch kopiert ---------- */
   const kacheln = new Map()
+  /* bild zählt die Bilder. Kacheln, die länger nicht gebraucht wurden, werden freigegeben, sobald der Speicher voll ist. */
+  Z.bild = 0
+  let flaeche = 0
+  const GRENZE = 16e6
+  function aufraeumen() {
+    for (const [key, k] of kacheln) if (Z.bild - k.zuletzt > 240) { flaeche -= k.cv.width * k.cv.height; k.cv.width = k.cv.height = 0; kacheln.delete(key) }
+  }
   Z.kachel = (id, w, h, malen, d = Z.d) => {
     const key = id + '|' + Math.round(w) + '|' + Math.round(h) + '|' + d
     let k = kacheln.get(key)
-    if (k) return k
+    if (k) { k.zuletzt = Z.bild; return k }
     const cv = document.createElement('canvas')
     cv.width = Math.max(1, Math.ceil(w * d))
     cv.height = Math.max(1, Math.ceil(h * d))
     const c = cv.getContext('2d')
     c.scale(d, d)
     malen(c, w, h)
-    k = { cv, w, h }
-    if (kacheln.size > 70) kacheln.clear()
+    k = { cv, w, h, zuletzt: Z.bild }
     kacheln.set(key, k)
+    flaeche += cv.width * cv.height
+    if (flaeche > GRENZE || kacheln.size > 400) aufraeumen()
     return k
   }
   const schein = rgb => Z.kachel('schein' + rgb, 128, 128, c => {
@@ -7039,7 +7060,7 @@ const ninjaNB = (() => {
     c.fillRect(x + r * u, y + u * 0.015, w - 2 * r * u, Math.max(1, u * 0.028))
     c.globalAlpha /= 0.45
   }
-  Z.kugel = (c, u, x, y, r, col) => {
+  const kugelMalen = (c, u, x, y, r, col) => {
     c.fillStyle = Z.M.ink
     c.beginPath()
     c.arc(x, y, r + u * 0.035, 0, TAU)
@@ -7135,7 +7156,7 @@ const ninjaNB = (() => {
   }
   /* goldener Quergriff, das Zeichen für: hier greifen */
   Z.gold = (c, u, x0, y0, x1, y1, w = 0.12) => Z.stange(c, x0, y0, x1, y1, u * w, Z.GOLD)
-  Z.goldring = (c, u, x, y, r, w = 0.088) => {
+  const goldringMalen = (c, u, x, y, r, w = 0.088) => {
     c.strokeStyle = Z.M.ink
     c.lineWidth = u * (w + 0.045)
     c.beginPath()
@@ -7155,6 +7176,15 @@ const ninjaNB = (() => {
     c.arc(x, y, r * 1.05, -2.6, -1.7)
     c.stroke()
     c.globalAlpha /= 0.8
+  }
+  /* Kugeln und Ringe kommen sehr oft vor, deshalb als fertige Kacheln */
+  Z.kugel = (c, u, x, y, r, col) => {
+    const q = Math.round(r * 2) / 2, g = q + u * 0.06 + 1, k = Z.kachel('kugel' + col + q + Z.M.id, g * 2, g * 2, d => kugelMalen(d, u, g, g, q, col))
+    c.drawImage(k.cv, x - g, y - g, k.w, k.h)
+  }
+  Z.goldring = (c, u, x, y, r, w = 0.088) => {
+    const q = Math.round(r * 2) / 2, g = q + u * (w + 0.06) + 1, k = Z.kachel('gring' + q + w + Z.M.id, g * 2, g * 2, d => goldringMalen(d, u, g, g, q, w))
+    c.drawImage(k.cv, x - g, y - g, k.w, k.h)
   }
   /* grüner Ring: genau jetzt tippen */
   Z.jetzt = (G, x, y) => {
@@ -7178,7 +7208,7 @@ const ninjaNB = (() => {
    Fernsehstudio und Holzschnitt-Arena. Beide bestehen aus Ebenen, die sich je nach Entfernung verschieden schnell verschieben.
    jubel (0 bis 1) lässt das Publikum springen, siegel ist der Text auf den Leinwänden nach dem Buzzer. */
 const ninjaKulisse = (() => {
-  const Z = ninjaNB, { TAU, mix, zufall, misch, kachel, glow, pille } = Z
+  const Z = ninjaNB, { TAU, mix, zufall, misch, kachel, glow, pille } = Z, weich = v => v * v * (3 - 2 * v)
   /* Wiederholt eine Kachel über die ganze Breite */
   function band(G, k, versatz, y) {
     let x = -(((versatz % k.w) + k.w) % k.w)
@@ -7214,13 +7244,19 @@ const ninjaKulisse = (() => {
         c.strokeStyle = M.rim; c.globalAlpha = 0.4; c.lineWidth = Math.max(1, sz * 0.16); c.beginPath(); c.arc(x, yy, sz * 1.02, Math.PI * 1.15, Math.PI * 1.75); c.stroke(); c.globalAlpha = 1
         if (schild) { c.fillStyle = misch(grund, bunt[Math.floor(z() * 6)], 0.5); Z.rund(c, x - sz * 1.9, yy - sz * 4.3, sz * 3.8, sz * 2.3, sz * 0.3); c.fill(); c.fillStyle = M.ink; c.globalAlpha = 0.6; for (let q = 0; q < 3; q++) c.fillRect(x - sz * 1.3, yy - sz * (3.9 - q * 0.55), sz * (2.6 - q * 0.5), sz * 0.24); c.globalAlpha = 1 }
       }
-    })
+    }, Z.fern())
   }
   function tribuene(G, par, y0, reihen, gross, jubel, sitz) {
     const { u, cam, t, c } = G
+    if (jubel < 0.02) {
+      const ganz = kachel(`strib${Z.M.id}${reihen}${gross}${sitz}`, u * 18, u * (reihen * 0.62 * gross + 2.4 * gross), (q, w) => {
+        const G2 = { ...G, c: q, W: w, cam: 0, t: 0 }; for (let r = 0; r < reihen; r++) { const k = reihe(u, Math.min(2, r), 0.18, gross * (0.82 + r * 0.16), sitz), v = (r * u * 5.3) % k.w; for (let x = -v; x < w; x += k.w) q.drawImage(k.cv, x, r * u * 0.62 * gross, k.w, k.h) } return G2
+      }, Z.fern())
+      band(G, ganz, cam * u * par, y0); return
+    }
     for (let r = 0; r < reihen; r++) {
       const g = gross * (0.82 + r * 0.16), k = reihe(u, Math.min(2, r), jubel > 0.3 ? 0.75 : 0.18, g, sitz)
-      const hop = jubel > 0.02 ? Math.abs(Math.sin(t * (6.2 + r * 0.7) + r * 1.4)) * u * 0.22 * jubel : Math.sin(t * 1.2 + r * 2) * u * 0.012
+      const hop = Math.abs(Math.sin(t * (6.2 + r * 0.7) + r * 1.4)) * u * 0.22 * jubel
       const y = y0 + r * u * 0.62 * gross - hop
       band(G, k, cam * u * par + r * u * 5.3, y)
       if (sitz) { c.fillStyle = Z.M.ink; c.globalAlpha = 0.28; c.fillRect(0, y0 + r * u * 0.62 * gross + k.h * 0.86, G.W, u * 0.06); c.globalAlpha = 1 }
@@ -7232,7 +7268,7 @@ const ninjaKulisse = (() => {
     for (let i = 0; i < n; i++) {
       const tw = Math.max(0, Math.sin(t * (0.7 + (i % 5) * 0.23 + jubel * 7) + i * 1.9)); if (tw < 0.15) continue
       const x = (((i * 397.3 - cam * u * par) % b) + b) % b
-      for (let xx = x; xx < W; xx += b) { c.globalAlpha = tw * 0.9; c.beginPath(); c.arc(xx, y + h * ((i * 0.37) % 1), u * (0.03 + 0.03 * jubel), 0, TAU); c.fill() }
+      for (let xx = x; xx < W; xx += b) { glow(c, xx, y + h * ((i * 0.37) % 1), u * (0.13 + 0.16 * jubel), '255,250,225', tw) }
     }
     c.globalAlpha = 1
   }
@@ -7269,24 +7305,32 @@ const ninjaKulisse = (() => {
       if (i % 4 === 3) { const l = c.createLinearGradient(0, 0, 0, h); l.addColorStop(0, `rgba(${M.beam},0)`); l.addColorStop(0.6, `rgba(${M.beam},.75)`); l.addColorStop(1, `rgba(${M.beam},.95)`); c.fillStyle = l; c.fillRect(x + u * 0.42, 0, u * 0.1, h); c.globalAlpha = 0.2; c.fillRect(x + u * 0.2, 0, u * 0.55, h); c.globalAlpha = 1 }
     }
     const top = c.createLinearGradient(0, 0, 0, u * 4); top.addColorStop(0, M.wall[0]); top.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = top; c.fillRect(0, 0, w, u * 4)
-  })
+  }, Z.fern())
+  /* Inhalt einer Leinwand als fertiges Bild. art: 0 Schriftzug, 1 Stern, 2 Balken, 3 und 4 Jubelruf */
+  const FOLGE = [0, 1, 2]
+  const inhalt = (u, art, b, h, siegel) => kachel('slein' + Z.M.id + art + siegel + document.fonts.check('800 12px Figtree'), b, h, c => {
+    const M = Z.M, L = M.led, jub = art > 2, g = c.createLinearGradient(0, 0, b, h)
+    if (jub) { g.addColorStop(0, art === 3 ? '#ffb52e' : '#ff3d7a'); g.addColorStop(0.5, '#ff5a3c'); g.addColorStop(1, art === 3 ? '#c81f5a' : '#ffb52e') } else { g.addColorStop(0, art === 1 ? M.wall[1] : misch(M.wall[2], L[0], 0.12)); g.addColorStop(1, art === 1 ? M.wall[2] : M.wall[1]) }
+    c.fillStyle = g; c.fillRect(0, 0, b, h); c.globalAlpha = jub ? 0.35 : 0.26; c.fillStyle = jub ? '#fff3b0' : L[art % 2]
+    for (let q = -3; q < 7; q++) { const xx = (q + (art === 4 ? 0.5 : 0)) * b / 5; c.beginPath(); c.moveTo(xx, h); c.lineTo(xx + b * 0.09, h); c.lineTo(xx + b * 0.09 + h * 0.6, 0); c.lineTo(xx + h * 0.6, 0); c.fill() } c.globalAlpha = 1
+    const text = (s2, yy, px, col) => { c.font = `800 italic ${px}px Figtree,'Pixelify Sans',sans-serif`; const br = c.measureText(s2).width, k = Math.min(1, b * 0.9 / br); c.save(); c.translate(b / 2, yy); c.scale(k, 1); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = px * 0.16; c.strokeStyle = M.ink; c.strokeText(s2, 0, 0); c.fillStyle = col; c.fillText(s2, 0, 0); c.restore() }
+    if (jub) text(siegel, h / 2, h * (art === 3 ? 0.42 : 0.48), art === 3 ? '#ffffff' : '#fff0a0')
+    else if (art === 0) { text('NINJA', h * 0.33, h * 0.36, '#ffffff'); text('GEWINNER 2033', h * 0.7, h * 0.21, L[2]) }
+    else if (art === 2) { for (let q = 0; q < 15; q++) for (let w = 0; w < 7; w++) { const an = w < 2 + Math.abs(Math.sin(q * 1.3)) * 5; c.fillStyle = an ? L[w > 4 ? 1 : w > 2 ? 2 : 0] : 'rgba(255,255,255,.07)'; c.fillRect(b * (0.05 + q * 0.06), h * (0.86 - w * 0.115), b * 0.045, h * 0.08) } }
+    c.fillStyle = 'rgba(0,0,0,.16)'; for (let q = 0; q < h; q += 4) c.fillRect(0, q, b, 1.4)
+  }, Z.fern())
   function leinwand(G, i, x, y, b, h, siegel) {
-    const { c, u, t } = G, M = Z.M, L = M.led
-    glow(c, x, y, b * 0.85, M.mist, 0.5)
-    c.fillStyle = M.ink; Z.rund(c, x - b / 2 - u * 0.14, y - h / 2 - u * 0.14, b + u * 0.28, h + u * 0.28, u * 0.12); c.fill()
-    c.save(); c.beginPath(); c.rect(x - b / 2, y - h / 2, b, h); c.clip()
-    const g = c.createLinearGradient(x - b / 2, y - h / 2, x + b / 2, y + h / 2)
-    if (siegel) { g.addColorStop(0, '#ffb52e'); g.addColorStop(0.5, '#ff5a3c'); g.addColorStop(1, '#c81f5a') } else { g.addColorStop(0, M.wall[2]); g.addColorStop(1, M.wall[1]) }
-    c.fillStyle = g; c.fillRect(x - b / 2, y - h / 2, b, h)
-    c.globalAlpha = 0.3; c.fillStyle = siegel ? '#fff3b0' : L[i % 2]
-    for (let q = -1; q < 7; q++) { const xx = x - b / 2 + ((q + (t * (siegel ? 1.1 : 0.22)) % 1) * b) / 5; c.beginPath(); c.moveTo(xx, y + h / 2); c.lineTo(xx + b * 0.09, y + h / 2); c.lineTo(xx + b * 0.09 + h * 0.6, y - h / 2); c.lineTo(xx + h * 0.6, y - h / 2); c.fill() }
-    c.globalAlpha = 1
-    const text = (s, yy, px, col) => { c.font = `800 italic ${px}px Figtree,'Pixelify Sans',sans-serif`; const br = c.measureText(s).width, k = Math.min(1, b * 0.9 / br); c.save(); c.translate(x, yy); c.scale(k, 1); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = px * 0.16; c.strokeStyle = M.ink; c.strokeText(s, 0, 0); c.fillStyle = col; c.fillText(s, 0, 0); c.restore() }
-    if (siegel) { const p = 1 + 0.07 * Math.sin(t * 13); text(siegel, y, h * 0.42 * p, Math.sin(t * 9) > 0 ? '#ffffff' : '#fff0a0') }
-    else if (i % 2) { stern(c, x, y, h * 0.42, t * 0.5, '#f4f7fb', '#9fb0d0') }
-    else { text('NINJA', y - h * 0.17, h * 0.36, '#ffffff'); text('GEWINNER 2033', y + h * 0.2, h * 0.21, L[2]) }
-    c.restore()
-    if (!Z.spar) { const p = kachel('zeilen', 64, 64, d => { d.fillStyle = 'rgba(0,0,0,.16)'; for (let q = 0; q < 64; q += 4) d.fillRect(0, q, 64, 1.4) }, 1); c.save(); c.fillStyle = c.createPattern(p.cv, 'repeat'); c.fillRect(x - b / 2, y - h / 2, b, h); c.restore() }
+    const { c, u, t } = G, M = Z.M, x0 = x - b / 2, y0 = y - h / 2
+    glow(c, x, y, b * 0.85, M.mist, siegel ? 0.9 : 0.5); c.fillStyle = M.ink; c.fillRect(x0 - u * 0.12, y0 - u * 0.12, b + u * 0.24, h + u * 0.24)
+    if (siegel) { c.drawImage(inhalt(u, Math.floor(t * 5) % 2 ? 3 : 4, b, h, siegel).cv, x0, y0, b, h); return }
+    /* alle sechs Sekunden schiebt sich das nächste Bild herein */
+    const z = t / 6 + i * 1.37, n = Math.floor(z), f = z - n, q = f > 0.88 ? weich((f - 0.88) / 0.12) : 0, a = inhalt(u, FOLGE[n % 3], b, h, ''), e = q ? inhalt(u, FOLGE[(n + 1) % 3], b, h, '') : null, W2 = a.cv.width, H2 = a.cv.height
+    if (!q) c.drawImage(a.cv, x0, y0, b, h)
+    else { const p = Math.round(W2 * q); if (p < W2) c.drawImage(a.cv, p, 0, W2 - p, H2, x0, y0, b * (W2 - p) / W2, h); if (p > 0) c.drawImage(e.cv, 0, 0, p, H2, x0 + b * (W2 - p) / W2, y0, b * p / W2, h) }
+    const st = FOLGE[n % 3] === 1 ? -q * b : FOLGE[(n + 1) % 3] === 1 && q ? (1 - q) * b : null
+    if (st !== null && Math.abs(st) < b * 0.3) { const k = kachel('sstern' + Z.M.id, h * 0.92, h * 0.92, (d, w) => stern(d, w / 2, w / 2, w / 2, 0, '#f4f7fb', '#9fb0d0'), Z.fern()); c.save(); c.translate(x + st, y); c.rotate(t * 0.9); c.drawImage(k.cv, -k.w / 2, -k.h / 2, k.w, k.h); c.restore() }
+    /* Lichtreflex wandert über das Glas */
+    const l = (t * 0.32 + i * 0.4) % 1.6; if (l < 1) glow(c, x0 + b * l, y, h * 0.5 * Math.sin(l * Math.PI), '255,255,255', 0.35)
   }
   /* Gerüstturm mit Lautsprechern, Scheinwerfern und Fahne */
   const geruest = u => kachel('sturm' + Z.M.id, u * 4, u * 14, (c, w, h) => {
@@ -7297,29 +7341,30 @@ const ninjaKulisse = (() => {
     for (const s of [-1, 1]) for (let q = 0; q < 3; q++) { const x = m + s * u * 1.02 - u * 0.32, y = u * (5.45 + q * 0.62); c.fillStyle = M.ink; Z.rund(c, x, y, u * 0.64, u * 0.56, u * 0.06); c.fill(); c.fillStyle = dk; c.beginPath(); c.arc(x + u * 0.32, y + u * 0.28, u * 0.2, 0, TAU); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x + u * 0.32, y + u * 0.28, u * 0.07, 0, TAU); c.fill() }
     const f = c.createLinearGradient(0, u * 9.6, 0, u * 12.6); f.addColorStop(0, M.lack); f.addColorStop(1, M.lackD); c.fillStyle = f
     c.beginPath(); c.moveTo(m - u * 1.35, u * 9.56); c.lineTo(m - u * 0.55, u * 9.56); c.lineTo(m - u * 0.55, u * 12.4); c.lineTo(m - u * 0.95, u * 12); c.lineTo(m - u * 1.35, u * 12.4); c.fill(); stern(c, m - u * 0.95, u * 10.6, u * 0.33, 0.4, '#ffffff', '#ffd9a0')
-  })
+  }, Z.fern())
   /* Laufband mit Leuchtschrift an den Brüstungen */
   const laufband = (u, h, siegel) => kachel('slauf' + Z.M.id + siegel + document.fonts.check('800 12px Figtree'), u * 15, h, (c, w) => {
     const M = Z.M; c.fillStyle = M.ink; c.fillRect(0, 0, w, h); c.fillStyle = siegel ? '#ff5a3c' : misch(M.wall[2], M.led[0], 0.25); c.fillRect(0, h * 0.12, w, h * 0.76)
     c.font = `800 italic ${h * 0.62}px Figtree,'Pixelify Sans',sans-serif`; c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillStyle = '#ffffff'
     c.fillText(siegel || 'NINJA GEWINNER', w * 0.27, h * 0.53); c.fillStyle = M.led[2]; c.fillText(siegel ? 'BUZZER!' : 'SAISON 2033', w * 0.76, h * 0.53)
     for (const q of [0.02, 0.52]) stern(c, w * q + h * 0.5, h * 0.5, h * 0.34, 0.3, '#ffffff', M.led[2])
-  })
+  }, Z.fern())
   /* Kamerakran und Kameramann vor der Tribüne */
   const kamera = (u, i) => kachel('skam' + Z.M.id + i, u * 6, u * 5, (c, w, h) => {
     const M = Z.M, col = misch(M.ink, M.body[0], 0.35), li = misch(col, M.rim, 0.45), L = (x0, y0, x1, y1, b, f = col) => { c.lineCap = 'round'; Z.linie(c, x0 * u, y0 * u, x1 * u, y1 * u, f, b * u) }
     const kiste = (x, y, a) => { c.save(); c.translate(x * u, y * u); c.rotate(a); c.fillStyle = col; Z.rund(c, -u * 0.5, -u * 0.24, u * 0.85, u * 0.48, u * 0.08); c.fill(); c.fillRect(u * 0.3, -u * 0.13, u * 0.35, u * 0.26); c.fillStyle = li; c.fillRect(-u * 0.45, -u * 0.24, u * 0.75, u * 0.05); c.fillStyle = '#ff4030'; c.beginPath(); c.arc(-u * 0.36, -u * 0.08, u * 0.06, 0, TAU); c.fill(); c.restore() }
     if (i) { L(1, 4.9, 1.6, 3.4, 0.09); L(2.2, 4.9, 1.6, 3.4, 0.09); L(1.6, 4.9, 1.6, 3.2, 0.11); L(0.5, 4.1, 4.9, 1, 0.13); L(0.5, 4.05, 4.9, 0.95, 0.03, li); c.fillStyle = col; c.fillRect(u * 0.2, u * 3.9, u * 0.7, u * 0.6); kiste(5, 1.3, 0.5) }
     else { L(2.2, 4.9, 2.7, 3, 0.08); L(3.2, 4.9, 2.7, 3, 0.08); kiste(2.8, 2.7, 0.08); L(1.7, 4.9, 1.75, 3.6, 0.3); c.fillStyle = col; c.beginPath(); c.ellipse(u * 1.75, u * 3.15, u * 0.33, u * 0.6, 0, 0, TAU); c.fill(); c.beginPath(); c.arc(u * 1.85, u * 2.35, u * 0.22, 0, TAU); c.fill(); L(1.85, 2.95, 2.45, 2.85, 0.14); c.strokeStyle = li; c.lineWidth = u * 0.05; c.beginPath(); c.arc(u * 1.85, u * 2.35, u * 0.24, Math.PI, TAU); c.stroke() }
-  })
+  }, Z.fern())
   function studio(G, jubel, siegel) {
     const { c, W, H, u, cam, camY, t } = G, M = Z.M, b0 = G.b0, hoch = camY * u
-    c.fillStyle = M.wall[0]; c.fillRect(0, 0, W, H)
+    const unten = Math.min(H, G.wy + u * 0.1)
+    c.fillStyle = M.wall[0]; c.fillRect(0, 0, W, Math.max(0, Math.min(H, b0 - u * 9)))
     /* Rückwand */
     const yw = b0 + hoch * 0.14 + u * 0.4, k = wand(u); band(G, k, cam * u * 0.08, yw - k.h)
-    c.fillStyle = M.wall[1]; c.fillRect(0, yw - 1, W, Math.max(0, H - yw + 1))
+    c.fillStyle = M.wall[1]; if (yw < b0 - u * 2) c.fillRect(0, yw - 1, W, Math.max(0, unten - yw + 1))
     /* Traversen unter dem Hallendach */
-    const d = kachel('sdach' + M.id, u * 8, u * 1.6, (q, w) => { gitter(q, 0, u * 0.5, w, u * 0.5, u * 0.5, misch(M.wall[1], M.rim, 0.28), u * 0.045); for (let i = 0; i < 4; i++) { q.fillStyle = M.ink; Z.rund(q, u * (0.75 + i * 2), u * 0.75, u * 0.5, u * 0.42, u * 0.08); q.fill(); q.fillStyle = M.led[i % 3]; q.beginPath(); q.ellipse(u * (1 + i * 2), u * 1.18, u * 0.2, u * 0.08, 0, 0, TAU); q.fill() } })
+    const d = kachel('sdach' + M.id, u * 8, u * 1.6, (q, w) => { gitter(q, 0, u * 0.5, w, u * 0.5, u * 0.5, misch(M.wall[1], M.rim, 0.28), u * 0.045); for (let i = 0; i < 4; i++) { q.fillStyle = M.ink; Z.rund(q, u * (0.75 + i * 2), u * 0.75, u * 0.5, u * 0.42, u * 0.08); q.fill(); q.fillStyle = M.led[i % 3]; q.beginPath(); q.ellipse(u * (1 + i * 2), u * 1.18, u * 0.2, u * 0.08, 0, 0, TAU); q.fill() } }, Z.fern())
     for (let i = 0; i < 5; i++) { const y = yw - u * (12.4 + i * 4.6); if (y > -d.h && y < H) { c.globalAlpha = 0.85 - i * 0.12; band(G, d, cam * u * (0.1 + i * 0.012) + i * u * 3, y); c.globalAlpha = 1 } }
     /* Leinwände */
     const lb = Math.min(u * 6.4, W * 0.72), lh = lb * 0.44
@@ -7345,13 +7390,13 @@ const ninjaKulisse = (() => {
     if (siegel) waende()
     /* Unterrang mit Sitzreihen */
     const yu = b0 + hoch * 0.5 - u * 2.65
-    c.fillStyle = misch(M.crowd[2], M.ink, 0.35); c.fillRect(0, yu + u * 0.7, W, H)
+    c.fillStyle = misch(M.crowd[2], M.ink, 0.35); c.fillRect(0, yu + u * 0.7, W, Math.max(0, unten - yu - u * 0.7))
     tribuene(G, 0.45, yu, 4, 0.92, jubel, true)
     /* Dämpfer, damit sich Ninja und Geräte vom Publikum abheben */
-    { const g = c.createLinearGradient(0, yo - u * 2, 0, yo + u); g.addColorStop(0, 'rgba(4,6,20,0)'); g.addColorStop(1, 'rgba(4,6,20,1)'); c.fillStyle = g; c.globalAlpha = 0.26 - 0.15 * jubel; c.fillRect(0, yo - u * 2, W, H); c.globalAlpha = 1 }
+    { const g = c.createLinearGradient(0, yo - u * 2, 0, yo + u); g.addColorStop(0, 'rgba(4,6,20,0)'); g.addColorStop(1, 'rgba(4,6,20,1)'); c.fillStyle = g; c.globalAlpha = 0.26 - 0.15 * jubel; c.fillRect(0, yo - u * 2, W, Math.max(0, unten - yo + u * 2)); c.globalAlpha = 1 }
     handylichter(G, 0.45, yu + u * 0.2, u * 1.8, 18, jubel)
     const yb = yu + u * 3.05
-    band(G, lbk, cam * u * 0.45 - t * u * (siegel ? 2 : 0.4), yb); c.fillStyle = misch(M.body[1], M.ink, 0.4); c.fillRect(0, yb + lbh, W, H)
+    band(G, lbk, cam * u * 0.45 - t * u * (siegel ? 2 : 0.4), yb); c.fillStyle = misch(M.body[1], M.ink, 0.4); c.fillRect(0, yb + lbh, W, Math.max(0, unten - yb - lbh))
     /* Nebel über dem Boden, davor die Kameras */
     const m = c.createLinearGradient(0, yu, 0, yb + u); m.addColorStop(0, `rgba(${M.mist},0)`); m.addColorStop(1, `rgba(${M.mist},.2)`); c.fillStyle = m; c.fillRect(0, yu, W, Math.max(0, yb + u - yu))
     je(G, 19, 0.68, (i, x) => { const kk = kamera(u, ((i % 2) + 2) % 2); c.drawImage(kk.cv, x - kk.w / 2, b0 + hoch * 0.7 + u * 0.8 - kk.h, kk.w, kk.h) })
@@ -7385,11 +7430,11 @@ const ninjaKulisse = (() => {
       const m = c.createLinearGradient(0, y0 - hh * 0.75, 0, y0); m.addColorStop(0, `rgba(${M.mist},0)`); m.addColorStop(1, `rgba(${M.mist},.2)`); c.fillStyle = m; c.fillRect(0, y0 - hh * 0.75, W, hh * 0.75)
     })
     /* beim Finale wird der Himmel dunkel, damit Feuerwerk und Flammen leuchten */
-    if (jubel > 0.01) { c.globalAlpha = 0.62 * jubel; c.fillStyle = M.ink; c.fillRect(0, 0, W, H); c.globalAlpha = 1 }
-    je(G, 15, 0.3, (i, x) => torbogen(c, x, hor + u * 0.4 + hoch * 0.36, u * 1.05))
-    const y = hor - u * 2.7 + hoch * 0.45; c.fillStyle = M.crowd[2]; c.fillRect(0, y + u * 1.2, W, H)
+    const dunkel = ninjaKnall.jubel(G); if (dunkel > 0.01) { c.globalAlpha = 0.62 * dunkel; c.fillStyle = M.ink; c.fillRect(0, 0, W, H); c.globalAlpha = 1 }
+    const tb = kachel('atorb' + M.id, u * 5, u * 6, (q, w, h) => torbogen(q, w / 2, h - 2, u * 1.05), Z.fern()); je(G, 15, 0.3, (i, x) => { if (x > -tb.w && x < W + tb.w) c.drawImage(tb.cv, x - tb.w / 2, hor + u * 0.4 + hoch * 0.36 - tb.h + 2, tb.w, tb.h) })
+    const y = hor - u * 2.7 + hoch * 0.45; const unten = Math.min(H, G.wy + u * 0.1); c.fillStyle = M.crowd[2]; c.fillRect(0, y + u * 1.2, W, Math.max(0, unten - y - u * 1.2))
     tribuene(G, 0.45, y, 3, 0.95, jubel, false); handylichter(G, 0.45, y + u * 0.2, u * 1.5, 24, jubel)
-    c.fillStyle = M.crowd[2]; c.fillRect(0, y + u * 2.5, W, H)
+    c.fillStyle = M.crowd[2]; c.fillRect(0, y + u * 2.5, W, Math.max(0, unten - y - u * 2.5))
     const m = c.createLinearGradient(0, y, 0, hor + hoch * 0.45); m.addColorStop(0, `rgba(${M.mist},0)`); m.addColorStop(1, `rgba(${M.mist},.13)`); c.fillStyle = m; c.fillRect(0, y, W, Math.max(0, hor + hoch * 0.45 - y))
   }
 
@@ -7421,7 +7466,7 @@ const ninjaKulisse = (() => {
   /* ---------- Wasser ---------- */
   function wasser(G) {
     if (Z.kulisse === 'halle') return
-    const { c, W, H, u, t, wy, X, S } = G, M = Z.M, g = c.createLinearGradient(0, wy, 0, Math.max(H, wy + 10)); g.addColorStop(0, M.sea[0]); g.addColorStop(1, M.sea[1]); c.fillStyle = g; c.fillRect(0, wy, W, H)
+    const { c, W, H, u, t, wy, X, S } = G, M = Z.M, g = c.createLinearGradient(0, wy, 0, Math.max(H, wy + 10)); g.addColorStop(0, M.sea[0]); g.addColorStop(1, M.sea[1]); c.fillStyle = g; c.fillRect(0, wy, W, Math.min(u * 1.3, Math.max(0, H - wy)))
     const sx = Z.kulisse === 'arena' ? W * M.sunPos[0] : null, col = M.sun ? M.sun[0] : M.foam
     if (sx !== null) { c.fillStyle = col; for (let i = 0; i < 9; i++) { const w = u * (2.6 - i * 0.17) * (0.7 + 0.3 * Math.sin(t * 1.4 + i * 2)); c.globalAlpha = 0.34 * (1 - i / 9); pille(c, sx - w / 2 + Math.sin(t + i * 1.7) * u * 0.2, wy + u * (0.12 + i * 0.2), w, u * 0.05); c.fill() } }
     else for (let k = Math.floor(G.cam / 7) - 1; k < (G.cam + W / u) / 7 + 1; k++) { c.fillStyle = '#ffffff'; for (let i = 0; i < 5; i++) { const w = u * (1.7 - i * 0.2) * (0.7 + 0.3 * Math.sin(t * 1.7 + i * 2 + k)); c.globalAlpha = 0.28 * (1 - i / 5); pille(c, X(k * 7 + 3.5) - w / 2 + Math.sin(t * 1.3 + i * 1.7) * u * 0.16, wy + u * (0.14 + i * 0.22), w, u * 0.05); c.fill() } }
@@ -7435,12 +7480,15 @@ const ninjaKulisse = (() => {
     if (Z.kulisse === 'halle') { ninjaHalle.wuerfel(G, i0, i1); return }
     const { c, W, H, u, cam, t, wy } = G, M = Z.M
     for (let i = i0; i < i1; i++) {
-      const y = wy + u * (0.02 + i * 0.62), off = cam * u * (1 + i * 0.16) + t * u * (0.25 + i * 0.12) * (i % 2 ? 1 : -1), L = u * (1.5 + i * 0.35), A = u * (0.09 + i * 0.03), pts = []
+      const L = u * (1.5 + i * 0.35), A = u * (0.09 + i * 0.03), y = wy + u * (0.02 + i * 0.62) + Math.sin(t * 1.3 + i) * u * 0.02, off = cam * u * (1 + i * 0.16) + t * u * (0.25 + i * 0.12) * (i % 2 ? 1 : -1), n = Math.max(1, Math.ceil(u * 9 / L))
       if (y - u > H) return
-      if (i === 2) { const g = c.createLinearGradient(0, y, 0, y + u * 6); g.addColorStop(0, M.wave[2]); g.addColorStop(1, M.sea[1]); c.fillStyle = g } else c.fillStyle = M.wave[i]
-      c.beginPath(); c.moveTo(0, H)
-      for (let x = 0; x <= W + 10; x += 9) { const v = Math.abs(Math.sin(((x + off) / L) * Math.PI)), yy = y - A * (1 - v) * 1.7 + A * 0.7 + Math.sin(t * 1.3 + x * 0.01) * u * 0.02; pts.push([x, yy]); c.lineTo(x, yy) }
-      c.lineTo(W, H); c.fill(); c.strokeStyle = M.foam; c.globalAlpha = 0.6 - i * 0.16; c.lineWidth = u * (0.035 - i * 0.006); c.beginPath(); pts.forEach(([x, yy], k) => (k ? c.lineTo(x, yy) : c.moveTo(x, yy))); c.stroke(); c.globalAlpha = 1
+      const k = kachel('welle' + M.id + i, L * n, u * 0.9, (q, w, h) => {
+        const linie = () => { q.beginPath(); for (let x = -2; x <= w + 2; x += 2) { const v = Math.abs(Math.sin(x / L * Math.PI)), yy = u * 0.32 - A * (1 - v) * 1.7 + A * 0.7; x < 0 ? q.moveTo(x, yy) : q.lineTo(x, yy) } }
+        q.fillStyle = M.wave[i]; linie(); q.lineTo(w + 2, h); q.lineTo(-2, h); q.fill(); q.strokeStyle = M.foam; q.globalAlpha = 0.6 - i * 0.16; q.lineWidth = u * (0.035 - i * 0.006); linie(); q.stroke()
+      })
+      band(G, k, off, y - u * 0.32)
+      const yu = y + u * 0.57, bis = i < 2 ? Math.min(H, y + u * 1.1) : H
+      if (yu < bis) { if (i === 2) { const g = c.createLinearGradient(0, yu, 0, yu + u * 6); g.addColorStop(0, M.wave[2]); g.addColorStop(1, M.sea[1]); c.fillStyle = g } else c.fillStyle = M.wave[i]; c.fillRect(0, yu, W, bis - yu) }
     }
     /* Licht, das im tiefen Wasser tanzt */
     if (i1 < 3 || Z.spar) return
@@ -7470,7 +7518,7 @@ const ninjaHalle = (() => {
       }
     }
     c.fillStyle = nah ? '#6f8f55' : '#9db18a'; c.fillRect(0, h - u * 0.5, w, u * 0.5)
-  })
+  }, Z.fern())
 
   /* ---------- Hallenwand mit ausgeschnittenen Fenstern ---------- */
   const FENSTER = [1.1, 5.9], FW = 3.9, FY = 7.6, FH = 4.5
@@ -7493,7 +7541,7 @@ const ninjaHalle = (() => {
       c.fillStyle = '#343e48'; for (const q of [1, 2]) c.fillRect((x + FW * q / 3 - 0.05) * u, FY * u, u * 0.1, FH * u); for (const q of [1, 2]) c.fillRect(x * u, (FY + FH * q / 3 - 0.05) * u, FW * u, u * 0.1)
       c.fillStyle = '#d9c39a'; c.fillRect((x - 0.25) * u, (FY + FH + 0.1) * u, (FW + 0.5) * u, u * 0.16)
     }
-  })
+  }, Z.fern())
   /* Kletterwand mit Überhang und bunten Griffen */
   const kletterwand = (u, i) => kachel('hklet' + i, u * 6, u * 9, (c, w, h) => {
     const z = zufall(51 + i * 7), P = i ? [[0.6, 9], [0.6, 2.4], [2.2, 0.8], [5.2, 0.8], [5.2, 9]] : [[0.4, 9], [0.9, 4.6], [0.3, 1.2], [4.4, 0.6], [5.5, 4], [5, 9]], col = i ? '#5f8f8a' : '#b08d62', weg = () => { c.beginPath(); P.forEach(([x, y], j) => (j ? c.lineTo(x * u, y * u) : c.moveTo(x * u, y * u))); c.closePath() }
@@ -7501,7 +7549,7 @@ const ninjaHalle = (() => {
     c.strokeStyle = 'rgba(20,20,30,.22)'; c.lineWidth = u * 0.03; for (let q = 1; q < 6; q++) { c.beginPath(); c.moveTo(0, q * 1.7 * u); c.lineTo(w, (q * 1.7 - 0.7) * u); c.moveTo(q * 1.2 * u, 0); c.lineTo((q * 1.2 + 0.4) * u, h); c.stroke() }
     c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.moveTo(0, h * 0.35); c.lineTo(w, h * 0.15); c.lineTo(w, h * 0.4); c.fill()
     for (let q = 0; q < 46; q++) { const x = (0.8 + z() * 4.2) * u, y = (1.2 + z() * 7.4) * u, f = misch(GRIFFE[Math.floor(z() * 6)], '#5a6060', 0.25), r = u * (0.07 + z() * 0.09); c.fillStyle = 'rgba(10,15,20,.3)'; c.beginPath(); c.ellipse(x + u * 0.03, y + u * 0.05, r * 1.3, r, z() * 3, 0, TAU); c.fill(); c.fillStyle = f; c.beginPath(); c.ellipse(x, y, r * 1.25, r * 0.9, z() * 3, 0, TAU); c.fill() } c.restore()
-  })
+  }, Z.fern())
   /* Übungsgeräte im Hintergrund, absichtlich blass */
   const TON = '#6b6f6a', b = (f, k = 0.38) => misch(f, TON, k)
   const geraete = (u, i) => kachel('hger' + i, u * 7, u * 5.5, (c, w, h) => {
@@ -7513,7 +7561,7 @@ const ninjaHalle = (() => {
     if (i === 2) { /* Sprungkasten, Bank, Mattenstapel */ for (let q = 0; q < 4; q++) B(0.6 + q * 0.08, q * 0.42, 1.9 - q * 0.16, 0.4, q === 3 ? rot : holz); for (let q = 0; q < 4; q++) B(3.1 + (q % 2) * 0.1, q * 0.3, 2.9, 0.28, q % 2 ? blau : gelb) }
     if (i === 3) { /* Netz zum Klettern */ L(1, 0, 2.1, 4.7, holz, 0.16); L(6, 0, 4.9, 4.7, holz, 0.16); L(2.1, 4.7, 4.9, 4.7, holz, 0.16); c.strokeStyle = b('#d8c49a'); c.lineWidth = u * 0.045; c.beginPath(); for (let q = 0; q <= 8; q++) { c.moveTo((1.15 + 4.7 * q / 8) * u, h - 0.5 * u); c.lineTo((2.15 + 2.7 * q / 8) * u, h - 4.6 * u) } for (let q = 0; q < 7; q++) { const y = 0.6 + q * 0.64, e = y / 4.7 * 1.05; c.moveTo((1.05 + e) * u, h - y * u); c.quadraticCurveTo(3.5 * u, h - (y - 0.12) * u, (5.95 - e) * u, h - y * u) } c.stroke() }
     if (i === 4) { /* schräge Tritte */ for (let q = 0; q < 4; q++) { const x = 0.7 + q * 1.5, s = q % 2 ? -1 : 1; c.beginPath(); c.moveTo((x + (s > 0 ? 0 : 1.1)) * u, h); c.lineTo((x + (s > 0 ? 1.1 : 0)) * u, h - 1.3 * u); c.lineTo((x + (s > 0 ? 1.1 : 0)) * u, h); c.closePath(); c.strokeStyle = '#30383f'; c.lineWidth = 3; c.stroke(); c.fillStyle = q % 2 ? gelb : rot; c.fill() } }
-  })
+  }, Z.fern())
 
   /* ---------- Leute beim Training ---------- */
   function mensch(c, u, x, y, t, art, i, jubel) {
@@ -7533,24 +7581,33 @@ const ninjaHalle = (() => {
     G(arme[0], haut, 0.115); if (art === 'trainer' && !(jubel > 0.1)) { c.fillStyle = '#e8e2d0'; c.save(); c.translate(x + 0.08 * s, y - 1.2 * s); c.rotate(-0.15); c.fillRect(-0.14 * s, -0.18 * s, 0.26 * s, 0.34 * s); c.restore() } c.lineCap = 'butt'; c.lineJoin = 'miter'
   }
 
+  /* Leute werden nur 15 Mal pro Sekunde neu gemalt und dazwischen kopiert */
+  const leute = new Map()
+  function person(c, u, x, y, t, art, i, jubel) {
+    if (jubel > 0.1) { mensch(c, u, x, y, t, art, i, jubel); return }
+    const id = art + i, d = Z.fern(), w = u * 3.2, h = u * 3.4, takt = Math.floor(t * 15 + i * 0.37); let k = leute.get(id)
+    if (!k || k.u !== u || k.d !== d) { if (leute.size > 24) leute.clear(); k = { cv: document.createElement('canvas'), u, d, takt: -1 }; k.cv.width = Math.ceil(w * d); k.cv.height = Math.ceil(h * d); leute.set(id, k) }
+    if (k.takt !== takt) { k.takt = takt; const q = k.cv.getContext('2d'); q.setTransform(d, 0, 0, d, 0, 0); q.clearRect(0, 0, w, h); mensch(q, u, w / 2, h - u * 0.2, t, art, i, 0) }
+    c.drawImage(k.cv, x - w / 2, y - h + u * 0.2, w, h)
+  }
   function hinten(G, jubel) {
     const { c, W, H, u, cam, camY, t } = G, b0 = G.b0, hoch = camY * u
     /* Himmel und Bäume, sichtbar nur durch die Fenster */
-    const w = wand(u), yw = b0 + hoch * 0.16 + u * 0.8, fu = yw - w.h + (FY + FH) * u, g = c.createLinearGradient(0, fu - FH * u, 0, fu); g.addColorStop(0, '#8fbcc8'); g.addColorStop(1, '#e8dcae'); c.fillStyle = '#20272f'; c.fillRect(0, 0, W, H); c.fillStyle = g; c.fillRect(0, fu - FH * u, W, FH * u)
+    const w = wand(u), yw = b0 + hoch * 0.16 + u * 0.8, fu = yw - w.h + (FY + FH) * u, g = c.createLinearGradient(0, fu - FH * u, 0, fu); g.addColorStop(0, '#8fbcc8'); g.addColorStop(1, '#e8dcae'); const unten = Math.min(H, G.wy + u * 0.1); c.fillStyle = '#20272f'; if (yw - w.h > 0) c.fillRect(0, 0, W, yw - w.h + 1); c.fillStyle = g; c.fillRect(0, fu - FH * u, W, FH * u)
     c.save(); c.beginPath(); c.rect(0, fu - FH * u, W, FH * u); c.clip(); const wind = Math.sin(t * 0.7) * 0.05; for (const nah of [0, 1]) { const k = baeume(u, nah); reihe({ ...G, cam: cam + wind * (nah ? 2 : 1) * 8 }, k, nah ? 0.05 : 0.025, fu - k.h + u * (nah ? 0.5 : 0.2)) } c.restore()
-    reihe(G, w, 0.14, yw - w.h); c.fillStyle = '#6a5238'; c.fillRect(0, yw - 1, W, Math.max(0, H - yw + 1))
+    reihe(G, w, 0.14, yw - w.h); c.fillStyle = '#6a5238'; c.fillRect(0, yw - 1, W, Math.max(0, Math.min(unten, b0 + hoch * 0.5 + u * 0.3) - yw + 1))
     /* Sonnenlicht fällt schräg durch die Fenster */
-    if (!Z.spar) je(G, 6, 0.14, (i, x) => Z.kegel(c, x + u * 0.2, fu - FH * u * 0.8, u * 9, u * 5.2, -0.5, '255,232,170', 0.42 * (1 - jubel)))
+    if (!Z.spar) je(G, 6, 0.14, (i, x) => Z.kegel(c, x + u * 0.2, fu - FH * u * 0.8, u * 9, u * 5.2, -0.5, '255,232,170', 0.42 * (1 - ninjaKnall.jubel(G))))
     /* Kletterwände, an jeder zweiten hängt jemand im Seil */
     const yk = b0 + hoch * 0.3 + u * 0.2
-    je(G, 13, 0.24, (i, x) => { const k = kletterwand(u, mod(i, 2)); x += u * 2; if (x < -k.w || x > W + k.w) return; c.drawImage(k.cv, x - k.w / 2, yk - k.h, k.w, k.h); if (mod(i, 2)) { const y = yk - u * (3 + 0.8 * Math.sin(t * 0.25 + i)); Z.linie(c, x, yk - k.h + u, x, y - u * 1.1, '#e8d9b0', u * 0.035); mensch(c, u * 0.8, x, y, t, 'klettert', i + 40, 0) } })
+    je(G, 13, 0.24, (i, x) => { const k = kletterwand(u, mod(i, 2)); x += u * 2; if (x < -k.w || x > W + k.w) return; c.drawImage(k.cv, x - k.w / 2, yk - k.h, k.w, k.h); if (mod(i, 2)) { const y = yk - u * (3 + 0.8 * Math.sin(t * 0.25 + i)); Z.linie(c, x, yk - k.h + u, x, y - u * 1.1, '#e8d9b0', u * 0.035); person(c, u * 0.8, x, y, t, 'klettert', i + 40, 0) } })
     /* Boden der Halle */
-    const yb = b0 + hoch * 0.5 + u * 0.35, bg = c.createLinearGradient(0, yb - u * 0.6, 0, yb + u); bg.addColorStop(0, '#77736a'); bg.addColorStop(1, '#4c4f52'); c.fillStyle = bg; c.fillRect(0, yb - u * 0.6, W, Math.max(0, H - yb + u * 0.6)); c.fillStyle = 'rgba(255,240,205,.25)'; c.fillRect(0, yb - u * 0.6, W, u * 0.05)
+    const yb = b0 + hoch * 0.5 + u * 0.35, bg = c.createLinearGradient(0, yb - u * 0.6, 0, yb + u); bg.addColorStop(0, '#77736a'); bg.addColorStop(1, '#4c4f52'); c.fillStyle = bg; c.fillRect(0, yb - u * 0.6, W, Math.max(0, unten - yb + u * 0.6)); c.fillStyle = 'rgba(255,240,205,.25)'; c.fillRect(0, yb - u * 0.6, W, u * 0.05)
     /* Geräte und Leute */
-    je(G, 11, 0.4, (i, x) => { const art = mod(i * 2 + 1, 5), k = geraete(u, art); if (x < -k.w || x > W + k.w) return; c.fillStyle = 'rgba(15,18,22,.28)'; c.beginPath(); c.ellipse(x, yb - u * 0.18, u * 3.2, u * 0.16, 0, 0, TAU); c.fill(); c.drawImage(k.cv, x - k.w / 2, yb - u * 0.2 - k.h, k.w, k.h); if (art === 0) mensch(c, u, x - u * 1.5, yb - u * 0.2, t, 'haengt', i + 70, 0) })
-    je(G, 6.3, 0.52, (i, x) => { const q = mod(i, 7); if (q === 4 || q === 6) return; x += u * (q % 3 - 1); if (x < -u * 2 || x > W + u * 2) return; c.fillStyle = 'rgba(15,18,22,.32)'; c.beginPath(); c.ellipse(x, yb + u * 0.1, u * 0.5, u * 0.09, 0, 0, TAU); c.fill(); mensch(c, u, x, yb + u * 0.1, t, ['trainer', 'dehnt', 'steht', 'winkt', '', 'dehnt'][q], i, jubel) })
+    je(G, 11, 0.4, (i, x) => { const art = mod(i * 2 + 1, 5), k = geraete(u, art); if (x < -k.w || x > W + k.w) return; c.fillStyle = 'rgba(15,18,22,.28)'; c.beginPath(); c.ellipse(x, yb - u * 0.18, u * 3.2, u * 0.16, 0, 0, TAU); c.fill(); c.drawImage(k.cv, x - k.w / 2, yb - u * 0.2 - k.h, k.w, k.h); if (art === 0) person(c, u, x - u * 1.5, yb - u * 0.2, t, 'haengt', i + 70, 0) })
+    je(G, 6.3, 0.52, (i, x) => { const q = mod(i, 7); if (q === 4 || q === 6) return; x += u * (q % 3 - 1); if (x < -u * 2 || x > W + u * 2) return; c.fillStyle = 'rgba(15,18,22,.32)'; c.beginPath(); c.ellipse(x, yb + u * 0.1, u * 0.5, u * 0.09, 0, 0, TAU); c.fill(); person(c, u, x, yb + u * 0.1, t, ['trainer', 'dehnt', 'steht', 'winkt', '', 'dehnt'][q], i, jubel) })
     /* Dunst, damit sich der Parcours abhebt. Beim Buzzer geht das Licht herunter. */
-    c.fillStyle = '#28343e'; c.globalAlpha = 0.2 + 0.42 * jubel; c.fillRect(0, 0, W, H); c.globalAlpha = 1
+    c.fillStyle = '#28343e'; c.globalAlpha = 0.2 + 0.42 * ninjaKnall.jubel(G); c.fillRect(0, 0, W, unten); c.globalAlpha = 1
   }
 
   /* ---------- Schaumstoffgrube ---------- */
@@ -7893,13 +7950,44 @@ const ninjaGeraete = (() => {
     else { for (let j = 0; j < 4; j++) { const q = j * Math.PI / 2 + Math.PI / 4; linie(c, 0, 0, Math.sin(q) * r, -Math.cos(q) * r, M.ink, u * 0.1); linie(c, 0, 0, Math.sin(q) * r, -Math.cos(q) * r, '#ffc79a', u * 0.05) } reif(c, u, 0, 0, r, ORANGE); for (const q of [-0.55, 0.55, Math.PI - 0.5, Math.PI + 0.5]) kugel(c, u, Math.sin(q) * r * 0.9, -Math.cos(q) * r * 0.9, u * 0.09, Z.GOLD) }
     kugel(c, u, 0, 0, u * 0.12, Z.STAHL); c.restore(); const [gx, gy] = ninjaSpinGrip(b); return [X(gx), Y(gy)]
   }
+  /* ---------- Unbewegtes nur einmal malen ---------- */
+  const nummern = new WeakMap()
+  let naechste = 1
+  const nummer = o => { let n = nummern.get(o); if (!n) nummern.set(o, (n = naechste++)); return n }
+  /* Malt einen Ausschnitt der Welt (Meter) in eine Kachel und kopiert ihn danach nur noch */
+  function fest(G, o, x0, x1, y0, y1, malen) {
+    const { c, u } = G, w = (x1 - x0) * u, h = (y1 - y0) * u
+    if (h * Z.d > 2600 || w * Z.d > 2600) { malen(G); return }
+    const k = Z.kachel('fest' + nummer(o) + Z.M.id, w, h, q => malen({ ...G, c: q, X: x => (x - x0) * u, Y: y => (y1 - y) * u, cam: x0 - 1, W: w + 2 * u, H: h, wy: (y1 + 0.9) * u, T: (y1 - NINJA.TRUSS) * u, near: -1 })), r = v => Math.round(v * Z.d) / Z.d
+    c.drawImage(k.cv, r(G.X(x0)), r(G.Y(y1)), k.w, k.h)
+  }
+  const TIEF = -1.95
+  function plattformFest(G, p) {
+    if ((p.top && G.S.C.wall) || p.roll || p.plank || p.domino || p.ball || p.board || p.tramp || p.qs > 0) { plattform(G, p); return }
+    fest(G, p, p.x0 - (p.ramp || p.qs ? 1.5 : 0.3), p.x1 + (p.pole || p.qs ? 0.9 : 0.3), TIEF, p.y + (p.qs || p.pole ? 2.1 : 0.2), g => plattform(g, p))
+  }
+  const AUSMASS = {
+    bar: b => [b.x - 1.1, b.x + 1.1, b.y - 2.2, 6.7],
+    crope: b => [b.x - 0.8, b.x + 0.8, b.y0 - 0.3, (b.top || 6.5) + 0.3],
+    pole: b => [b.x - 0.4, b.x + 0.4, b.y0 - 0.3, 6.7],
+    monkey: b => (b.sw ? null : [b.x - 0.7, b.x + (b.n - 1) * NINJA.RUNG + 0.7, b.y - 0.4, 6.7]),
+    net: b => [b.x0 - 0.3, b.x1 + 0.4, b.y - 0.5, 6.7],
+    bblock: b => [b.xl - 0.5, b.xr + 0.5, b.yb - 0.2, 6.7],
+    hlab: b => [b.segs[0][0] - 0.4, b.segs[b.segs.length - 1][2] + 0.4, Math.min(...b.segs.map(q => Math.min(q[1], q[3]))) - 0.3, 6.7],
+  }
+  function tafelFest(G, b, k) {
+    if (!b.path && G.S.mode === 'ledge' && G.S.bar === k && G.S.st < 0.3) { tafel(G, b, k); return }
+    fest(G, b, b.x0 - 0.5, b.x1 + 0.5, TIEF, 6.7, g => tafel(g, b, k))
+  }
   /* Zeichnet ein Gerät und den grünen Ring, wenn es gerade gegriffen werden kann */
   function geraet(G, b, k) {
     const f = GERAET[b.kind]; if (!f) return
-    const p = f(G, b, k, G.S.bar === k); if (G.near !== k) return
+    const a = G.S.bar !== k && AUSMASS[b.kind] && AUSMASS[b.kind](b); let p
+    if (a) fest(G, b, ...a, g => f(g, b, k, false)); else p = f(G, b, k, G.S.bar === k)
+    if (G.near !== k) return
     if (p) jetzt(G, p[0], p[1]); else { const [x, y] = ninjaGrabPt(b, G.S.x, G.S.y + NINJA.REACH, G.S); jetzt(G, G.X(x), G.Y(y)) }
   }
-  return { plattform, schraeg, leiter, tafel, wand, geraet, seilgriff, lippe, arten: Object.keys(GERAET) }
+  return { plattform: plattformFest, schraeg, leiter, tafel: tafelFest, wand, geraet, seilgriff, lippe, arten: Object.keys(GERAET) }
 })()
 /* ================= Ninja Gewinner 2033, neue Grafik: der Ninja =================
    Bleibt ein Strichmännchen, aber mit Pinselstrichen, Tuschekontur, Licht und Schatten. Die Gelenke J kommen aus dem Spiel.
@@ -7929,6 +8017,7 @@ const ninjaFigur = (() => {
     if (S.carry) return N
     const hoch = J.hl[1] > J.sh[1] + 0.3
     if (!hoch) { N.hl = [J.sh[0] + mix(0.5, 0.36, k), J.sh[1] + mix(0.1, 0.4, k)]; N.hr = [J.sh[0] - mix(0.46, 0.3, k), J.sh[1] + mix(0.22, -0.3, k)] }
+    else { N.hl = [J.sh[0] + 0.36, J.sh[1] + 0.34]; N.hr = [J.sh[0] + 0.2, J.sh[1] + 0.52] }
     /* kurz vor dem Griff streckt er sich danach */
     if (greif) { const dx = greif[0] - J.sh[0], dy = greif[1] - J.sh[1], l = Math.hypot(dx, dy) || 1, w = Math.min(l, 0.62) / l; N.hl = [J.sh[0] + dx * w + 0.05, J.sh[1] + dy * w]; N.hr = [J.sh[0] + dx * w - 0.06, J.sh[1] + dy * w + 0.03] }
     return N
@@ -7980,25 +8069,106 @@ const ninjaFigur = (() => {
       const tritt = j => [b.x - 0.1, J.hl[1] - 1.42 + (j === g ? 0.22 : 0) * q + (j === g ? 0 : 0.22) * (1 - q)]
       return { ...J, hl: g ? halt : vorn, hr: g ? vorn : halt, fl: tritt(1), fr: tritt(0) }
     }
-    /* Sprossenleiter: die Hand, die vorgreift, hält die nächste Sprosse */
-    if (m === 'monkey' && S.rk % 2) return { ...J, hl: J.hr, hr: J.hl }
+    return geste(J, S, t, dt, b)
+  }
+  /* ---------- Schwingen, Stemmen, Balancieren ---------- */
+  const an = (o, a, l) => [o[0] + Math.sin(a) * l, o[1] - Math.cos(a) * l]
+  /* Beine beim Schwingen: vorwärts schlagen sie nach vorn und strecken sich, rückwärts werden sie angezogen und schwingen nach hinten aus */
+  function pendel(N, a, v, holen = 0) {
+    const vor = Math.max(0, v), rueck = Math.max(0, -v)
+    N.hip = an(N.sh, a + 0.16 * v - 0.05, 0.61 - 0.05 * holen)
+    N.fl = an(N.hip, a + 0.14 + 0.62 * vor - 0.3 * rueck + holen, 0.93 - 0.1 * vor - 0.22 * rueck - 0.42 * holen)
+    N.fr = an(N.hip, a - 0.04 + 0.4 * vor - 0.62 * rueck + holen * 0.8, 0.95 - 0.04 * vor - 0.33 * rueck - 0.36 * holen)
+    return N
+  }
+  function geste(J, S, t, dt, b) {
+    const m = S.mode, N = { ...J }, art = b.kind
+    if (V.gn !== m + S.bar + (S.rk || 0)) { V.gn = m + S.bar + (S.rk || 0); V.g0t = t; if (V.gm2 !== m) { V.gm2 = m; V.om = 0 } }
+    const folgt = (z, rate = 9) => (V.om += (clamp(z, -1, 1) - V.om) * (1 - Math.exp(-dt * rate))), seit = t - V.g0t
+    if (m === 'hang' || m === 'pole' || m === 'fly' || m === 'hook' || m === 'monkey') {
+      const a = S.th || 0, v = folgt((S.om || 0) / 2.6), h = [(J.hl[0] + (m === 'monkey' ? J.hl[0] : J.hr[0])) / 2, (J.hl[1] + (m === 'monkey' ? J.hl[1] : J.hr[1])) / 2], fang = Math.max(0, 1 - seit / 0.35)
+      /* beim Fangen gehen die Arme lang und die Beine schwingen nach */
+      if (m !== 'pole') { N.sh = an(h, a, 0.52 + 0.06 * fang); N.head = [N.sh[0] - 0.03 + 0.05 * v, N.sh[1] + 0.205] }
+      pendel(N, a, m === 'fly' && S.ff ? 0.9 : v, m === 'fly' && S.ff ? 0.25 : 0)
+      if (m === 'hang') {
+        if (art === 'rope') { if (b.ring) { N.hl = [h[0] + 0.05, h[1] - 0.06]; N.hr = [h[0] - 0.05, h[1] - 0.06] } else { N.hl = an(h, a, 0.06); N.hr = an(h, a, -0.16); N.fl = an(N.hip, a + 0.2 + 0.3 * v, 0.7); N.fr = an(N.hip, a - 0.1 + 0.3 * v, 0.78) } }
+        else if (art === 'bag') { /* der Boxsack wird umklammert */ N.hl = [h[0] + 0.24, h[1] + 0.1]; N.hr = [h[0] - 0.28, h[1] + 0.02]; N.sh = an(h, a, 0.26); N.sh[0] -= 0.3; N.head = [N.sh[0] - 0.02, N.sh[1] + 0.23]; N.hip = an(N.sh, a - 0.05, 0.6); N.fl = [N.hip[0] + 0.52, N.hip[1] - 0.12 - 0.06 * v]; N.fr = [N.hip[0] + 0.44, N.hip[1] - 0.46 + 0.06 * v] }
+        else { const br = art === 'wheel' ? 0.13 : art === 'stamp' ? 0.15 : 0.11, sr = art === 'stamp' ? 0 : 0.45; N.hl = [h[0] + br, h[1] + br * sr]; N.hr = [h[0] - br, h[1] - br * sr] }
+      }
+      if (m === 'fly') { N.hl = [J.hl[0] + 0.1, J.hl[1]]; N.hr = [J.hr[0] - 0.1, J.hr[1]] }
+      if (m === 'monkey') { /* eine Hand hält, die andere holt im Schwung aus und greift zur nächsten Sprosse */
+        const q = weich(clamp((a + 0.35) / 0.9, 0, 1)), letzte = S.rk >= b.n - 1, w = letzte ? [h[0] - 0.1, h[1]] : [mix(h[0] - 0.42, h[0] + NINJA.RUNG * 0.93, q), h[1] - 0.52 * (1 - q) - 0.1 * Math.sin(Math.PI * q)]
+        if (S.rk % 2) { N.hr = h; N.hl = w } else { N.hl = h; N.hr = w }
+      }
+      return N
+    }
+    if (m === 'ladder') { /* Himmelsleiter: Stange breit gefasst, Knie anziehen, dann den Körper hochreißen */
+      const by = J.hl[1], x = b.x - 0.38, k = clamp(S.lf ? S.lvv / 4 : 0, 0, 1), l = S.lf ? 0 : S.lc || 0, ab = S.lf && S.lvv < 0 ? 1 : 0
+      N.hl = [x + 0.27, by + 0.1]; N.hr = [x - 0.27, by - 0.1]; N.sh = [x, by - 0.52 + 0.2 * k - 0.05 * l]; N.head = [x + 0.02, N.sh[1] + 0.22]; N.hip = [x - 0.06 * l, N.sh[1] - 0.62 + 0.1 * l]
+      N.fl = [N.hip[0] + 0.12 + 0.3 * l + 0.05 * ab, N.hip[1] - 0.94 + 0.5 * l + 0.06 * k]; N.fr = [N.hip[0] - 0.06 + 0.3 * l - 0.12 * k, N.hip[1] - 0.93 + 0.44 * l + 0.14 * k]
+      return N
+    }
+    if (m === 'slide') { const h = J.hl, z = Math.sin(t * 5.2) * 0.5 + 0.4; N.hl = [h[0] + 0.13, h[1]]; N.hr = [h[0] - 0.13, h[1]]; const a = Math.atan2(J.sh[0] - h[0], h[1] - J.sh[1]); return pendel(N, a, folgt(z), 0.22) }
+    if (m === 'drum') { const h = J.hl, v = folgt((S.dw || 0) / 3 + 0.4 * Math.sin(t * 4)); N.hl = [h[0] + 0.1, h[1]]; N.hr = [h[0] - 0.1, h[1]]; N.sh = an(h, -0.12 * v, 0.52); N.head = [N.sh[0] - 0.02, N.sh[1] + 0.205]; return pendel(N, -0.18 * v, v) }
+    if (m === 'sab') { const v = folgt(-(S.vx || 0) / 3), h = [(J.hl[0] + J.hr[0]) / 2, J.hl[1]]; N.hl = [h[0] + 0.12, h[1]]; N.hr = [h[0] - 0.12, h[1]]; N.sh = an(h, 0.18 * v, 0.53); N.head = [N.sh[0] - 0.02, N.sh[1] + 0.205]; return pendel(N, 0.42 * v, v * 0.7) }
+    if (m === 'bflip') { const z = Math.exp(-seit * 1.6) * Math.sin(seit * 8), h = [(J.hl[0] + J.hr[0]) / 2, J.hl[1]]; N.sh = an(h, 0.1 * z, 0.53); N.head = [N.sh[0] - 0.02, N.sh[1] + 0.205]; return pendel(N, 0.2 * z, 0.8 * z) }
+    if (m === 'blk' || m === 'drip') { /* Hände wandern: der Körper schaukelt mit, die Beine strampeln gegen */
+      const h = [(J.hl[0] + J.hr[0]) / 2, (J.hl[1] + J.hr[1]) / 2], g = V.gh || h, vh = dt > 0 ? Math.hypot(h[0] - g[0], h[1] - g[1]) / dt : 0; V.gh = h; V.gw = (V.gw || 0) + Math.min(0.08, vh * dt); V.gv += (Math.min(1, vh / 0.5) - V.gv) * (1 - Math.exp(-dt * 10))
+      const q = V.gw * 6.5, k = V.gv, z = Math.sin(q) * k
+      if (m === 'blk') { const A = Math.max(0, Math.sin(q)) * k, B = Math.max(0, -Math.sin(q)) * k; N.hl = [h[0] + 0.13 + 0.06 * z, h[1] + 0.1 * A]; N.hr = [h[0] - 0.13 - 0.06 * z, h[1] + 0.1 * B] }
+      N.hip = [J.hip[0] - 0.09 * z, J.hip[1]]; N.fl = [J.fl[0] + 0.1 + 0.26 * z, J.fl[1] + 0.12 * Math.max(0, z)]; N.fr = [J.fr[0] - 0.05 - 0.26 * z, J.fr[1] + 0.12 * Math.max(0, -z)]
+      return N
+    }
+    if (m === 'glass') { const v = folgt(Math.sin(S.gphi || 0)); N.hip = [J.hip[0] - 0.1 * v, J.hip[1]]; N.fl = [J.fl[0] + 0.12 + 0.36 * v, J.fl[1] + 0.12 * Math.abs(v)]; N.fr = [J.fr[0] - 0.08 + 0.22 * v, J.fr[1] + 0.08 * Math.max(0, -v)]; return N }
+    if (m === 'sling') { const h = J.hl, k = S.sg || 0; N.hl = [h[0] + 0.15, h[1]]; N.hr = [h[0] - 0.15, h[1]]; N.fl = [J.fl[0] + 0.12 * Math.sin(t * 9) * k + 0.05, J.fl[1] + 0.12 * k]; N.fr = [J.fr[0] - 0.1 * Math.sin(t * 9) * k, J.fr[1]]; return N }
+    if (m === 'trap') { /* in die Knie und wieder hoch, wie beim Schaukeln im Stehen */ const v = folgt((S.om || 0) / 2.4), k = 0.24 * (0.5 - 0.5 * v), a = S.th || 0, ux = -Math.sin(a), uy = Math.cos(a), px = Math.cos(a), py = Math.sin(a); for (const e of ['hip', 'sh', 'head']) N[e] = [J[e][0] - ux * k + px * 0.1 * v * (e === 'hip' ? 1.6 : -0.6), J[e][1] - uy * k + py * 0.1 * v * (e === 'hip' ? 1.6 : -0.6)]; return N }
+    if (m === 'chim') { /* beim Hochstemmen drückt der Körper durch */ const z = Math.sin(t * 7) * 0.02; N.sh = [J.sh[0], J.sh[1] + z]; N.head = [J.head[0], J.head[1] + z]; return N }
+    if (m === 'lgrip') { const z = Math.sin(t * 13) * 0.035; N.fl = [J.fl[0], J.fl[1] + z]; N.fr = [J.fr[0], J.fr[1] - z]; N.head = [J.head[0] + z * 0.6, J.head[1]]; return N }
+    if (m === 'pizza') { const v = folgt((S.pvv || 0) / 4); N.fl = [J.fl[0] + 0.08, J.fl[1] - 0.05 * v]; N.fr = [J.fr[0] - 0.14, J.fr[1] - 0.02 * v]; return N }
     return J
+  }
+  /* Schritte auf schmalem oder wackligem Untergrund, Arme rudern je nach Schieflage */
+  function balance(J, S, t, p) {
+    const N = { ...J }, rolle = p && p.roll, ball = p && p.ball, log = S.mode === 'log', geht = Math.abs(S.vx || 0) > 0.25 && !log, L = 1.15, fx = S.x, fy = S.y, l = S.lean || 0
+    const q = log ? 0 : rolle ? (S.x + t * 2.3) / 0.9 : ball ? t * 1.7 : S.x / L, schritt = z => { z -= Math.floor(z); const w = rolle || ball ? 0.17 : 0.27; if (z < 0.55) return [mix(w, -w, z / 0.55), 0]; const a = (z - 0.55) / 0.45; return [mix(-w, w, weich(a)), (rolle || ball ? 0.13 : 0.19) * Math.sin(Math.PI * a)] }
+    if (log) { N.fl = [J.fl[0] - 0.06, J.fl[1]]; N.fr = [J.fr[0] + 0.06, J.fr[1]] } else if (geht || rolle || ball) { const A = schritt(q), B = schritt(q + 0.5); N.fl = [fx + A[0], fy + A[1]]; N.fr = [fx + B[0], fy + B[1]] }
+    /* leicht in die Knie, Hüfte steuert gegen */
+    const tief = 0.07 + 0.09 * Math.abs(l) + (log ? 0.05 : 0), geg = -0.1 * l; N.hip = [J.hip[0] + geg, J.hip[1] - tief]; N.sh = [J.sh[0], J.sh[1] - tief]; N.head = [J.head[0] - 0.04 * l, J.head[1] - tief]
+    const w = clamp((Math.abs(l) - 0.25) / 0.5, 0, 1), k = t * 13, a = -l * 0.95 + Math.sin(t * 2.6) * 0.07
+    N.hl = [N.sh[0] + Math.cos(a) * 0.58 + 0.16 * w * Math.cos(k), N.sh[1] - Math.sin(a) * 0.58 + 0.06 + 0.24 * w * Math.sin(k)]; N.hr = [N.sh[0] - Math.cos(a) * 0.58 + 0.16 * w * Math.cos(k + 2.4), N.sh[1] + Math.sin(a) * 0.58 + 0.06 + 0.24 * w * Math.sin(k + 2.4)]
+    return N
+  }
+  /* über die Kante: erst hochziehen, dann ein Bein aufsetzen und aufstehen */
+  function hochziehen(J, S) {
+    const k = S.cl || 0, N = { ...J }, kante = [S.clx1 - 0.2, S.cly1], q = weich(clamp((k - 0.3) / 0.35, 0, 1)), z = weich(clamp((k - 0.68) / 0.32, 0, 1))
+    N.fl = [mix(J.hip[0] + 0.12, kante[0] + 0.18, q), mix(J.hip[1] - 0.86, kante[1] + 0.02, q)]; N.fr = [mix(J.hip[0] - 0.22, S.clx1 - 0.08, z), mix(J.hip[1] - 0.84 + 0.2 * Math.sin(k * 9), S.cly1, z)]
+    if (k < 0.78) { N.hl = [kante[0] - 0.02, kante[1] + 0.03]; N.hr = [kante[0] - 0.24, kante[1] + 0.02] } else { N.hl = [J.sh[0] + 0.32, J.sh[1] - 0.26]; N.hr = [J.sh[0] - 0.3, J.sh[1] - 0.3] }
+    return N
+  }
+  /* die gewölbte Wand hinauf: der freie Fuß löst sich von der Fläche */
+  function wandlauf(J, S) {
+    const w = S.C.wall, q = S.ws / 1.25, f = z => { z -= Math.floor(z); const s = z < 0.5 ? mix(0.3, -0.3, z / 0.5) : mix(-0.3, 0.34, weich((z - 0.5) / 0.5)), [x, y, a] = ninjaWallPt(w, S.ws + s), h = z < 0.5 ? 0 : 0.26 * Math.sin(Math.PI * (z - 0.5) * 2); return [x - 0.05 - Math.sin(a) * h, y + Math.cos(a) * h] }
+    return { ...J, fl: f(q), fr: f(q + 0.5) }
   }
   let V = { S: null }
   function haltung(J, S, t, greif) {
     let N = J
     const lauf = S.mode === 'run' && !S.fin && !S.onBeam && !S.rest && !(S.freeze > 0) && S.vx > 0.4 && Math.abs(J.fl[0] - J.fr[0]) < 1.2, p = lauf && S.C ? ninjaGround(S.C, S.x, S.y, S) : null
+    const p2 = S.C && S.mode === 'run' ? ninjaGround(S.C, S.x, S.y, S) : null
     if (lauf && !(p && (p.ball || p.beam)) && !(p && p.top && S.C.goal && (S.done || S.x >= S.C.goal.x - 0.55))) N = laufen(J, S, t)
     else if (S.mode === 'air' && !S.fin) N = fliegen(J, S, greif)
+    else if (!S.fin && (S.mode === 'log' || (S.mode === 'run' && !S.rest && p2 && (p2.ball || p2.beam)))) N = balance(J, S, t, p2)
+    else if (!S.fin && S.mode === 'climb') N = hochziehen(J, S)
+    else if (!S.fin && S.mode === 'wall') N = wandlauf(J, S)
     if (V.S !== S || t < V.t || t - V.t > 0.25) V = { S, t, art: '', off: null, land: -9, wucht: 0 }
     const dt = t - V.t
     if (N === J && !S.fin) N = greifen(J, S, t, dt)
-    const art = (S.fin ? 'fin' : S.mode) + S.bar + (S.hj || 0) + (S.rest ? 'r' : ''), aus = {}
+    const art = (S.fin ? 'fin' : S.mode) + S.bar + (S.hj || 0) + (S.mode === 'monkey' ? S.rk : '') + (S.rest ? 'r' : ''), aus = {}
     if (V.J && V.art && art !== V.art && Math.hypot(V.J.hip[0] - N.hip[0], V.J.hip[1] - N.hip[1]) < 0.9) { V.off = {}; for (const k of TEILE) V.off[k] = [V.J[k][0] + (V.vx || 0) * dt - N[k][0], V.J[k][1] + (V.vy || 0) * dt - N[k][1]]; V.o0 = t }
     if (V.art.startsWith('air') && S.mode === 'run') { V.land = t; V.wucht = clamp(-(V.fall || 0) / 9, 0.25, 1) }
     const fest = S.mode !== 'run' && S.mode !== 'air', a = V.off ? Math.exp(-(t - V.o0) * 15) : 0, ah = fest ? Math.exp(-(t - V.o0) * 34) : a, q = (t - V.land) / 0.26, tief = q < 1 && S.mode === 'run' ? 0.2 * V.wucht * Math.sin(Math.PI * Math.pow(q, 0.6)) : 0
     for (const k of TEILE) {
-      const f = HAENDE.includes(k) ? (k === 'hr' && S.mode === 'hlab' ? a : ah) : a
+      const f = HAENDE.includes(k) ? (k === 'hr' && ['hlab', 'hang', 'hook', 'fly'].includes(S.mode) ? Math.exp(-(t - V.o0) * 17) : ah) : a
       aus[k] = [N[k][0] + (V.off && f > 0.01 ? V.off[k][0] * f : 0), N[k][1] + (V.off && f > 0.01 ? V.off[k][1] * f : 0)]
       if (tief && k !== 'fl' && k !== 'fr') aus[k][1] -= tief * (k === 'hip' ? 1 : 1.15)
     }
@@ -8273,20 +8443,127 @@ const ninjaKnall = (() => {
   }
   return { start, jubel, kamera, hinten, vorn, buzzer, zeit, stopp() { K = null }, get aktiv() { return K } }
 })()
+/* ================= Ninja Gewinner 2033, neue Grafik: Showeffekte im Lauf =================
+   Leuchtspur hinter dem Ninja, Lichtblitz beim Zugreifen, Funkenfontänen nach einem geschafften Hindernis, Laser und Lauflicht im Studio.
+   Alles besteht aus vorgezeichneten Leuchtpunkten und einfachen Linien, damit es kaum Rechenzeit kostet. */
+const ninjaShow = (() => {
+  const Z = ninjaNB, { TAU, mix, clamp, zufall, glow } = Z
+  const HITZE = [['#bfe6ff', '150,215,255'], ['#ffe08a', '255,205,90'], ['#ff9a4a', '255,130,50'], ['#ff6bd6', '255,95,210']]
+  /* hier greift niemand zu: Luft, Lauf und alles, worauf er steht */
+  const OHNE = ['air', 'run', 'tramp', 'trap', 'log', 'qs', 'rlog', 'whirl', 'wall', 'climb', 'chim']
+  let lauf = null, spur = [], blitze = [], sieg = null, stoss = -9, kraft = 0
+  /* wie heiß gelaufen: jeder Flow im Hindernis zählt, die Farbe wechselt nach und nach */
+  const hitze = S => Math.min(3, Math.floor(((S.zf || 0) + 1) / 2))
+  const funken = (() => { const z = zufall(77), a = []; for (let i = 0; i < 34; i++) a.push([z() - 0.5, 0.7 + z() * 0.5, z(), z()]); return a })()
+  function ruck(t, k) { stoss = t; kraft = k }
+  const punch = t => 1 + (t >= stoss && t - stoss < 0.45 ? kraft * Math.exp(-(t - stoss) * 10) : 0)
+  const siegt = t => (sieg ? t - sieg.t0 : 9)
+  /* kurzer Jubel im Publikum nach jedem Hindernis */
+  const jubel = t => { const q = siegt(t); return q < 1.5 ? 0.6 * clamp(q * 8, 0, 1) * clamp((1.5 - q) * 2, 0, 1) : 0 }
+  function merken(G) {
+    const { S, t } = G
+    if (!lauf || lauf.S !== S || Math.abs(S.x - lauf.x) > 2.5 || t < lauf.t) { spur = []; blitze = []; if (!lauf || lauf.S !== S) { sieg = null; lauf = { S, zi: S.zi, mode: S.mode, zf: S.zf || 0 } } }
+    const zu = !OHNE.includes(S.mode) && !S.fin && (lauf.mode === 'air' || (S.zf || 0) > lauf.zf)
+    if (zu) { spur = []; const h = hitze(S), gut = (S.zf || 0) > lauf.zf; blitze.push({ neu: true, t0: t, h: gut ? Math.max(1, h) : h, gut, a: S.x }); if (blitze.length > 4) blitze.shift(); ruck(t, gut ? 0.035 : 0.018) }
+    if (S.zi > lauf.zi && lauf.zi >= 0 && !S.fin) { lauf.offen = true; lauf.h = hitze({ zf: lauf.zf }) }
+    if (lauf.offen && S.mode !== 'air') { lauf.offen = false; const p = S.mode === 'run' ? ninjaGround(S.C, S.x, S.y, S) : null; sieg = { x0: Math.max(p ? p.x0 + 0.25 : -1e9, S.x - 1), x1: Math.min(p ? p.x1 - 0.25 : 1e9, S.x + 2.8), t0: t, x: S.x, y: S.mode === 'run' ? S.y : S.y - 0.4, h: lauf.h || 0, boden: S.mode === 'run' }; ruck(t, 0.03) }
+    lauf = { S, zi: Math.max(lauf.zi, S.zi), mode: S.mode, zf: S.zf || 0, x: S.x, y: S.y, t, offen: lauf.offen, h: lauf.h }
+    spur.push([S.x, S.y + 1.12, t]); while (spur.length && t - spur[0][2] > 0.3) spur.shift()
+  }
+  /* Band hinter dem Körper. Es erscheint nur, wenn er sich schnell durch die Luft bewegt. */
+  function band(G) {
+    const { c, u, X, Y, S, t } = G, n = spur.length; if (n < 4 || S.fin) return
+    const a = spur[0], b = spur[n - 1], v = Math.hypot(b[0] - a[0], b[1] - a[1]) / Math.max(0.05, b[2] - a[2]), h = hitze(S), k = clamp((v - 3.4) / 3.5, 0, 1) * (S.mode === 'run' ? 0.35 : 1) * (0.7 + 0.1 * h); if (k < 0.04) return
+    c.save(); c.globalCompositeOperation = 'lighter'; c.lineJoin = 'round'
+    for (const [br, f, al] of [[0.4, HITZE[h][0], 0.2], [0.23, HITZE[h][0], 0.3], [0.07, '#ffffff', 0.5]]) {
+      const l = [], r = []
+      for (let i = 0; i < n; i++) { const p = spur[i], q = spur[Math.min(n - 1, i + 1)], o = spur[Math.max(0, i - 1)], dx = q[0] - o[0], dy = q[1] - o[1], d = Math.hypot(dx, dy) || 1, w = br * Math.pow(1 - (t - p[2]) / 0.3, 1.4) * u; l.push([X(p[0]) + dy / d * w, Y(p[1]) + dx / d * w]); r.push([X(p[0]) - dy / d * w, Y(p[1]) - dx / d * w]) }
+      c.globalAlpha = al * k; c.fillStyle = f; c.beginPath(); l.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); r.reverse().forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill()
+    }
+    c.restore()
+    /* ab dem dritten Flow lösen sich Funken aus der Spur */
+    if (h > 1 && !Z.spar) for (let i = 0; i < 6; i++) { const p = spur[Math.floor(((i * 0.37 + t * 1.7) % 1) * n)]; glow(c, X(p[0]) + Math.sin(i * 9 + t * 11) * u * 0.3, Y(p[1]) + Math.cos(i * 7 + t * 13) * u * 0.35, u * 0.16, HITZE[h][1], k) }
+  }
+  function zugriff(G) {
+    const { c, u, X, Y, t } = G; blitze = blitze.filter(b => t - b.t0 < 0.42)
+    for (const b of blitze) {
+      if (ninjaJ && (b.neu || (b === blitze[blitze.length - 1] && G.S.mode !== 'air' && G.S.mode !== 'run'))) { b.neu = false; b.x = (ninjaJ.hl[0] + ninjaJ.hr[0]) / 2; b.y = (ninjaJ.hl[1] + ninjaJ.hr[1]) / 2 }
+      if (b.neu) continue
+      const q = (t - b.t0) / 0.42, [f, rgb] = HITZE[b.h], x = X(b.x), y = Y(b.y), gr = b.gut ? 1.25 : 0.8, e = 1 - Math.pow(1 - q, 3)
+      glow(c, x, y, u * 1.5 * gr, rgb, (1 - q) * 0.9); c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = f; c.lineCap = 'round'; c.globalAlpha = 1 - q
+      c.globalAlpha = (1 - q) * 0.45; c.lineWidth = u * 0.05 * (1 - q) + 0.5; c.beginPath(); c.arc(x, y, u * gr * (0.15 + 0.5 * e), 0, TAU); c.stroke(); c.globalAlpha = 1 - q
+      c.lineWidth = u * 0.07 * (1 - q) + 0.5; c.beginPath(); for (let i = 0; i < (b.gut ? 9 : 6); i++) { const a = b.a + i * 2.39996 + 0.3 * Math.sin(i * 5), r1 = u * gr * (0.4 + (0.55 + 0.5 * ((i * 0.618) % 1)) * e), r0 = mix(u * gr * 0.3, r1, 0.15 + 0.8 * q); c.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); c.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1) } c.stroke(); c.restore()
+    }
+  }
+  /* zwei Funkenfontänen links und rechts, in der Trainingshalle fliegt stattdessen buntes Papier */
+  function fontaene(G) {
+    if (!sieg) return; const { c, u, X, Y, t } = G, q = t - sieg.t0; if (q > 1.7) return
+    const halle = Z.kulisse === 'halle', n = Z.spar ? 14 : 34, [f, rgb] = halle ? ['#ffffff', '255,240,200'] : HITZE[Math.max(1, sieg.h)]
+    if (!sieg.boden) return
+    c.save(); if (!halle) c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'
+    for (const s of [-1, 1]) {
+      const x0 = s < 0 ? sieg.x0 : sieg.x1, y0 = sieg.y, an = clamp(q * 9, 0, 1) * clamp((1.1 - q) * 4, 0, 1)
+      if (!halle && an > 0) { glow(c, X(x0), Y(y0 + 0.3), u * 1.1, rgb, an * 0.9); glow(c, X(x0), Y(y0 + 1.4), u * 2.2, rgb, an * 0.35) }
+      for (const hell of halle ? [0] : [0, 1]) {
+        c.strokeStyle = hell ? '#ffffff' : f; c.lineWidth = u * (hell ? 0.025 : 0.06); c.globalAlpha = hell ? 0.9 : 0.7; if (!halle) c.beginPath()
+        for (let i = 0; i < n; i++) {
+          const [dx, v, o, r] = funken[i], tt = q - (halle ? o * 0.12 : 0); if (tt < 0) continue
+          if (halle) { const w = tt, k = 1 - Math.exp(-w * 3.4); if (w > 1.6) continue; const px = X(x0 + dx * 2.6 * k + 0.12 * Math.sin(w * 7 + i)), py = Y(y0 + v * 3.3 * k - 1.15 * w * w); c.globalAlpha = clamp((1.6 - w) * 2.5, 0, 1); c.fillStyle = ninjaHalle.WUERFEL[i % 5]; const b = u * (0.07 + 0.05 * r); c.fillRect(px - b, py - b * Math.abs(Math.sin(w * 9 + i)), b * 2, b * 2 * Math.abs(Math.sin(w * 9 + i)) + 1); continue }
+          /* jeder Funke startet alle 0,3 s neu, bis zu drei sind zugleich unterwegs */
+          for (let k = Math.floor(tt / 0.3 - o * 0.9), m = 0; m < 3 && k >= 0; k--, m++) {
+            const start = (k + o * 0.9) * 0.3, w = tt - start; if (start > 0.9 || w < 0) continue
+            const vx = (dx + 0.12 * Math.sin(k * 5 + i)) * 2.1, vy = v * 8.2, py = vy * w - 8 * w * w, e = Math.max(0, w - 0.045); if (py < -0.1) continue
+            c.moveTo(X(x0 + vx * e), Y(y0 + vy * e - 8 * e * e)); c.lineTo(X(x0 + vx * w), Y(y0 + py))
+          }
+        }
+        if (!halle) c.stroke()
+      }
+    }
+    c.restore()
+  }
+  /* Lauflicht an der Vorderkante der Podeste im Studio */
+  function lauflicht(G, p) {
+    if (Z.kulisse !== 'studio' || p.beam || p.ball || p.ramp || p.qs || p.board || p.roll) return
+    const { c, u, W, X, Y, t } = G, x0 = Math.max(-u, X(p.x0)), x1 = Math.min(W + u, X(p.x1)), y = Y(p.y) + u * 0.05, q = siegt(t), hell = q < 1.2 ? 1 : 0
+    for (let k = Math.floor((G.cam - 1) / 2.4); k < (G.cam + W / u) / 2.4 + 1; k++) { const x = X((k + ((t * (hell ? 2.2 : 0.55)) % 1)) * 2.4); if (x < x0 + u * 0.2 || x > x1 - u * 0.2) continue; glow(c, x, y, u * 0.62, hell ? '255,225,140' : '120,225,255', 0.85); c.fillStyle = '#ffffff'; c.globalAlpha = 0.8; c.fillRect(x - u * 0.14, y - u * 0.02, u * 0.28, u * 0.04); c.globalAlpha = 1 }
+  }
+  /* Laserfächer im Studio: ruhig während des Laufs, bei jedem geschafften Hindernis schnell und hell */
+  function laser(G, jub) {
+    if (Z.kulisse !== 'studio' || Z.spar) return
+    const { c, u, W, H, cam, t } = G, farben = ['120,255,200', '255,90,200', '90,200,255'], k = 0.16 + 0.5 * jub, tempo = jub > 0.05 ? 2.6 : 0.5
+    c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'
+    for (let i = Math.floor((cam * 0.4) / 8) - 1; i < (cam * 0.4 + W / u) / 8 + 1; i++) {
+      const x = (i * 8 + 4 - cam * 0.4) * u, y = H * 0.17, f = farben[((i % 3) + 3) % 3]
+      for (const [w, a] of jub > 0.05 ? [[0.1, 0.3], [0.03, 1]] : [[0.045, 1]]) { c.strokeStyle = `rgb(${f})`; c.lineWidth = u * w; c.globalAlpha = k * a; c.beginPath(); for (let j = -1.5; j <= 1.5; j++) { const b = j * (0.24 + 0.08 * Math.sin(t * 0.9 + i)) + Math.sin(t * tempo + i * 1.9) * 0.5; c.moveTo(x, y); c.lineTo(x + Math.sin(b) * u * 15, y + Math.cos(b) * u * 15) } c.stroke() }
+      glow(c, x, y, u * 0.6, f, 0.5 + jub)
+    }
+    c.restore()
+  }
+  return { merken, band, zugriff, fontaene, lauflicht, laser, punch, jubel }
+})()
 /* ================= Ninja Gewinner 2033, neue Grafik: ein ganzes Bild =================
    ninjaNeuBild ersetzt ninjaDraw, solange in den Einstellungen nicht „Klassisch“ gewählt ist. Dazu gehören Staub, Schatten, Anzeigen und die Zeile in den Einstellungen. */
 const ninjaNeuBild = (() => {
   const Z = ninjaNB, { TAU, mix, clamp, misch, glow, pille } = Z
-  let staub = [], vorher = null, letzte = 0, langsam = 0
+  let staub = [], vorher = null, letzte = 0, mess = [], davor = 0, schluss = false
   function stimmung(full) {
     const k = full ? ninjaKulisseFuer(ninjaKind) : 'studio', i = ninjaS && ninjaKind === 'tour' && !ninjaAuto ? (ninjaTour.stage >= 5 ? 2 : ninjaTour.stage >= 3 ? 1 : 0) : 0
     Z.kulisse = k; Z.M = Z.LICHT[k][i] || Z.LICHT[k][0]
+  }
+  /* Misst den Abstand zwischen zwei Bildern. Schafft das Gerät keine 45 Bilder pro Sekunde, sinkt erst die Auflösung, ab Stufe 2 entfallen Lichtkegel.
+     Bringt eine Stufe nichts (etwa weil das Handy im Stromsparmodus auf 30 Bilder begrenzt), geht es eine Stufe zurück und bleibt dabei. */
+  function tempo(d) {
+    if (schluss || document.hidden || d <= 0 || d > 0.2) return
+    mess.push(d); if (mess.length < 50) return
+    const m = mess.sort((a, b) => a - b)[25]; mess = []
+    if (davor && m > davor * 0.92 && Z.stufe) { Z.stufe--; schluss = true } else if (m > 0.0222 && Z.stufe < 3) { davor = m; Z.stufe++ } else davor = 0
+    Z.spar = Z.stufe >= 2
   }
   function effekte(G, dt) {
     const { c, u, X, Y, S, t } = G, M = Z.M, R = Math.random, neu = (k, x, y, vx, vy, T, s) => { if (staub.length < 160) staub.push({ k, x, y, vx, vy, t: 0, T, s }) }
     if (vorher && vorher.S === S) {
       if (vorher.mode === 'air' && S.mode === 'run') { const w = clamp(-vorher.vy / 8, 0.3, 1.2); for (let i = 0; i < 14 * w; i++) neu('staub', S.x + (R() - 0.5) * 0.3, S.y + 0.04, (R() - 0.5) * 4 * w, R() * 0.9, 0.35 + R() * 0.3, 0.05 + R() * 0.08); neu('ring', S.x, S.y + 0.03, 0, 0, 0.3, 0.7 * w) }
-      if (S.falls > vorher.falls) { for (let i = 0; i < 34; i++) neu('tropf', vorher.x + (R() - 0.5) * 0.7, -0.9, (R() - 0.5) * 3.4, 2 + R() * 5, 0.9, 0.03 + R() * 0.06); neu('ring', vorher.x, -0.9, 0, 0, 0.5, 1.6); ninjaHalle.plumps(t, vorher.x) }
+      if (S.falls > vorher.falls) { for (let i = 0; i < 60; i++) neu('tropf', vorher.x + (R() - 0.5) * 0.7, -0.9, (R() - 0.5) * 3.4, 2 + R() * R() * 8, 1.1, 0.03 + R() * 0.06); neu('ring', vorher.x, -0.9, 0, 0, 0.5, 1.6); neu('ring', vorher.x, -0.9, 0, 0, 0.9, 2.6); ninjaHalle.plumps(t, vorher.x) }
       if (S.mode === 'run' && !S.onBeam && S.vx > 3 && R() < dt * 11) neu('staub', S.x - 0.25, S.y + 0.03, -0.6, 0.3, 0.35, 0.05)
       if (vorher.mode === 'air' && S.mode !== 'air' && S.mode !== 'run' && ninjaJ) for (let i = 0; i < 6; i++) neu('funke', ninjaJ.hl[0], ninjaJ.hl[1], (R() - 0.5) * 3, R() * 2.4, 0.3 + R() * 0.2, 0.03)
     }
@@ -8349,38 +8626,49 @@ const ninjaNeuBild = (() => {
     c.font = '600 13px Figtree,sans-serif'; c.fillStyle = Math.sin(t * 5) > -0.3 ? Z.GOLD : 'rgba(247,194,90,.6)'; c.fillText((S.fm >= S.fmx - 0.05 ? 'Volle Form! ' : '+' + ninjaT(S.restT) + ' s · ') + (ninjaDesk ? 'Leertaste zum Weiterlaufen' : 'Tippen zum Weiterlaufen'), W / 2, y + 38)
   }
 
+  /* Anfang und Ende eines Geräts. Was hier keine Zahl liefert, wird nie gezeichnet, deshalb prüft der Spieltest alle Arten. */
+  function spanne(b) { const a = b.x0 !== undefined ? b.x0 : b.x, e = b.kind === 'flybar' ? b.sup[b.sup.length - 1][0] : b.kind === 'glasses' ? b.hooks[b.hooks.length - 1][0] : b.kind === 'drip' ? b.plates[b.plates.length - 1].x1 : b.kind === 'hlab' ? b.segs[b.segs.length - 1][2] : b.x1 || (b.path ? b.path[b.path.length - 1][0] : b.x + 2), s = b.kind === 'flybar' ? b.sup[0][0] : b.kind === 'glasses' ? b.hooks[0][0] : b.kind === 'drip' ? b.plates[0].x0 : a; return [s, e] }
   /* ---------- das Bild ---------- */
   function zeichnen(c, W, H, S, cam, t, fx, full, camY) {
     const C = S.C, dt = clamp(t - letzte, 0, 0.05), d = c.getTransform().a || 1; camY = camY || 0
-    /* Kommt das Gerät länger nicht mit, wird das Bild einfacher */
-    if (full && !document.hidden && t - letzte < 0.2) { langsam = clamp(langsam + (t - letzte > 0.027 ? 1 : -0.6), 0, 90); if (langsam >= 90) Z.spar = true } letzte = t
+    if (full) tempo(t - letzte)
+    letzte = t; Z.bild++
     if (Z.d !== d) Z.d = d
     stimmung(full)
     const u = Math.max(22, Math.min(46, W / 11.5)), b0 = H * (full ? 0.66 : 0.74), base = b0 + camY * u, X = x => (x - cam) * u, Y = y => base - y * u
     const G = { c, u, W, H, S, cam, camY, t, X, Y, b0, wy: Y(-0.9), T: Y(NINJA.TRUSS), near: S.mode === 'air' ? ninjaBarInReach(S) : -1 }, vis = (a, b) => X(b) > -80 && X(a) < W + 80, mitAlpha = (o, f) => { const a = ninjaVz(S, o); if (!a) return; c.globalAlpha = a; f(); c.globalAlpha = 1 }
-    const jubel = full ? ninjaKnall.jubel(G) : S.done ? 1 : 0, siegel = full && ninjaKnall.zeit(G) >= 0 && !ninjaKnall.aktiv.klein ? (ninjaKind === 'tour' && ninjaTour.stage >= 5 ? 'NINJA GEWINNER!' : 'GESCHAFFT!') : ''
+    if (full) ninjaShow.merken(G)
+    const jubel = full ? Math.max(ninjaKnall.jubel(G), ninjaShow.jubel(t)) : S.done ? 1 : 0, siegel = full && ninjaKnall.zeit(G) >= 0 && !ninjaKnall.aktiv.klein ? (ninjaKind === 'tour' && ninjaTour.stage >= 5 ? 'NINJA GEWINNER!' : 'GESCHAFFT!') : ''
     Z.greif = null; if (G.near >= 0) { const b = C.bars[G.near]; Z.greif = ninjaGrabPt(b, S.x, S.y + NINJA.REACH, S) }
-    c.save(); c.globalAlpha = 1
-    if (full && C.goal) { const z = ninjaKnall.kamera(G); if (z > 1.001) { const px = X(C.goal.x), py = Y(ninjaGoalY(S) + 1); c.translate(px, py); c.scale(z, z); c.translate(-px, -py) } }
-    ninjaKulisse.hinten(G, jubel, siegel); if (full) ninjaKnall.hinten(G); ninjaKulisse.traeger(G, jubel)
-    if (G.wy < H) { ninjaKulisse.wasser(G); ninjaKulisse.wellen(G, 0, 1) }
+    /* Kulisse, Feuerwerk und Träger kommen auf eine eigene, gröbere Zeichenfläche hinter dem Parcours. Das spart den größten Teil der Bildpunkte. */
+    const zoom = full && C.goal ? ninjaKnall.kamera(G) * ninjaShow.punch(t) : 1, nah = q => { if (zoom > 1.001) { const vorn = !S.fin && Math.abs(S.x - C.goal.x) > 3, px = X(vorn ? S.x : C.goal.x), py = Y(vorn ? S.y + 1 : ninjaGoalY(S) + 1); q.translate(px, py); q.scale(zoom, zoom); q.translate(-px, -py) } }
+    const bg = full && c.canvas.id === 'ninjaCv' ? $('#ninjaBg') : null, halb = bg && Z.stufe >= 2 && Z.bild % 2 && bg.width > 1
+    if (!halb) {
+      let q = c, g = G
+      if (bg) { const e = Math.min(d, Z.stufe ? 1 : 1.25), w = Math.round(W * e), h = Math.round(H * e); if (bg.width !== w || bg.height !== h) { bg.width = w; bg.height = h } q = bg.getContext('2d', { alpha: false }); q.setTransform(e, 0, 0, e, 0, 0); g = { ...G, c: q } }
+      q.save(); q.globalAlpha = 1; nah(q)
+      ninjaKulisse.hinten(g, jubel, siegel); if (full) { ninjaShow.laser(g, jubel); ninjaKnall.hinten(g) } ninjaKulisse.traeger(g, jubel)
+      if (g.wy < H) { ninjaKulisse.wasser(g); ninjaKulisse.wellen(g, 0, 1) }
+      q.restore()
+    }
+    if (bg) c.clearRect(0, 0, W, H)
+    c.save(); c.globalAlpha = 1; nah(c)
     C.bars.forEach((b, k) => { if (b.kind === 'ledge' && vis(b.x0 - 1, b.x1 + 1)) mitAlpha(b, () => ninjaGeraete.tafel(G, b, k)); if (b.kind === 'ladder' && vis(b.x - 2, b.x + 2)) mitAlpha(b, () => ninjaGeraete.leiter(G, b, k)) })
-    for (const p of C.plat) if (vis(p.x0 - 1, p.x1 + (p.top ? 80 : 1))) mitAlpha(p, () => ninjaGeraete.plattform(G, p))
+    for (const p of C.plat) if (vis(p.x0 - 1, p.x1 + (p.top ? 80 : 1))) mitAlpha(p, () => { ninjaGeraete.plattform(G, p); if (full) ninjaShow.lauflicht(G, p) })
     if (C.wall && vis(C.wall.x - C.wall.r - 3, C.wall.x + 5)) ninjaGeraete.wand(G)
     if (C.goal && vis(C.goal.x - 3, C.goal.x + 3)) ninjaKnall.buzzer(G)
-    C.bars.forEach((b, k) => { const a = b.x0 !== undefined ? b.x0 : b.x, e = b.kind === 'flybar' ? b.sup[b.sup.length - 1][0] : b.kind === 'glasses' ? b.hooks[b.hooks.length - 1][0] : b.kind === 'drip' ? b.plates[b.plates.length - 1].x1 : b.kind === 'hlab' ? b.segs[b.segs.length - 1][2] : b.x1 || b.x + 2, s = b.kind === 'flybar' ? b.sup[0][0] : b.kind === 'glasses' ? b.hooks[0][0] : b.kind === 'drip' ? b.plates[0].x0 : a; if (vis(s - 5, e + 5)) mitAlpha(b, () => ninjaGeraete.geraet(G, b, k)) })
-    const look = ninjaLook(); if (full) ninjaGhostDraw(c, u, X, Y, S, t); schatten(G); ninjaCosmetic(c, u, X, Y, S, t, look)
+    C.bars.forEach((b, k) => { const [s, e] = spanne(b); if (vis(s - 5, e + 5)) mitAlpha(b, () => ninjaGeraete.geraet(G, b, k)) })
+    const look = ninjaLook(); if (full) { ninjaGhostDraw(c, u, X, Y, S, t); ninjaShow.fontaene(G); ninjaShow.band(G) } schatten(G); ninjaCosmetic(c, u, X, Y, S, t, look)
     const k = 1 - 0.1 * (S.dz || 0); if (k !== 1) { c.save(); c.translate(X(S.x), Y(S.y)); c.scale(k, k); c.translate(-X(S.x), -Y(S.y)) } ninjaMan(c, u, X, Y, S, t, look); if (k !== 1) c.restore()
     if (S.carry && S.mode === 'air') { const [hx, hy] = ninjaHands(S), [px, py] = ninjaCarryPt(S); ninjaGeraete.seilgriff(G, S.carry, px, py, hx, hy) }
     for (const p of C.plat) if (p.qs > 0 && vis(p.x0 - 1, p.x1 + 1)) ninjaGeraete.schraeg(G, p)
-    if (full) { ninjaGhostRec(S); effekte(G, dt) } if (G.wy < H) ninjaKulisse.wellen(G, 1, 3)
+    if (full) { ninjaGhostRec(S); effekte(G, dt); ninjaShow.zugriff(G) } if (G.wy < H) ninjaKulisse.wellen(G, 1, 3)
     if (!S.fin) anzeigen(G); if (full) ninjaKnall.vorn(G)
     for (const p of fx) if (p.text) { const q = p.t / p.T, z = q < 0.14 ? 0.5 + q * 4.6 : 1.14 - Math.min(0.14, (q - 0.14) * 1.5); c.globalAlpha = clamp((1 - q) * 2.4, 0, 1); wort(c, p.text, clamp(X(p.x), u * 2, W - u * 2), Y(p.y), u * 0.68 * z, p.col) } c.globalAlpha = 1
     c.restore()
-    const v = Z.kachel('vig', 160, 160, (q, w, h) => { const g = q.createRadialGradient(w / 2, h * 0.55, w * 0.36, w / 2, h * 0.55, w * 0.8); g.addColorStop(0, 'rgba(6,2,18,0)'); g.addColorStop(1, 'rgba(6,2,18,.5)'); q.fillStyle = g; q.fillRect(0, 0, w, h) }, 1); c.drawImage(v.cv, 0, 0, W, H)
-    if (!Z.spar && Z.kulisse === 'arena') { const kn = Z.kachel('korn', 220, 220, (q, w, h) => { const im = q.createImageData(w, h), r = Z.zufall(5); for (let i = 0; i < im.data.length; i += 4) { im.data[i] = im.data[i + 1] = im.data[i + 2] = r() > 0.5 ? 255 : 0; im.data[i + 3] = r() * 17 } q.putImageData(im, 0, 0) }, 1); c.fillStyle = c.createPattern(kn.cv, 'repeat'); c.fillRect(0, 0, W, H) }
     if (full && S.fm !== undefined) form(G)
   }
+  zeichnen.spanne = spanne
   return zeichnen
 })()
 /* Zeile in den Einstellungen. Solange „Klassisch“ gewählt ist, ändert sich für niemanden etwas. */

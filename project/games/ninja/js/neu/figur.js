@@ -26,6 +26,7 @@ const ninjaFigur = (() => {
     if (S.carry) return N
     const hoch = J.hl[1] > J.sh[1] + 0.3
     if (!hoch) { N.hl = [J.sh[0] + mix(0.5, 0.36, k), J.sh[1] + mix(0.1, 0.4, k)]; N.hr = [J.sh[0] - mix(0.46, 0.3, k), J.sh[1] + mix(0.22, -0.3, k)] }
+    else { N.hl = [J.sh[0] + 0.36, J.sh[1] + 0.34]; N.hr = [J.sh[0] + 0.2, J.sh[1] + 0.52] }
     /* kurz vor dem Griff streckt er sich danach */
     if (greif) { const dx = greif[0] - J.sh[0], dy = greif[1] - J.sh[1], l = Math.hypot(dx, dy) || 1, w = Math.min(l, 0.62) / l; N.hl = [J.sh[0] + dx * w + 0.05, J.sh[1] + dy * w]; N.hr = [J.sh[0] + dx * w - 0.06, J.sh[1] + dy * w + 0.03] }
     return N
@@ -77,25 +78,106 @@ const ninjaFigur = (() => {
       const tritt = j => [b.x - 0.1, J.hl[1] - 1.42 + (j === g ? 0.22 : 0) * q + (j === g ? 0 : 0.22) * (1 - q)]
       return { ...J, hl: g ? halt : vorn, hr: g ? vorn : halt, fl: tritt(1), fr: tritt(0) }
     }
-    /* Sprossenleiter: die Hand, die vorgreift, hält die nächste Sprosse */
-    if (m === 'monkey' && S.rk % 2) return { ...J, hl: J.hr, hr: J.hl }
+    return geste(J, S, t, dt, b)
+  }
+  /* ---------- Schwingen, Stemmen, Balancieren ---------- */
+  const an = (o, a, l) => [o[0] + Math.sin(a) * l, o[1] - Math.cos(a) * l]
+  /* Beine beim Schwingen: vorwärts schlagen sie nach vorn und strecken sich, rückwärts werden sie angezogen und schwingen nach hinten aus */
+  function pendel(N, a, v, holen = 0) {
+    const vor = Math.max(0, v), rueck = Math.max(0, -v)
+    N.hip = an(N.sh, a + 0.16 * v - 0.05, 0.61 - 0.05 * holen)
+    N.fl = an(N.hip, a + 0.14 + 0.62 * vor - 0.3 * rueck + holen, 0.93 - 0.1 * vor - 0.22 * rueck - 0.42 * holen)
+    N.fr = an(N.hip, a - 0.04 + 0.4 * vor - 0.62 * rueck + holen * 0.8, 0.95 - 0.04 * vor - 0.33 * rueck - 0.36 * holen)
+    return N
+  }
+  function geste(J, S, t, dt, b) {
+    const m = S.mode, N = { ...J }, art = b.kind
+    if (V.gn !== m + S.bar + (S.rk || 0)) { V.gn = m + S.bar + (S.rk || 0); V.g0t = t; if (V.gm2 !== m) { V.gm2 = m; V.om = 0 } }
+    const folgt = (z, rate = 9) => (V.om += (clamp(z, -1, 1) - V.om) * (1 - Math.exp(-dt * rate))), seit = t - V.g0t
+    if (m === 'hang' || m === 'pole' || m === 'fly' || m === 'hook' || m === 'monkey') {
+      const a = S.th || 0, v = folgt((S.om || 0) / 2.6), h = [(J.hl[0] + (m === 'monkey' ? J.hl[0] : J.hr[0])) / 2, (J.hl[1] + (m === 'monkey' ? J.hl[1] : J.hr[1])) / 2], fang = Math.max(0, 1 - seit / 0.35)
+      /* beim Fangen gehen die Arme lang und die Beine schwingen nach */
+      if (m !== 'pole') { N.sh = an(h, a, 0.52 + 0.06 * fang); N.head = [N.sh[0] - 0.03 + 0.05 * v, N.sh[1] + 0.205] }
+      pendel(N, a, m === 'fly' && S.ff ? 0.9 : v, m === 'fly' && S.ff ? 0.25 : 0)
+      if (m === 'hang') {
+        if (art === 'rope') { if (b.ring) { N.hl = [h[0] + 0.05, h[1] - 0.06]; N.hr = [h[0] - 0.05, h[1] - 0.06] } else { N.hl = an(h, a, 0.06); N.hr = an(h, a, -0.16); N.fl = an(N.hip, a + 0.2 + 0.3 * v, 0.7); N.fr = an(N.hip, a - 0.1 + 0.3 * v, 0.78) } }
+        else if (art === 'bag') { /* der Boxsack wird umklammert */ N.hl = [h[0] + 0.24, h[1] + 0.1]; N.hr = [h[0] - 0.28, h[1] + 0.02]; N.sh = an(h, a, 0.26); N.sh[0] -= 0.3; N.head = [N.sh[0] - 0.02, N.sh[1] + 0.23]; N.hip = an(N.sh, a - 0.05, 0.6); N.fl = [N.hip[0] + 0.52, N.hip[1] - 0.12 - 0.06 * v]; N.fr = [N.hip[0] + 0.44, N.hip[1] - 0.46 + 0.06 * v] }
+        else { const br = art === 'wheel' ? 0.13 : art === 'stamp' ? 0.15 : 0.11, sr = art === 'stamp' ? 0 : 0.45; N.hl = [h[0] + br, h[1] + br * sr]; N.hr = [h[0] - br, h[1] - br * sr] }
+      }
+      if (m === 'fly') { N.hl = [J.hl[0] + 0.1, J.hl[1]]; N.hr = [J.hr[0] - 0.1, J.hr[1]] }
+      if (m === 'monkey') { /* eine Hand hält, die andere holt im Schwung aus und greift zur nächsten Sprosse */
+        const q = weich(clamp((a + 0.35) / 0.9, 0, 1)), letzte = S.rk >= b.n - 1, w = letzte ? [h[0] - 0.1, h[1]] : [mix(h[0] - 0.42, h[0] + NINJA.RUNG * 0.93, q), h[1] - 0.52 * (1 - q) - 0.1 * Math.sin(Math.PI * q)]
+        if (S.rk % 2) { N.hr = h; N.hl = w } else { N.hl = h; N.hr = w }
+      }
+      return N
+    }
+    if (m === 'ladder') { /* Himmelsleiter: Stange breit gefasst, Knie anziehen, dann den Körper hochreißen */
+      const by = J.hl[1], x = b.x - 0.38, k = clamp(S.lf ? S.lvv / 4 : 0, 0, 1), l = S.lf ? 0 : S.lc || 0, ab = S.lf && S.lvv < 0 ? 1 : 0
+      N.hl = [x + 0.27, by + 0.1]; N.hr = [x - 0.27, by - 0.1]; N.sh = [x, by - 0.52 + 0.2 * k - 0.05 * l]; N.head = [x + 0.02, N.sh[1] + 0.22]; N.hip = [x - 0.06 * l, N.sh[1] - 0.62 + 0.1 * l]
+      N.fl = [N.hip[0] + 0.12 + 0.3 * l + 0.05 * ab, N.hip[1] - 0.94 + 0.5 * l + 0.06 * k]; N.fr = [N.hip[0] - 0.06 + 0.3 * l - 0.12 * k, N.hip[1] - 0.93 + 0.44 * l + 0.14 * k]
+      return N
+    }
+    if (m === 'slide') { const h = J.hl, z = Math.sin(t * 5.2) * 0.5 + 0.4; N.hl = [h[0] + 0.13, h[1]]; N.hr = [h[0] - 0.13, h[1]]; const a = Math.atan2(J.sh[0] - h[0], h[1] - J.sh[1]); return pendel(N, a, folgt(z), 0.22) }
+    if (m === 'drum') { const h = J.hl, v = folgt((S.dw || 0) / 3 + 0.4 * Math.sin(t * 4)); N.hl = [h[0] + 0.1, h[1]]; N.hr = [h[0] - 0.1, h[1]]; N.sh = an(h, -0.12 * v, 0.52); N.head = [N.sh[0] - 0.02, N.sh[1] + 0.205]; return pendel(N, -0.18 * v, v) }
+    if (m === 'sab') { const v = folgt(-(S.vx || 0) / 3), h = [(J.hl[0] + J.hr[0]) / 2, J.hl[1]]; N.hl = [h[0] + 0.12, h[1]]; N.hr = [h[0] - 0.12, h[1]]; N.sh = an(h, 0.18 * v, 0.53); N.head = [N.sh[0] - 0.02, N.sh[1] + 0.205]; return pendel(N, 0.42 * v, v * 0.7) }
+    if (m === 'bflip') { const z = Math.exp(-seit * 1.6) * Math.sin(seit * 8), h = [(J.hl[0] + J.hr[0]) / 2, J.hl[1]]; N.sh = an(h, 0.1 * z, 0.53); N.head = [N.sh[0] - 0.02, N.sh[1] + 0.205]; return pendel(N, 0.2 * z, 0.8 * z) }
+    if (m === 'blk' || m === 'drip') { /* Hände wandern: der Körper schaukelt mit, die Beine strampeln gegen */
+      const h = [(J.hl[0] + J.hr[0]) / 2, (J.hl[1] + J.hr[1]) / 2], g = V.gh || h, vh = dt > 0 ? Math.hypot(h[0] - g[0], h[1] - g[1]) / dt : 0; V.gh = h; V.gw = (V.gw || 0) + Math.min(0.08, vh * dt); V.gv += (Math.min(1, vh / 0.5) - V.gv) * (1 - Math.exp(-dt * 10))
+      const q = V.gw * 6.5, k = V.gv, z = Math.sin(q) * k
+      if (m === 'blk') { const A = Math.max(0, Math.sin(q)) * k, B = Math.max(0, -Math.sin(q)) * k; N.hl = [h[0] + 0.13 + 0.06 * z, h[1] + 0.1 * A]; N.hr = [h[0] - 0.13 - 0.06 * z, h[1] + 0.1 * B] }
+      N.hip = [J.hip[0] - 0.09 * z, J.hip[1]]; N.fl = [J.fl[0] + 0.1 + 0.26 * z, J.fl[1] + 0.12 * Math.max(0, z)]; N.fr = [J.fr[0] - 0.05 - 0.26 * z, J.fr[1] + 0.12 * Math.max(0, -z)]
+      return N
+    }
+    if (m === 'glass') { const v = folgt(Math.sin(S.gphi || 0)); N.hip = [J.hip[0] - 0.1 * v, J.hip[1]]; N.fl = [J.fl[0] + 0.12 + 0.36 * v, J.fl[1] + 0.12 * Math.abs(v)]; N.fr = [J.fr[0] - 0.08 + 0.22 * v, J.fr[1] + 0.08 * Math.max(0, -v)]; return N }
+    if (m === 'sling') { const h = J.hl, k = S.sg || 0; N.hl = [h[0] + 0.15, h[1]]; N.hr = [h[0] - 0.15, h[1]]; N.fl = [J.fl[0] + 0.12 * Math.sin(t * 9) * k + 0.05, J.fl[1] + 0.12 * k]; N.fr = [J.fr[0] - 0.1 * Math.sin(t * 9) * k, J.fr[1]]; return N }
+    if (m === 'trap') { /* in die Knie und wieder hoch, wie beim Schaukeln im Stehen */ const v = folgt((S.om || 0) / 2.4), k = 0.24 * (0.5 - 0.5 * v), a = S.th || 0, ux = -Math.sin(a), uy = Math.cos(a), px = Math.cos(a), py = Math.sin(a); for (const e of ['hip', 'sh', 'head']) N[e] = [J[e][0] - ux * k + px * 0.1 * v * (e === 'hip' ? 1.6 : -0.6), J[e][1] - uy * k + py * 0.1 * v * (e === 'hip' ? 1.6 : -0.6)]; return N }
+    if (m === 'chim') { /* beim Hochstemmen drückt der Körper durch */ const z = Math.sin(t * 7) * 0.02; N.sh = [J.sh[0], J.sh[1] + z]; N.head = [J.head[0], J.head[1] + z]; return N }
+    if (m === 'lgrip') { const z = Math.sin(t * 13) * 0.035; N.fl = [J.fl[0], J.fl[1] + z]; N.fr = [J.fr[0], J.fr[1] - z]; N.head = [J.head[0] + z * 0.6, J.head[1]]; return N }
+    if (m === 'pizza') { const v = folgt((S.pvv || 0) / 4); N.fl = [J.fl[0] + 0.08, J.fl[1] - 0.05 * v]; N.fr = [J.fr[0] - 0.14, J.fr[1] - 0.02 * v]; return N }
     return J
+  }
+  /* Schritte auf schmalem oder wackligem Untergrund, Arme rudern je nach Schieflage */
+  function balance(J, S, t, p) {
+    const N = { ...J }, rolle = p && p.roll, ball = p && p.ball, log = S.mode === 'log', geht = Math.abs(S.vx || 0) > 0.25 && !log, L = 1.15, fx = S.x, fy = S.y, l = S.lean || 0
+    const q = log ? 0 : rolle ? (S.x + t * 2.3) / 0.9 : ball ? t * 1.7 : S.x / L, schritt = z => { z -= Math.floor(z); const w = rolle || ball ? 0.17 : 0.27; if (z < 0.55) return [mix(w, -w, z / 0.55), 0]; const a = (z - 0.55) / 0.45; return [mix(-w, w, weich(a)), (rolle || ball ? 0.13 : 0.19) * Math.sin(Math.PI * a)] }
+    if (log) { N.fl = [J.fl[0] - 0.06, J.fl[1]]; N.fr = [J.fr[0] + 0.06, J.fr[1]] } else if (geht || rolle || ball) { const A = schritt(q), B = schritt(q + 0.5); N.fl = [fx + A[0], fy + A[1]]; N.fr = [fx + B[0], fy + B[1]] }
+    /* leicht in die Knie, Hüfte steuert gegen */
+    const tief = 0.07 + 0.09 * Math.abs(l) + (log ? 0.05 : 0), geg = -0.1 * l; N.hip = [J.hip[0] + geg, J.hip[1] - tief]; N.sh = [J.sh[0], J.sh[1] - tief]; N.head = [J.head[0] - 0.04 * l, J.head[1] - tief]
+    const w = clamp((Math.abs(l) - 0.25) / 0.5, 0, 1), k = t * 13, a = -l * 0.95 + Math.sin(t * 2.6) * 0.07
+    N.hl = [N.sh[0] + Math.cos(a) * 0.58 + 0.16 * w * Math.cos(k), N.sh[1] - Math.sin(a) * 0.58 + 0.06 + 0.24 * w * Math.sin(k)]; N.hr = [N.sh[0] - Math.cos(a) * 0.58 + 0.16 * w * Math.cos(k + 2.4), N.sh[1] + Math.sin(a) * 0.58 + 0.06 + 0.24 * w * Math.sin(k + 2.4)]
+    return N
+  }
+  /* über die Kante: erst hochziehen, dann ein Bein aufsetzen und aufstehen */
+  function hochziehen(J, S) {
+    const k = S.cl || 0, N = { ...J }, kante = [S.clx1 - 0.2, S.cly1], q = weich(clamp((k - 0.3) / 0.35, 0, 1)), z = weich(clamp((k - 0.68) / 0.32, 0, 1))
+    N.fl = [mix(J.hip[0] + 0.12, kante[0] + 0.18, q), mix(J.hip[1] - 0.86, kante[1] + 0.02, q)]; N.fr = [mix(J.hip[0] - 0.22, S.clx1 - 0.08, z), mix(J.hip[1] - 0.84 + 0.2 * Math.sin(k * 9), S.cly1, z)]
+    if (k < 0.78) { N.hl = [kante[0] - 0.02, kante[1] + 0.03]; N.hr = [kante[0] - 0.24, kante[1] + 0.02] } else { N.hl = [J.sh[0] + 0.32, J.sh[1] - 0.26]; N.hr = [J.sh[0] - 0.3, J.sh[1] - 0.3] }
+    return N
+  }
+  /* die gewölbte Wand hinauf: der freie Fuß löst sich von der Fläche */
+  function wandlauf(J, S) {
+    const w = S.C.wall, q = S.ws / 1.25, f = z => { z -= Math.floor(z); const s = z < 0.5 ? mix(0.3, -0.3, z / 0.5) : mix(-0.3, 0.34, weich((z - 0.5) / 0.5)), [x, y, a] = ninjaWallPt(w, S.ws + s), h = z < 0.5 ? 0 : 0.26 * Math.sin(Math.PI * (z - 0.5) * 2); return [x - 0.05 - Math.sin(a) * h, y + Math.cos(a) * h] }
+    return { ...J, fl: f(q), fr: f(q + 0.5) }
   }
   let V = { S: null }
   function haltung(J, S, t, greif) {
     let N = J
     const lauf = S.mode === 'run' && !S.fin && !S.onBeam && !S.rest && !(S.freeze > 0) && S.vx > 0.4 && Math.abs(J.fl[0] - J.fr[0]) < 1.2, p = lauf && S.C ? ninjaGround(S.C, S.x, S.y, S) : null
+    const p2 = S.C && S.mode === 'run' ? ninjaGround(S.C, S.x, S.y, S) : null
     if (lauf && !(p && (p.ball || p.beam)) && !(p && p.top && S.C.goal && (S.done || S.x >= S.C.goal.x - 0.55))) N = laufen(J, S, t)
     else if (S.mode === 'air' && !S.fin) N = fliegen(J, S, greif)
+    else if (!S.fin && (S.mode === 'log' || (S.mode === 'run' && !S.rest && p2 && (p2.ball || p2.beam)))) N = balance(J, S, t, p2)
+    else if (!S.fin && S.mode === 'climb') N = hochziehen(J, S)
+    else if (!S.fin && S.mode === 'wall') N = wandlauf(J, S)
     if (V.S !== S || t < V.t || t - V.t > 0.25) V = { S, t, art: '', off: null, land: -9, wucht: 0 }
     const dt = t - V.t
     if (N === J && !S.fin) N = greifen(J, S, t, dt)
-    const art = (S.fin ? 'fin' : S.mode) + S.bar + (S.hj || 0) + (S.rest ? 'r' : ''), aus = {}
+    const art = (S.fin ? 'fin' : S.mode) + S.bar + (S.hj || 0) + (S.mode === 'monkey' ? S.rk : '') + (S.rest ? 'r' : ''), aus = {}
     if (V.J && V.art && art !== V.art && Math.hypot(V.J.hip[0] - N.hip[0], V.J.hip[1] - N.hip[1]) < 0.9) { V.off = {}; for (const k of TEILE) V.off[k] = [V.J[k][0] + (V.vx || 0) * dt - N[k][0], V.J[k][1] + (V.vy || 0) * dt - N[k][1]]; V.o0 = t }
     if (V.art.startsWith('air') && S.mode === 'run') { V.land = t; V.wucht = clamp(-(V.fall || 0) / 9, 0.25, 1) }
     const fest = S.mode !== 'run' && S.mode !== 'air', a = V.off ? Math.exp(-(t - V.o0) * 15) : 0, ah = fest ? Math.exp(-(t - V.o0) * 34) : a, q = (t - V.land) / 0.26, tief = q < 1 && S.mode === 'run' ? 0.2 * V.wucht * Math.sin(Math.PI * Math.pow(q, 0.6)) : 0
     for (const k of TEILE) {
-      const f = HAENDE.includes(k) ? (k === 'hr' && S.mode === 'hlab' ? a : ah) : a
+      const f = HAENDE.includes(k) ? (k === 'hr' && ['hlab', 'hang', 'hook', 'fly'].includes(S.mode) ? Math.exp(-(t - V.o0) * 17) : ah) : a
       aus[k] = [N[k][0] + (V.off && f > 0.01 ? V.off[k][0] * f : 0), N[k][1] + (V.off && f > 0.01 ? V.off[k][1] * f : 0)]
       if (tief && k !== 'fl' && k !== 'fr') aus[k][1] -= tief * (k === 'hip' ? 1 : 1.15)
     }

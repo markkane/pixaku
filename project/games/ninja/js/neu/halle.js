@@ -19,7 +19,7 @@ const ninjaHalle = (() => {
       }
     }
     c.fillStyle = nah ? '#6f8f55' : '#9db18a'; c.fillRect(0, h - u * 0.5, w, u * 0.5)
-  })
+  }, Z.fern())
 
   /* ---------- Hallenwand mit ausgeschnittenen Fenstern ---------- */
   const FENSTER = [1.1, 5.9], FW = 3.9, FY = 7.6, FH = 4.5
@@ -42,7 +42,7 @@ const ninjaHalle = (() => {
       c.fillStyle = '#343e48'; for (const q of [1, 2]) c.fillRect((x + FW * q / 3 - 0.05) * u, FY * u, u * 0.1, FH * u); for (const q of [1, 2]) c.fillRect(x * u, (FY + FH * q / 3 - 0.05) * u, FW * u, u * 0.1)
       c.fillStyle = '#d9c39a'; c.fillRect((x - 0.25) * u, (FY + FH + 0.1) * u, (FW + 0.5) * u, u * 0.16)
     }
-  })
+  }, Z.fern())
   /* Kletterwand mit Überhang und bunten Griffen */
   const kletterwand = (u, i) => kachel('hklet' + i, u * 6, u * 9, (c, w, h) => {
     const z = zufall(51 + i * 7), P = i ? [[0.6, 9], [0.6, 2.4], [2.2, 0.8], [5.2, 0.8], [5.2, 9]] : [[0.4, 9], [0.9, 4.6], [0.3, 1.2], [4.4, 0.6], [5.5, 4], [5, 9]], col = i ? '#5f8f8a' : '#b08d62', weg = () => { c.beginPath(); P.forEach(([x, y], j) => (j ? c.lineTo(x * u, y * u) : c.moveTo(x * u, y * u))); c.closePath() }
@@ -50,7 +50,7 @@ const ninjaHalle = (() => {
     c.strokeStyle = 'rgba(20,20,30,.22)'; c.lineWidth = u * 0.03; for (let q = 1; q < 6; q++) { c.beginPath(); c.moveTo(0, q * 1.7 * u); c.lineTo(w, (q * 1.7 - 0.7) * u); c.moveTo(q * 1.2 * u, 0); c.lineTo((q * 1.2 + 0.4) * u, h); c.stroke() }
     c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.moveTo(0, h * 0.35); c.lineTo(w, h * 0.15); c.lineTo(w, h * 0.4); c.fill()
     for (let q = 0; q < 46; q++) { const x = (0.8 + z() * 4.2) * u, y = (1.2 + z() * 7.4) * u, f = misch(GRIFFE[Math.floor(z() * 6)], '#5a6060', 0.25), r = u * (0.07 + z() * 0.09); c.fillStyle = 'rgba(10,15,20,.3)'; c.beginPath(); c.ellipse(x + u * 0.03, y + u * 0.05, r * 1.3, r, z() * 3, 0, TAU); c.fill(); c.fillStyle = f; c.beginPath(); c.ellipse(x, y, r * 1.25, r * 0.9, z() * 3, 0, TAU); c.fill() } c.restore()
-  })
+  }, Z.fern())
   /* Übungsgeräte im Hintergrund, absichtlich blass */
   const TON = '#6b6f6a', b = (f, k = 0.38) => misch(f, TON, k)
   const geraete = (u, i) => kachel('hger' + i, u * 7, u * 5.5, (c, w, h) => {
@@ -62,7 +62,7 @@ const ninjaHalle = (() => {
     if (i === 2) { /* Sprungkasten, Bank, Mattenstapel */ for (let q = 0; q < 4; q++) B(0.6 + q * 0.08, q * 0.42, 1.9 - q * 0.16, 0.4, q === 3 ? rot : holz); for (let q = 0; q < 4; q++) B(3.1 + (q % 2) * 0.1, q * 0.3, 2.9, 0.28, q % 2 ? blau : gelb) }
     if (i === 3) { /* Netz zum Klettern */ L(1, 0, 2.1, 4.7, holz, 0.16); L(6, 0, 4.9, 4.7, holz, 0.16); L(2.1, 4.7, 4.9, 4.7, holz, 0.16); c.strokeStyle = b('#d8c49a'); c.lineWidth = u * 0.045; c.beginPath(); for (let q = 0; q <= 8; q++) { c.moveTo((1.15 + 4.7 * q / 8) * u, h - 0.5 * u); c.lineTo((2.15 + 2.7 * q / 8) * u, h - 4.6 * u) } for (let q = 0; q < 7; q++) { const y = 0.6 + q * 0.64, e = y / 4.7 * 1.05; c.moveTo((1.05 + e) * u, h - y * u); c.quadraticCurveTo(3.5 * u, h - (y - 0.12) * u, (5.95 - e) * u, h - y * u) } c.stroke() }
     if (i === 4) { /* schräge Tritte */ for (let q = 0; q < 4; q++) { const x = 0.7 + q * 1.5, s = q % 2 ? -1 : 1; c.beginPath(); c.moveTo((x + (s > 0 ? 0 : 1.1)) * u, h); c.lineTo((x + (s > 0 ? 1.1 : 0)) * u, h - 1.3 * u); c.lineTo((x + (s > 0 ? 1.1 : 0)) * u, h); c.closePath(); c.strokeStyle = '#30383f'; c.lineWidth = 3; c.stroke(); c.fillStyle = q % 2 ? gelb : rot; c.fill() } }
-  })
+  }, Z.fern())
 
   /* ---------- Leute beim Training ---------- */
   function mensch(c, u, x, y, t, art, i, jubel) {
@@ -82,24 +82,33 @@ const ninjaHalle = (() => {
     G(arme[0], haut, 0.115); if (art === 'trainer' && !(jubel > 0.1)) { c.fillStyle = '#e8e2d0'; c.save(); c.translate(x + 0.08 * s, y - 1.2 * s); c.rotate(-0.15); c.fillRect(-0.14 * s, -0.18 * s, 0.26 * s, 0.34 * s); c.restore() } c.lineCap = 'butt'; c.lineJoin = 'miter'
   }
 
+  /* Leute werden nur 15 Mal pro Sekunde neu gemalt und dazwischen kopiert */
+  const leute = new Map()
+  function person(c, u, x, y, t, art, i, jubel) {
+    if (jubel > 0.1) { mensch(c, u, x, y, t, art, i, jubel); return }
+    const id = art + i, d = Z.fern(), w = u * 3.2, h = u * 3.4, takt = Math.floor(t * 15 + i * 0.37); let k = leute.get(id)
+    if (!k || k.u !== u || k.d !== d) { if (leute.size > 24) leute.clear(); k = { cv: document.createElement('canvas'), u, d, takt: -1 }; k.cv.width = Math.ceil(w * d); k.cv.height = Math.ceil(h * d); leute.set(id, k) }
+    if (k.takt !== takt) { k.takt = takt; const q = k.cv.getContext('2d'); q.setTransform(d, 0, 0, d, 0, 0); q.clearRect(0, 0, w, h); mensch(q, u, w / 2, h - u * 0.2, t, art, i, 0) }
+    c.drawImage(k.cv, x - w / 2, y - h + u * 0.2, w, h)
+  }
   function hinten(G, jubel) {
     const { c, W, H, u, cam, camY, t } = G, b0 = G.b0, hoch = camY * u
     /* Himmel und Bäume, sichtbar nur durch die Fenster */
-    const w = wand(u), yw = b0 + hoch * 0.16 + u * 0.8, fu = yw - w.h + (FY + FH) * u, g = c.createLinearGradient(0, fu - FH * u, 0, fu); g.addColorStop(0, '#8fbcc8'); g.addColorStop(1, '#e8dcae'); c.fillStyle = '#20272f'; c.fillRect(0, 0, W, H); c.fillStyle = g; c.fillRect(0, fu - FH * u, W, FH * u)
+    const w = wand(u), yw = b0 + hoch * 0.16 + u * 0.8, fu = yw - w.h + (FY + FH) * u, g = c.createLinearGradient(0, fu - FH * u, 0, fu); g.addColorStop(0, '#8fbcc8'); g.addColorStop(1, '#e8dcae'); const unten = Math.min(H, G.wy + u * 0.1); c.fillStyle = '#20272f'; if (yw - w.h > 0) c.fillRect(0, 0, W, yw - w.h + 1); c.fillStyle = g; c.fillRect(0, fu - FH * u, W, FH * u)
     c.save(); c.beginPath(); c.rect(0, fu - FH * u, W, FH * u); c.clip(); const wind = Math.sin(t * 0.7) * 0.05; for (const nah of [0, 1]) { const k = baeume(u, nah); reihe({ ...G, cam: cam + wind * (nah ? 2 : 1) * 8 }, k, nah ? 0.05 : 0.025, fu - k.h + u * (nah ? 0.5 : 0.2)) } c.restore()
-    reihe(G, w, 0.14, yw - w.h); c.fillStyle = '#6a5238'; c.fillRect(0, yw - 1, W, Math.max(0, H - yw + 1))
+    reihe(G, w, 0.14, yw - w.h); c.fillStyle = '#6a5238'; c.fillRect(0, yw - 1, W, Math.max(0, Math.min(unten, b0 + hoch * 0.5 + u * 0.3) - yw + 1))
     /* Sonnenlicht fällt schräg durch die Fenster */
-    if (!Z.spar) je(G, 6, 0.14, (i, x) => Z.kegel(c, x + u * 0.2, fu - FH * u * 0.8, u * 9, u * 5.2, -0.5, '255,232,170', 0.42 * (1 - jubel)))
+    if (!Z.spar) je(G, 6, 0.14, (i, x) => Z.kegel(c, x + u * 0.2, fu - FH * u * 0.8, u * 9, u * 5.2, -0.5, '255,232,170', 0.42 * (1 - ninjaKnall.jubel(G))))
     /* Kletterwände, an jeder zweiten hängt jemand im Seil */
     const yk = b0 + hoch * 0.3 + u * 0.2
-    je(G, 13, 0.24, (i, x) => { const k = kletterwand(u, mod(i, 2)); x += u * 2; if (x < -k.w || x > W + k.w) return; c.drawImage(k.cv, x - k.w / 2, yk - k.h, k.w, k.h); if (mod(i, 2)) { const y = yk - u * (3 + 0.8 * Math.sin(t * 0.25 + i)); Z.linie(c, x, yk - k.h + u, x, y - u * 1.1, '#e8d9b0', u * 0.035); mensch(c, u * 0.8, x, y, t, 'klettert', i + 40, 0) } })
+    je(G, 13, 0.24, (i, x) => { const k = kletterwand(u, mod(i, 2)); x += u * 2; if (x < -k.w || x > W + k.w) return; c.drawImage(k.cv, x - k.w / 2, yk - k.h, k.w, k.h); if (mod(i, 2)) { const y = yk - u * (3 + 0.8 * Math.sin(t * 0.25 + i)); Z.linie(c, x, yk - k.h + u, x, y - u * 1.1, '#e8d9b0', u * 0.035); person(c, u * 0.8, x, y, t, 'klettert', i + 40, 0) } })
     /* Boden der Halle */
-    const yb = b0 + hoch * 0.5 + u * 0.35, bg = c.createLinearGradient(0, yb - u * 0.6, 0, yb + u); bg.addColorStop(0, '#77736a'); bg.addColorStop(1, '#4c4f52'); c.fillStyle = bg; c.fillRect(0, yb - u * 0.6, W, Math.max(0, H - yb + u * 0.6)); c.fillStyle = 'rgba(255,240,205,.25)'; c.fillRect(0, yb - u * 0.6, W, u * 0.05)
+    const yb = b0 + hoch * 0.5 + u * 0.35, bg = c.createLinearGradient(0, yb - u * 0.6, 0, yb + u); bg.addColorStop(0, '#77736a'); bg.addColorStop(1, '#4c4f52'); c.fillStyle = bg; c.fillRect(0, yb - u * 0.6, W, Math.max(0, unten - yb + u * 0.6)); c.fillStyle = 'rgba(255,240,205,.25)'; c.fillRect(0, yb - u * 0.6, W, u * 0.05)
     /* Geräte und Leute */
-    je(G, 11, 0.4, (i, x) => { const art = mod(i * 2 + 1, 5), k = geraete(u, art); if (x < -k.w || x > W + k.w) return; c.fillStyle = 'rgba(15,18,22,.28)'; c.beginPath(); c.ellipse(x, yb - u * 0.18, u * 3.2, u * 0.16, 0, 0, TAU); c.fill(); c.drawImage(k.cv, x - k.w / 2, yb - u * 0.2 - k.h, k.w, k.h); if (art === 0) mensch(c, u, x - u * 1.5, yb - u * 0.2, t, 'haengt', i + 70, 0) })
-    je(G, 6.3, 0.52, (i, x) => { const q = mod(i, 7); if (q === 4 || q === 6) return; x += u * (q % 3 - 1); if (x < -u * 2 || x > W + u * 2) return; c.fillStyle = 'rgba(15,18,22,.32)'; c.beginPath(); c.ellipse(x, yb + u * 0.1, u * 0.5, u * 0.09, 0, 0, TAU); c.fill(); mensch(c, u, x, yb + u * 0.1, t, ['trainer', 'dehnt', 'steht', 'winkt', '', 'dehnt'][q], i, jubel) })
+    je(G, 11, 0.4, (i, x) => { const art = mod(i * 2 + 1, 5), k = geraete(u, art); if (x < -k.w || x > W + k.w) return; c.fillStyle = 'rgba(15,18,22,.28)'; c.beginPath(); c.ellipse(x, yb - u * 0.18, u * 3.2, u * 0.16, 0, 0, TAU); c.fill(); c.drawImage(k.cv, x - k.w / 2, yb - u * 0.2 - k.h, k.w, k.h); if (art === 0) person(c, u, x - u * 1.5, yb - u * 0.2, t, 'haengt', i + 70, 0) })
+    je(G, 6.3, 0.52, (i, x) => { const q = mod(i, 7); if (q === 4 || q === 6) return; x += u * (q % 3 - 1); if (x < -u * 2 || x > W + u * 2) return; c.fillStyle = 'rgba(15,18,22,.32)'; c.beginPath(); c.ellipse(x, yb + u * 0.1, u * 0.5, u * 0.09, 0, 0, TAU); c.fill(); person(c, u, x, yb + u * 0.1, t, ['trainer', 'dehnt', 'steht', 'winkt', '', 'dehnt'][q], i, jubel) })
     /* Dunst, damit sich der Parcours abhebt. Beim Buzzer geht das Licht herunter. */
-    c.fillStyle = '#28343e'; c.globalAlpha = 0.2 + 0.42 * jubel; c.fillRect(0, 0, W, H); c.globalAlpha = 1
+    c.fillStyle = '#28343e'; c.globalAlpha = 0.2 + 0.42 * ninjaKnall.jubel(G); c.fillRect(0, 0, W, unten); c.globalAlpha = 1
   }
 
   /* ---------- Schaumstoffgrube ---------- */

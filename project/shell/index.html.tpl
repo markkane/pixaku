@@ -79,6 +79,7 @@
 %%INCLUDE games/ninja/js/neu/geraete.js%%
 %%INCLUDE games/ninja/js/neu/figur.js%%
 %%INCLUDE games/ninja/js/neu/knall.js%%
+%%INCLUDE games/ninja/js/neu/show.js%%
 %%INCLUDE games/ninja/js/neu/bild.js%%
 %%INCLUDE games/ninja/js/shop.js%%
 %%INCLUDE games/ninja/js/ach.js%%
