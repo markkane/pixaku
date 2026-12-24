@@ -184,6 +184,7 @@ async def main():
           ninjaKind=alt;ninjaSave.set('stil','klassisch');return{n,bad,arten:[...new Set(Object.keys(NINJA_KINDS).flatMap(k=>{try{return ninjaPractice(k,5,0).bars.map(b=>b.kind)}catch(e){return[]}}))].filter(k=>!ninjaGeraete.arten.includes(k))}})()""")
         check('Ninja: Neue Grafik zeichnet alle Hindernisse und das Finale fehlerfrei',r['n']>500 and not r['bad'] and not r['arten']);print('   ',r['n'],r['bad'][:3],r['arten']) if r['bad'] or r['arten'] else None
         check('Ninja: Neue Grafik kennt Anfang und Ende jedes Geräts',await ev("Object.keys(NINJA_KINDS).flatMap(k=>{try{return ninjaPractice(k,5,0).bars}catch(e){return[]}}).filter(b=>!ninjaNeuBild.spanne(b).every(Number.isFinite)).map(b=>b.kind).join()")=='')
+        r=await ev(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ninja_vergleich.js'),encoding='utf-8').read());check('Ninja: Vorgezeichnete Geräte sind vollständig zu sehen',r['n']>500 and not r['bad'],str(r['bad']))
         await ev("openSettings()");await wait(400);await pg.click('#ninjaStilSeg [data-v="neu"]');await wait(200);check('Ninja: Grafikstil lässt sich in den Einstellungen umschalten',await ev("ninjaStil()==='neu'&&ninjaKulisseFuer('prac')==='halle'&&ninjaKulisseFuer('tour')==='studio'&&ninjaKulisseFuer('day')==='studio'&&ninjaKulisseFuer('rnd')==='arena'&&document.querySelector('#ninja').classList.contains('ninjaNeu')"))
         await pg.click('#ninjaStilSeg [data-v="klassisch"]');await wait(200);await ev("closeSheet()");await wait(300)
         await ev("ninjaStart('day',true)")

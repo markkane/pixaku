@@ -88,6 +88,8 @@ const ninjaNB = (() => {
   function aufraeumen() {
     for (const [key, k] of kacheln) if (Z.bild - k.zuletzt > 240) { flaeche -= k.cv.width * k.cv.height; k.cv.width = k.cv.height = 0; kacheln.delete(key) }
   }
+  /* Handys dürfen Zeichenflächen verwerfen, während die App im Hintergrund liegt. Danach wird alles frisch gemalt. */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { kacheln.clear(); flaeche = 0 } })
   Z.kachel = (id, w, h, malen, d = Z.d) => {
     const key = id + '|' + Math.round(w) + '|' + Math.round(h) + '|' + d
     let k = kacheln.get(key)

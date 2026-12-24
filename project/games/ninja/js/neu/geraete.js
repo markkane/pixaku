@@ -164,7 +164,7 @@ const ninjaGeraete = (() => {
   const GERAET = {
     ledge() {}, ladder() {},
     bar(G, b, k) {
-      const { c, u, X, Y } = G, x = X(b.x), y = Y(b.y), T = Y(6.55)
+      const { c, u, X, Y } = G, x = X(b.x), y = Y(b.y), T = Y(b.y > HOCH ? b.y + 1.05 : 6.55)
       if (b.frame) { c.strokeStyle = Z.M.ink; c.lineWidth = u * 0.17; c.strokeRect(x - u * 0.75, y - u * 0.35, u * 1.5, u * 2.3); c.strokeStyle = ROT(); c.lineWidth = u * 0.1; c.strokeRect(x - u * 0.75, y - u * 0.35, u * 1.5, u * 2.3); c.strokeStyle = Z.M.lackH; c.lineWidth = u * 0.025; c.strokeRect(x - u * 0.77, y - u * 0.37, u * 1.5, u * 2.3) }
       halter(c, u, x + u * 0.28, T, x + u * 0.17, y - u * 0.08, 0.035); halter(c, u, x - u * 0.42, T, x - u * 0.13, y + u * 0.05, 0.035)
       gold(c, u, x - u * 0.24, y + u * 0.1, x + u * 0.27, y - u * 0.12, 0.15); c.fillStyle = ROT(); for (const s of [-1, 1]) { c.beginPath(); c.ellipse(x + s * u * 0.255, y - s * u * 0.11, u * 0.05, u * 0.1, -0.4, 0, TAU); c.fill() }
@@ -324,13 +324,14 @@ const ninjaGeraete = (() => {
     kugel(c, u, 0, 0, u * 0.12, Z.STAHL); c.restore(); const [gx, gy] = ninjaSpinGrip(b); return [X(gx), Y(gy)]
   }
   /* ---------- Unbewegtes nur einmal malen ---------- */
-  const nummern = new WeakMap()
+  const HOCH = 6.05, nummern = new WeakMap()
   let naechste = 1
   const nummer = o => { let n = nummern.get(o); if (!n) nummern.set(o, (n = naechste++)); return n }
   /* Malt einen Ausschnitt der Welt (Meter) in eine Kachel und kopiert ihn danach nur noch */
   function fest(G, o, x0, x1, y0, y1, malen) {
     const { c, u } = G, w = (x1 - x0) * u, h = (y1 - y0) * u
-    if (h * Z.d > 2600 || w * Z.d > 2600) { malen(G); return }
+    /* Z.direkt schaltet das Vorzeichnen ab, damit der Spieltest beide Wege vergleichen kann */
+    if (Z.direkt || h * Z.d > 2600 || w * Z.d > 2600) { malen(G); return }
     const k = Z.kachel('fest' + nummer(o) + Z.M.id, w, h, q => malen({ ...G, c: q, X: x => (x - x0) * u, Y: y => (y1 - y) * u, cam: x0 - 1, W: w + 2 * u, H: h, wy: (y1 + 0.9) * u, T: (y1 - NINJA.TRUSS) * u, near: -1 })), r = v => Math.round(v * Z.d) / Z.d
     c.drawImage(k.cv, r(G.X(x0)), r(G.Y(y1)), k.w, k.h)
   }
@@ -339,22 +340,33 @@ const ninjaGeraete = (() => {
     if ((p.top && G.S.C.wall) || p.roll || p.plank || p.domino || p.ball || p.board || p.tramp || p.qs > 0) { plattform(G, p); return }
     fest(G, p, p.x0 - (p.ramp || p.qs ? 1.5 : 0.3), p.x1 + (p.pole || p.qs ? 0.9 : 0.3), TIEF, p.y + (p.qs || p.pole ? 2.1 : 0.2), g => plattform(g, p))
   }
+  /* Oberkante des Ausschnitts. Hinter der Himmelsleiter hängen Geräte höher als der Träger, eine feste Höhe würde sie abschneiden. */
+  const oben = y => Math.max(6.7, y + 2.4)
   const AUSMASS = {
-    bar: b => [b.x - 1.1, b.x + 1.1, b.y - 2.2, 6.7],
+    bar: b => [b.x - 1.1, b.x + 1.1, b.y - 2.2, oben(b.y)],
     crope: b => [b.x - 0.8, b.x + 0.8, b.y0 - 0.3, (b.top || 6.5) + 0.3],
-    pole: b => [b.x - 0.4, b.x + 0.4, b.y0 - 0.3, 6.7],
-    monkey: b => (b.sw ? null : [b.x - 0.7, b.x + (b.n - 1) * NINJA.RUNG + 0.7, b.y - 0.4, 6.7]),
-    net: b => [b.x0 - 0.3, b.x1 + 0.4, b.y - 0.5, 6.7],
-    bblock: b => [b.xl - 0.5, b.xr + 0.5, b.yb - 0.2, 6.7],
-    hlab: b => [b.segs[0][0] - 0.4, b.segs[b.segs.length - 1][2] + 0.4, Math.min(...b.segs.map(q => Math.min(q[1], q[3]))) - 0.3, 6.7],
+    pole: b => [b.x - 0.4, b.x + 0.4, b.y0 - 0.3, oben(b.y1)],
+    monkey: b => (b.sw ? null : [b.x - 0.7, b.x + (b.n - 1) * NINJA.RUNG + 0.7, b.y - 0.4, oben(b.y)]),
+    net: b => [b.x0 - 0.3, b.x1 + 0.4, b.y - 0.5, oben(b.y)],
+    bblock: b => [b.xl - 0.5, b.xr + 0.5, b.yb - 0.2, oben(b.yt || b.yb + 3)],
+    hlab: b => [b.segs[0][0] - 0.4, b.segs[b.segs.length - 1][2] + 0.4, Math.min(...b.segs.map(q => Math.min(q[1], q[3]))) - 0.3, oben(Math.max(...b.segs.map(q => Math.max(q[1], q[3]))))],
   }
   function tafelFest(G, b, k) {
     if (!b.path && G.S.mode === 'ledge' && G.S.bar === k && G.S.st < 0.3) { tafel(G, b, k); return }
-    fest(G, b, b.x0 - 0.5, b.x1 + 0.5, TIEF, 6.7, g => tafel(g, b, k))
+    fest(G, b, b.x0 - 0.5, b.x1 + 0.5, TIEF, oben(b.path ? Math.max(...b.path.map(q => q[1])) : b.y), g => tafel(g, b, k))
+  }
+  /* Stangen und Haken hinter der Himmelsleiter hängen über dem großen Träger. Sie bekommen einen eigenen, an Seilen von der Decke. */
+  function hochtraeger(G, b) {
+    const bar = b.kind === 'bar', y = bar ? b.y : b.kind === 'glasses' ? b.hooks[0][1] : 0; if (y <= HOCH) return G
+    const { c, u, X, Y } = G, x0 = X(bar ? b.x - 1.28 : b.hooks[0][0] - 0.7), x1 = X(bar ? b.x + 1.28 : b.hooks[b.hooks.length - 1][0] + 0.9), yy = Y(y + 1.05)
+    for (const x of [x0 + u * 0.35, x1 - u * 0.35]) if (yy > 0) { linie(c, x, 0, x, yy, Z.M.ink, u * 0.1); linie(c, x, 0, x, yy, Z.STAHL, u * 0.045) }
+    kasten(c, u, x0, yy - u * 0.24, x1 - x0, u * 0.24, ROT(), 0.05)
+    return { ...G, T: yy }
   }
   /* Zeichnet ein Gerät und den grünen Ring, wenn es gerade gegriffen werden kann */
   function geraet(G, b, k) {
     const f = GERAET[b.kind]; if (!f) return
+    G = hochtraeger(G, b)
     const a = G.S.bar !== k && AUSMASS[b.kind] && AUSMASS[b.kind](b); let p
     if (a) fest(G, b, ...a, g => f(g, b, k, false)); else p = f(G, b, k, G.S.bar === k)
     if (G.near !== k) return
