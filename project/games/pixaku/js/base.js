@@ -16,11 +16,8 @@ const dec=s=>{const c=new Uint8Array(s.length);for(let i=0;i<s.length;i++)c[i]=s
 const inkCache={};const inkOn=h=>inkCache[h]||(inkCache[h]=lumOf(h)>150?'#0b1a24':'#ffffff');
 function paintImg(cv,img){cv.width=img.W;cv.height=img.H;const c=cv.getContext('2d'),d=c.createImageData(img.W,img.H),rgb=img.colors.map(hex2rgb);
   for(let i=0;i<img.cells.length;i++){const p=rgb[img.cells[i]];d.data[i*4]=p[0];d.data[i*4+1]=p[1];d.data[i*4+2]=p[2];d.data[i*4+3]=255}c.putImageData(d,0,0);return cv}
-/* Glaskachel und Glasquader in der Farbe des gewählten Looks */
+/* Rundes Rechteck nach dem gewählten Look und ein Glasstein mit sichtbarer Vorderkante */
 function rr(c,x,y,w,h,r){r*=RND;c.beginPath();if(r<=.5){c.rect(x,y,w,h);return}r=Math.min(r,w/2,h/2);c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-function tile(c,x,y,w,h,col,s,k){const g=Math.min(1.5,s*.05)*k,rad=Math.min(s*.24,9)*k;c.fillStyle=col;rr(c,x+g,y+g,w-2*g,h-2*g,rad);c.fill();
-  if(k>.02){const gr=c.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,`rgba(255,255,255,${.3*k})`);gr.addColorStop(.45,'rgba(255,255,255,0)');gr.addColorStop(1,`rgba(0,0,0,${.18*k})`);
-    c.fillStyle=gr;c.fill();c.strokeStyle=`rgba(255,255,255,${.3*k})`;c.lineWidth=1;c.stroke()}}
-
 const shade=(h,f)=>{const c=hex2rgb(h);return rgb2hex(c[0]*f,c[1]*f,c[2]*f)};
-function cubo(c,x,y,w,h,col,s,k){if(SKIN==='rund'||k<.05){tile(c,x,y,w,h,col,s,k);return}const d=Math.min(h*.3,s*.2)*k,g=Math.min(1.5,s*.05)*k;c.fillStyle=shade(col,.5);c.fillRect(x+g,y+h-d-g,w-2*g,d);tile(c,x,y,w,h-d,col,s,k)}
+function cubo(c,x,y,w,h,col,s,k){if(SKIN==='rund'||k<.05){glasTile(c,x,y,w,h,col,s,k,1,1);return}
+  const d=Math.min(h*.3,s*.2)*k,g=Math.min(2,s*.035)*k;c.fillStyle=shade(col,.42);glasPath(c,x+g,y+h*.5,w-2*g,h*.5-g,s*.15*k);c.fill();c.fillStyle=shade(col,.8);c.fillRect(x+g+s*.12,y+h-g-Math.max(1,d*.22),w-2*g-s*.24,Math.max(.6,d*.14));glasTile(c,x,y,w,h-d,col,s,k,1,1)}

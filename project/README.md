@@ -7,7 +7,7 @@ Dieses Verzeichnis enthält den Quellcode. Die fertige Web-App liegt im Wurzelve
 | Ordner | Inhalt |
 |---|---|
 | `shell/` | Der Rahmen: Seitengerüst (`index.html.tpl`), Grundstil und Looks (`css/`), Startseite, Speicher, Ton, Blätter und Navigation (`js/app.js`), Schnittstelle zu den Spielen (`js/games.js`), Einstellungen (`js/settings.js`), Effekte, 3D-Bibliothek, Zufall und Farben (`lib/`), Start (`js/boot.js`) |
-| `games/pixaku/` | Pixaku: Rätselgenerator (`core.js`), 3D-Brett (`r3.js`), Oberfläche in `js/`, eigene Bildschirme in `html/`, eigener Stil in `css/` |
+| `games/pixaku/` | Pixaku: Rätselgenerator (`core.js`), 3D-Brett (`r3.js`), Buntglas für 2D-Brett, Startseite und Lichtkarten (`js/glas.js`), Oberfläche in `js/`, eigene Bildschirme in `html/`, eigener Stil in `css/` |
 | `games/quest/` | Pias Quest: Regeln und Generator (`labcore.js`), Spiel und 3D (`lab.js`), Bosse, Filme, eigene Bildschirme und Stil |
 | `games/cosmodoku/` | Cosmodoku: Generator, Logikprüfung, vollständige Suche, Tagesdienst, Wertung und Erfolge (`core.js`), Kampagne mit fertigen Rätseln (`missions.js`), Spielfeld, Karte, Dienstplan, Logbuch und Startseite in `js/` |
 | `tools/` | Bau der HTML-Datei, Bau der Web-App, Veröffentlichung |

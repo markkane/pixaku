@@ -73,6 +73,7 @@ async def main():
             return await ev("(()=>{const q=G.rects.get(G.cellR[%d*G.W+%d]);return !!q&&q.x===%d&&q.y===%d&&q.w===%d&&q.h===%d&&q.valid})()"%(y,x,x,y,w,h))
         check('Pixaku: Zielhilfe rastet einen knapp über die Kante gezogenen Block auf das richtige Rechteck ein',await _aimdrag(True))
         check('Pixaku: Ohne Zielhilfe bleibt der verrutschte Block, wie er gezogen wurde',not await _aimdrag(False))
+        check('Pixaku: Licht des Bretts stimmt nach Zügen mit einem vollen Neuaufbau überein',await ev("(()=>{const rs=G.puz.rects.filter(r=>r.w*r.h>1);for(let i=0;i<30;i++){const r=rs[i*7%rs.length],q=G.rects.get(G.cellR[r.cy*G.W+r.cx]);if(q)removeRect(q.id);else addRect(r.x,r.y,r.w,r.h,0,true);glasLight(G)}const a=G.light;G.light=null;const b=glasLight(G);return ['sharp','glow','halo'].every(k=>a[k].length===b[k].length&&a[k].every((v,i)=>Math.abs(v-b[k][i])<=1))})()"))
         await ev("store.del('aim');G=null;show('home')");await wait(300);noerr('Pixaku-Zielhilfe')
         await ev("openSettings()");await wait(400);check('Einstellungen öffnen sich',await ev("sheetOpen"));await ev("closeSheet()");await wait(500);noerr('Rahmen')
         # ---------- Ninja Gewinner 2033 ----------

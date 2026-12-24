@@ -14,18 +14,84 @@ function pixakuLogo(anim,run){
     L.forEach((g,li)=>{g.forEach((row,y)=>[...row].forEach((b,x)=>{if(b!=='1')return;const age=anim&&!reduce?(now-t0-(x0+x)*38-y*22)/260:1;if(age<=0){more=true;return}
       const t=Math.min(1,age),sc=.4+.6*(1-Math.pow(1-t,3));if(t<1)more=true;c.save();c.translate((x0+x+.5)*s,(y+.5)*s);c.scale(sc,sc);cubo(c,-s/2,-s/2,s,s,cols[li],s,1);c.restore()}));x0+=g[0].length+1});
     if(more)requestAnimationFrame(f)})(t0)}
-async function pixakuHero(){const run=++heroRun,cv=$('#hero'),c=cv.getContext('2d'),px=HOME.col,ph=HOME.hh,d=Math.min(3,devicePixelRatio||1);cv.width=px*d;cv.height=ph*d;let order=SPRITES.map((_,i)=>i).sort(()=>Math.random()-.5),oi=0;
-  while(run===heroRun&&$('#home').classList.contains('on')){
-    const puz=await buildPuzzle(spriteImage(SPRITES[order[oi++%order.length]]),12,mulberry32((Math.random()*1e9)|0)),{W,H}=puz,s=Math.min((px-16)/W,(ph-16)/H),ox=(px-W*s)/2,oy=(ph-H*s)/2;
-    const seq=puz.rects.map((r,i)=>i).sort(()=>Math.random()-.5),born=new Float64Array(seq.length).fill(1e18);
-    const paint=(now,k)=>{c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,px,ph);
-      for(const i of seq){const r=puz.rects[i],col=puz.colors[puz.cells[r.cy*W+r.cx]],x=ox+r.x*s,y=oy+r.y*s,w=r.w*s,h=r.h*s,age=now-born[i];
-        if(age>=0){const t=Math.min(1,age/240),sc=.8+.2*(1-Math.pow(1-t,3));c.save();c.translate(x+w/2,y+h/2);c.scale(sc,sc);cubo(c,-w/2,-h/2,w,h,col,s,k);c.restore()}
-        else{c.strokeStyle='rgba(255,255,255,.1)';c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,h-1);if(r.w*r.h>1){c.fillStyle='rgba(255,255,255,.75)';c.font=`700 ${s*.55}px PixNum,Figtree,system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(r.w*r.h,ox+(r.cx+.5)*s,oy+(r.cy+.5)*s+1)}}}};
-    if(reduce){born.fill(0);paint(1e6,0);return}
-    const t0=performance.now();seq.forEach((i,n)=>born[i]=t0+500+n*95);const end=t0+500+seq.length*95+400;
-    await new Promise(res=>{(function f(now){if(run!==heroRun)return res();const k=now<end?1:Math.max(0,1-(now-end)/600);paint(now,k);if(now<end+2600)requestAnimationFrame(f);else res()})(t0)});
-  }}
+/* Vorschau: ein kleines Brett baut sich auf. Gelandete Steine werden einmal in ein Bild gelegt, je Bild bewegen sich nur die neuen. */
+async function pixakuHero() {
+  const run = ++heroRun, cv = $('#hero'), c = cv.getContext('2d'), px = HOME.col, ph = HOME.hh, d = Math.min(2, devicePixelRatio || 1), order = SPRITES.map((_, i) => i).sort(() => Math.random() - .5)
+  cv.width = px * d
+  cv.height = ph * d
+  let oi = 0
+  while (run === heroRun && $('#home').classList.contains('on')) {
+    const puz = await buildPuzzle(spriteImage(SPRITES[order[oi++ % order.length]]), 12, mulberry32(Math.random() * 1e9 | 0)), { W, H } = puz,
+      s = Math.floor(Math.min((px - 28) / W, (ph - 28) / H) * d) / d, ox = Math.round((px - W * s) / 2 * d) / d, oy = Math.round((ph - H * s) / 2 * d) / d,
+      seq = puz.rects.map((r, i) => i).sort(() => Math.random() - .5), lay = document.createElement('canvas'), l = lay.getContext('2d'),
+      colOf = r => puz.colors[puz.cells[r.cy * W + r.cx]]
+    lay.width = cv.width
+    lay.height = cv.height
+    l.scale(d, d)
+    /* Mulden und Zahlen */
+    l.textAlign = 'center'
+    l.textBaseline = 'middle'
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        glasPath(l, ox + x * s + s * .08, oy + y * s + s * .08, s * .84, s * .84, s * .13)
+        l.fillStyle = 'rgba(0,0,0,.38)'
+        l.fill()
+        l.strokeStyle = 'rgba(180,210,240,.09)'
+        l.lineWidth = 1
+        l.stroke()
+      }
+    }
+    for (const r of puz.rects) if (r.w * r.h > 1) glasNumber(l, r.w * r.h, ox + r.cx * s, oy + r.cy * s, s, '#ffffff')
+    const paint = (r, t) => {
+      const x = ox + r.x * s, y = oy + r.y * s, w = r.w * s, h = r.h * s, col = colOf(r)
+      if (t >= 1) {
+        glasTile(l, x, y, w, h, col, s, 1, r.w, r.h)
+        return
+      }
+      const q = t - 1, e = .7 + .3 * (1 + 2.7 * q * q * q + 1.7 * q * q)
+      c.save()
+      c.translate(x + w / 2, y + h / 2 - (1 - t) * (1 - t) * s * .7)
+      c.scale(e, e)
+      glasTile(c, -w / 2, -h / 2, w, h, col, s, 1, r.w, r.h)
+      glasPath(c, -w / 2, -h / 2, w, h, s * .15)
+      c.fillStyle = `rgba(255,255,255,${.6 * (1 - t) * (1 - t)})`
+      c.fill()
+      c.restore()
+    }
+    const flat = document.createElement('canvas')
+    paintImg(flat, { W, H, colors: puz.colors, cells: puz.cells })
+    const show = (k, moving, now, t0) => {
+      c.setTransform(d, 0, 0, d, 0, 0)
+      c.clearRect(0, 0, px, ph)
+      c.drawImage(lay, 0, 0, px, ph)
+      for (const n of moving) paint(puz.rects[seq[n]], Math.max(0, (now - t0 - n * 95) / 260))
+      if (k > 0) {
+        c.globalAlpha = k
+        c.imageSmoothingEnabled = false
+        c.drawImage(flat, ox, oy, W * s, H * s)
+        c.globalAlpha = 1
+      }
+    }
+    if (reduce) {
+      show(1, [], 0, 0)
+      return
+    }
+    const t0 = performance.now() + 500, end = t0 + seq.length * 95 + 700
+    let landed = 0, still = false
+    await new Promise(res => {
+      (function f(now) {
+        if (run !== heroRun) return res()
+        while (landed < seq.length && now >= t0 + landed * 95 + 260) paint(puz.rects[seq[landed++]], 1)
+        const moving = [], k = Math.max(0, Math.min(1, (now - end) / 600))
+        for (let n = landed; n < seq.length && now > t0 + n * 95; n++) moving.push(n)
+        if (!still) show(k, moving, now, t0)
+        still = k === 1
+        if (now < end + 2600) requestAnimationFrame(f)
+        else res()
+      })(performance.now())
+    })
+  }
+}
 $('#bPlay').onclick=()=>{if(needTut()){startTutorial();return}seed=(Math.random()*2**32)>>>0;openSetup(true)};
 $('#bCont').onclick=e=>e.target.id==='contCv'||saves().length<2?resume():openSaves();$('#bCamp').onclick=()=>needTut()?startTutorial():show('camp');
 $('#campBack').innerHTML=I.back;$('#achBack').innerHTML=I.back;$('#campBack').onclick=$('#achBack').onclick=()=>show('home');$('#bDaily').onclick=()=>needTut()?startTutorial():openToday();$('#bArcade').onclick=()=>needTut()?startTutorial():arcadeStart();$('#bGal').onclick=()=>show('gallery');
@@ -45,7 +111,7 @@ function paintIcons(){paintImg($('#icDaily'),compact(pixling(12,12,mulberry32(ha
 /* Nach einer Pause wirft Android gezeichnete Flächen weg: alles neu zeichnen */
 function pixakuWake(){paintIcons();if($('#gallery').classList.contains('on'))renderGallery();
   if(G){G.pctx.clearRect(0,0,G.W,G.H);for(const r of G.rects.values())if(r.valid){G.pctx.fillStyle=r.col;G.pctx.fillRect(r.x,r.y,r.w,r.h)}
-    if(R3.ready){R3.lost=R3.r.getContext().isContextLost();if(R3.atlas)R3.atlas.needsUpdate=true;$('#gl').hidden=!use3D()}
+    if(R3.ready){R3.lost=R3.r.getContext().isContextLost();if(R3.atlas)R3.atlas.needsUpdate=true;R3.key='';R3.light=null;glasSkin=null;glasLayer.wellOf=0;glasLayer.wake=Date.now();glasLayer.light=glasLayer.haloOf=null;$('#gl').hidden=!use3D()}
     if($('#game').classList.contains('on')){resize();requestDraw()}}}
 /* Zurück-Taste oder Wischgeste am Rand, während ein Bild läuft */
 function pixakuBack(){if(!($('#game').classList.contains('on')&&G&&!G.won))return false;navPush();const edge=Date.now()-lastDown.t<1200&&(lastDown.x<52||lastDown.x>cw-52);
@@ -59,7 +125,7 @@ Shell.register({id:'pixaku',name:'Pixaku',tagline:'Shikaku trifft Pixel-Art',log
   settingsRows(){return `<button class="opt" id="o3d" role="switch"><span><b>3D-Ansicht</b><small id="o3dTxt"></small></span><i class="tg"></i></button><button class="opt" id="oAim" role="switch"><span><b>Zielhilfe</b><small>Rutscht ein Block beim Ziehen knapp über eine Feldkante, rastet er auf das passende Rechteck ein.</small></span><i class="tg"></i></button>`},
   settingsButtons(){const inGame=$('#game').classList.contains('on')&&G&&!G.won&&!A;return ($('#game').classList.contains('on')?'':'<button class="ghost" id="oTut">Tutorial</button>')+(inGame?'<button class="ghost" id="oClear">Brett leeren</button>':'')},
   settingsBind(s){const b=s.querySelector('#o3d'),sync=()=>{const on3=R3.on&&!R3.failed;b.classList.toggle('on',on3);b.setAttribute('aria-checked',on3);b.disabled=R3.failed;
-      s.querySelector('#o3dTxt').textContent=R3.failed?'Auf diesem Gerät nicht verfügbar, das Brett läuft in 2D.':'Glasquader mit Licht und Funken. Ausgeschaltet läuft das flache 2D-Brett.'};
+      s.querySelector('#o3dTxt').textContent=R3.failed?'Auf diesem Gerät nicht verfügbar, das Brett läuft in 2D.':'Gegossene Glassteine auf einem Leuchttisch. Ausgeschaltet liegt das Buntglas flach vor dir.'};
     b.onclick=()=>{setView(!R3.on,true).then(sync);sync()};const ot=s.querySelector('#oTut');if(ot)ot.onclick=startTutorial;
     const ai=s.querySelector('#oAim'),aSync=()=>{ai.classList.toggle('on',aimOn());ai.setAttribute('aria-checked',aimOn())};ai.onclick=()=>{store.set('aim',!aimOn());aSync()};aSync();
     const c=s.querySelector('#oClear');let armed=false;if(c)c.onclick=()=>{if(!armed){armed=true;c.textContent='Wirklich leeren?';return}clearBoard();closeSheet()};sync()},
@@ -67,7 +133,7 @@ Shell.register({id:'pixaku',name:'Pixaku',tagline:'Shikaku trifft Pixel-Art',log
   onShow(id){if(id==='game')resize();if(id==='gallery')renderGallery();if(id==='camp')renderCamp();if(id==='ach')renderAch()},
   init(){paintIcons();
     $('#gl').addEventListener('webglcontextrestored',()=>{R3.lost=false;setTimeout(refreshVisuals,50)});
-    $('#gl').addEventListener('webglcontextlost',()=>{R3.lost=true;$('#gl').hidden=true;if(G)requestDraw()});
+    $('#gl').addEventListener('webglcontextlost',()=>{R3.lost=true;$('#gl').hidden=true;boardSize();if(G)requestDraw()});
     for(const id of['board','miniCv','contCv','icDaily','icArcade','icUpload','icGal'])document.getElementById(id).addEventListener('contextrestored',()=>{clearTimeout(rvT);rvT=setTimeout(refreshVisuals,60)});
     window.claude?.hot?.snapshot?.(()=>{saveNow();return{}});
-    document.fonts&&document.fonts.load('800 92px PixNum','0123456789').then(()=>{if(R3.numAtlas)R3.numAtlas();if(G)requestDraw()}).catch(()=>{});document.fonts&&document.fonts.ready.then(()=>{if(G)requestDraw()})}});
+    document.fonts&&document.fonts.load('800 92px PixNum','0123456789').then(()=>{if(R3.numAtlas)R3.numAtlas();glasLayer.font=1;if(G)requestDraw()}).catch(()=>{});document.fonts&&document.fonts.ready.then(()=>{if(G)requestDraw()})}});

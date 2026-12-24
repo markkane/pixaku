@@ -4,7 +4,7 @@ const bcv=$('#board'),bctx=bcv.getContext('2d'),ptrs=new Map(),INS={top:88,bot:1
 const blockedAt=(x,y,w,h)=>{for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++){const r=G.rects.get(G.cellR[b*G.W+a]);if(r&&(r.valid||r.lock))return true}return false};
 function newGame(puz,meta,saved){
   const{W,H}=puz,N=W*H,paint=document.createElement('canvas');paint.width=W;paint.height=H;
-  G={puz,meta,W,H,N,rects:new Map(),cellR:new Int32Array(N).fill(-1),clueAt:new Int32Array(N).fill(-1),nid:1,covered:0,undo:[],time:saved?saved.time:0,hints:saved?saved.hints:0,won:false,winT:0,winAt:0,animUntil:0,
+  G={puz,meta,W,H,N,rects:new Map(),cellR:new Int32Array(N).fill(-1),clueAt:new Int32Array(N).fill(-1),nid:1,covered:0,undo:[],time:saved?saved.time:0,hints:saved?saved.hints:0,won:false,winT:0,ver:0,winAt:0,animUntil:0,
     paint,pctx:paint.getContext('2d'),diff:meta.mode==='arcade'?{max:8,color:true,check:true}:DIFFS.find(d=>d.id===meta.diff)||DIFFS[1]};
   if(meta.rule==='strikes')G.diff=Object.assign({},G.diff,{check:true});
   puz.rects.forEach((r,i)=>{G.clueAt[r.cy*W+r.cx]=i});
@@ -23,14 +23,14 @@ function newGame(puz,meta,saved){
 }
 function free(x,y,w,h){for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++)if(G.cellR[b*G.W+a]>=0)return false;return true}
 function evalRect(x,y,w,h){const{W,puz}=G;let k=-1,c=0;for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++){const q=G.clueAt[b*W+a];if(q>=0){c++;k=q}}
-  if(c!==1)return{valid:false,wrong:false,col:null};const s=puz.rects[k],fits=s.w*s.h===w*h,exact=fits&&s.x===x&&s.y===y&&s.w===w&&s.h===h;
-  return{valid:fits,exact,wrong:false,col:fits?puz.colors[puz.cells[s.cy*W+s.cx]]:null}}
+  if(c!==1)return{valid:false,wrong:false,col:null,k:-1};const s=puz.rects[k],fits=s.w*s.h===w*h,exact=fits&&s.x===x&&s.y===y&&s.w===w&&s.h===h;
+  return{valid:fits,exact,wrong:false,k,col:fits?puz.colors[puz.cells[s.cy*W+s.cx]]:null}}
 function addRect(x,y,w,h,lock,quiet){const e=evalRect(x,y,w,h);if(G.diff.check&&e.valid&&!e.exact){e.valid=false;e.wrong=true}
-  const r={id:G.nid++,x,y,w,h,lock:lock?1:0,exact:!!e.exact,valid:e.valid,wrong:e.wrong,col:e.col,t0:quiet?-1e9:performance.now()};
-  G.rects.set(r.id,r);for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++)G.cellR[b*G.W+a]=r.id;
+  const r={id:G.nid++,x,y,w,h,lock:lock?1:0,exact:!!e.exact,valid:e.valid,wrong:e.wrong,col:e.col,k:e.k,t0:quiet?-1e9:performance.now()};
+  G.rects.set(r.id,r);for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++)G.cellR[b*G.W+a]=r.id;glasTouch(G,r);
   if(r.valid){G.covered+=w*h;G.pctx.fillStyle=r.col;G.pctx.fillRect(x,y,w,h)}
   if(!quiet)G.animUntil=performance.now()+260;return r}
-function removeRect(id){const r=G.rects.get(id);if(!r)return;G.rects.delete(id);for(let b=r.y;b<r.y+r.h;b++)for(let a=r.x;a<r.x+r.w;a++)G.cellR[b*G.W+a]=-1;
+function removeRect(id){const r=G.rects.get(id);if(!r)return;G.rects.delete(id);glasTouch(G,r);for(let b=r.y;b<r.y+r.h;b++)for(let a=r.x;a<r.x+r.w;a++)G.cellR[b*G.W+a]=-1;
   if(r.valid){G.covered-=r.w*r.h;G.pctx.clearRect(r.x,r.y,r.w,r.h)}}
 const pct=()=>Math.floor((G.covered-G.given)/Math.max(1,G.N-G.given)*100);
 function hud(){if(!G)return;

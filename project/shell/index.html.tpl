@@ -51,6 +51,7 @@
 %%INCLUDE shell/js/effects.js%%
 %%INCLUDE games/pixaku/js/base.js%%
 %%INCLUDE games/pixaku/packs.js%%
+%%INCLUDE games/pixaku/js/glas.js%%
 %%INCLUDE games/pixaku/js/motive.js%%
 %%INCLUDE games/pixaku/js/setup.js%%
 /*__R3__*/
