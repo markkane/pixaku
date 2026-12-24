@@ -10,11 +10,15 @@ for (const f of readdirSync(ordner).filter(f => f.endsWith('.mjs')).sort()) {
   if (wahl && !wahl.includes(name)) continue
   const { default: zeichne, groesse = [1200, 800] } = await import(new URL(f, ordner))
   const layers = []
+  let nr = 0
   neueEbene(name + '0-')
   zeichne({
     ebene: (art, tiefe, wert, ...inhalt) => {
-      layers.push([art, tiefe, String(wert), inhalt.length ? kurzSvg(holeDefs() + inhalt.flat(9).join('')) : ''])
-      neueEbene(name + layers.length + '-')
+      const svg = inhalt.length ? kurzSvg(holeDefs() + inhalt.flat(9).join('')) : '', davor = layers.at(-1)
+      /* Ruhende Nachbarn gleicher Tiefe werden eine Ebene, das spart der App Speicher und Zeichenarbeit */
+      if (art === 'static' && davor && davor[0] === 'static' && davor[1] === tiefe) davor[3] += svg
+      else layers.push([art, tiefe, String(wert), svg])
+      neueEbene(name + ++nr + '-')
     },
   })
   aus[name] = { w: groesse[0], h: groesse[1], layers }

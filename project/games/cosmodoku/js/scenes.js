@@ -12,12 +12,19 @@ function cosmodokuArtMove(tag,t,arg){const s=Math.sin,n=parseFloat(arg)||0;
   if(tag==='tw1')return{a:.55+.45*s(t*1.1)};
   if(tag==='tw2')return{a:.55-.45*s(t*1.1+.6)};
   if(tag==='drift')return{dx:(n||14)*s(t*.12),dy:2*s(t*.21)};
-  if(tag==='blink')return{a:.2+.8*Math.max(0,s(t*2.4+n))**6};
+  /* Positionslicht, "n_bM": sitzt auf einer Ebene, die mit Versatz M schwebt */
+  if(tag==='blink'){const m=String(arg).split('_b')[1];return{...(m==null?{}:cosmodokuArtMove('bob',t,m)),a:.2+.8*Math.max(0,s(t*2.4+n))**6}}
   if(tag==='pulse')return{a:.55+.45*s(t*.8+n)};
   if(tag==='bob')return{dx:3*s(t*.35+n),dy:5*s(t*.5+n)};
   if(tag==='hop')return{dy:-(n||7)*Math.abs(s(t*(1.3+n*.07)+n))};
   if(tag==='roll')return{dx:26*s(t*.25+n),dy:.8*Math.abs(s(t*7))};
-  if(tag==='fly'){const w=(n||-28)*Math.PI/180,k=14*s(t*.45);return{dx:k*Math.cos(w),dy:k*Math.sin(w),a:.9+.1*s(t*9)}}
+  /* Schiff mit Schub. Es bewegt sich nur, flackern dürfen allein der Strahl (flamme) und sein Widerschein (glut), beide mit "Winkel_x_y" der Düse */
+  if(tag==='fly'){const w=(n||-28)*Math.PI/180,k=14*s(t*.45);return{dx:k*Math.cos(w),dy:k*Math.sin(w)}}
+  if(tag==='flamme'||tag==='glut'){const m=cosmodokuArtMove('fly',t,arg),k=.6*s(t*13)+.4*s(t*21.7+1);return tag==='glut'?{...m,a:.84+.1*k}:{...m,zug:[n,1+.07*k,1+.025*s(t*17+2)]}}
+  /* Raumfahrer an der Leine: schwebt mit seiner Station (Versatz n, "s": Station ruht) und pendelt um den Haken x,y */
+  if(tag==='leine')return{...(String(arg)[0]==='s'?{}:cosmodokuArtMove('bob',t,n)),rot:3.2*s(t*.33+n)};
+  /* Gondel: "x0_y0_xm_ym_x1_y1" beschreibt das durchhängende Seil, gezeichnet ist sie für die Seilmitte. An den Enden macht sie Pause. */
+  if(tag==='seil'){const p=String(arg).split('_').map(Number),e=Math.min(1,Math.max(0,.5-.68*Math.cos(t*.17+1.4))),k=.1+.7*e,q=(u,a)=>(1-u)**2*p[a]+2*u*(1-u)*p[a+2]+u*u*p[a+4];return{dx:q(k,0)-q(.5,0),dy:q(k,1)-q(.5,1)}}
   if(tag==='puff'){const k=(t*.35)%1;return{sc:.75+.45*k,a:Math.min(1,k*4)*(1-k)**.6*1.4}}
   if(tag==='puff2')return{sc:1+.035*s(t*.9),a:.86+.14*s(t*1.7)};
   if(tag==='glow')return{sc:1+.05*s(t*.7),a:.94+.06*s(t*1.3)};
@@ -55,31 +62,57 @@ function cosmodokuArtMeteor(c,t,X,Y,S){const k=t%7.3;if(k>1.1)return;const seed=
 /* Spielt die Szene id in cv ab, solange alive() wahr ist.
    o.fx/o.fy: welcher Teil sichtbar bleibt, wenn das Format abweicht (0..1). o.cam: Kamerafahrt mit Zoom und Parallaxe. o.drag: Ziehen schiebt die Kamera.
    o.over(c,X,Y,S,t): zeichnet nach den Ebenen darüber, X/Y rechnen Einheiten der Szene in Bildpunkte um. */
+/* Gerasterte Ebenen der letzten Bilder. Wer ein Blatt wieder öffnet, wartet nicht noch einmal. Mehr als drei bleiben nicht liegen,
+   weil Telefone nur begrenzt Speicher für Leinwände haben. */
+const cosmodokuArtCache=new Map();
+async function cosmodokuArtRaster(id,k){const key=id+'|'+k.toFixed(3),da=cosmodokuArtCache.get(key);if(da){cosmodokuArtCache.delete(key);cosmodokuArtCache.set(key,da);return da}
+  const R=(async()=>{const L=await cosmodokuArtLoad(id),aus=[];let t=performance.now();
+    for(const {tag,box,im,dep,arg} of L){const p=String(arg||'').split('_').map(Number),v=tag==='flamme'||tag==='glut'||tag==='leine'?1:0,r={tag,x:box[0],y:box[1],bw:box[2],bh:box[3],dep:dep/100,arg,px:p[v],py:p[v+1]};
+      /* Weiche ferne Flächen und die drehenden Spiralarme brauchen keine volle Schärfe */
+      if(im){const f=k*(tag==='strudel'?.7:tag==='static'&&dep<=12?.75:1),cnv=document.createElement('canvas');cnv.width=Math.ceil(r.bw*f);cnv.height=Math.ceil(r.bh*f);cnv.getContext('2d').drawImage(im,0,0,cnv.width,cnv.height);r.o=cnv}
+      aus.push(r);
+      /* Zwischendurch Luft lassen, damit Tippen und Blättern nicht stocken */
+      if(performance.now()-t>12){await new Promise(ok=>setTimeout(ok,0));t=performance.now()}}
+    return aus})();
+  cosmodokuArtCache.set(key,R);while(cosmodokuArtCache.size>3)cosmodokuArtCache.delete(cosmodokuArtCache.keys().next().value);
+  return R}
 function cosmodokuArtPlay(cv,id,alive,o={}){const A=COSMODOKU_ART[id];if(!A)return false;const c0=cv.getContext('2d');if(c0)c0.clearRect(0,0,cv.width,cv.height);
-  const fy=o.fy==null?.5:o.fy,cam=!!o.cam&&!reduce;
-  cosmodokuArtLoad(id).then(L=>{if(!alive())return;const cw=cv.clientWidth||cv.width,ch=cv.clientHeight||cv.height,d=Math.min(cam?2:2.5,devicePixelRatio||1),Z=cam?1.12:1;
-    cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);const c=cv.getContext('2d'),s=Math.max(cw/A.w,ch/A.h);
-    const R=L.map(({tag,box,im,dep,arg})=>{const p=String(arg||'').split('_').map(Number),r={tag,x:box[0],y:box[1],bw:box[2],bh:box[3],dep:dep/100,arg,px:p[0],py:p[1]};
-      if(im){const cnv=document.createElement('canvas');cnv.width=Math.ceil(r.bw*s*Z*d);cnv.height=Math.ceil(r.bh*s*Z*d);cnv.getContext('2d').drawImage(im,0,0,cnv.width,cnv.height);r.o=cnv}return r});
+  const fy=o.fy==null?.5:o.fy,cam=!!o.cam&&!reduce,cw=cv.clientWidth||cv.width,ch=cv.clientHeight||cv.height,d=Math.min(2,devicePixelRatio||1),Z=cam?1.12:1,s=Math.max(cw/A.w,ch/A.h);
+  cosmodokuArtRaster(id,s*Z*d).then(R=>{if(!alive())return;
+    cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);const c=cv.getContext('2d');
     /* Kamera: phi läuft gleichmäßig, die Lage pendelt weich zwischen links und rechts. Wer zieht, schiebt die Kamera selbst. */
-    let phi=Math.acos(1-2*(o.fx==null?.5:o.fx)),held=null,last=-1e9,prev=performance.now();const t0=prev,pan=()=>.5-.5*Math.cos(phi);
+    let bild=0,phi=Math.acos(1-2*(o.fx==null?.5:o.fx)),held=null,last=-1e9,prev=performance.now(),sicht=true;const t0=prev,pan=()=>.5-.5*Math.cos(phi);
     if(cam&&o.drag){cv.style.touchAction='pan-y';cv.onpointerdown=e=>{held={x:e.clientX,p:pan(),id:e.pointerId};cv.dataset.moved=''};
       cv.onpointermove=e=>{if(!held||held.id!==e.pointerId)return;if(Math.abs(e.clientX-held.x)>6)cv.dataset.moved='1';const span=Math.max(1,A.w*s*Z-cw),p=Math.min(.999,Math.max(.001,held.p-(e.clientX-held.x)/span));phi=Math.acos(1-2*p)*(Math.sin(phi)<0?-1:1)};
       cv.onpointerup=cv.onpointercancel=()=>{held=null}}
+    /* Aus dem Bild gescrollt wird nicht gezeichnet */
+    const io=!reduce&&typeof IntersectionObserver==='function'?new IntersectionObserver(e=>{sicht=e[e.length-1].isIntersecting}):null;if(io)io.observe(cv);
+    const lage=(r,S,P)=>{const fx=cam?Math.min(1,Math.max(0,.5+(P-.5)*Math.min(1,r.dep))):(o.fx==null?.5:o.fx);return[(cw-A.w*S)*fx-(cam?(P-.5)*Math.max(0,r.dep-1)*(A.w*S-cw):0),(ch-A.h*S)*fy]};
+    /* Eine Ebene zeichnen, m: Rand außerhalb des Bildes, der mitgezeichnet wird */
+    const male=(c,r,t,S,P,m)=>{const[ox,oy]=lage(r,S,P),frei=COSMODOKU_ART_FREI[r.tag];if(frei){if(!reduce)frei(c,r.arg,t,x=>ox+x*S,y=>oy+y*S,S);return}
+      if(!r.o)return;const mv=reduce?{}:cosmodokuArtMove(r.tag,t,r.arg),a=mv.a==null?1:Math.max(0,Math.min(1,mv.a)),dx=(mv.dx||0)*S,dy=(mv.dy||0)*S,x=ox+r.x*S,y=oy+r.y*S,w=r.bw*S,h=r.bh*S;
+      if(a<.01)return;c.globalAlpha=a;
+      if(!mv.sc&&!mv.rot&&!mv.schub&&!mv.zug){const X=x+dx,Y=y+dy;if(X<cw+m&&Y<ch+m&&X+w>-m&&Y+h>-m)c.drawImage(r.o,X,Y,w,h);return}
+      /* Alles, was dreht, neigt oder skaliert, tut das um den Punkt px,py */
+      const qx=ox+(r.px||0)*S,qy=oy+(r.py||0)*S,g=Math.PI/180;c.save();c.translate(qx+dx,qy+dy);if(mv.sc)c.scale(mv.sc,mv.sc);
+      if(mv.flach){c.rotate(mv.flach[0]*g);c.scale(1,mv.flach[1]);c.rotate(mv.rot*g);c.scale(1,1/mv.flach[1]);c.rotate(-mv.flach[0]*g)}
+      else if(mv.rot)c.rotate(mv.rot*g);
+      if(mv.schub)c.transform(1,0,-mv.schub,1,0,0);
+      if(mv.zug){c.rotate(mv.zug[0]*g);c.scale(mv.zug[1],mv.zug[2]);c.rotate(-mv.zug[0]*g)}
+      c.translate(-qx,-qy);c.drawImage(r.o,x,y,w,h);c.restore()};
+    /* Himmel, Sterne und Galaxie ganz hinten ändern sich langsam. Sie kommen gemeinsam in einen Puffer, der nur jedes sechste Mal neu entsteht
+       und dazwischen mit der Kamera verschoben wird. */
+    const M=12;let nf=0,fern=null,f0=null;while(nf<R.length&&R[nf].dep<=.2&&!COSMODOKU_ART_FREI[R[nf].tag])nf++;
+    if(nf>2&&!reduce){fern=document.createElement('canvas');fern.width=Math.ceil((cw+2*M)*d);fern.height=Math.ceil((ch+2*M)*d)}
     /* 30 Bilder je Sekunde reichen für langsame Bewegung und schonen den Akku */
-    (function f(now){if(!alive())return;if(now-last<31){requestAnimationFrame(f);return}last=now;const t=(now-t0)/1000,dt=Math.min(.1,(now-prev)/1000);prev=now;
+    (function f(now){if(!alive()){if(io)io.disconnect();return}if(now-last<31||!sicht){if(!sicht)prev=now;requestAnimationFrame(f);return}last=now;const t=(now-t0)/1000,dt=Math.min(.1,(now-prev)/1000);prev=now;
       if(cam&&!held)phi+=dt*Math.PI*2/34;const z=cam?1+(Z-1)*(.5-.5*Math.cos(t*.16)):1,S=s*z,P=pan();
-      c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,cw,ch);
-      for(const r of R){const mv=reduce?{}:cosmodokuArtMove(r.tag,t,r.arg),fx=cam?Math.min(1,Math.max(0,.5+(P-.5)*Math.min(1,r.dep))):(o.fx==null?.5:o.fx),
-          ox=(cw-A.w*S)*fx-(cam?(P-.5)*Math.max(0,r.dep-1)*(A.w*S-cw):0),oy=(ch-A.h*S)*fy;
-        const frei=COSMODOKU_ART_FREI[r.tag];if(frei){if(!reduce)frei(c,r.arg,t,x=>ox+x*S,y=>oy+y*S,S);continue}
-        if(!r.o)continue;c.globalAlpha=mv.a==null?1:Math.max(0,Math.min(1,mv.a));const k=mv.sc||1,qx=ox+(r.px||0)*S,qy=oy+(r.py||0)*S,
-          x=qx+((r.x+(mv.dx||0)-(r.px||0))*S)*k,y=qy+((r.y+(mv.dy||0)-(r.py||0))*S)*k;
-        if(!mv.rot&&!mv.schub){c.drawImage(r.o,x,y,r.bw*S*k,r.bh*S*k);continue}
-        c.save();c.translate(qx,qy);
-        if(mv.flach){const g=mv.flach[0]*Math.PI/180;c.rotate(g);c.scale(1,mv.flach[1]);c.rotate(mv.rot*Math.PI/180);c.scale(1,1/mv.flach[1]);c.rotate(-g)}
-        else if(mv.rot)c.rotate(mv.rot*Math.PI/180);else c.transform(1,0,-mv.schub,1,0,0);
-        c.translate(-qx,-qy);c.drawImage(r.o,x,y,r.bw*S*k,r.bh*S*k);c.restore()}
+      c.setTransform(d,0,0,d,0,0);let i=0;
+      if(fern){const r=R[0],[ox,oy]=lage(r,S,P);
+        if(bild++%6===0){const b=fern.getContext('2d');b.setTransform(d,0,0,d,M*d,M*d);for(let k=0;k<nf;k++)male(b,R[k],t,S,P,M);b.globalAlpha=1;f0=[ox,oy,S]}
+        const k=S/f0[2];c.drawImage(fern,ox-(f0[0]+M)*k,oy-(f0[1]+M)*k,(cw+2*M)*k,(ch+2*M)*k);i=nf}
+      else c.clearRect(0,0,cw,ch);
+      for(;i<R.length;i++)male(c,R[i],t,S,P,0);
       c.globalAlpha=1;if(o.over){const ox=(cw-A.w*S)*(o.fx==null?.5:o.fx),oy=(ch-A.h*S)*fy;o.over(c,x=>ox+x*S,y=>oy+y*S,S,reduce?0:t)}
       if(!reduce)requestAnimationFrame(f)})(t0)});
   return true}

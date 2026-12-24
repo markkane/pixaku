@@ -16,8 +16,7 @@ export default ({ ebene }) => {
     koernung(13, 9000, [0, 0, W, 520], (x, y) => {
       const m = 420 - x * .42, q = Math.abs(y - m) / 120
       return Math.exp(-q * q) * weich(.3, .75, fbm(x / 70, y / 60, 6))
-    }, '#e9e2ff', [.35, .9], .85),
-    koernung(14, 2600, [0, 0, W, 520], (x, y) => Math.exp(-(((y - 420 + x * .42) / 46) ** 2)) * weich(.55, .8, fbm(x / 60, y / 40, 16)), '#0b0922', [.8, 2.2], .6))
+    }, '#e9e2ff', [.35, .9], .85))
   ebene('tw1', 8, '', sterne(21, [0, -20, W, 520], { n: 130, staub: 1500 }))
   ebene('tw2', 8, '', sterne(22, [0, -20, W, 520], { n: 130 }))
   ebene('static', 20, '', erde(5, 905, 196, 116, { licht: [-.9, -.12], dreh: -14, kipp: 14, roll: 16 }))
@@ -43,14 +42,28 @@ export default ({ ebene }) => {
     /* Kraterchen und Bodenwellen auf der Hochfläche */
     ...[[70, 540, 40], [180, 600, 58], [40, 668, 74], [262, 700, 50], [330, 530, 20], [150, 520, 18], [420, 505, 14], [250, 566, 16]].map(([x, y, r]) => krater(x, y, r, r * Math.max(.07, (y - 486) / 433), M, [-1, -.25])),
     ...[[-20, 622, 300], [60, 758, 340], [120, 574, 160]].map(([x, y, l], i) => P(strich([[x, y], [x + l * .4, y - 9], [x + l, y + 3]], [0, 9, 0]), i === 1 ? '#766c8e' : '#efe3d4', { opacity: .7 })))
-  /* Eislicht in der Tiefe, Seilbahn hinunter */
+  /* Eislicht in der Tiefe */
   ebene('pulse', 100, '1', schein(890, 690, 210, '#48c8ff', .6, 90), schein(890, 688, 70, '#d6f6ff', .9, 26))
+  /* Seilbahn: Bergstation am Kraterrand mit Seilscheibe auf einem Ausleger, Talstation als Stütze auf dem Kraterboden.
+     Das Seil hängt zwischen den Scheiben durch, die Gondel hängt an einem Laufwerk darunter und bleibt senkrecht. */
+  const A = [641, 524], B = [806, 640], M2 = [722, 606], seil = d => `M${A[0]} ${A[1] + d}Q${M2[0]} ${M2[1] + d} ${B[0]} ${B[1] + d}`, eisl = '#7fd4ff'
   ebene('static', 100, '',
-    ...[[822, 716, 16, 40, -7], [846, 722, 22, 66, -5], [914, 720, 20, 52, 5], [944, 722, 24, 74, 10], [968, 720, 16, 44, 9], [796, 722, 12, 26, -6], [992, 722, 12, 28, 8], [928, 728, 14, 30, 2], [860, 730, 14, 28, -2]].map((q, i) => eisnadel(60 + i, ...q, { saum: '#ffffff', licht: '#eafcff', hell: '#9fe4ff', grund: '#4ba8dc', dunkel: '#20548f', tief: '#0d1f4a' }, q[0] < 890 ? 1 : -1)),
-    S('M604 560C690 610 780 660 862 676', '#0a0820', 3.4), S('M604 558C690 608 780 658 862 674', '#d8c9c0', 1.2),
-    P('M592 572l14 -46 14 46Z', C.kern), R(592, 522, 28, 7, C.mittel, 2), R(592, 522, 28, 2.5, C.saum, 1),
-    P('M845 672h34l-4 20h-26Z', C.kern), P('M848 674h14l-1 16h-10Z', '#7fdcff'))
-  ebene('bob', 100, '2', G('translate(724 616)', S('M10 -18V-2', '#d8c9c0', 1.5), R(0, -4, 22, 17, C.mittel, 4), R(0, -4, 10, 17, C.hell, 4), R(0, 7, 22, 6, C.kern, 2), R(4, 0, 14, 5, '#ffc65a', 1), schein(11, 3, 24, '#ffc65a', .5)))
+    E(806, 704, 34, 9, '#0a1230'), R(782, 698, 48, 6, '#2c4078', 1), R(782, 698, 48, 2, eisl), S('M792 699L806 640L820 699M796 682H816M800 664H812M796 682L812 664M816 682L800 664', '#3a548f', 2.4), S('M820 699L807 642', eisl, 1.2),
+    K(806, 640, 6.5, '#2c4078'), K(806, 640, 4.2, '#5f86bf'), K(806, 640, 1.6, '#0d1f4a'),
+    ...[[822, 716, 16, 40, -7], [846, 722, 22, 66, -5], [914, 720, 20, 52, 5], [944, 722, 24, 74, 10], [968, 720, 16, 44, 9], [778, 722, 12, 24, -6], [992, 722, 12, 28, 8], [928, 728, 14, 30, 2], [860, 730, 14, 28, -2]].map((q, i) => eisnadel(60 + i, ...q, { saum: '#ffffff', licht: '#eafcff', hell: '#9fe4ff', grund: '#4ba8dc', dunkel: '#20548f', tief: '#0d1f4a' }, q[0] < 890 ? 1 : -1)),
+    /* Tragseil und Zugseil */
+    S(seil(1.4), '#07061a', 3.6), S(seil(0), '#e9ddd0', 1.7), S(seil(-4), '#a99fae', .8),
+    /* Bergstation: Haus mit Fensterband und Tür, davor der Ausleger über den Rand */
+    P(eckig([[556, 578], [612, 578], [606, 568], [562, 568]]), C.kern), R(562, 536, 40, 34, C.mittel, 2), R(562, 536, 14, 34, C.hell, 2), R(588, 536, 14, 34, C.dunkel, 2), R(562, 562, 40, 8, C.kern), P(eckig([[557, 538], [607, 538], [601, 528], [566, 528]]), C.kern), P(eckig([[557, 538], [580, 538], [582, 528], [566, 528]]), C.saum), R(562, 542, 40, 3, '#38b3c9'),
+    R(566, 548, 13, 9, '#1b1740', 1), R(567, 549, 11, 7, '#ffc65a'), R(585, 547, 11, 23, C.kern, 1), R(586.500, 549, 8, 21, '#ffd77a', .5),
+    S('M600 568L634 526M604 540L634 526M592 530L634 523', C.kern, 4), S('M600 567L633 525M592 529L634 522', C.mittel, 1.4), S('M614 550L616 534', C.kern, 2),
+    K(636, 529, 9.5, C.kern), K(636, 529, 7, C.mittel), K(636, 529, 4.800, C.dunkel), ...[0, 1, 2].map(i => S(`M${F(636 - Math.cos(i * 1.05) * 6)} ${F(529 - Math.sin(i * 1.05) * 6)}L${F(636 + Math.cos(i * 1.05) * 6)} ${F(529 + Math.sin(i * 1.05) * 6)}`, C.kern, 1.2)), K(636, 529, 2, C.saum), S('M634 522V512', C.kern, 2))
+  /* Gondel, gezeichnet für die Seilmitte */
+  const gx = (A[0] + 2 * M2[0] + B[0]) / 4, gy = (A[1] + 2 * M2[1] + B[1]) / 4
+  ebene('seil', 100, [...A, ...M2, ...B].join('_'), G(`translate(${F(gx)} ${F(gy)})`,
+    schein(0, 34, 40, '#ffc65a', .45), S('M0 -2V18', C.kern, 3.4), S('M-.6 -2V18', C.mittel, 1.2),
+    G('rotate(35)', R(-12, -8, 24, 4.500, C.kern, 2), K(-8, -3.200, 3.200, C.kern), K(8, -3.200, 3.200, C.kern), K(-8, -3.200, 1.400, C.saum), K(8, -3.200, 1.400, C.saum)),
+    P('M-13 17H13L17 21H-17Z', C.kern), R(-16, 21, 32, 25, C.mittel, 4), beschnitten('M-16 21H16V46H-16Z', R(-16, 21, 11, 25, C.hell), R(7, 21, 9, 25, C.dunkel), R(-16, 38.500, 32, 3, '#ff7a45'), R(-16, 42, 32, 4, C.kern)), R(-12.500, 25, 7, 10, '#ffc65a', 1.500), R(-3.500, 25, 7, 10, '#ffe9a8', 1.500), R(5.500, 25, 7, 10, '#ffc65a', 1.500), P('M-1.800 35V31.500Q0 28 1.800 31.500V35Z', C.kern)))
 
   /* Station Selene: halb in den Wall gebaut, lange Schatten nach rechts */
   const by = 566
@@ -66,18 +79,18 @@ export default ({ ebene }) => {
     D.modul(53, 196, by - 32, 210, 46, { huelle: C, fenster: 6, streifen: '#ff7a45', spanten: 5 }),
     D.modul(54, 402, by - 24, 96, 38, { huelle: C, rund: 9, spanten: 2, fenster: 1, fvon: 26 }), R(462, by - 14, 22, 27, C.kern, 4), R(464.500, by - 11.500, 17, 23, '#ffc65a', 3), R(464.500, by - 11.500, 17, 9, '#fff2bd', 3), schein(474, by + 15, 60, '#ffc65a', .7, 11),
     /* Funkmast auf dem Wall */
-    D.mast(140, 552, 170, 24, '#2a2450', '#fff4dc'), D.schuessel(128, 418, 34, -42, { ...C, akzent: '#ff7a45' }), D.schuessel(152, 462, 17, -170, C),
+    D.mast(140, 552, 170, 24, '#2a2450', '#fff4dc'), D.schuesselAn(141, 428, 30, -22, { ...C, akzent: '#ff7a45' }), D.schuesselAn(139, 476, 15, -160, C),
     P(strich([[146, 552], [300, 560], [420, 556]], [2, 6, 0]), '#2a2450', { opacity: .6 }),
     /* Tanks */
     ...[[508, 0], [534, 1]].map(([x, i]) => P(`M${x} 572v-30a11 11 0 0 1 22 0v30Z`, C.dunkel) + P(`M${x} 572v-30a11 11 0 0 1 9 -11v41Z`, C.hell) + R(x, 548, 22, 4, i ? '#38b3c9' : '#ff7a45') + P(`M${x + 16} 572v-39a11 11 0 0 1 6 9v30Z`, C.kern)))
   ebene('blink', 100, '1', schein(140, 380, 30, '#ff5a4a', .9), K(140, 380, 4, '#fff0ea'))
-  ebene('blink', 100, '2.6', schein(606, 520, 20, '#ff5a4a', .9), K(606, 520, 3, '#fff0ea'))
+  ebene('blink', 100, '2.6', schein(634, 510, 20, '#ff5a4a', .9), K(634, 510, 2.8, '#fff0ea'))
   /* Leute mit langen Schatten, Spuren im Staub */
   const sch = (x, y, l) => P(strich([[x, y], [x + l * .5, y + 5], [x + l, y + 12]], [6, 9, 0]), '#1b1740', { opacity: .75 })
   ebene('static', 100, '',
     ...Array.from({ length: 22 }, (_, i) => E(478 - i * 13 + (i % 2) * 3, 592 + i * 4.6 + (i % 2) * 4, 3.6, 1.5, '#4b446e', { opacity: .8 })),
-    sch(236, 690, 170), sch(300, 672, 150), D.astronaut(236, 691, 78, '#ff7a45', { huelle: C, pose: 'zeigt' }), D.astronaut(300, 673, 72, '#38b3c9', { huelle: C, pose: 'steht' }))
-  ebene('hop', 100, '5', D.astronaut(392, 632, 58, '#f3c64a', { huelle: C, pose: 'traegt', last: P('M14 -58l16 -5l13 6l-3 13l-15 4l-12 -7Z', '#7fdcff') + P('M14 -58l16 -5l-3 9l-13 5Z', '#eafcff') }))
+    sch(236, 690, 170), sch(306, 672, 150), D.astronaut(222, 691, 83, '#ff7a45', { huelle: C, pose: 'zeigt' }), D.astronaut(308, 673, 76, '#38b3c9', { huelle: C, pose: 'winkt', flip: 1 }))
+  ebene('hop', 100, '5', D.astronaut(392, 632, 60, '#f3c64a', { huelle: C, pose: 'traegt', last: P('M9 -62l14 -6l12 6l-3 13l-13 5l-11 -7Z', '#7fdcff') + P('M9 -62l14 -6l-3 10l-12 6Z', '#eafcff') }))
 
   ebene('static', 128, '',
     fels(71, [[-170, 600], [-60, 640], [-10, 622], [50, 690], [96, 684], [150, 742], [240, 770], [340, 812]], 960, { grund: '#17133a', tief: '#07061a', licht: '#fff0d8', linie: '#6b5f92' }),

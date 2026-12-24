@@ -79,7 +79,7 @@ export default ({ ebene }) => {
       P(`M560 ${by + 10}V${by - 90}H650C612 ${by - 60} 606 ${by - 20} 612 ${by + 10}Z`, C.hell), P(`M716 ${by - 90}C740 ${by - 40} 730 ${by} 720 ${by + 10}H770V${by - 90}Z`, C.dunkel), koernung(53, 1500, [650, by - 90, 110, 100], (x, y) => weich(660, 750, x), C.kern, [.45, 1.1], .8), S(`M660 ${by - 86}V${by + 8}M610 ${by - 76}C598 ${by - 40} 598 ${by - 10} 600 ${by + 8}M708 ${by - 78}C722 ${by - 40} 722 ${by - 10} 720 ${by + 8}`, C.dunkel, 1.6), R(560, by - 30, 200, 6, '#ff7a45')),
     P(kurve([[600, by - 62], [622, by - 82], [662, by - 92], [706, by - 80], [722, by - 58], [704, by - 64], [690, by - 56], [670, by - 70], [646, by - 60], [628, by - 68], [612, by - 58]], true), '#ffffff'), P(strich([[612, by - 60], [646, by - 62], [690, by - 60], [718, by - 60]], [0, 4, 3, 0]), '#8fc0e4'),
     ...[628, 652, 676, 700].map(x => D.fenster(x, by - 10, 7)), P(kurve([[466, by - 40], [490, by - 52], [540, by - 50], [584, by - 48], [570, by - 38], [540, by - 42], [510, by - 36]], true), '#ffffff'), P(kurve([[736, by - 34], [760, by - 46], [796, by - 40], [806, by - 28], [780, by - 34], [760, by - 28]], true), '#ffffff'),
-    D.schuessel(776, by - 66, 20, -58, { ...C, akzent: '#ff7a45' }), S(`M770 ${by - 60}l-2 24`, C.kern, 3.500), schein(660, by + 10, 170, '#ffc65a', .5, 17))
+    S(`M770 ${by - 60}l-2 24`, C.kern, 3.500), D.schuesselAn(770, by - 60, 20, -50, { ...C, akzent: '#ff7a45' }), schein(660, by + 10, 170, '#ffc65a', .5, 17))
   ebene('static', 100, '', ...t)
   /* Eisnebel am Bohrloch */
   const neb = []
@@ -88,8 +88,8 @@ export default ({ ebene }) => {
   ebene('blink', 100, '1', schein(TX, by - 342, 32, '#ff5a4a', .95), K(TX, by - 342, 4.2, '#fff0ea'))
   /* Raupe und Leute */
   ebene('roll', 100, '1', G('translate(170 588) scale(1.4)', E(34, 31, 66, 7, '#1a2f6b', { opacity: .6 }), schein(-30, 14, 90, '#fff0b8', .55, 26), P('M-6 6l-96 16l4 14l92 -10Z', '#fff3c8', { opacity: .35 }), P('M-10 18V2q0 -6 6 -7l12 -2l8 -19q2 -5 8 -5h44q6 0 7 6v43Z', '#ff6b3d'), P('M-10 8V2q0 -6 6 -7l12 -2l8 -19q2 -5 8 -5h20L36 8Z', '#ffa06b'), P('M52 -31h16q6 0 7 6v43H52Z', '#b8363c'), P('M18 -23q1 -3 5 -3h12v19H12Z', '#14285a'), P('M20 -22q1 -2 4 -2h4l-7 15h-6Z', '#8fdcf2'), R(41, -26, 12, 13, '#ffd77a', 2), R(-10, 8, 85, 4, '#fff3e0'), P('M-14 18h92q8 0 8 8t-8 8h-92q-8 0 -8 -8t8 -8Z', '#161c44'), ...[0, 1, 2, 3, 4, 5].map(i => K(-10 + i * 17, 26, 5.500, C.dunkel) + K(-11 + i * 17, 25, 2.200, C.saum)), P('M22 -31q14 -6 30 -2l4 3H20Z', '#ffffff')))
-  ebene('hop', 100, '4', D.astronaut(884, 622, 70, '#ff7a45', { huelle: C, pose: 'zeigt', flip: 1, visier: '#ffb35a' }))
-  ebene('static', 100, '', P(strich([[926, 640], [990, 648], [1050, 650]], [4, 8, 0]), '#1a2f6b', { opacity: .5 }), D.astronaut(926, 640, 74, '#2fb0c4', { huelle: C, pose: 'traegt', visier: '#ffb35a', last: P('M12 -62h20v12h-20Z', '#ffc65a') + P('M12 -62h20v4h-20Z', '#fff2bd') }))
+  ebene('hop', 100, '4', D.astronaut(884, 623, 74, '#ff7a45', { huelle: C, pose: 'zeigt', flip: 1, visier: '#ffb35a' }))
+  ebene('static', 100, '', P(strich([[926, 640], [990, 648], [1050, 650]], [4, 8, 0]), '#1a2f6b', { opacity: .5 }), D.astronaut(930, 641, 79, '#2fb0c4', { huelle: C, pose: 'traegt', visier: '#ffb35a', last: P('M12 -62h20v12h-20Z', '#ffc65a') + P('M12 -62h20v4h-20Z', '#fff2bd') }))
   ebene('schnee', 104, '0_120_1200_640_#ffffff_60')
   /* Vordergrund aus Eisnadeln */
   const V = { saum: '#eafcff', licht: '#9fdcf4', hell: '#5fb0dc', grund: '#2f69b0', dunkel: '#1a3478', tief: '#0b1240' }

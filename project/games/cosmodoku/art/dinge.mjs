@@ -83,29 +83,101 @@ export const schuessel = (x, y, r, w, c) => G(`translate(${F(x)} ${F(y)}) rotate
   E(0, 0, r * .24, r, c.hell), E(r * .03, r * .06, r * .19, r * .9, c.mittel), E(r * .07, r * .2, r * .13, r * .68, c.dunkel, { opacity: .55 }),
   S(`M0 ${F(-r * .7)}L${F(r * .62)} 0L0 ${F(r * .7)}`, c.kern, r * .05), K(r * .62, 0, r * .09, c.akzent || '#ff6b3d'))
 
-/* Figur im Raumanzug, Höhe 100, Füße bei 0,0, Blick nach rechts. pose: steht, geht, zeigt, traegt, schwebt */
+/* Parabolantenne an einem Mast oder Fuß: Der Rücken der Schüssel sitzt über ein Gelenk am Punkt mx,my, die offene Seite schaut in Richtung w */
+export const schuesselAn = (mx, my, r, w, c) => {
+  const a = w * Math.PI / 180, X = Math.cos(a), Y = Math.sin(a), d = r * .56 + r * .22
+  return S(`M${F(mx)} ${F(my)}L${F(mx + X * r * .4)} ${F(my + Y * r * .4)}`, c.kern, r * .2) + K(mx, my, r * .17, c.kern) + K(mx - r * .03, my - r * .04, r * .08, c.mittel) + schuessel(mx + X * d, my + Y * d, r, w, c)
+}
+
+/* Raumfahrer, Höhe 100, Füße bei 0,0, Dreiviertelansicht nach rechts. Das Skelett je Haltung: naher Arm, ferner Arm, nahes Bein, fernes Bein,
+   jeweils Gelenk für Gelenk. Kopf mit Helm ist knapp ein Sechstel der Höhe, Ellenbogen auf Taillenhöhe, Knie auf halber Beinlänge.
+   o.licht: Seite der Sonne im Bild (-1 links, 1 rechts), o.last: Gegenstand vor dem Körper, hinter der nahen Hand. */
+const HALTUNG = {
+  steht: { n: [[-9.5, -77], [-13.5, -63], [-10.5, -49]], f: [[8.5, -77], [13, -64], [11.5, -50]], a: [[-3.6, -49], [-5, -27], [-6.5, -5]], b: [[3.6, -49], [6.5, -28], [7, -5]] },
+  geht: { n: [[-9, -77], [-16, -65], [-12, -52]], f: [[8.5, -77], [14, -64], [24, -57]], a: [[-2.5, -49], [6, -29], [6.5, -5]], b: [[2.5, -49], [1, -28], [-12, -11]] },
+  zeigt: { n: [[-9.5, -77], [-17.5, -65], [-8, -55]], f: [[8.5, -77.5], [20.5, -80], [33, -86]], a: [[-3.6, -49], [-5.5, -27], [-7.5, -5]], b: [[3.6, -49], [7, -28], [8.5, -5]] },
+  winkt: { n: [[-9.5, -77], [-13.5, -63], [-10.5, -49]], f: [[8.5, -77.5], [20, -80], [23, -94]], a: [[-3.6, -49], [-5, -27], [-6.5, -5]], b: [[3.6, -49], [6.5, -28], [7, -5]] },
+  traegt: { n: [[-9, -77], [-7, -62], [8, -56]], f: [[8.5, -77], [15, -64], [25, -58]], a: [[-3.6, -49], [-5, -27], [-7.5, -5]], b: [[3.6, -49], [7.5, -28], [6.5, -5]] },
+  schwebt: { n: [[-9.5, -77], [-20, -70], [-27, -58]], f: [[8.5, -77.5], [20, -73], [31, -80]], a: [[-3.6, -49], [2, -29], [-10, -13]], b: [[3.6, -49], [14, -36], [9, -16]] },
+}
 export const astronaut = (x, y, h, farbe, o = {}) => {
-  const c = o.huelle || HUELLE, s = h / 100, f = o.flip ? -1 : 1, p = o.pose || 'steht', B = {
-    steht: [[[-6, -45], [-8, -22], [-9, -3]], [[5, -45], [7, -22], [8, -3]], [[-13, -70], [-18, -56], [-13, -43]], [[12, -70], [18, -57], [15, -43]]],
-    geht: [[[-5, -45], [-13, -25], [-21, -7]], [[5, -45], [13, -26], [10, -3]], [[-12, -70], [-20, -57], [-14, -44]], [[12, -70], [21, -60], [27, -50]]],
-    zeigt: [[[-6, -45], [-8, -22], [-9, -3]], [[5, -45], [8, -22], [9, -3]], [[-13, -70], [-19, -57], [-13, -44]], [[11, -70], [25, -78], [38, -88]]],
-    traegt: [[[-6, -45], [-10, -23], [-13, -4]], [[5, -45], [9, -23], [6, -3]], [[-11, -69], [-4, -55], [12, -53]], [[12, -69], [18, -57], [24, -53]]],
-    schwebt: [[[-5, -45], [-15, -30], [-28, -24]], [[5, -45], [2, -25], [-10, -12]], [[-12, -70], [-26, -74], [-36, -66]], [[11, -70], [26, -68], [38, -76]]],
-  }[p]
-  const glied = (q, w, a, b) => S(kurve(q), a, w) + S(kurve(q.map(([i, j]) => [i - w * .16, j - w * .08])), b, w * .5)
-  const stiefel = ([i, j], a) => P(`M${i - 6} ${j - 4}h11q7 2 7 7.500h-18.500Z`, a)
-  return G(`translate(${F(x)} ${F(y)}) scale(${Math.round(s * f * 1000) / 1000} ${Math.round(s * 1000) / 1000})${o.dreh ? ` rotate(${o.dreh})` : ''}`,
-    glied(B[2], 10, c.dunkel, c.mittel), stiefel(B[0][2], c.kern), glied(B[0], 12, c.dunkel, c.mittel),
-    /* Rucksack */
-    P('M-24 -76q0 -6 6 -6h10v36h-10q-6 0 -6 -6Z', c.kern), P('M-23 -76q0 -5 5 -5h4v33h-3q-6 0 -6 -5Z', farbe), S('M-22 -70h7', '#fff', 1.4, { opacity: .7 }),
-    /* Rumpf */
-    P('M-13 -77Q0 -83 13 -77Q16 -60 11 -43Q0 -38 -11 -43Q-16 -60 -13 -77Z', c.mittel), P('M-13 -77Q-5 -81 1 -80Q-4 -60 -5 -41Q-9 -42 -11 -43Q-16 -60 -13 -77Z', c.hell), P('M7 -78Q12 -78 13 -77Q16 -60 11 -43Q6 -41 2 -41Q10 -58 7 -78Z', c.dunkel),
-    R(1, -68, 9, 8, c.kern, 1.5), K(3.6, -65.6, 1.2, '#7fe0c0'), K(7, -65.6, 1.2, '#ff7a4d'), S('M-11 -50Q0 -46 11 -50', farbe, 3.4),
-    stiefel(B[1][2], c.kern), glied(B[1], 12.5, c.mittel, c.hell),
-    /* Helm */
-    K(1, -91, 13.500, c.mittel), P('M-12 -94A13.500 13.500 0 0 1 9 -101.800Q-4 -96 -9 -81.500A13.500 13.500 0 0 1 -12 -94Z', c.hell), E(5.500, -90.500, 9.200, 8.600, c.kern), E(6, -90.500, 8, 7.400, o.visier || '#f0a23a'), P('M-1 -93Q3 -99 9 -97.500Q4 -95 2 -89Q-2 -90 -1 -93Z', '#fff4cf'), P('M13.500 -89Q12 -83.500 5 -83.300Q11 -86 13.500 -89Z', '#8a3d2c', { opacity: .7 }),
-    glied(B[3], 10.500, c.mittel, c.hell), K(B[3][2][0], B[3][2][1], 5.2, farbe), K(B[2][2][0], B[2][2][1], 4.8, mix(farbe, '#301a2c', .35)),
-    o.last || '')
+  const c = o.huelle || HUELLE, q = h / 100, f = o.flip ? -1 : 1, li = (o.licht || -1) * f, H = HALTUNG[o.pose || 'steht'], aus = [], tief = mix(farbe, '#1a1236', .42), hell = mix(farbe, '#ffffff', .4)
+  /* Glied: runder Schlauch mit Lichtseite, Schattenseite und Faltenbalg am Gelenk. fern: liegt im Schatten des Körpers */
+  const glied = (p, w, fern) => {
+    const d = strich(p, w, { m: 5 }), [t0, t1, t2] = fern ? [mix(c.mittel, c.dunkel, .55), c.dunkel, c.mittel] : [c.mittel, mix(c.dunkel, c.mittel, .25), c.hell], sh = k => p.map(([a, b]) => [a + k, b - Math.abs(k) * .25])
+    const [g, v, z] = [p[1], p[0], p[2]], ax = z[0] - v[0], ay = z[1] - v[1], l = Math.hypot(ax, ay), nx = -ay / l, ny = ax / l, b = w[Math.floor(w.length / 2)] * .52
+    return P(d, t0) + beschnitten(d, P(strich(sh(li * w[1] * .34), w.map(v => v * .5)), t2), P(strich(sh(-li * w[1] * .4), w.map(v => v * .55)), t1),
+      ...[-2.1, 0, 2.1].map(k => S(`M${F(g[0] - nx * b + ax / l * k)} ${F(g[1] - ny * b + ay / l * k)}Q${F(g[0] + ax / l * (k + 1.3))} ${F(g[1] + ay / l * (k + 1.3))} ${F(g[0] + nx * b + ax / l * k)} ${F(g[1] + ny * b + ay / l * k)}`, c.kern, .7, { opacity: .55 })))
+  }
+  const ring = (p, k, b, w, t) => {
+    const [i, j] = k < .5 ? [p[0], p[1]] : [p[1], p[2]], u = k < .5 ? k * 2 : k * 2 - 1, X = lerp(i[0], j[0], u), Y = lerp(i[1], j[1], u), a = Math.atan2(j[1] - i[1], j[0] - i[0]) * 57.296
+    return G(`translate(${F(X)} ${F(Y)}) rotate(${F(a)})`, R(-w / 2, -b / 2, w, b, t, 1))
+  }
+  const stiefel = (p, fern) => {
+    const [k, a] = [p[1], p[2]], w = Math.max(-50, Math.min(50, (Math.atan2(a[1] - k[1], a[0] - k[0]) * 57.296 - 90) * .8)), t = fern ? c.dunkel : c.mittel
+    return G(`translate(${F(a[0])} ${F(a[1])}) rotate(${F(w)})`, P('M-4.400 -4.500H4.200Q4.800 -.5 8.500 .4Q11.500 1.200 11.200 3.600H-4.800Q-5.400 0 -4.400 -4.500Z', t), fern ? '' : P('M-4.200 -4.500H.5Q.5 0 4 1.500Q-1 2.600 -4.900 2.500Q-5.200 -1 -4.200 -4.500Z', c.hell), P('M-5.200 3.200H11.300Q11.800 5 10.800 5.200H-4.800Q-5.600 5 -5.200 3.200Z', c.kern), R(-4.900, -5.600, 9.600, 2.300, fern ? tief : farbe, .8))
+  }
+  const hand = (p, fern, finger) => {
+    const [e, k] = [p[1], p[2]], w = Math.atan2(k[1] - e[1], k[0] - e[0]) * 57.296, t = fern ? mix(c.kern, c.dunkel, .5) : c.kern
+    return G(`translate(${F(k[0])} ${F(k[1])}) rotate(${F(w)})`, finger ? P('M1 -1.200L9 -1.500Q10.400 -.7 9 .3L1 1.600Z', t) : '', P('M-1 -2.900Q4 -3.600 5.600 -1.200Q6.200 1.600 4 2.800Q1 3.500 -1 2.900Z', t), P('M.8 -2.400Q2.400 -5.200 4.200 -4.200Q4.400 -2.600 2.800 -1.600Z', t), fern ? '' : P('M0 -2.300Q3.400 -2.900 4.700 -1.100Q2.500 -1.500 0 -1Z', mix(c.dunkel, c.mittel, .3)), R(-2.300, -3.600, 2.600, 7.200, fern ? tief : farbe, .8))
+  }
+  const arm = [8.4, 8, 7.2, 6.6, 6], bein = [10.4, 10, 8.6, 8.2, 7.4]
+  /* ferne Seite */
+  aus.push(glied(H.f, arm, true), hand(H.f, true, o.pose === 'zeigt'), glied(H.b, bein, true), stiefel(H.b, true))
+  /* Lebenserhaltung auf dem Rücken */
+  aus.push(P('M-19.500 -80Q-19.500 -84 -15.500 -84H-5V-50H-14.500Q-19 -50 -19.500 -55Z', c.kern), P('M-18.600 -79.500Q-18.600 -83.100 -15.200 -83.100H-9V-51H-14.200Q-18.200 -51 -18.600 -55Z', li < 0 ? c.mittel : c.dunkel), P('M-18.600 -74H-9V-60H-18.600Z', farbe), li < 0 ? P('M-18.600 -74H-16.200V-60H-18.600Z', hell) : '', S('M-17.500 -56.500h6M-17.500 -54.200h6', c.kern, .8))
+  /* Becken und Rumpf: breite Schultern, schmale Taille */
+  const rumpf = 'M-11.800 -77.500Q-9 -82.500 0 -82.500Q9 -82.500 11.200 -77.500Q12 -69 8.800 -58.500Q8.200 -54 8.800 -47.500Q4.500 -44.500 0 -44.700Q-5 -44.500 -9 -47.500Q-8.200 -54 -9 -58.500Q-12.400 -69 -11.800 -77.500Z'
+  aus.push(P(rumpf, c.mittel), beschnitten(rumpf, P(li < 0 ? 'M-14 -84H-1Q-5 -72 -4.500 -60Q-4 -50 -5 -42H-14Z' : 'M14 -84H4Q7 -72 5 -60Q4 -50 5 -42H14Z', c.hell), P(li < 0 ? 'M14 -84H8Q9 -72 4.500 -60Q3.500 -50 4 -42H14Z' : 'M-14 -84H-7Q-9 -72 -5 -60Q-4 -50 -5 -42H-14Z', c.dunkel), R(-14, -57.500, 28, 3, c.kern), R(-14, -57.500, 28, 1, farbe), S('M-10 -80Q-5 -72 -5.500 -58M10 -80Q7.500 -72 7 -58', c.kern, .8, { opacity: .5 })))
+  /* Brustgerät mit Schlauch */
+  aus.push(S('M-9 -78Q-6 -66 1 -66.500', farbe, 1.500), P('M-1 -72.500H8.200Q9 -72.500 8.900 -71.600L8 -63.200Q7.900 -62.500 7.100 -62.500H0Q-.9 -62.500 -1 -63.400Z', c.kern), P('M.2 -71.300H7.400L7.200 -68.800H.2Z', '#7fe8d2'), K(1.700, -65.600, .9, '#ffd15a'), K(4.300, -65.600, .9, '#ff6a4d'), R(5.700, -66.300, 1.500, 1.500, c.hell, .3), P('M-.4 -46.800Q3 -45 8.800 -47.500L8.700 -49.500Q3 -47.300 -.4 -48.800Z', c.kern, { opacity: .35 }))
+  /* nahes Bein mit Tasche und Streifen */
+  aus.push(glied(H.a, bein), stiefel(H.a), ring(H.a, .22, 10.2, 1.8, farbe), ring(H.a, .74, 8.6, 1.200, c.kern))
+  /* Helm: Schale, großes umlaufendes Visier mit gespiegeltem Horizont, Lampe */
+  const vis = 'M-3.200 -96.200Q3 -99.600 7.400 -96Q10.600 -92.800 9.800 -88Q8.800 -83.700 3.600 -83.400Q-1.600 -83.400 -3.600 -86.400Q-5.400 -91.500 -3.200 -96.200Z', v = o.visier || '#f0a23a'
+  aus.push(P('M-7.500 -83.600Q0 -79.600 8.200 -83.200L7.600 -80Q0 -77 -7 -80.200Z', c.kern), P('M-7.300 -82.600Q-3 -80.400 1 -80.400L.8 -79Q-3.500 -79 -6.900 -80.600Z', farbe), K(1, -90.500, 9.900, c.mittel), beschnitten(kreisPfad(1, -90.500, 9.900), K(li < 0 ? -3 : 5, -94, 9, c.hell), P('M-3 -102Q3.500 -101 7 -97.500L5.500 -96.500Q1 -99.500 -4.500 -99.600Z', farbe)),
+    P(vis, mix(v, '#2a1030', .72)), beschnitten(vis, P('M-6 -100H12V-90.500Q4 -88 -6 -90Z', v), P('M-6 -100H12V-94.500Q3 -91.800 -6 -94Z', mix(v, '#fff6d8', .5)), P('M-6 -89.600Q3 -87.600 12 -90.200V-88.800Q3 -86.200 -6 -88.200Z', mix(v, '#ff5a3a', .5)), P(li < 0 ? 'M-2.200 -95.500Q.5 -98 3 -97.600Q.2 -94.500 -.2 -89.500Q-3.400 -91 -2.200 -95.500Z' : 'M8.800 -94.500Q7.400 -97 5 -97.500Q7.600 -93.500 7 -88.500Q10 -90.500 8.800 -94.500Z', '#ffffff', { opacity: .85 })),
+    S(vis, c.kern, .9), P('M-8.600 -94.500H-4.800Q-4 -94.500 -4 -93.700V-89.300Q-4 -88.500 -4.800 -88.500H-8.600Q-9.400 -88.500 -9.400 -89.300V-93.700Q-9.400 -94.500 -8.600 -94.500Z', c.kern), R(-8.300, -93.400, 3.200, 3.800, farbe, .6), K(li < 0 ? -6.700 : -6.700, -96.600, 1.500, '#fff6d0'))
+  if (o.last) aus.push(o.last)
+  /* naher Arm mit Schulterkappe */
+  const sch = H.n[0]
+  aus.push(glied(H.n, arm), ring(H.n, .3, 8.200, 1.600, farbe), hand(H.n), K(sch[0] + .2, sch[1] + 1, 4.900, li < 0 ? c.hell : c.mittel), P(`M${F(sch[0] - 4.500)} ${F(sch[1] + 2.400)}A4.900 4.900 0 0 1 ${F(sch[0] + 3.600)} ${F(sch[1] - 2.500)}L${F(sch[0] + 2)} ${F(sch[1] - .7)}A3 3 0 0 0 ${F(sch[0] - 2.300)} ${F(sch[1] + 2)}Z`, farbe))
+  return G(`translate(${F(x)} ${F(y)}) scale(${Math.round(q * f * 1000) / 1000} ${Math.round(q * 1000) / 1000})${o.dreh ? ` rotate(${o.dreh})` : ''}`, ...aus)
+}
+
+/* Lastenfahrzeug für den Mars: runde Glaskanzel vorn, Ladefläche hinten, vier mannshohe Räder an Schwingen. Bodenmitte bei 0,0, Bug nach rechts,
+   etwa 190 lang. Die Kamera steht etwas höher und leicht vor dem Wagen, deshalb sieht man die Räder der fernen Seite versetzt dahinter. */
+export const lastwagen = (c = HUELLE, o = {}) => {
+  const ak = c.akzent || '#f2572f', aus = []
+  const rad = (x, y, q, fern) => {
+    const g = fern ? '#1d0d1f' : '#2c1529', o1 = []
+    for (let i = 0; i < 20; i++) o1.push(G(`translate(${x} ${y}) rotate(${i * 18})`, R(q - 2.600, -2.300, 4.600, 4.600, fern ? '#160918' : '#231021', 1)))
+    o1.push(K(x, y, q, g))
+    if (fern) return o1.join('') + K(x, y, q * .56, '#3a2030')
+    o1.push(K(x, y, q * .8, '#3d2036'), S(kurve(Array.from({ length: 9 }, (_, i) => [x + Math.cos(3.3 + i * .19) * q * .9, y + Math.sin(3.3 + i * .19) * q * .9])), '#ffb779', 2), K(x, y, q * .6, c.kern), K(x, y, q * .53, c.dunkel), P(kreisPfad(x - q * .06, y - q * .07, q * .46), c.mittel))
+    /* Speichen aus gebogenem Blech wie bei echten Rovern */
+    for (let i = 0; i < 6; i++) o1.push(G(`translate(${x} ${y}) rotate(${i * 60 + 12})`, P(`M${F(q * .16)} -2.200Q${F(q * .34)} -4.500 ${F(q * .5)} -1.500L${F(q * .5)} 2.500Q${F(q * .32)} 0 ${F(q * .16)} 1.800Z`, c.kern)))
+    return o1.join('') + K(x, y, q * .19, ak) + K(x - 1, y - 1, q * .09, mix(ak, '#ffffff', .6))
+  }
+  /* ferne Räder, Rahmen, Schwingen */
+  aus.push(rad(-42, -29, 20, true), rad(66, -29, 20, true), P('M-92 -46H58L52 -34H-88Z', c.kern), R(-92, -46, 148, 3, c.dunkel))
+  /* Ladung: Druckfass, Kisten, Plane, Gurte */
+  const fass = 'M-84 -52V-74Q-84 -80 -78 -80H-46Q-40 -80 -40 -74V-52Z'
+  aus.push(P(fass, c.mittel), beschnitten(fass, R(-90, -82, 60, 10, c.hell), R(-90, -62, 60, 14, c.dunkel), R(-73, -82, 4, 34, ak), R(-54, -82, 4, 34, ak)))
+  aus.push(R(-36, -70, 20, 18, '#2f8f8c', 1.5), R(-36, -70, 20, 5, '#7fd1c4', 1.5), R(-22, -70, 6, 18, '#1f5f68', 1), R(-34, -84, 16, 14, '#e9a63c', 1.5), R(-34, -84, 16, 4, '#ffdf94', 1.5), S('M-30 -84v32', c.kern, 1.200))
+  aus.push(P('M-96 -54H-10V-44H-96Z', c.mittel), R(-96, -54, 86, 3, c.saum), R(-96, -47, 86, 3, c.dunkel), ...[-90, -72, -54, -36, -18].map(x => S(`M${x} -54v-7`, c.kern, 1.800)), S('M-96 -61H-12', c.kern, 1.600), R(-98, -52, 4, 6, '#ff5a3a', 1))
+  /* Kabine */
+  const kab = 'M-12 -42V-78Q-12 -88 -2 -88H26Q34 -88 34 -80V-42Z'
+  aus.push(P(kab, c.mittel), beschnitten(kab, P('M-14 -90H22Q4 -84 2 -66V-40H-14Z', c.hell), R(-14, -56, 50, 16, c.dunkel), R(-14, -60, 50, 4.500, ak), koernung(5, 260, [4, -84, 30, 40], (x, y) => clamp((x - 2) / 34) * .7, c.dunkel, [.4, .9], .8)), P('M-5 -79H7Q9 -79 9 -77V-65H-5Z', '#2b3a5c'), P('M-4 -78H3L-4 -68Z', '#8fc0c4'), S('M13 -84V-44M-7 -62H11', c.kern, .9, { opacity: .5 }))
+  /* Dachlast, Lichtbalken, Antenne */
+  aus.push(R(-6, -92, 30, 4, c.kern, 1.500), ...[-3, 5, 13].map(x => R(x, -96, 6, 5, '#ffe9a8', 1.500)), S('M-9 -88V-116', c.kern, 1.300), K(-9, -117, 1.900, ak))
+  /* Glaskanzel: Kugel in einer Fassung, innen Sitz, Steuerhorn und warmes Licht */
+  const kx = 48, ky = -64, kr = 27, ku = kreisPfad(kx, ky, kr)
+  aus.push(P(ku, '#173f5f'), beschnitten(ku, R(20, -92, 60, 60, verlauf(20, -92, 76, -40, [0, '#5aa9b8'], [.45, '#26667f'], [1, '#12304c'])), schein(50, -54, 24, '#ffd27a', .8), P('M32 -40V-60Q32 -66 37 -66Q41 -66 41 -61L43 -50H54V-40Z', '#1c1a38'), S('M62 -42L58 -56M54 -57l8 -1', '#1c1a38', 2.400), P(strich([[27, -58], [31, -76], [46, -87]], [0, 6, 0]), '#e4fff4', { opacity: .9 }), P(strich([[34, -58], [38, -70], [47, -78]], [0, 2.600, 0]), '#e4fff4', { opacity: .7 }), P(strich([[72, -50], [74, -64], [68, -76]], [0, 2.400, 0]), '#ffb779', { opacity: .7 })), S(`M${kx} ${ky - kr}Q${kx + 13} ${ky - 6} ${kx + 9} ${ky + 24}`, c.kern, 1.600), S(ku, c.mittel, 2.200), S(kurve(Array.from({ length: 9 }, (_, i) => [kx + Math.cos(3.5 + i * .16) * kr, ky + Math.sin(3.5 + i * .16) * kr])), c.saum, 2.400))
+  aus.push(P('M20 -54Q48 -43 76 -56Q77 -44 68 -38H20Z', c.mittel), P('M20 -54Q48 -43 76 -56L75.500 -51Q48 -38 20 -49Z', c.hell), P('M20 -42H72L68 -36H20Z', c.dunkel), R(66, -50, 7, 6, c.kern, 2), R(67.500, -49, 6, 4, '#fff2bd', 1.500))
+  /* Trittleiter und nahe Räder an Schwingen */
+  aus.push(S('M2 -42V-20M10 -42V-20M2 -34H10M2 -26H10', c.kern, 1.500), ...[-58, 50].map(x => P(eckig([[x - 24, -44], [x + 18, -44], [x + 5, -20], [x - 5, -20]]), c.kern) + P(eckig([[x - 20, -43], [x - 8, -43], [x + 1, -22], [x - 4, -22]]), c.dunkel)), rad(-58, -22, 22), rad(50, -22, 22))
+  return aus.join('')
 }
 /* Mensch ohne Anzug, Höhe 100, Blick nach rechts */
 export const mensch = (x, y, h, o = {}) => {
@@ -176,6 +248,18 @@ export const ares = (c = HUELLE, o = {}) => {
   out.push(P(glocke, c.dunkel) + beschnitten(glocke, P('M-150 -20L-200 -42V-14L-150 -6Z', c.mittel), P('M-150 8L-200 16V44H-150Z', c.kern)), E(-196, 0, 40 * k, 40, '#2a1c30'), E(-196, 0, 34 * k, 34, '#c9562f'), E(-195, 0, 29 * k, 30, '#ffb35a'))
   if (o.strahl) out.push(strahl(-195, 0, o.strahl[0], o.strahl[1], undefined, k))
   return out.join('')
+}
+/* Abgasstrahl der Ares als eigenes Bild, Wurzel an der Düse */
+export const aresStrahl = (l, b) => strahl(-195, 0, l, b, undefined, SICHT)
+/* Widerschein des Triebwerks. Licht fällt nur auf Flächen, die nach hinten zeigen: Düsenrand, Rückwände, hintere Kanten der Radiatoren,
+   Rückseiten der Tanks und des Wohnrings. Bug und Außenhaut bleiben dunkel. */
+export const aresGlut = () => {
+  const k = SICHT, c = '#ff9a45', aus = [E(-196, 0, 40 * k, 40, 'none', { stroke: '#ffd08a', 'stroke-width': 3 }), P('M-156 -16H-176Q-168 -17 -156 -16Z', c)]
+  for (const y of [-1, 1]) for (let i = 0; i < 4; i++) aus.push(R(-140 + i * 21, y < 0 ? -74 : 12, 3, 62, '#ffc27a', 0, { opacity: F(.95 - i * .2) }))
+  for (const y of [-23, 23]) aus.push(P(strich(Array.from({ length: 7 }, (_, i) => [-74 + Math.cos(2.2 + i * .31) * 18.500, y + Math.sin(2.2 + i * .31) * 18.500]), [0, 4.500, 0]), '#ffb868'))
+  const halb = (R0, r0, nah) => `M-24 ${-R0}A${F(k * R0)} ${R0} 0 0 ${nah} -24 ${R0}V${r0}A${F(k * r0)} ${r0} 0 0 ${1 - nah} -24 ${-r0}Z`
+  aus.push(P(halb(92, 79, 0), c, { opacity: .55 }), P(halb(92, 79, 1), c, { opacity: .42 }))
+  return aus.join('')
 }
 /* Abgasstrahl nach links ab x,y */
 export const strahl = (x, y, l, b, cs = ['#c9342f', '#ff7a35', '#ffd66b', '#fffbe0'], sicht = 0) => cs.map((c, i) => {

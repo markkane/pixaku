@@ -76,17 +76,19 @@ export default ({ ebene }) => {
   s.push(...[0, 1, 2, 3].map(i => P(eckig([[222 + i * 20, -9], [237 + i * 20, -9], [237 + i * 20, -92], [222 + i * 20, -92]]), '#f2d9b4') + P(eckig([[222 + i * 20, -9], [229 + i * 20, -9], [229 + i * 20, -92], [222 + i * 20, -92]]), '#a77a6e') + S(`M${222 + i * 20} -46h15`, C.kern, 1.4)))
   /* Rumpf und Brücke */
   s.push(D.modul(41, -214, -40, 206, 82, { huelle: C, fenster: 5, streifen: '#f0a53a', spanten: 5, fg: .1, rund: 17 }))
-  s.push(beschnitten('M-120 -40l12 -34h66l12 34Z', R(-130, -80, 110, 44, C.mittel), P('M-70 -80h50v44h-40Z', C.hell), R(-130, -52, 110, 14, C.dunkel, 0, { opacity: .6 })), P('M-104 -66h56l5 15h-66Z', '#1c2747'), P('M-101 -64h22l-8 11h-19Z', '#ffd77a'), P('M-74 -64h23l4 11h-34Z', '#ffc05a'), S('M-108 -74h66', C.saum, 2.4), D.schuessel(-136, -52, 13, -120, C), S('M-136 -50v12M-62 -74v-34M-52 -74v-20', C.mittel, 2.2), ...[0, 1, 2, 3, 4, 5].map(i => P(`M${-206 + i * 12} 30l8 -10h6l-8 10Z`, i % 2 ? '#241a38' : '#f0a53a')))
+  s.push(beschnitten('M-120 -40l12 -34h66l12 34Z', R(-130, -80, 110, 44, C.mittel), P('M-70 -80h50v44h-40Z', C.hell), R(-130, -52, 110, 14, C.dunkel, 0, { opacity: .6 })), P('M-104 -66h56l5 15h-66Z', '#1c2747'), P('M-101 -64h22l-8 11h-19Z', '#ffd77a'), P('M-74 -64h23l4 11h-34Z', '#ffc05a'), S('M-108 -74h66', C.saum, 2.4), D.schuesselAn(-136, -49, 13, -120, C), S('M-136 -50v12M-62 -74v-34M-52 -74v-20', C.mittel, 2.2), ...[0, 1, 2, 3, 4, 5].map(i => P(`M${-206 + i * 12} 30l8 -10h6l-8 10Z`, i % 2 ? '#241a38' : '#f0a53a')))
   /* Bohrarm mit Gelenken */
   const arm = [[-206, 6], [-272, -34], [-322, 40], [-336, 104]]
   s.push(S(eckig(arm.slice(0, 3), false), C.kern, 15), S(eckig(arm.slice(0, 3), false), C.mittel, 10), S(eckig(arm.slice(0, 3).map(([x, y]) => [x + 2, y - 2]), false), C.saum, 2.6), S('M-322 40L-334 84', C.kern, 13), S('M-322 40L-334 84', '#f0a53a', 8.500), ...arm.slice(0, 3).map(([x, y]) => K(x, y, 11, C.kern) + K(x, y, 7.500, '#f0a53a') + K(x + 1.500, y - 1.500, 3, C.saum)),
     P('M-352 78l34 8l-26 48Z', C.mittel), P('M-338 81l20 5l-26 48Z', C.saum), ...[0, 1, 2].map(i => S(`M${-349 + i * 2.6} ${90 + i * 12}l${26 - i * 8} 5`, C.kern, 2.4)))
   ebene('bob', 86, '1', G('translate(762 300) rotate(-7)', schein(-110, 20, 190, '#ff9a45', .2), ...s))
-  ebene('blink', 86, '1', schein(646, 204, 24, '#ff5a4a', .9), K(646, 204, 3.4, '#fff0ea'))
-  ebene('blink', 86, '4', schein(1108, 226, 24, '#ffd06b', .9), K(1108, 226, 3.2, '#fffbe6'))
+  ebene('blink', 86, '1_b1', schein(687, 200, 22, '#ff5a4a', .9), K(687, 200, 3, '#fff0ea'))
+  ebene('blink', 86, '4_b1', schein(1108, 226, 24, '#ffd06b', .9), K(1108, 226, 3.2, '#fffbe6'))
   /* Schlepper und Leute am Seil */
-  ebene('fly', 100, '200', G('translate(560 566) rotate(10)', D.strahl(46, 0, -50, 9, ['#3f9fc0', '#8fe0ee', '#ffffff']), P('M-32 -13q0 -5 6 -5h44q12 2 26 14q-4 16 -20 18h-50q-6 0 -6 -5Z', C.mittel), P('M-32 -13q0 -5 6 -5h44q10 2 18 8h-68Z', C.hell), P('M-32 6h74q-6 8 -18 8h-50q-6 0 -6 -5Z', C.kern), R(-32, -2, 74, 4, '#e85a35'), P('M-26 -14h14v11h-16v-8Z', '#1c2747'), P('M-25 -13h8l-6 9h-4Z', '#ffd77a'), S('M-34 4l-22 -3', C.mittel, 4), brocken(77, -72, 2, 20, ST[1], { licht: LI, ecken: 9 })))
-  ebene('bob', 100, '5', S('M446 512Q468 470 500 448', '#ffe9bf', 1.3), D.astronaut(508, 482, 54, '#e85a35', { huelle: C, pose: 'schwebt', flip: 1, dreh: 12 }))
+  ebene('glut', 100, '200_605_574', schein(618, 576, 46, '#8fe0ee', .7, 22))
+  ebene('flamme', 100, '200_605_574', G('translate(560 566) rotate(10)', D.strahl(46, 0, -50, 9, ['#3f9fc0', '#8fe0ee', '#ffffff'])))
+  ebene('fly', 100, '200', G('translate(560 566) rotate(10)', P('M-32 -13q0 -5 6 -5h44q12 2 26 14q-4 16 -20 18h-50q-6 0 -6 -5Z', C.mittel), P('M-32 -13q0 -5 6 -5h44q10 2 18 8h-68Z', C.hell), P('M-32 6h74q-6 8 -18 8h-50q-6 0 -6 -5Z', C.kern), R(-32, -2, 74, 4, '#e85a35'), P('M-26 -14h14v11h-16v-8Z', '#1c2747'), P('M-25 -13h8l-6 9h-4Z', '#ffd77a'), S('M-34 4l-22 -3', C.mittel, 4), brocken(77, -72, 2, 20, ST[1], { licht: LI, ecken: 9 })))
+  ebene('leine', 62, 's_446_512', S(kurve([[446, 512], [460, 472], [486, 440], [508, 446]]), '#ffe9bf', 1.5), D.astronaut(508, 482, 58, '#e85a35', { huelle: C, licht: 1, pose: 'schwebt', flip: 1, dreh: 12 }))
   ebene('staub', 104, '0_180_1200_460_#ffd9a0_14')
   /* Vordergrund: unscharf wirkende dunkle Brocken mit hartem Saum */
   const V = { saum: '#ffb66b', licht: '#5a2f42', grund: '#33192f', dunkel: '#1a0c20', tief: '#0b0514' }

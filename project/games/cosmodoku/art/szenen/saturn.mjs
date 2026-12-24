@@ -55,19 +55,24 @@ export default ({ ebene }) => {
     return o.join('')
   }
   st.push(pan(-104, -1), pan(104, 1), R(-106, -9, 12, 18, C.kern, 2), R(94, -9, 12, 18, C.kern, 2))
-  st.push(D.modul(51, -98, -26, 196, 56, { huelle: C, fenster: 6, streifen: '#ff7a45', spanten: 5 }), D.modul(52, -58, 28, 116, 34, { huelle: C, fenster: 4, streifen: '#8f6fd0', spanten: 3 }), P('M-26 62h52l-9 15h-34Z', C.kern), P('M-26 62h20l-3 15h-8Z', C.hell))
+  st.push(D.modul(51, -98, -26, 196, 56, { huelle: C, fenster: 6, streifen: '#ff7a45', spanten: 5 }), R(44, 35, 17, 20, C.mittel, 2), R(44, 35, 17, 6, C.hell, 2), R(44, 49, 17, 6, C.kern, 2), R(60, 33, 5, 24, '#ff7a45', 1.5), K(66, 41, 2.6, C.saum), D.modul(52, -58, 28, 116, 34, { huelle: C, fenster: 4, streifen: '#8f6fd0', spanten: 3 }), P('M-26 62h52l-9 15h-34Z', C.kern), P('M-26 62h20l-3 15h-8Z', C.hell))
   /* Sternwarte: geöffnete Kuppel mit Fernrohr zum Ring */
   const kup = 'M-56 -26C-56 -106 56 -106 56 -26Z'
   st.push(G('rotate(-38) translate(4 -66)', R(-9, -58, 18, 68, C.kern, 3), R(-12, -62, 24, 12, C.mittel, 3), R(-12, -62, 9, 12, C.saum, 3), E(0, -62, 12, 3.500, '#8fdcf2')), P(kup, C.mittel), beschnitten(kup, P('M-60 -20V-100H-8C-34 -80 -36 -50 -34 -20Z', C.hell), P('M24 -100C46 -70 40 -40 34 -20H60V-100Z', C.dunkel), koernung(53, 1200, [0, -90, 60, 70], (x, y) => weich(4, 54, x), C.kern, [.45, 1.1], .85), P('M-26 -20C-34 -56 -46 -72 -58 -84L-34 -100C-18 -82 -8 -58 -4 -20Z', '#1a1440'), P('M-24 -20C-30 -46 -36 -58 -42 -66L-34 -70C-24 -56 -16 -40 -12 -20Z', '#ffc65a', { opacity: .75 }), S('M-60 -36H60', C.dunkel, 1.5)), S('M-55 -34C-52 -72 -28 -86 0 -86', C.saum, 3), R(-62, -30, 124, 7, C.dunkel, 2), R(-62, -30, 60, 3, C.saum, 1))
-  st.push(D.schuessel(74, -40, 17, -40, { ...C, akzent: '#ff7a45' }), S('M70 -34v12', C.kern, 3), S('M-78 -26v-34M-70 -26v-22', C.mittel, 2), K(-78, -61, 2.400, '#ffe9b8'))
+  st.push(S('M72 -34v12', C.kern, 3), D.schuesselAn(72, -36, 16, -50, { ...C, akzent: '#ff7a45' }), S('M-78 -26v-34M-70 -26v-22', C.mittel, 2), K(-78, -61, 2.400, '#ffe9b8'))
   /* bunte Willkommensschilder von Deneb */
   st.push(...[-70, -42, -14, 14, 42, 70].map((x, i) => R(x - 5, 11, 10, 6, ['#ff6f91', '#ffd15a', '#5ad1b4', '#ff9a4c', '#8fb4ff', '#a4de6c'][i], 1) + S(`M${x - 3} 13.500h6`, '#ffffff', .9)))
   ebene('bob', 88, '1', G('translate(306 392) rotate(-5)', schein(0, 10, 210, '#ffc070', .28), Gr({ transform: 'scale(1.16)' }, ...st)))
-  ebene('blink', 88, '1', schein(76, 414, 24, '#ff5a4a', .9), K(76, 414, 3.500, '#fff0ea'))
-  ebene('blink', 88, '4', schein(534, 372, 24, '#5affb0', .9), K(534, 372, 3.500, '#f0fff6'))
+  ebene('blink', 88, '1_b1', schein(76, 414, 24, '#ff5a4a', .9), K(76, 414, 3.500, '#fff0ea'))
+  ebene('blink', 88, '4_b1', schein(534, 372, 24, '#5affb0', .9), K(534, 372, 3.500, '#f0fff6'))
   /* Die Ares kommt an */
-  ebene('fly', 74, '-16', G('translate(930 612) rotate(-16) scale(.3)', schein(-230, 0, 170, '#ffb35a', .8, 60), D.ares(C, { strahl: [170, 58] })))
-  ebene('bob', 100, '4', S('M392 470Q432 512 470 498', '#fff0d0', 1.3), D.astronaut(486, 530, 60, '#5ad1b4', { huelle: C, pose: 'schwebt', dreh: -10 }))
+  const AL = 'translate(930 612) rotate(-16) scale(.3)', AD = '-16_874_628'
+  ebene('glut', 74, AD, G(AL, schein(-250, 0, 190, '#ffb35a', .8, 70)))
+  ebene('fly', 74, '-16', G(AL, D.ares(C)))
+  ebene('glut', 74, AD, G(AL, D.aresGlut()))
+  ebene('flamme', 74, AD, G(AL, D.aresStrahl(170, 58)))
+  /* Außeneinsatz: Die Leine ist an der Luke des unteren Moduls eingehakt und pendelt um diesen Punkt */
+  ebene('leine', 88, '1_384_438', S(kurve([[384, 438], [402, 480], [438, 504], [469, 490]]), C.kern, 2.6), S(kurve([[384, 438], [402, 480], [438, 504], [469, 490]]), '#fff0d0', 1.4), D.astronaut(486, 532, 64, '#5ad1b4', { huelle: C, pose: 'schwebt', dreh: -10 }))
   ebene('staub', 104, '0_440_1200_280_#fff0d8_-12')
   const V = { saum: '#ffd9a8', licht: '#8a6fae', grund: '#4c3a7c', dunkel: '#241a4c', tief: '#0d0826' }
   ebene('drift', 130, '40', brocken(91, 150, 806, 150, V, { licht: [-.75, -.5], streck: [1.35, .7], krater: [[.1, -.3, .1], [-.4, -.1, .08]] }), brocken(92, 420, 800, 44, V, { licht: [-.75, -.5] }), brocken(93, 1130, 790, 118, V, { licht: [-.75, -.5], streck: [1.2, .8], krater: [[-.2, -.3, .12]] }), brocken(94, 900, 772, 30, V, { licht: [-.75, -.5] }), brocken(95, 640, 748, 17, V, { licht: [-.75, -.5] }), brocken(96, 1010, 706, 13, V, { licht: [-.75, -.5] }), brocken(97, 20, 660, 26, V, { licht: [-.75, -.5] }))

@@ -102,13 +102,13 @@ export default ({ ebene }) => {
   st.push(D.modul(61, 372, 176, 292, 62, { huelle: C, vonUnten: true, fenster: 7, streifen: '#ff6b3d', spanten: 6 }), D.modul(62, 392, 344, 260, 62, { huelle: C, vonUnten: true, fenster: 6, streifen: '#2fb0a8', spanten: 5 }))
   /* Aussichtskuppel, Kopplung, Antennen */
   st.push(P('M486 176c0 -40 64 -40 64 0Z', '#143462'), beschnitten('M486 176c0 -40 64 -40 64 0Z', schein(518, 176, 34, '#ffd98a', .95), P(strich([[490, 172], [496, 156], [514, 148]], [0, 7, 0]), '#dff6ff'), P(D.mensch ? 'M512 176q0 -11 6 -12q6 1 6 12Z' : '', '#1a1b3c'), K(518, 160, 4, '#1a1b3c'), S('M502 176Q506 154 518 146M534 176Q530 154 518 146', '#0b1636', 1.6)), P('M482 176h72v6h-72Z', C.hell))
-  st.push(R(660, 190, 36, 34, C.kern, 4), R(660, 212, 36, 12, C.mittel, 4), R(694, 184, 12, 46, C.mittel, 3), R(694, 214, 12, 16, C.saum, 3), R(694, 184, 12, 14, C.kern, 3), D.schuessel(404, 158, 20, -120, { ...C, akzent: '#ff6b3d' }), S('M404 160V178M600 176V130M612 176V146', C.mittel, 2.2), K(600, 129, 2.500, '#ffe9b8'), D.schuessel(456, 424, 15, 100, C), S('M456 408V424', C.mittel, 2.2))
+  st.push(R(660, 190, 36, 34, C.kern, 4), R(660, 212, 36, 12, C.mittel, 4), R(694, 184, 12, 46, C.mittel, 3), R(694, 214, 12, 16, C.saum, 3), R(694, 184, 12, 14, C.kern, 3), D.schuesselAn(404, 164, 19, -120, { ...C, akzent: '#ff6b3d' }), S('M404 162V178M600 176V130M612 176V146', C.mittel, 2.2), K(600, 129, 2.500, '#ffe9b8'), D.schuesselAn(456, 414, 15, 100, C), S('M456 406V414', C.mittel, 2.2))
   st.push(R(652, 358, 22, 34, C.kern, 4), P('M674 354l22 -10v62l-22 -10Z', C.dunkel), P('M674 384l22 -1v23l-22 -10Z', C.hell), ...[430, 470, 560, 600].map(x => R(x, 170, 17, 7, C.dunkel, 2)))
   /* Name am Rumpf als kleine Striche */
   ebene('bob', 80, '100', G(LAGE, ...st))
-  ebene('blink', 80, '1', G(LAGE, schein(40, 182, 26, '#ff5a4a', .9), K(40, 182, 3.6, '#fff0ea')))
-  ebene('blink', 80, '4', G(LAGE, schein(994, 182, 26, '#5affb0', .9), K(994, 182, 3.6, '#f0fff6')))
-  ebene('bob', 92, '2', P(strich([[376, 206], [334, 158], [276, 170], [226, 118]], [1.4, 2, 2, 1.4]), '#fff0d0'), D.astronaut(214, 146, 72, '#2fb0a8', { huelle: C, pose: 'schwebt', flip: 1, dreh: -18 }))
+  ebene('blink', 80, '1_b100', G(LAGE, schein(40, 182, 26, '#ff5a4a', .9), K(40, 182, 3.6, '#fff0ea')))
+  ebene('blink', 80, '4_b100', G(LAGE, schein(994, 182, 26, '#5affb0', .9), K(994, 182, 3.6, '#f0fff6')))
+  ebene('leine', 80, '100_377_206', P(strich([[377, 206], [338, 166], [286, 170], [239, 104]], [2, 2, 2, 2]), '#fff0d0'), R(372, 197, 9, 18, C.kern, 3), K(376, 206, 3, '#ff6b3d'), D.astronaut(214, 146, 76, '#2fb0a8', { huelle: C, licht: 1, pose: 'schwebt', flip: 1, dreh: -18 }))
 
   /* Shuttle */
   const sh = G('scale(1.18)',
@@ -116,6 +116,9 @@ export default ({ ebene }) => {
     P('M-78 -12Q0 -26 58 -10Q82 -2 92 6Q70 16 20 17H-78Z', C.mittel), beschnitten('M-78 -12Q0 -26 58 -10Q82 -2 92 6Q70 16 20 17H-78Z', P('M-80 -30H100V-8Q20 -16 -80 -8Z', C.dunkel), P('M-80 -30H100V-14Q20 -22 -80 -14Z', C.kern), P('M-80 6Q20 9 100 1V30H-80Z', C.hell), P('M-80 14Q20 16 100 8V30H-80Z', '#ffc58a'), R(-46, -30, 7, 60, '#ff6b3d'), R(-36, -30, 3, 60, '#ff6b3d'), koernung(4, 700, [-78, -4, 170, 16], () => .5, C.dunkel, [.4, .9], .8)),
     P('M44 -9Q64 -6 72 1Q56 2 42 -1Z', '#1c2a55'), P('M48 -7Q60 -5 66 -1Q56 0 46 -2Z', '#ffd77a'), ...[4, 16, 28].map(x => D.fenster(x, -4, 3)),
     P(eckig([[-74, -12], [-48, -14], [-82, -46], [-94, -44]]), '#ff6b3d'), P(eckig([[-60, -13], [-48, -14], [-82, -46], [-87, -45]]), '#b83a40'), R(-88, -9, 12, 22, C.kern, 3))
-  ebene('fly', 104, '-14', G('translate(884 512) rotate(-14)', schein(-112, 2, 74, '#8fd4ff', .8, 26), D.strahl(-102, 2, 64, 15, ['#3f7fe0', '#8fd4ff', '#ffffff']), sh))
+  const SL = 'translate(884 512) rotate(-14)', SD = '-14_785_539'
+  ebene('glut', 104, SD, G(SL, schein(-122, 2, 84, '#8fd4ff', .8, 30)))
+  ebene('flamme', 104, SD, G(SL, D.strahl(-102, 2, 64, 15, ['#3f7fe0', '#8fd4ff', '#ffffff'])))
+  ebene('fly', 104, '-14', G(SL, sh))
   ebene('funken', 100, '0_0_1200_420_#cfe6ff_16')
 }

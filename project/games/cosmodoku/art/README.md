@@ -23,9 +23,12 @@ größere davor.
 | `tw1`, `tw2` | Sterne funkeln gegenläufig | |
 | `drift` | treibt langsam hin und her | Weite |
 | `bob`, `hop`, `roll` | schwebt, hüpft, pendelt am Boden | Versatz der Phase |
-| `blink`, `pulse` | blinkt, atmet | Versatz der Phase |
+| `blink`, `pulse` | blinkt, atmet | Versatz der Phase, `n_bM` sitzt auf einer Ebene `bob` mit Versatz M |
 | `glow` | Licht atmet | `x_y` |
-| `fly` | fliegt mit Schub | Richtung in Grad |
+| `fly` | Schiff fliegt mit Schub, ohne zu flackern | Richtung in Grad |
+| `flamme`, `glut` | Abgasstrahl züngelt, sein Widerschein glimmt | `Richtung_x_y` der Düse |
+| `leine` | Raumfahrer pendelt am Haken, schwebt mit der Station | `Versatz_x_y`, `s` statt Versatz bei ruhender Station |
+| `seil` | Gondel fährt am durchhängenden Seil | `x0_y0_xm_ym_x1_y1` |
 | `puff`, `puff2` | quillt auf und vergeht, dampft ruhig | `x_y` |
 | `sink` | Fallschirm pendelt und sinkt | Drehpunkt `x_y` |
 | `wiege` | Pflanzen im Wind | Fußpunkt und Stärke `x_y_n` |
@@ -47,6 +50,9 @@ Jede Szene hat genau eine Kamera. Daraus folgt für alles, was man zeichnet:
 - Was unter dem Horizont steht, sieht man von oben, was darüber liegt, von unten. Kreise am Boden sind Ellipsen, die zum Horizont hin flacher werden.
 - Ein Drehkörper hat nur ein Ellipsenverhältnis (`SICHT` bei der Ares). Sieht man hinten in die Düse, sieht man auch vom Ring die Rückseite.
 - Ringplaneten zeichnet `ringplanet`. Es rechnet Ringe, Bänder, Ringschatten und Planetenschatten räumlich aus Blickwinkel und Sonnenrichtung.
+- Licht wirkt nur dort, wo es hinfällt. Der Widerschein eines Triebwerks trifft nur Flächen, die nach hinten zeigen (`aresGlut`).
+- Antennen hängen mit dem Rücken am Mast (`schuesselAn`), Leinen sind an beiden Enden befestigt, Gondeln hängen unter dem Seil.
+- Raumfahrer kommen immer aus `astronaut`, eine neue Haltung ist ein neuer Eintrag in `HALTUNG`.
 - Leute in gleicher Entfernung sind gleich groß, Türen passen zu ihnen.
 
 ## Neu bauen

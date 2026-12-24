@@ -46,13 +46,18 @@ export default ({ ebene }) => {
   }))
 
   /* Die Ares */
-  ebene('fly', 104, '-24', G('translate(770 560) rotate(-24)',
+  /* Rumpf, Glut und Strahl sind getrennt: Nur das Triebwerk flackert, und sein Licht trifft nur, was nach hinten zeigt */
+  const LAGE = 'translate(770 560) rotate(-24)', DUESE = '-24_592_639'
+  ebene('glut', 104, DUESE, G(LAGE, schein(-300, 0, 270, '#ff9a4c', .8, 110)))
+  ebene('fly', 104, '-24', G(LAGE,
     /* Fahrtstreifen */
     ...Array.from({ length: 22 }, (_, i) => {
       const r = rnd(200 + i), y = (r() - .5) * 300, x = -230 - r() * 420, l = 90 + r() * 260
       return P(strich([[x, y], [x - l * .5, y + 2], [x - l, y]], [0, 1.4 + r() * 3.400, 0], { m: 1 }), ['#ffe9b8', '#8fd4ff', '#ffb07a', '#d9b0ff'][i % 4], { opacity: F(.35 + r() * .5) })
     }),
-    schein(-240, 0, 250, '#ff9a4c', .8, 90), D.ares({ hell: '#fff3da', mittel: '#e6cdb4', dunkel: '#98809c', kern: '#3d2f60', saum: '#ffffff', wider: '#6fb8e8' }, { strahl: [330, 62] })))
+    D.ares({ hell: '#fff3da', mittel: '#e6cdb4', dunkel: '#98809c', kern: '#3d2f60', saum: '#ffffff', wider: '#6fb8e8' })))
+  ebene('glut', 104, DUESE, G(LAGE, D.aresGlut()))
+  ebene('flamme', 104, DUESE, G(LAGE, D.aresStrahl(330, 62)))
   ebene('staub', 112, '0_0_1200_800_#fff0d0_40')
   const V = { saum: '#ffb98a', licht: '#7a4a86', grund: '#412a68', dunkel: '#1f1444', tief: '#0b0722' }
   ebene('drift', 130, '30', brocken(91, 70, 816, 150, V, { licht: [.6, -.75], streck: [1.3, .72], krater: [[.2, -.3, .12], [-.2, -.1, .08]] }), brocken(92, 330, 794, 34, V, { licht: [.4, -.8] }), brocken(93, 1150, 806, 104, V, { licht: [-.7, -.6], streck: [1.25, .75], krater: [[-.3, -.3, .13]] }), brocken(94, 1010, 772, 20, V, { licht: [-.6, -.6] }), brocken(95, 1172, 62, 34, V, { licht: [-.8, .3] }))

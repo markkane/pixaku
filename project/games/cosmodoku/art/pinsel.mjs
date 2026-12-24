@@ -137,6 +137,12 @@ export const schein = (x, y, r, c, a = .6, ry) => {
 /* Gestreute Punkte: dichte(x,y) 0..1 bestimmt, wo sie liegen. Drei Größen je Farbe, als sehr kurze Pfade. */
 export const koernung = (seed, n, [x, y, w, h], dichte, c, [r0, r1] = [.6, 1.6], a = 1) => {
   const r = rnd(seed), B = [[], [], []]
+  /* Ab einer gewissen Menge sieht man einzelne Punkte nicht mehr: ein Viertel weniger, dafür etwas größer */
+  if (n > 1500) {
+    n = Math.round(n * .72)
+    r0 *= 1.1
+    r1 *= 1.06
+  }
   for (let i = 0; i < n; i++) {
     const px = x + r() * w, py = y + r() * h, q = r(), s = r()
     if (q < dichte(px, py)) B[s < .72 ? 0 : s < .95 ? 1 : 2].push([px, py])

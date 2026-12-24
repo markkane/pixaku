@@ -32,8 +32,7 @@ export default ({ ebene }) => {
   ebene('static', 6, '',
     R(0, 0, W, H, verlauf(0, 0, 0, 500, [0, '#141a4a'], [.24, '#34307a'], [.45, '#8a3f86'], [.64, '#e0607a'], [.82, '#ff9a62'], [1, '#ffd27e'])),
     schein(SX, SY, 620, '#ffc46a', .8, 380), schein(SX, SY, 260, '#fff0b8', .9),
-    schwung(11, [[-90, 210], [240, 130], [620, 190], [980, 90], [1290, 130]], [80, 170, 170, 160, 100], ['#2b2a72', '#5a3a94', '#a04a92', '#3a3a8c', '#1c2260'], { n: 46, a: .55, hauch: .14, mitte: true }),
-    koernung(13, 2600, [0, 0, W, 260], (x, y) => .5 * (1 - y / 260), '#0c1038', [.4, 1.2], .5))
+    schwung(11, [[-90, 210], [240, 130], [620, 190], [980, 90], [1290, 130]], [80, 170, 170, 160, 100], ['#2b2a72', '#5a3a94', '#a04a92', '#3a3a8c', '#1c2260'], { n: 46, a: .55, hauch: .14, mitte: true }))
   const dicht = (x, y) => Math.hypot(x - 940, y - 94) < 70 ? 0 : 1 - weich(90, 300, y)
   ebene('tw1', 6, '', sterne(21, [0, -20, W, 320], { n: 90, staub: 1300, dichte: dicht }))
   ebene('tw2', 6, '', sterne(22, [0, -20, W, 320], { n: 90, dichte: dicht }))
@@ -109,7 +108,7 @@ export default ({ ebene }) => {
   h.push(R(966, 452, 14, by - 452, C.dunkel), R(444, 454, 12, by - 454, C.hell), R(452, 454, 5, by - 454, C.dunkel), R(436, by - 6, 560, 12, C.mittel, 2), R(436, by - 6, 560, 3, C.saum, 1), R(436, by + 3, 560, 4, C.kern))
   /* Dachgarten, Antennen, große Schüssel */
   h.push(S('M830 411v-46M854 411v-30M842 411v-20', C.kern, 2.600), K(830, 364, 3, '#ffd06b'), P('M884 411q2 -20 26 -20t26 20Z', C.kern), P('M886 411q2 -17 22 -18q-10 6 -11 18Z', C.hell))
-  h.push(schatten(346, 412, by + 6, 1.8, .35), P(eckig([[344, by + 6], [372, 470], [386, 470], [414, by + 6], [402, by + 6], [380, 494], [356, by + 6]]), C.kern), P(eckig([[344, by + 6], [372, 470], [376, 470], [352, by + 6]]), C.hell), S('M358 532h42M366 506h26', C.kern, 3), D.schuessel(376, 448, 62, -46, { ...C, akzent: '#ff6b3d' }))
+  h.push(schatten(346, 412, by + 6, 1.8, .35), P(eckig([[344, by + 6], [372, 470], [386, 470], [414, by + 6], [402, by + 6], [380, 494], [356, by + 6]]), C.kern), P(eckig([[344, by + 6], [372, 470], [376, 470], [352, by + 6]]), C.hell), S('M358 532h42M366 506h26', C.kern, 3), D.schuesselAn(379, 470, 58, -46, { ...C, akzent: '#ff6b3d' }))
   h.push(schein(656, by + 20, 130, '#ffe08a', .6, 22))
   ebene('static', 100, '', ...h)
   ebene('blink', 100, '1', schein(830, 364, 24, '#ffd06b', .9), K(830, 364, 3, '#fffbe6'))
