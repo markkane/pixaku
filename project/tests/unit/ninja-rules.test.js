@@ -446,3 +446,15 @@ test('ninja: Zusatzturnier: erst nach dem Sieg, neue Parcours und Prämien in de
   assert.notDeepStrictEqual(N.ninjaTourCourse(ts.season,0,true).kinds.concat(N.ninjaTourCourse(ts.season,1,true).kinds),N.ninjaTourCourse(4,0,true).kinds.concat(N.ninjaTourCourse(4,1,true).kinds));
   assert.strictEqual(N.ninjaTourLabel(ts),'Staffel 4 · Zusatzturnier 1');const s1=ts.season;ts.won=ts.season;N.ninjaTourMore(ts);assert.notStrictEqual(ts.season%2,s1%2,'Turm wechselt');
   assert.ok(N.ninjaTourRoll(ts,5));assert.deepStrictEqual([ts.season,ts.extra],[5,0])});
+test('ninja: Eigener Parcours mit Anzahl, XL, Variante und direkten Übergängen',()=>{
+  const plain=N.ninjaOwn(['beam','bars'],'goal');assert.strictEqual(N.ninjaOwn([{k:'beam'},{k:'bars',n:0}],'goal').id,plain.id,'ohne Einstellungen bleibt es derselbe Parcours');
+  const C=N.ninjaOwn([{k:'rodeo',n:5},{k:'rings',n:4,l:1},{k:'bars',l:1},{k:'ladx',v:'glasses'},{k:'beam',x:1}],'goal');assert.notStrictEqual(C.id,N.ninjaOwn(['rodeo','rings','bars','ladx','beam'],'goal').id);
+  assert.strictEqual(C.bars.filter(b=>b.cow).length,5,'fünf Kühe');assert.strictEqual(N.ninjaRepOf(C.list[1]),4);assert.deepStrictEqual(C.zones.map(z=>!!z.link),[false,true,true,false,false,false]);
+  assert.strictEqual(C.bars.filter(b=>b.link).length,2);assert.strictEqual(C.list[3].f,'glasses');assert.ok(C.list[4].xl);assert.ok(N.ninjaSolve(C,1)>0,'schaffbar');
+  /* ohne passenden Vorgänger bleibt die Plattform */
+  assert.ok(!N.ninjaOwn([{k:'bars',l:1},'tramp',{k:'bars',l:1}],'goal').zones.some(z=>z.link));assert.ok(!N.ninjaOwnLinkOk({k:'flybar',v:'1'},'bars'));assert.ok(N.ninjaOwnLinkOk('flybar','bars'));
+  assert.deepStrictEqual(N.ninjaOwnItem({k:'rodeo',n:99,x:1,v:'quatsch'}),{k:'rodeo',n:6,x:false,v:'',l:false});assert.strictEqual(N.ninjaOwnItem({k:'constructor'}),null);assert.strictEqual(N.ninjaOwnPack({k:'rodeo',n:0}),'rodeo');
+  assert.deepStrictEqual([0,-4,'x',3,61.4,9999].map(N.ninjaOwnTime),[0,0,0,5,61,600])});
+test('ninja: zusätzliche Verbindungen des eigenen Parcours sind schaffbar und berühren das Turnier nicht',()=>{const L=N.NINJA_LINK;
+  for(const k of Object.keys(L.own.in)){assert.ok(!L.in[k],k);assert.ok(N.ninjaSolve(N.ninjaOwn(['rings',{k,l:1}],'goal'),1)>0,k)}
+  for(const k of Object.keys(L.own.out)){assert.ok(!L.out[k],k);assert.ok(N.ninjaSolve(N.ninjaOwn([k,{k:'bars',l:1}],'goal'),1)>0,k)}});

@@ -636,6 +636,22 @@ html.k3 #ninjaRep button{border-radius:0}
 #ninjaOwnEnds button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;text-align:left;border-left:5px solid #ff7a6a;padding-left:10px}
 #ninjaOwnEnds button.on{background:rgba(255,200,87,.22);border-color:#ffc857}
 #ninjaOwnEnds small{opacity:.75;font-size:12px}
+#ninjaOwnLine .ninjaOSb small{font-size:11.5px;line-height:1.15;color:#ffc857;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* direkter Übergang: goldene Stange zum Platz davor */
+#ninjaOwnLine .ninjaOSl::before{content:'';position:absolute;left:-14px;top:40px;width:16px;height:7px;border-radius:4px;background:linear-gradient(#ffe39a,#d9982a);z-index:1}
+#ninjaOwnLine .ninjaOSl .ninjaOSb i{color:#ffc857;opacity:1}
+#ninjaOwnTime{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:50px;margin:10px 0 4px;padding:8px 14px}
+#ninjaOwnTime b{color:#ffc857}
+#ninjaOwnSet .ninjaOwnOpt{margin:0 0 14px}
+#ninjaOwnSet .ninjaOwnOpt h3{margin:0 0 6px;font-size:15px}
+#ninjaOwnSet .ninjaOwnOpt small{display:block;margin-top:6px;font-size:12.5px;line-height:1.35;opacity:.8}
+#ninjaOwnSet .ninjaOwnBtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+#ninjaOwnSet .ninjaOwnBtns button{min-height:46px;margin:0;padding:6px 8px}
+#ninjaOwnSet .ninjaOwnBtns button.on{background:rgba(255,200,87,.22);border-color:#ffc857}
+#ninjaOwnSet .ninjaOwnBtns button:disabled,#ninjaOwnSet .ninjaOwnCnt button:disabled{opacity:.35}
+#ninjaOwnSet .ninjaOwnCnt{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 8px}
+#ninjaOwnSet .ninjaOwnCnt button{min-width:50px;height:50px;margin:0;padding:0 8px;border-radius:14px;font:700 19px var(--body)}
+#ninjaOwnSet .ninjaOwnCnt b{flex:1;max-width:11em;text-align:center;font:700 20px var(--body);color:#ffc857}
 html.k3 #ninjaOwnLine .ninjaOSb,html.k3 #ninjaOwnAdd,html.k3 #ninjaOwnLine .ninjaOSx{border-radius:0}
 
 /* Neue Grafik (Einstellungen): Kopfleiste und Hinweise passend zur Kulisse */
@@ -1046,7 +1062,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='25.12.2026 00:41 · 0beb4';
+window.PX_VER='25.12.2026 12:23 · a1564';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -5963,7 +5979,10 @@ const NINJA_KINDS={steps:'Inselsprung',stairs:'Stufeninseln',chaos:'Chaosbälle'
    out: Abstand vom letzten Griff zur Stange, in: Abstand von der Stange zum ersten Griff, Y: Höhe der Stange. Nur was hier steht, lässt sich verbinden. Ausgemessen mit dem Testläufer. */
 const NINJA_LINK={Y:3.3,
   out:{bars:2.6,rings:3,window:2.7,ledges:1.7,maze:1.7,hlab:1.8,drums:2.8,wheels:2.8,stamp:2.6,drip:1.2,glasses:1.1,rjagd:2.5,mikado:2.6,flybar:2.3,rodeo:3.2,monkey:2.8},
-  in:{bars:2.7,rings:2.8,window:2.6,ledges:2.2,maze:2.2,hlab:2.2,drums:2.7,wheels:2.6,stamp:2.4,drip:2.2,glasses:2.2,rjagd:2.5,mikado:2.4,flybar:2.4,rodeo:2.8,pizza:2.8,burg:2.7}};
+  in:{bars:2.7,rings:2.8,window:2.6,ledges:2.2,maze:2.2,hlab:2.2,drums:2.7,wheels:2.6,stamp:2.4,drip:2.2,glasses:2.2,rjagd:2.5,mikado:2.4,flybar:2.4,rodeo:2.8,pizza:2.8,burg:2.7},
+  /* Zusätzliche Verbindungen nur für den eigenen Parcours. Im Turnier würden sie laufende Staffeln verändern. */
+  own:{out:{rope:3.2},in:{rope:2.8,bag:2.6,saber:2.2,ladder:2.4}}};
+const ninjaLinkOut=k=>NINJA_LINK.out[k]||NINJA_LINK.own.out[k]||0,ninjaLinkIn=k=>NINJA_LINK.in[k]||NINJA_LINK.own.in[k]||0;
 /* Baut einen Parcours aus einer Liste von Hindernissen. Jedes Hindernis beginnt mit einer Anlaufplattform und endet dort, wo die nächste beginnt.
    Alles, woran man sich festhält, steht in C.bars mit einer Art (kind): Stange, Seil, Leiter, Leiste oder Rutschgriff. */
 function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,goal:null,list};let x=0;
@@ -6089,9 +6108,9 @@ function ninjaBuild(list){const N=NINJA,C={plat:[],bars:[],zones:[],wall:null,go
   const tag=(t,np,nb)=>{for(let j=np;j<C.plat.length;j++)C.plat[j].alt=t;for(let j=nb;j<C.bars.length;j++)C.bars[j].alt=t};
   list.forEach((o,i)=>{const z={id:o.k+i,type:o.k,name:o.name||NINJA_KINDS[o.k],x0:x,cp:x+(i?.6:1)};
     if(o.link&&i){/* ohne Plattform weiter: Verbindungsstange, dann das Hindernis ohne seinen Anlauf. Nach einem Sturz geht es an der letzten Plattform davor weiter. */
-      const pv=list[i-1],pz=C.zones[i-1],bx=x-pv.land+NINJA_LINK.out[pv.k];B({kind:'bar',x:bx,y:NINJA_LINK.Y,L:N.ARM,amax:N.BAR_AU,link:true});
+      const pv=list[i-1],pz=C.zones[i-1],bx=x-pv.land+ninjaLinkOut(pv.k);B({kind:'bar',x:bx,y:NINJA_LINK.Y,L:N.ARM,amax:N.BAR_AU,link:true});
       const np=C.plat.length,nb=C.bars.length;piece(o,0,{},i);const g=C.bars[nb],off=g.hooks?g.hooks[0][0]:g.plates?g.plates[0].path[0][0]:g.x0!==undefined?g.x0:g.x;C.plat.length=np;C.bars.length=nb;
-      x=piece(o,bx+NINJA_LINK.in[o.k]-off,z,i);C.plat.splice(np,1);pz.x1=z.x0=bx-.6;z.cp=pz.cp;z.link=true;z.x1=x;C.zones.push(z);return}
+      x=piece(o,bx+ninjaLinkIn(o.k)-off,z,i);C.plat.splice(np,1);pz.x1=z.x0=bx-.6;z.cp=pz.cp;z.link=true;z.x1=x;C.zones.push(z);return}
     /* Zusätzlicher Anlauf vor jedem Hindernis, damit man sich etwa eine Sekunde auf das nächste einstellen kann */
     const lead=['wall','goal','split','kamin','ropeend','rtower','combo'].includes(o.k)?0:i?5.5:6;if(lead){P(x,x+lead,0);x+=lead}
     if(o.k==='split'){P(x,x+4,0);z.pick=true;z.opts=[o.a.k,o.b.k];let np=C.plat.length,nb=C.bars.length;const xa=piece(o.a,x+4,{},i);tag('a',np,nb);np=C.plat.length;nb=C.bars.length;const xb=piece(o.b,x+4,{},i);tag('b',np,nb);
@@ -6251,10 +6270,28 @@ function ninjaPractice(k,seed,n){if(n&&NINJA_REP[k]){const R=NINJA_REP[k];n=Math
 /* Eigener Trainingsparcours: Hindernisse in gewählter Reihenfolge (leere Plätze zählen nicht), am Ende Buzzer oder ein Finale.
    Gleiche Auswahl ergibt gleiche Maße, damit Bestzeit und Geisterläufer vergleichbar bleiben. */
 const NINJA_OWN_END=['goal','wall','kamin','ropeend','tower','rtower','combo'],NINJA_OWN_MAX=12;
-function ninjaOwn(ks,end){ks=(ks||[]).filter(k=>k&&NINJA_KINDS[k]&&!NINJA_OWN_END.includes(k)).slice(0,NINJA_OWN_MAX);end=NINJA_OWN_END.includes(end)?end:'goal';
-  const seed=hashStr('ninja-own-'+ks.join(',')+'|'+end),r=mulberry32(seed),list=ks.map(k=>ninjaParts(k,r));
+/* Einstellungen je Platz: n Anzahl (NINJA_REP), x XL-Fassung, v Variante (NINJA_OWN_VAR), l direkt über eine Stange statt über eine Plattform. Ein Platz ohne Einstellungen ist einfach die Kennung. */
+const NINJA_OWN_XL=['beam','roll','rope','tramp','surf','planks','bag','maze','log','curve','rlog','whirl'];
+const NINJA_OWN_VAR={ladx:[['bars','Schwingstangen'],['ledges','Fingerleiste'],['glasses','Brillenweg']],flybar:[['0','Gerade'],['1','Aufwärts'],['2','Brücke'],['3','Wellen']],burg:[['tramp','Trampolin'],['bar','Schwingstange']]};
+const NINJA_OWN_TMAX=600;
+const ninjaOwnTime=t=>t>0?Math.max(5,Math.min(NINJA_OWN_TMAX,Math.round(t))):0;
+/* Bringt einen Platz in Form: null für leer oder unbekannt, sonst {k,n,x,v,l} mit gültigen Werten */
+function ninjaOwnItem(q){const o=typeof q==='string'?{k:q}:q;if(!o||typeof o.k!=='string'||!Object.hasOwn(NINJA_KINDS,o.k)||NINJA_OWN_END.includes(o.k))return null;const R=NINJA_REP[o.k],V=NINJA_OWN_VAR[o.k];
+  return{k:o.k,n:R&&o.n>0?Math.max(R[2],Math.min(R[3],Math.round(o.n))):0,x:!!o.x&&NINJA_OWN_XL.includes(o.k),v:V&&V.some(q=>q[0]===o.v)?o.v:'',l:!!o.l}}
+/* Kurzform zum Speichern */
+function ninjaOwnPack(q){const o=ninjaOwnItem(q);if(!o)return null;const c={k:o.k};for(const f of['n','x','v','l'])if(o[f])c[f]=o[f];return Object.keys(c).length>1?c:o.k}
+/* Geht es von a direkt an einer Stange zu b weiter? Der Stangenflug aufwärts endet auf einem Podest. */
+function ninjaOwnLinkOk(a,b){a=ninjaOwnItem(a);b=ninjaOwnItem(b);return!!a&&!!b&&!!ninjaLinkOut(a.k)&&!!ninjaLinkIn(b.k)&&!(a.k==='flybar'&&a.v==='1')}
+/* Maße für einen Platz. Bei Chaosbällen, langen Reihen und direkten Übergängen kommen manchmal Maße heraus, die der Testläufer nicht schafft, dann wird neu gewürfelt. */
+function ninjaOwnParts(q,r,noPod,prev){const make=()=>{let first=true;const vr=q.k==='flybar'&&(q.v||noPod)?()=>{if(first){first=false;const x=r();return q.v?(+q.v+.5)/4:x>=.25&&x<.5?.1:x}return r()}:r;
+    const o=ninjaParts(q.k,vr,q.n);if(q.v&&q.k==='ladx')o.f=q.v;if(q.v&&q.k==='burg')o.start=q.v;if(prev){o.link=true;if(q.k==='burg')o.start='bar'}return q.x?ninjaHarder(o,r):o};
+  let o=make();if(prev||['chaos','rjagd','hlab'].includes(q.k))for(let i=0;i<8&&!ninjaSolve(ninjaBuild([...(prev?[prev]:[]),o,{k:'goal'}]),1);i++)o=make();return o}
+function ninjaOwn(ks,end){const it=(ks||[]).map(ninjaOwnItem).filter(Boolean).slice(0,NINJA_OWN_MAX);end=NINJA_OWN_END.includes(end)?end:'goal';
+  it.forEach((q,i)=>{q.l=q.l&&i>0&&ninjaOwnLinkOk(it[i-1],q)});
+  const seed=hashStr('ninja-own-'+it.map(q=>q.k).join(',')+'|'+end),r=mulberry32(seed),list=[];it.forEach((q,i)=>list.push(ninjaOwnParts(q,r,i+1<it.length&&it[i+1].l,q.l?list[i-1]:null)));
   list.push(end==='goal'?{k:'goal'}:end==='wall'?{k:'wall',run:11,h:4.6,mega:true}:Object.assign(ninjaParts(end,r),end==='kamin'?{blocks:[4.3,7.3]}:{}));
-  const C=ninjaBuild(list);C.kinds=list.flatMap(o=>o.k==='split'?[o.a.k,o.b.k]:[o.k]);C.id='o'+(seed>>>0);C.name='Eigener Parcours';return C}
+  const ext=it.map(q=>[q.n||'',q.x?'x':'',q.v,q.l?'l':''].join('')).join(',');
+  const C=ninjaBuild(list);C.kinds=list.flatMap(o=>o.k==='split'?[o.a.k,o.b.k]:[o.k]);C.id='o'+(ext.replace(/,/g,'')?hashStr(seed+'|'+ext)>>>0:seed>>>0);C.name='Eigener Parcours';return C}
 /* Turnier: sechs Runden am Stück mit drei Leben. Vorrunde und Halbfinale haben kein Zeitlimit (lim 0), danach läuft die Uhr. */
 /* Aufbau nach den Vorgaben des Sohns (Dezember 2026), wie bei Ninja Warrior Germany:
    Vorrunde: leichter Einstieg, Schwung-Hindernis, Räder oder Trommeln, Balance, noch einmal leichterer Schwung wie Boxsack und Seil, ein richtig schweres, dann die Wand.
@@ -7005,7 +7042,7 @@ function ninjaSpinRelease(S,b,tti){const N=NINJA,G=NINJA_SPIN,[cx,cy]=ninjaSpinC
 /* Testläufer: kreist im Soll-Tempo und gleicht die Anzeige aus, springt ab, sobald der Sprung sicher landet */
 function ninjaSpinBot(S,I){const b=S.C.bars[S.bar];I.down=true;if(S.rwe<0){const g=ninjaSpinGoal(S,b);I.spin=g.q0*(1+1.2*S.rwl+g.dist/g.A)}
   if(S.rwe>=0||b.x1-b.x0-S.rws<=NINJA_SPIN.ZONE){const T=ninjaClone(S);ninjaTick(T,{down:true,up:true,spin:I.spin});const o=ninjaSimAir(T,300);if(ninjaGood(S,o,null))I.up=true}return I}
-if(typeof module!=='undefined')module.exports={NINJA_LINK,NINJA_ONLY,ninjaTourReset,ninjaTourRoll,ninjaTourMore,ninjaTourLabel,ninjaBwFlip,ninjaBwSag,ninjaBwRot,ninjaBkLen,ninjaBkPt,NINJA_REP,ninjaRepOf,ninjaTapOk,ninjaSabA,ninjaSabPt,ninjaSabV,ninjaSwCap,NINJA_SKILLS,NINJA_SK_MAX,NINJA_FORM,NINJA_XP,ninjaSkCost,ninjaSkZero,ninjaNinjaLevel,ninjaFormPen,ninjaEffD,ninjaFormMax,ninjaFormRate,ninjaPauseRate,ninjaRoundRegen,ninjaSkApply,ninjaXpRound,ninjaXpOut,NINJA_SPIN,ninjaSpinC,ninjaSpinGoal,ninjaSpinHands,ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaNeedHold,ninjaCanGo,NINJA_TKEYS,NINJA_NOSNAP,ninjaRescuePlan,ninjaRescueStep,NINJA_SNAPS,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaOwn,NINJA_OWN_END,NINJA_OWN_MAX,NINJA_TIER,NINJA_TYPE,NINJA_ONLY,ninjaSlots,ninjaHlReach,ninjaHlHand,ninjaHookNear,ninjaPzA,ninjaPzLow,ninjaPzTop,ninjaPzDev,ninjaPzWin,ninjaTourCourse,ninjaLimit,
+if(typeof module!=='undefined')module.exports={NINJA_LINK,ninjaLinkOut,ninjaLinkIn,NINJA_OWN_XL,NINJA_OWN_VAR,NINJA_OWN_TMAX,ninjaOwnTime,ninjaOwnItem,ninjaOwnPack,ninjaOwnLinkOk,NINJA_ONLY,ninjaTourReset,ninjaTourRoll,ninjaTourMore,ninjaTourLabel,ninjaBwFlip,ninjaBwSag,ninjaBwRot,ninjaBkLen,ninjaBkPt,NINJA_REP,ninjaRepOf,ninjaTapOk,ninjaSabA,ninjaSabPt,ninjaSabV,ninjaSwCap,NINJA_SKILLS,NINJA_SK_MAX,NINJA_FORM,NINJA_XP,ninjaSkCost,ninjaSkZero,ninjaNinjaLevel,ninjaFormPen,ninjaEffD,ninjaFormMax,ninjaFormRate,ninjaPauseRate,ninjaRoundRegen,ninjaSkApply,ninjaXpRound,ninjaXpOut,NINJA_SPIN,ninjaSpinC,ninjaSpinGoal,ninjaSpinHands,ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaNeedHold,ninjaCanGo,NINJA_TKEYS,NINJA_NOSNAP,ninjaRescuePlan,ninjaRescueStep,NINJA_SNAPS,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaOwn,NINJA_OWN_END,NINJA_OWN_MAX,NINJA_TIER,NINJA_TYPE,NINJA_ONLY,ninjaSlots,ninjaHlReach,ninjaHlHand,ninjaHookNear,ninjaPzA,ninjaPzLow,ninjaPzTop,ninjaPzDev,ninjaPzWin,ninjaTourCourse,ninjaLimit,
   ninjaZone,ninjaZoneI,ninjaNew,ninjaDanger,ninjaRescue,ninjaOn,ninjaWallH,ninjaLogTh,ninjaClone,ninjaSimAir,ninjaPathPt,ninjaPathLen,ninjaLedgeLen,ninjaRail,ninjaSway,ninjaRungX,ninjaVel,ninjaGrab,ninjaWobble,ninjaRoll,ninjaTip,ninjaSurf,ninjaGround,ninjaHands,ninjaGrabPt,ninjaBarInReach,ninjaWallPt,ninjaTick,ninjaStep,ninjaBot,ninjaSolve,ninjaRef,ninjaMedal};
 /* ================= Ninja Gewinner 2033: Bildschirm, Eingabe, Zeichnen, Spielarten, Ninja-Editor =================
    Die Regeln stehen in core.js. Hier wird nur gezeichnet, Eingabe gelesen, Ton gemacht und der Ablauf der Spielarten gesteuert. */
@@ -7112,11 +7149,11 @@ function ninjaTourGet(season,i){const won=ninjaTourSave().wins>0,key=season+'-'+
 function ninjaTourPre(season,i){if(i<NINJA_TOUR.length)setTimeout(()=>ninjaTourGet(season,i),400)}
 function ninjaCourseFor(kind){return kind==='train'?ninjaTrain():kind==='rnd'?ninjaGen(ninjaSeed()):kind==='prac'?ninjaPractice(ninjaPracK,ninjaSeed(),ninjaPracN):kind==='own'?ninjaOwnCourse():kind==='tour'?ninjaTourGet(ninjaTour.season,ninjaTour.stage):ninjaToday()}
 function ninjaStart(kind,auto,same){ninjaKind=kind;ninjaAuto=!!auto;ninjaOver=false;if(!same||!ninjaC)ninjaC=ninjaCourseFor(kind);
-  ninjaS=ninjaNew(ninjaSeed(),{course:ninjaC,diff:auto?1:ninjaDiff()});if(kind==='tour'&&!auto)ninjaS.limit=ninjaLimit(ninjaC,ninjaS.diff);
+  ninjaS=ninjaNew(ninjaSeed(),{course:ninjaC,diff:auto?1:ninjaDiff()});if(kind==='tour'&&!auto)ninjaS.limit=ninjaLimit(ninjaC,ninjaS.diff);if(kind==='own'&&!auto)ninjaS.limit=ninjaOwnGet().t;
   if(!auto){if(kind==='tour')ninjaSkApply(ninjaS,ninjaXp().sk,ninjaTour.form===undefined?null:ninjaTour.form);else ninjaSkApply(ninjaS,ninjaXp().sk)}
   ninjaIn={down:false,tap:false,ix:0,up:false,dn:false,lvl:0};ninjaKey={hold:false,l:false,r:false,lT:0,rT:0};ninjaPtr={down:false,ix:0,sx:0,sy:0,sw:false};
   ninjaCam=ninjaS.x-3.4;ninjaCamY=0;ninjaGhostLoad(ninjaS);ninjaFx=[];ninjaAcc=0;ninjaEnd=0;show('ninja');ninjaHud();
-  $('#ninjaHint').textContent=(auto?'Vorführung: ':'')+ninjaC.name+': '+ninjaC.zones.map((z,i)=>(i?z.link?' → ':', ':'')+z.name).join('')+'.'+(ninjaC.zones.some(z=>z.link)?' Der Pfeil heißt: ohne Plattform direkt weiter.':'')+(kind==='tour'&&!auto&&!ninjaS.limit?' Kein Zeitlimit, lass dir Zeit.':'')+(ninjaS.limit?' Zeitlimit '+ninjaS.limit+' Sekunden, kein Sturz erlaubt.':'')+(ninjaS.fm!==undefined&&ninjaC.zones.length>1?' Vor jedem Hindernis bleibst du stehen und verschnaufst, bis du '+(ninjaDesk?'die Leertaste drückst.':'tippst.'):'');
+  $('#ninjaHint').textContent=(auto?'Vorführung: ':'')+ninjaC.name+': '+ninjaC.zones.map((z,i)=>(i?z.link?' → ':', ':'')+z.name).join('')+'.'+(ninjaC.zones.some(z=>z.link)?' Der Pfeil heißt: ohne Plattform direkt weiter.':'')+(kind==='tour'&&!auto&&!ninjaS.limit?' Kein Zeitlimit, lass dir Zeit.':'')+(ninjaS.limit?' Zeitlimit '+ninjaS.limit+' Sekunden'+(kind==='tour'?', kein Sturz erlaubt.':'.'):'')+(ninjaS.fm!==undefined&&ninjaC.zones.length>1?' Vor jedem Hindernis bleibst du stehen und verschnaufst, bis du '+(ninjaDesk?'die Leertaste drückst.':'tippst.'):'');
   ninjaBoom=[];ninjaFlash=0;ninjaShake=0;ninjaCos=[];ninjaCosH=[];ninjaRes={used:false,on:false};$('#ninjaSave').hidden=true;ninjaWait=!auto;ninjaPrevZi=-1;ninjaPrevType='';
   if(!auto){const S=ninjaS;countdown({note:ninjaC.name+(kind==='tour'?' · Leben '+ninjaHearts():''),beep:[660,.15],go:[1320,.7],gap:800,
     alive:()=>ninjaS===S&&$('#ninja').classList.contains('on'),goMs:300,cancel:()=>{ninjaWait=false},after:()=>{S.freeze=0;ninjaWait=false;ninjaLast=performance.now()}})}
@@ -7214,7 +7251,7 @@ function ninjaFinish(S){ninjaEnd=performance.now();S.fin={m:ninjaPickMove(),t0:p
   if(k&&rec)ninjaSave.set(k,k==='bday'?{date:today(),t:S.t}:k==='bown'?{id:S.C.id,t:S.t}:S.t);ninjaGhostSave(S);ninjaSave.set('medal',Math.max(ninjaSave.get('medal',0),m));
   ninjaRunStats(S,m);const cl=ninjaClaim(S.C.id),earn=ninjaEarn({kind:ninjaKind==='own'?'prac':ninjaKind,medal:m,flows:S.perfect,nails:S.nails,mega:S.megaWin,record:!!(k&&old&&S.t<old),firstToday:ninjaKind==='day'&&!old},cl);
   S.fin.after=()=>{if(!ninjaS||ninjaS!==S)return;ninjaClaimSet(S.C.id,cl);const pay=ninjaPay(earn)||(ninjaKind==='prac'||ninjaKind==='own'?'':'<p id="ninjaNoPay" style="text-align:center;opacity:.75">Hier hast du schon alles abgeräumt. Münzen gibt es nur noch für eine bessere Medaille oder mehr Flow als bisher.</p>');const sh=openSheet(`<div class="sh-head"><h2>Geschafft!</h2></div><p style="text-align:center;margin:0;opacity:.8">${S.C.name} · ${NINJA.DIFF[S.diff].name}</p><p style="text-align:center;font:700 34px var(--display);color:var(--amber);margin:6px 0">${ninjaT(S.t)} s</p>
-    <p style="text-align:center">${['Parcours bezwungen.','Bronze! Schneller geht immer.','Silber! Stark gelaufen.','Gold! Fehlerfrei und pfeilschnell.'][m]} ${S.falls?S.falls+(S.falls===1?' Sturz':' Stürze'):'Kein Sturz'}${S.perfect?', '+S.perfect+'× Flow':''}${S.nails?', '+S.nails+'× perfekt gesprungen':''}.${S.megaWin?' Mega-Wand bezwungen, '+NINJA.MEGA_BONUS+' Sekunden Bonus!':''}${k?(rec?' Neue Bestzeit!':' Bestzeit: '+ninjaT(old)+' s.'):''}</p>${pay}
+    <p style="text-align:center">${['Parcours bezwungen.','Bronze! Schneller geht immer.','Silber! Stark gelaufen.','Gold! Fehlerfrei und pfeilschnell.'][m]} ${S.falls?S.falls+(S.falls===1?' Sturz':' Stürze'):'Kein Sturz'}${S.perfect?', '+S.perfect+'× Flow':''}${S.nails?', '+S.nails+'× perfekt gesprungen':''}.${S.megaWin?' Mega-Wand bezwungen, '+NINJA.MEGA_BONUS+' Sekunden Bonus!':''}${k?(rec?' Neue Bestzeit!':' Bestzeit: '+ninjaT(old)+' s.'):''}${ninjaKind==='own'&&S.limit?' Noch '+ninjaT(Math.max(0,S.limit-S.t))+' Sekunden übrig.':''}</p>${pay}
     <div class="btns"><button class="ghost" id="ninjaHome">Startseite</button>${ninjaKind==='rnd'?'<button class="ghost" id="ninjaNext">Neuer Parcours</button>':''}${ninjaKind==='prac'?'<button class="ghost" id="ninjaNext">Anderes Hindernis</button>':''}${ninjaKind==='own'?'<button class="ghost" id="ninjaNext">Parcours ändern</button>':''}<button class="primary" id="ninjaAgain">Nochmal</button></div>`,true);
     sh.querySelector('#ninjaAgain').onclick=()=>{closeSheet();ninjaStart(ninjaKind,false,ninjaKind!=='prac')};sh.querySelector('#ninjaHome').onclick=ninjaToHome;
     const nx=sh.querySelector('#ninjaNext');if(nx)nx.onclick=()=>{if(ninjaKind==='prac'){ninjaToHome();ninjaTrainSheet()}else if(ninjaKind==='own'){ninjaToHome();ninjaOwnSheet()}else{closeSheet();ninjaStart('rnd',false,false)}}}}
@@ -7282,7 +7319,7 @@ function ninjaGoShow(S){const el=$('#ninjaGo'),on=!!S.resume&&!ninjaAuto&&!ninja
     :(bal?'Leg den Finger auf den Bildschirm. Dann geht es weiter, zieh dagegen, wenn du kippst.':'Leg den Finger auf den Bildschirm und lass ihn liegen, sonst lässt du gleich wieder los.'))
     :(ninjaDesk?'Drück die Leertaste, dann geht es weiter.':'Tippe auf den Bildschirm, dann geht es weiter.');el.classList.toggle('hold',hold)}
 /* Zeitlimit im Turnier: kostet ein Leben, die Runde beginnt neu */
-function ninjaTimeUp(S){if(ninjaOver)return;if(ninjaLife(S,'Zeit'))return;ninjaOver=true;S.done=true;setTimeout(()=>{if(ninjaS===S)ninjaStart('tour',false,true)},1600)}
+function ninjaTimeUp(S){if(ninjaKind==='own'){ninjaOwnTimeUp(S);return}if(ninjaOver)return;if(ninjaLife(S,'Zeit'))return;ninjaOver=true;S.done=true;setTimeout(()=>{if(ninjaS===S)ninjaStart('tour',false,true)},1600)}
 /* ---------- Training: ein Hindernis üben oder den Trainingsparcours laufen ---------- */
 /* Hindernisse im Training nach Art gruppiert, mit Farbe und Schnellfilter, innerhalb der Gruppe alphabetisch */
 const NINJA_CATS=[{id:'bal',name:'Sprung & Balance',col:'#7dffb0',ks:['beam','chaos','domino','log','planks','qsteps','rlog','roll','stairs','steps','surf','tpole','tramp','whirl']},
@@ -7290,7 +7327,7 @@ const NINJA_CATS=[{id:'bal',name:'Sprung & Balance',col:'#7dffb0',ks:['beam','ch
   {id:'hang',name:'Hangeln & Kraft',col:'#ffc857',ks:['drip','drums','glasses','hlab','ladx','ledges','lgrip','maze','mikado','monkey','window']},
   {id:'spec',name:'Spezial & Finale',col:'#ff7a6a',ks:['burg','combo','kamin','ladder','ropeend','rtower','split','tower','wall']}];
 function ninjaTrainSheet(){const f0=ninjaSave.get('pracF','all'),seen=ninjaSave.get('seen',{}),rep=ninjaSave.get('rep',{});
-  const s=openSheet(`<div class="sh-head"><h2>Training</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Wähle ein Hindernis zum Üben. Danach geht es direkt zum Buzzer. Bei Hindernissen mit mehreren Teilen wählst du, wie viele hintereinander kommen. Unter Eigener Parcours stellst du dir mehrere Hindernisse in deiner Reihenfolge zusammen.</p>
+  const s=openSheet(`<div class="sh-head"><h2>Training</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Wähle ein Hindernis zum Üben. Danach geht es direkt zum Buzzer. Bei Hindernissen mit mehreren Teilen wählst du, wie viele hintereinander kommen. Unter Eigener Parcours baust du dir einen ganzen Parcours nach deinen Regeln.</p>
   <div id="ninjaPracF"><button data-f="all">Alle</button>${NINJA_CATS.map(g=>`<button data-f="${g.id}" style="--c:${g.col}">${g.name}</button>`).join('')}</div>
   <div id="ninjaPrac">${NINJA_CATS.map(g=>`<div class="ninjaPG" data-c="${g.id}" style="--c:${g.col}"><h3>${g.name}</h3><div class="ninjaPGrid">${g.ks.slice().sort((a,b)=>NINJA_KINDS[a].localeCompare(NINJA_KINDS[b],'de')).map(k=>`<button class="ghost" data-k="${k}">${NINJA_KINDS[k]}${NINJA_REP[k]&&rep[k]?` <small>×${rep[k]}</small>`:''}</button>`).join('')}</div></div>`).join('')}</div>
   <div class="btns"><button class="ghost" id="ninjaOwnBtn">Eigener Parcours</button><button class="primary" id="ninjaCourse">Trainingsparcours</button></div>`);
@@ -9917,43 +9954,145 @@ function ninjaBoardHtml(season,mine){const L=ninjaRivals(season).map(x=>({...x,m
   return`<ol id="ninjaBoard">${L.map(x=>`<li${x.me?' class="me"':''}><span>${x.name}</span><b>${ninjaT(x.t)} s</b></li>`).join('')}</ol>`}
 function ninjaRecDiff(t,ref){if(!ref)return'';const d=t-ref;return` <span style="font-weight:700;color:${d<=0?'#7dffb0':'#ff7a6a'}">${d<=0?'−':'+'}${ninjaT(Math.abs(d))} s</span>`}
 /* ================= Ninja Gewinner 2033: eigener Trainingsparcours =================
-   Eine Zeitleiste mit Plätzen: Antippen wählt ein Hindernis oder tauscht es aus, × entfernt den Platz, + hängt einen neuen an.
-   Am Ende steht das Ziel, der Buzzer oder ein Finale. Gespeichert wird nur die Auswahl, gebaut wird der Parcours in core.js (ninjaOwn). */
+   Eine Zeitleiste mit Plätzen: Antippen wählt ein Hindernis, × entfernt den Platz, + hängt einen neuen an.
+   Am Ende steht das Ziel, der Buzzer oder ein Finale. Antippen eines gewählten Hindernisses öffnet seine Einstellungen: Anzahl, XL, Variante,
+   Übergang mit Plattform oder nur über eine Stange, Reihenfolge. Dazu gibt es ein Zeitlimit für den ganzen Parcours.
+   Gespeichert wird nur die Auswahl, gebaut wird der Parcours in core.js (ninjaOwn). */
 const NINJA_OWN_ENDS=[['goal','Buzzer','Gleich danach zum Buzzer'],['wall','Die Wand','Mit Wahl der Mega-Wand'],['kamin','Der Kamin','Zehn Meter im Spreizschritt'],
   ['ropeend','Das Seil','Zehn Meter am Seil'],['tower','Der Drachenturm','Zwanzig Stufen Himmelsleiter'],['rtower','Das Himmelsseil','Zwanzig Meter Seil'],['combo','Drachenturm komplett','Seil und Himmelsleiter']];
-const ninjaOwnOk=k=>!!k&&!!NINJA_KINDS[k]&&!NINJA_OWN_END.includes(k);
-function ninjaOwnGet(){const o=ninjaSave.get('own',null),s=o&&Array.isArray(o.s)?o.s.slice(0,NINJA_OWN_MAX).map(k=>ninjaOwnOk(k)?k:null):[null,null,null,null,null];
-  return{s,e:o&&NINJA_OWN_END.includes(o.e)?o.e:'goal'}}
-function ninjaOwnSet(o){ninjaSave.set('own',{s:o.s,e:o.e})}
-function ninjaOwnCourse(){const o=ninjaOwnGet();return ninjaOwn(o.s,o.e)}
-const ninjaOwnCat=k=>NINJA_CATS.find(g=>g.ks.includes(k));
-const ninjaOwnEnd=e=>NINJA_OWN_ENDS.find(q=>q[0]===e)||NINJA_OWN_ENDS[0];
+const ninjaOwnOk=k=>!!k&&!!NINJA_KINDS[k]&&!NINJA_OWN_END.includes(k)
+/* s: Plätze (null, Kennung oder {k,n,x,v,l}), e: Ziel, t: Zeitlimit in Sekunden, 0 heißt keins */
+function ninjaOwnGet() {
+  const o = ninjaSave.get('own', null), s = o && Array.isArray(o.s) ? o.s.slice(0, NINJA_OWN_MAX).map(ninjaOwnPack) : [null, null, null, null, null]
+  return { s, e: o && NINJA_OWN_END.includes(o.e) ? o.e : 'goal', t: ninjaOwnTime(o && o.t) }
+}
+function ninjaOwnSet(o) { ninjaSave.set('own', { s: o.s.map(ninjaOwnPack), e: o.e, t: ninjaOwnTime(o.t) }) }
+/* Der zuletzt gebaute Parcours bleibt gemerkt, weil lange Parcours mit vielen Übergängen einen Moment zum Bauen brauchen */
+let ninjaOwnMemo = null
+function ninjaOwnCourse() {
+  const o = ninjaOwnGet(), key = JSON.stringify([o.s, o.e])
+  if (!ninjaOwnMemo || ninjaOwnMemo.key !== key) ninjaOwnMemo = { key, C: ninjaOwn(o.s, o.e) }
+  return ninjaOwnMemo.C
+}
+const ninjaOwnCat = k => NINJA_CATS.find(g => g.ks.includes(k))
+const ninjaOwnEnd = e => NINJA_OWN_ENDS.find(q => q[0] === e) || NINJA_OWN_ENDS[0]
+/* der nächste gewählte Platz davor, leere zählen nicht */
+const ninjaOwnPrev = (o, i) => { for (let j = i - 1; j >= 0; j--) if (o.s[j]) return ninjaOwnItem(o.s[j]); return null }
+const ninjaOwnLinked = (o, i) => { const q = ninjaOwnItem(o.s[i]), pv = ninjaOwnPrev(o, i); return !!(q && q.l && pv && ninjaOwnLinkOk(pv, q)) }
+/* Kurzbeschreibung der Einstellungen eines Platzes für die Zeitleiste */
+function ninjaOwnInfo(q) {
+  const R = NINJA_REP[q.k], V = NINJA_OWN_VAR[q.k], a = []
+  if (q.n) a.push(q.n + ' ' + (q.n === 1 ? R[0] : R[1]))
+  if (q.x) a.push('XL')
+  if (q.v) a.push(V.find(v => v[0] === q.v)[1])
+  return a.join(', ')
+}
 /* Die Zeitleiste, Platz für Platz in Leserichtung. focus: Platz, der sichtbar sein soll (nach dem Wählen oder Anhängen) */
-function ninjaOwnSheet(focus){const o=ninjaOwnGet(),n=o.s.filter(Boolean).length,can=n>0||o.e!=='goal',end=ninjaOwnEnd(o.e);
-  const slot=(k,i)=>{const g=k&&ninjaOwnCat(k);return`<div class="ninjaOS${k?'':' ninjaOSe'}" style="--c:${g?g.col:'rgba(255,255,255,.35)'}"><button class="ninjaOSb" data-i="${i}"><i>${i+1}</i><b>${k?NINJA_KINDS[k]:'Hindernis wählen'}</b></button><button class="ninjaOSx" data-del="${i}" aria-label="Platz ${i+1} entfernen">×</button></div>`};
-  const s=openSheet(`<div class="sh-head"><h2>Eigener Parcours</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-  <p>Tippe auf einen Platz und wähle ein Hindernis. So tauschst du auch ein gewähltes aus. Mit × entfernst du einen Platz, mit + kommt einer dazu. Ganz hinten wählst du das Ziel.</p>
-  <div id="ninjaOwnLine">${o.s.map(slot).join('')}${o.s.length<NINJA_OWN_MAX?'<button id="ninjaOwnAdd" aria-label="Platz hinzufügen">+</button>':''}<div class="ninjaOS end"><button class="ninjaOSb" data-end="1"><i>Ziel</i><b>${end[1]}</b></button></div></div>
-  <p id="ninjaOwnSum">${n?n+(n===1?' Hindernis':' Hindernisse')+', dann '+(o.e==='goal'?'der Buzzer.':end[1]+'.'):o.e==='goal'?'Noch kein Hindernis gewählt.':'Nur das Finale: '+end[1]+'.'}${o.s.length-n>0&&n?' Leere Plätze werden übersprungen.':''}</p>
-  <div class="btns"><button class="ghost" id="ninjaOwnBack">Zurück</button><button class="primary" id="ninjaOwnGo"${can?'':' disabled'}>Spielen</button></div>`);
-  const line=s.querySelector('#ninjaOwnLine');
-  if(focus!==undefined){const el=line.querySelector(focus==='end'?'[data-end]':`[data-i="${focus}"]`);if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'})}
-  line.onclick=e=>{const d=e.target.closest('[data-del]'),b=e.target.closest('[data-i]'),en=e.target.closest('[data-end]');
-    if(d){const i=+d.dataset.del;o.s.splice(i,1);ninjaOwnSet(o);sfx.tick();ninjaOwnSheet(Math.min(i,o.s.length-1));return}
-    if(b){ninjaOwnPick(+b.dataset.i);return}if(en)ninjaOwnEndPick()};
-  const add=s.querySelector('#ninjaOwnAdd');if(add)add.onclick=()=>{o.s.push(null);ninjaOwnSet(o);sfx.tick();ninjaOwnPick(o.s.length-1)};
-  s.querySelector('#ninjaOwnBack').onclick=()=>{closeSheet();setTimeout(ninjaTrainSheet,60)};
-  s.querySelector('#ninjaOwnGo').onclick=()=>{if(!can)return;closeSheet();ninjaStart('own')}}
+function ninjaOwnSheet(focus) {
+  const o = ninjaOwnGet(), n = o.s.filter(Boolean).length, can = n > 0 || o.e !== 'goal', end = ninjaOwnEnd(o.e)
+  const slot = (p, i) => {
+    const q = ninjaOwnItem(p), g = q && ninjaOwnCat(q.k), l = q && ninjaOwnLinked(o, i), info = q ? ninjaOwnInfo(q) : ''
+    return `<div class="ninjaOS${q ? '' : ' ninjaOSe'}${l ? ' ninjaOSl' : ''}" style="--c:${g ? g.col : 'rgba(255,255,255,.35)'}"><button class="ninjaOSb" data-i="${i}"><i>${i + 1}${l ? ' · Stange' : ''}</i><b>${q ? NINJA_KINDS[q.k] : 'Hindernis wählen'}</b>${info ? `<small>${info}</small>` : ''}</button><button class="ninjaOSx" data-del="${i}" aria-label="Platz ${i + 1} entfernen">×</button></div>`
+  }
+  const s = openSheet(`<div class="sh-head"><h2>Eigener Parcours</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+  <p>Tippe auf einen leeren Platz und wähle ein Hindernis. Tippst du es noch einmal an, kannst du es einstellen: wie viele hintereinander kommen, ob davor eine Plattform oder nur eine Stange ist und an welcher Stelle es steht. Mit × entfernst du einen Platz, mit + kommt einer dazu.</p>
+  <div id="ninjaOwnLine">${o.s.map(slot).join('')}${o.s.length < NINJA_OWN_MAX ? '<button id="ninjaOwnAdd" aria-label="Platz hinzufügen">+</button>' : ''}<div class="ninjaOS end"><button class="ninjaOSb" data-end="1"><i>Ziel</i><b>${end[1]}</b></button></div></div>
+  <button class="ghost" id="ninjaOwnTime"><span>Zeitlimit</span><b>${o.t ? o.t + ' Sekunden' : 'Aus'}</b></button>
+  <p id="ninjaOwnSum">${n ? n + (n === 1 ? ' Hindernis' : ' Hindernisse') + ', dann ' + (o.e === 'goal' ? 'der Buzzer.' : end[1] + '.') : o.e === 'goal' ? 'Noch kein Hindernis gewählt.' : 'Nur das Finale: ' + end[1] + '.'}${o.s.length - n > 0 && n ? ' Leere Plätze werden übersprungen.' : ''}</p>
+  <div class="btns"><button class="ghost" id="ninjaOwnBack">Zurück</button><button class="primary" id="ninjaOwnGo"${can ? '' : ' disabled'}>Spielen</button></div>`)
+  const line = s.querySelector('#ninjaOwnLine')
+  if (focus !== undefined) { const el = focus === 'time' ? s.querySelector('#ninjaOwnTime') : line.querySelector(focus === 'end' ? '[data-end]' : `[data-i="${focus}"]`); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }) }
+  line.onclick = e => {
+    const d = e.target.closest('[data-del]'), b = e.target.closest('[data-i]'), en = e.target.closest('[data-end]')
+    if (d) { const i = +d.dataset.del; o.s.splice(i, 1); ninjaOwnSet(o); sfx.tick(); ninjaOwnSheet(Math.min(i, o.s.length - 1)); return }
+    if (b) { const i = +b.dataset.i; if (o.s[i]) ninjaOwnEdit(i); else ninjaOwnPick(i); return }
+    if (en) ninjaOwnEndPick()
+  }
+  const add = s.querySelector('#ninjaOwnAdd'); if (add) add.onclick = () => { o.s.push(null); ninjaOwnSet(o); sfx.tick(); ninjaOwnPick(o.s.length - 1) }
+  s.querySelector('#ninjaOwnTime').onclick = ninjaOwnTimeSheet
+  s.querySelector('#ninjaOwnBack').onclick = () => { closeSheet(); setTimeout(ninjaTrainSheet, 60) }
+  s.querySelector('#ninjaOwnGo').onclick = () => { if (!can) return; closeSheet(); if (n > 5) toast('Dein Parcours wird aufgebaut …', 900); setTimeout(() => ninjaStart('own'), 60) }
+}
+/* Einstellungen eines Platzes. Es erscheint nur, was es bei diesem Hindernis gibt. */
+function ninjaOwnEdit(i) {
+  const o = ninjaOwnGet(), q = ninjaOwnItem(o.s[i]); if (!q) { ninjaOwnPick(i); return }
+  const R = NINJA_REP[q.k], V = NINJA_OWN_VAR[q.k], pv = ninjaOwnPrev(o, i), ok = !!pv && ninjaOwnLinkOk(pv, q), l = ok && q.l
+  const wahl = (f, titel, werte, text) => `<div class="ninjaOwnOpt"><h3>${titel}</h3><div class="ninjaOwnBtns" data-f="${f}">${werte.map(([v, name, on, aus]) => `<button class="ghost${on ? ' on' : ''}" aria-pressed="${!!on}" data-v="${v}"${aus ? ' disabled' : ''}>${name}</button>`).join('')}</div>${text ? `<small>${text}</small>` : ''}</div>`
+  const grund = !pv ? 'Das erste Hindernis beginnt immer auf einer Plattform.' : ok ? 'Mit Stange hängst du dich ohne Pause vom einen ins andere, wie in Stage 3. Fällst du dort, geht es an der letzten Plattform davor weiter.'
+    : `Zwischen ${NINJA_KINDS[pv.k]} und ${NINJA_KINDS[q.k]} geht es nur mit Plattform, weil man ${ninjaLinkIn(q.k) ? 'das erste nicht hängend verlässt' : 'das zweite nicht hängend beginnen kann'}.`
+  const s = openSheet(`<div class="sh-head"><h2>Platz ${i + 1}: ${NINJA_KINDS[q.k]}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+  <div id="ninjaOwnSet">${R ? `<div class="ninjaOwnOpt"><h3>Wie viele ${R[1]}?</h3><div class="ninjaOwnCnt" id="ninjaOwnCnt"><button class="ghost" data-d="-1" aria-label="weniger"${q.n ? '' : ' disabled'}>−</button><b>${q.n ? q.n + ' ' + (q.n === 1 ? R[0] : R[1]) : 'wie im Wettkampf'}</b><button class="ghost" data-d="1" aria-label="mehr"${q.n >= R[3] ? ' disabled' : ''}>+</button></div><small>Im Wettkampf sind es meist ${R[4]}, hier gehen bis zu ${R[3]}.</small></div>` : ''}
+  ${NINJA_OWN_XL.includes(q.k) ? wahl('x', 'Fassung', [['', 'Normal', !q.x], ['1', 'XL', q.x]], 'XL ist die schwerere Fassung aus den späten Turnierrunden.') : ''}
+  ${V ? wahl('v', q.k === 'burg' ? 'Start' : q.k === 'ladx' ? 'Danach kommt' : 'Verlauf', [['', 'Zufall', !q.v], ...V.map(([v, name]) => [v, name, q.v === v])], q.k === 'burg' && l ? 'Direkt nach einer Stange beginnt der Burgsturm immer an der Schwingstange.' : '') : ''}
+  ${wahl('l', 'Davor', [['', 'Plattform', !l], ['1', 'Nur eine Stange', l, !ok]], grund)}
+  ${wahl('m', 'Reihenfolge', [['-1', '← Nach vorn', false, i === 0], ['1', 'Nach hinten →', false, i === o.s.length - 1]])}</div>
+  <div class="btns"><button class="ghost" id="ninjaOwnSwap">Austauschen</button><button class="ghost" id="ninjaOwnClear">Platz leeren</button><button class="primary" id="ninjaOwnBack">Fertig</button></div>`)
+  const setzen = (j = i) => { o.s[i] = q; if (j !== i) [o.s[i], o.s[j]] = [o.s[j], o.s[i]]; ninjaOwnSet(o); sfx.tick(); const y = s.scrollTop; ninjaOwnEdit(j); s.scrollTop = y }
+  const cnt = s.querySelector('#ninjaOwnCnt')
+  if (cnt) cnt.onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; q.n = +b.dataset.d > 0 ? (q.n ? Math.min(R[3], q.n + 1) : R[2]) : (q.n > R[2] ? q.n - 1 : 0); setzen() }
+  s.querySelectorAll('.ninjaOwnBtns').forEach(g => { g.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const f = g.dataset.f, v = b.dataset.v; if (f === 'm') { setzen(i + +v); return } q[f] = f === 'v' ? v : !!v; setzen() } })
+  s.querySelector('#ninjaOwnSwap').onclick = () => ninjaOwnPick(i)
+  s.querySelector('#ninjaOwnClear').onclick = () => { o.s[i] = null; ninjaOwnSet(o); sfx.tick(); ninjaOwnSheet(i) }
+  s.querySelector('#ninjaOwnBack').onclick = () => ninjaOwnSheet(i)
+}
+/* Zeitlimit: aus oder sekundengenau. Die Vorschläge richten sich danach, wie lange der Testläufer für genau diesen Parcours braucht. */
+const NINJA_OWN_TEMPO = [['Locker', 2.5], ['Mittel', 1.8], ['Knapp', 1.4]]
+function ninjaOwnTimeSheet() {
+  const o = ninjaOwnGet(), leer = !o.s.some(Boolean) && o.e === 'goal'
+  const s = openSheet(`<div class="sh-head"><h2>Zeitlimit</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+  <p>Mit Zeitlimit läuft die Uhr rückwärts. Bei null ist der Lauf vorbei. Stürze sind erlaubt, kosten aber Zeit.</p>
+  <div id="ninjaOwnSet"><div class="ninjaOwnOpt"><div class="ninjaOwnBtns" id="ninjaOwnTOn"><button class="ghost" data-v="">Aus</button><button class="ghost" data-v="1">An</button></div></div>
+  <div id="ninjaOwnTBox"><div class="ninjaOwnCnt" id="ninjaOwnTCnt"><button class="ghost" data-d="-10" aria-label="10 Sekunden weniger">−10</button><button class="ghost" data-d="-1" aria-label="1 Sekunde weniger">−1</button><b></b><button class="ghost" data-d="1" aria-label="1 Sekunde mehr">+1</button><button class="ghost" data-d="10" aria-label="10 Sekunden mehr">+10</button></div>
+  <div class="ninjaOwnOpt"><h3>Vorschläge für diesen Parcours</h3><div class="ninjaOwnBtns" id="ninjaOwnTTip"></div><small></small></div></div></div>
+  <div class="btns"><button class="primary" id="ninjaOwnBack">Fertig</button></div>`)
+  const zeige = () => {
+    s.querySelectorAll('#ninjaOwnTOn button').forEach(b => { const on = !!b.dataset.v === !!o.t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) })
+    s.querySelector('#ninjaOwnTBox').hidden = !o.t; s.querySelector('#ninjaOwnTCnt b').textContent = o.t + ' s'
+    s.querySelectorAll('#ninjaOwnTCnt [data-d]').forEach(b => { b.disabled = b.dataset.d < 0 ? o.t <= 5 : o.t >= NINJA_OWN_TMAX })
+    s.querySelectorAll('#ninjaOwnTTip button').forEach(b => b.classList.toggle('on', +b.dataset.t === o.t))
+  }
+  const setze = t => { o.t = t; ninjaOwnSet(o); sfx.tick(); zeige() }
+  let tipps = null
+  const rechnen = () => {
+    if (tipps) return
+    const box = s.querySelector('#ninjaOwnTTip'), text = box.nextElementSibling
+    if (leer) { text.textContent = 'Wähle erst ein Hindernis, dann gibt es hier Vorschläge.'; return }
+    text.textContent = 'Der Testläufer läuft gerade …'
+    setTimeout(() => {
+      if (!box.isConnected) return
+      const ref = ninjaRef(ninjaOwnCourse()), f = NINJA.DIFF[ninjaDiff()].lim; tipps = NINJA_OWN_TEMPO.map(([name, m]) => [name, ninjaOwnTime(Math.ceil(ref * m * f / 5) * 5)])
+      box.innerHTML = tipps.map(([name, t]) => `<button class="ghost" data-t="${t}">${name}<br>${t} s</button>`).join(''); text.textContent = 'Passend zur Stufe ' + NINJA.DIFF[ninjaDiff()].name + '. Änderst du den Parcours, bleibt dein Zeitlimit stehen.'; zeige()
+    }, 60)
+  }
+  s.querySelector('#ninjaOwnTOn').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; setze(b.dataset.v ? o.t || ninjaSave.get('ownT', 60) : 0); if (o.t) rechnen() }
+  s.querySelector('#ninjaOwnTCnt').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { setze(Math.max(5, Math.min(NINJA_OWN_TMAX, o.t + +b.dataset.d))); ninjaSave.set('ownT', o.t) } }
+  s.querySelector('#ninjaOwnTTip').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { setze(+b.dataset.t); ninjaSave.set('ownT', o.t) } }
+  s.querySelector('#ninjaOwnBack').onclick = () => ninjaOwnSheet('time')
+  zeige(); if (o.t) rechnen()
+}
+/* Zeit abgelaufen: der Lauf endet, kein Leben und keine Münzen im Spiel */
+function ninjaOwnTimeUp(S) {
+  if (ninjaOver) return
+  ninjaOver = true; S.done = true; $('#ninjaHint').textContent = ''
+  setTimeout(() => {
+    if (ninjaS !== S) return
+    const n = S.C.zones.length, sh = openSheet(`<div class="sh-head"><h2>Zeit abgelaufen</h2></div><p style="text-align:center">Du bist bis zu Station ${S.zi + 1} von ${n} gekommen: ${S.C.zones[Math.max(0, S.zi)].name}. Das Limit war ${S.limit} Sekunden.</p>
+    <div class="btns"><button class="ghost" id="ninjaHome">Startseite</button><button class="ghost" id="ninjaNext">Parcours ändern</button><button class="primary" id="ninjaAgain">Nochmal</button></div>`, true)
+    sh.querySelector('#ninjaAgain').onclick = () => { closeSheet(); ninjaStart('own', false, true) }
+    sh.querySelector('#ninjaHome').onclick = ninjaToHome
+    sh.querySelector('#ninjaNext').onclick = () => { ninjaToHome(); ninjaOwnSheet() }
+  }, 700)
+}
 /* Hindernis für Platz i wählen, mit denselben Gruppen wie im Training. Finale gibt es nur am Ende. */
-function ninjaOwnPick(i){const o=ninjaOwnGet(),cur=o.s[i],f0=ninjaSave.get('pracF','all'),cats=NINJA_CATS.map(g=>Object.assign({},g,{ks:g.ks.filter(ninjaOwnOk)})).filter(g=>g.ks.length);
+function ninjaOwnPick(i){const o=ninjaOwnGet(),cur=(ninjaOwnItem(o.s[i])||{}).k,f0=ninjaSave.get('pracF','all'),cats=NINJA_CATS.map(g=>Object.assign({},g,{ks:g.ks.filter(ninjaOwnOk)})).filter(g=>g.ks.length);
   const s=openSheet(`<div class="sh-head"><h2>Platz ${i+1}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>${cur?'Jetzt: <b>'+NINJA_KINDS[cur]+'</b>. Wähle ein anderes Hindernis zum Austauschen.':'Wähle ein Hindernis für diesen Platz.'}</p>
   <div id="ninjaPracF"><button data-f="all">Alle</button>${cats.map(g=>`<button data-f="${g.id}" style="--c:${g.col}">${g.name}</button>`).join('')}</div>
   <div id="ninjaPrac">${cats.map(g=>`<div class="ninjaPG" data-c="${g.id}" style="--c:${g.col}"><h3>${g.name}</h3><div class="ninjaPGrid">${g.ks.slice().sort((a,b)=>NINJA_KINDS[a].localeCompare(NINJA_KINDS[b],'de')).map(k=>`<button class="ghost${k===cur?' on':''}" data-k="${k}">${NINJA_KINDS[k]}</button>`).join('')}</div></div>`).join('')}</div>
-  <div class="btns"><button class="ghost" id="ninjaOwnBack">Zurück</button>${cur?'<button class="ghost" id="ninjaOwnClear">Platz leeren</button>':''}</div>`);
+  <div class="btns"><button class="ghost" id="ninjaOwnBack">Zurück</button></div>`);
   const filt=f=>{s.querySelectorAll('#ninjaPracF [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===f));s.querySelectorAll('#ninjaPrac .ninjaPG').forEach(g=>g.hidden=f!=='all'&&g.dataset.c!==f);ninjaSave.set('pracF',f)};
   filt(cats.some(g=>g.id===f0)?f0:'all');s.querySelector('#ninjaPracF').onclick=e=>{const b=e.target.closest('[data-f]');if(b)filt(b.dataset.f)};
-  s.querySelector('#ninjaPrac').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;o.s[i]=b.dataset.k;ninjaOwnSet(o);sfx.tick();ninjaOwnSheet(i)};
-  s.querySelector('#ninjaOwnBack').onclick=()=>ninjaOwnSheet(i);const cl=s.querySelector('#ninjaOwnClear');if(cl)cl.onclick=()=>{o.s[i]=null;ninjaOwnSet(o);ninjaOwnSheet(i)}}
+  s.querySelector('#ninjaPrac').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k!==cur)o.s[i]={k:b.dataset.k,l:!!(ninjaOwnItem(o.s[i])||{}).l};ninjaOwnSet(o);sfx.tick();ninjaOwnSheet(i)};
+  s.querySelector('#ninjaOwnBack').onclick=()=>cur?ninjaOwnEdit(i):ninjaOwnSheet(i)}
 /* Ziel wählen: Buzzer oder ein Finale */
 function ninjaOwnEndPick(){const o=ninjaOwnGet();
   const s=openSheet(`<div class="sh-head"><h2>Ziel</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Womit soll dein Parcours enden?</p>

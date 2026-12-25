@@ -127,6 +127,22 @@ html.k3 #ninjaRep button{border-radius:0}
 #ninjaOwnEnds button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;text-align:left;border-left:5px solid #ff7a6a;padding-left:10px}
 #ninjaOwnEnds button.on{background:rgba(255,200,87,.22);border-color:#ffc857}
 #ninjaOwnEnds small{opacity:.75;font-size:12px}
+#ninjaOwnLine .ninjaOSb small{font-size:11.5px;line-height:1.15;color:#ffc857;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* direkter Übergang: goldene Stange zum Platz davor */
+#ninjaOwnLine .ninjaOSl::before{content:'';position:absolute;left:-14px;top:40px;width:16px;height:7px;border-radius:4px;background:linear-gradient(#ffe39a,#d9982a);z-index:1}
+#ninjaOwnLine .ninjaOSl .ninjaOSb i{color:#ffc857;opacity:1}
+#ninjaOwnTime{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:50px;margin:10px 0 4px;padding:8px 14px}
+#ninjaOwnTime b{color:#ffc857}
+#ninjaOwnSet .ninjaOwnOpt{margin:0 0 14px}
+#ninjaOwnSet .ninjaOwnOpt h3{margin:0 0 6px;font-size:15px}
+#ninjaOwnSet .ninjaOwnOpt small{display:block;margin-top:6px;font-size:12.5px;line-height:1.35;opacity:.8}
+#ninjaOwnSet .ninjaOwnBtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+#ninjaOwnSet .ninjaOwnBtns button{min-height:46px;margin:0;padding:6px 8px}
+#ninjaOwnSet .ninjaOwnBtns button.on{background:rgba(255,200,87,.22);border-color:#ffc857}
+#ninjaOwnSet .ninjaOwnBtns button:disabled,#ninjaOwnSet .ninjaOwnCnt button:disabled{opacity:.35}
+#ninjaOwnSet .ninjaOwnCnt{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 8px}
+#ninjaOwnSet .ninjaOwnCnt button{min-width:50px;height:50px;margin:0;padding:0 8px;border-radius:14px;font:700 19px var(--body)}
+#ninjaOwnSet .ninjaOwnCnt b{flex:1;max-width:11em;text-align:center;font:700 20px var(--body);color:#ffc857}
 html.k3 #ninjaOwnLine .ninjaOSb,html.k3 #ninjaOwnAdd,html.k3 #ninjaOwnLine .ninjaOSx{border-radius:0}
 
 /* Neue Grafik (Einstellungen): Kopfleiste und Hinweise passend zur Kulisse */
