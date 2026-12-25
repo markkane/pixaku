@@ -56,7 +56,7 @@ const ninjaNeuBild = (() => {
   const KRAFT = ['ledge', 'net', 'crope', 'chim', 'drip', 'glass', 'pizza', 'hlab', 'hook', 'sab', 'bclimb', 'bflip', 'blk', 'ladder']
   function anzeigen(G) {
     const { c, u, X, Y, S, t } = G, hx = X(S.x), m = S.mode, N = NINJA
-    if (m === 'rlog' || m === 'whirl') ninjaSpinGauge(c, u, X, Y, S)
+    if (m === 'rlog' || m === 'whirl' || m === 'kork') ninjaSpinGauge(c, u, X, Y, S)
     if ((m === 'run' && S.onBeam) || m === 'log') {
       const r = u * 0.95, cy = Y(S.y + 2.1), bog = (a, b, col, w) => { c.strokeStyle = col; c.lineWidth = u * w; c.lineCap = 'round'; c.beginPath(); c.arc(hx, cy, r, a, b); c.stroke(); c.lineCap = 'butt' }; bog(Math.PI * 1.22, Math.PI * 1.78, Z.M.ink, 0.2); bog(Math.PI * 1.22, Math.PI * 1.78, '#ff7a5e', 0.1); bog(Math.PI * 1.38, Math.PI * 1.62, Z.JETZT, 0.1)
       const a = Math.PI * 1.5 + S.lean * 0.86, px = hx + Math.cos(a) * r, py = cy + Math.sin(a) * r; c.fillStyle = Z.M.ink; c.beginPath(); c.arc(px, py, u * 0.17, 0, TAU); c.fill(); c.fillStyle = Math.abs(S.lean) > 0.55 ? '#ff9a7a' : '#ffffff'; c.beginPath(); c.arc(px, py, u * 0.12, 0, TAU); c.fill()

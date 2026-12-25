@@ -80,7 +80,7 @@ function probeRun(C, diff, skill, seed, opt) {
   const L = 40, W = 30, horizon = 200
   const lagT = Math.round(skill.lag / H)
   const gain = 1 + skill.gain * gauss(r)
-  const ixs = []
+  const ixs = [], spins = []
   let wob = 0
   let plan = null
   let down = false
@@ -112,6 +112,7 @@ function probeRun(C, diff, skill, seed, opt) {
     }
     const B = N.ninjaBot(S)
     ixs.push(B.ix || 0)
+    spins.push(B.spin || 0)
     if (i % 12 === 0) wob = skill.wob * gauss(r)
     const inp = {
       down,
@@ -120,7 +121,8 @@ function probeRun(C, diff, skill, seed, opt) {
       dn: false,
       ix: Math.max(-1, Math.min(1, (ixs.length > lagT ? ixs[ixs.length - 1 - lagT] : 0) * gain + (down ? wob : 0))),
       lvl: B.lvl,
-      spin: B.spin ? B.spin * gain : B.spin,
+      /* Kreisen folgt der Anzeige mit Verzögerung und schwankt im Tempo */
+      spin: B.spin ? (spins[Math.max(0, spins.length - 1 - lagT)] || 0) * (gain + wob * 0.6) : B.spin,
     }
     if (plan && i >= plan.at) {
       for (const k of DISC) inp[k] = !!plan.I[k]

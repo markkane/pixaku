@@ -49,6 +49,7 @@ const NINJA_ACH=[
     ['rek','Rekordjäger','In einer gewonnenen Staffel den eigenen Turnierrekord brechen',s=>[s.rek,1]]]],
   ['Hindernisse im Turnier','',[
     ['tfly','Abgehoben','Den Stangenflug im Turnier schaffen',s=>[s.tourK.includes('flybar')?1:0,1]],
+    ['tkork','Entkorkt','Den Korkenzieher im Turnier schaffen',s=>[s.tourK.includes('kork')?1:0,1]],
     ['tstamp','Stempelkissen','Den Stempel im Turnier schaffen',s=>[s.tourK.includes('stamp')?1:0,1]],
     ['tdrip','Tropfsteinhöhle','Die Tropfsteine im Turnier schaffen',s=>[s.tourK.includes('drip')?1:0,1]],
     ['tglass','Durchblick','Den Brillenweg im Turnier schaffen',s=>[s.tourK.includes('glasses')?1:0,1]],

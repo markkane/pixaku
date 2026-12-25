@@ -242,6 +242,26 @@ const ninjaGeraete = (() => {
       const { c, u, X, Y, S, T } = G, off = ninjaStampOff(S, b), x = X(b.x), top = Y(b.y + off + 1.15), bot = Y(b.y + off + 0.2), hy = Y(b.y + off); for (const o of [-0.25, 0.25]) kette(c, u, x + o * u, T, x + o * u, top); kasten(c, u, x - u * 0.38, top, u * 0.76, bot - top, ORANGE, 0.08, true); c.fillStyle = Z.M.ink; for (const s of [-1, 1]) { c.beginPath(); c.arc(x + s * u * 0.27, top + u * 0.12, u * 0.04, 0, TAU); c.fill() } ninjaKulisse.stern(c, x, (top + bot) / 2, u * 0.26, 0, '#fff6e6', '#ffd0a0')
       rohr(c, [[x - u * 0.2, bot], [x - u * 0.2, hy], [x + u * 0.2, hy], [x + u * 0.2, bot]], u * 0.1, Z.GOLD); if (on && S.mode === 'hang' && !S.sjolt) { const q = Math.min(1, (S.t - S.sdT) / NINJA.STAMP_T); c.strokeStyle = `rgba(255,255,255,${0.3 + 0.5 * q})`; c.lineWidth = u * 0.05; c.beginPath(); c.arc(x, hy, u * (0.9 - 0.6 * q), 0, TAU); c.stroke() } return [x, hy]
     },
+    /* Korkenzieher: Mutter an Ketten, darin eine Gewindespindel, unten der Quergriff. Beim Absacken wächst das Gewinde heraus. */
+    kork(G, b, k, on) {
+      const { c, u, X, Y, S, T } = G, x = X(b.x), hy = Y(b.y + ninjaKoOff(S, b)), mt = Y(b.y + 1.3), mb = Y(b.y + 0.8), a = ninjaKoTurn(S, b), dreht = on && S.mode === 'kork', h = (hy - mb) / u
+      for (const o of [-0.28, 0.28]) kette(c, u, x + o * u, T, x + o * u, mt)
+      c.lineCap = 'round'; stange(c, x, mb - u * 0.1, x, hy, u * 0.09)
+      for (const vorn of [false, true]) {
+        const w = ninjaKoWendel(a, h, vorn), zug = () => { c.beginPath(); for (const [x0, y0, x1, y1] of w) { c.moveTo(x + x0 * u, hy - y0 * u); c.lineTo(x + x1 * u, hy - y1 * u) } c.stroke() }
+        c.strokeStyle = Z.M.ink; c.lineWidth = u * (vorn ? 0.16 : 0.12); zug(); c.strokeStyle = vorn ? '#dfe7f5' : '#7d88a6'; c.lineWidth = u * (vorn ? 0.095 : 0.065); zug()
+      }
+      c.lineCap = 'butt'
+      kasten(c, u, x - u * 0.44, mt, u * 0.88, mb - mt, ROT(), 0.1, true)
+      c.fillStyle = Z.GOLD; for (const o of [-1, 0, 1]) { c.beginPath(); c.arc(x + o * u * 0.26, (mt + mb) / 2, u * 0.06, 0, TAU); c.fill() }
+      const w = u * (0.16 + 0.2 * Math.abs(Math.cos(a))); gold(c, u, x - w, hy, x + w, hy, 0.13); if (!dreht) goldring(c, u, x, hy, u * 0.09, 0.03)
+      if (dreht) {
+        /* Drehwind um den Ninja, beim freien Fall ein Ring, der sich bis zum Stopp zusammenzieht */
+        if (S.rwe < 0) { const k2 = Z.clamp((S.t - S.sdT) * 1.5, 0, 1); c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const y = hy + u * (0.55 + 0.55 * i), r = u * (0.55 + 0.22 * i); c.strokeStyle = `rgba(190,235,255,${0.42 * k2})`; c.lineWidth = u * 0.045; c.beginPath(); c.ellipse(x, y, r, r * 0.26, 0, -a + i, -a + i + 1.7); c.stroke() } c.lineCap = 'butt' }
+        else { const q = Z.clamp((S.t - S.rwe) / NINJA_KO.T2, 0, 1), jetzt = Math.abs(S.t - S.rwe - NINJA_KO.T2) <= S.D.jolt * NINJA_KO.J; c.strokeStyle = jetzt ? Z.JETZT : `rgba(255,255,255,${0.4 + 0.5 * q})`; c.lineWidth = u * 0.07; c.beginPath(); c.arc(x, hy, u * (1.1 - 0.7 * q), 0, TAU); c.stroke() }
+      }
+      return [x, hy]
+    },
     drip(G, b, k, on) {
       const { c, u, X, Y, S, T } = G
       b.plates.forEach(pl => {

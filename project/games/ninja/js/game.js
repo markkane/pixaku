@@ -43,6 +43,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   burg:'Burgsturm: Spring an die hängende Zugbrücke (vom Trampolin oder von der Stange). Jede Leertaste greift einen Griff höher, oben greifst du die Stange und hältst die Leertaste, bevor die Brücke löst. Die Brücke sackt ab: genau beim Stopp Pfeil hoch, dann klappt sie nach vorn. Darunter mit Pfeil rechts hangeln, am Ende pendeln und loslassen. Am Burgturm mit Pfeil rechts einmal außen herum, zweimal Leertaste springt ab.',
   rjagd:'Spring an den Ring am ersten Haken. Mit Pfeilen schwingen, mit Pfeil hoch samt Ring abspringen und die Leertaste drücken, wenn der Ring am nächsten Haken ist. Hängt dort schon ein Ring, greifst du ihn mit der Leertaste. Vom letzten Haken auf die Plattform.',
   pizza:'Seil, Stange, dann oben an den Rand des Pizzastücks. Leertaste halten holt Schwung, loslassen schleudert dich hoch. Im Flug drehst du das Stück mit Pfeil links oder rechts: je länger gedrückt, desto schneller dreht es. Steht es unten genau umgedreht, greifst du mit der Leertaste an den Seiten am leichtesten, schief wird es schwer, quer unmöglich. Dann springt die Leertaste zur nächsten Stange, gedrückt halten greift sie.',
+  kork:'Spring an den Griff. Die Spindel schraubt sich herunter und schleudert dich im Kreis. Drück abwechselnd Pfeil links und Pfeil rechts im Takt des kreisenden Punkts und halte den weißen Punkt im Grünen. Dann sackt sie das letzte Stück ab: Genau beim Stopp Pfeil hoch. Danach schaukeln und mit der Leertaste loslassen.',
   stamp:'Spring an den Block, er sackt sofort ab. Genau wenn er stoppt Pfeil hoch, um den Ruck abzufangen. Dann schaukeln, loslassen und den nächsten Block greifen.',
   drip:'Pfeil rechts schiebt den vorderen Griff durch den Schlitz, Pfeil links holt den hinteren nach. Am Plattenende Leertaste zum Umstecken. Hände nicht zu weit auseinander, das kostet Kraft.',
   glasses:'Pfeil rechts hebt die Brille an und dreht sie nach vorn. Wenn der Ring über dem nächsten Haken ist, Leertaste zum Einhängen. Am Ende Leertaste zum Abspringen.'}
@@ -86,6 +87,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   burg:'Burgsturm: Spring an die hängende Zugbrücke (vom Trampolin oder von der Stange). Jeder Tipp greift einen Griff höher, oben greifst du die Stange und hältst fest, bevor die Brücke löst. Die Brücke sackt ab: genau beim Stopp nach oben wischen, dann klappt sie nach vorn. Darunter nach rechts ziehen zum Hangeln, am Ende pendeln und loslassen. Am Burgturm nach rechts ziehen, einmal außen herum, Doppeltipp springt ab.',
   rjagd:'Spring an den Ring am ersten Haken. Hin und her ziehen zum Schwingen, nach oben wischen springt samt Ring ab. Tippe, wenn der Ring am nächsten Haken ist. Hängt dort schon ein Ring, greifst du ihn mit einem Tipp. Vom letzten Haken auf die Plattform.',
   pizza:'Seil, Stange, dann oben an den Rand des Pizzastücks. Halten holt Schwung, loslassen schleudert dich hoch. Im Flug wischst du zur Seite und drehst das Stück: je schneller du wischst, desto schneller dreht es. Steht es unten genau umgedreht, greifst du mit einem Tipp an den Seiten am leichtesten, schief wird es schwer, quer unmöglich. Dann springt ein Tipp zur nächsten Stange, Finger liegen lassen greift sie.',
+  kork:'Spring an den Griff. Die Spindel schraubt sich herunter und schleudert dich im Kreis. Zeichne Kreise gegen den Uhrzeigersinn im Takt des kreisenden Punkts und halte den weißen Punkt im Grünen. Dann sackt sie das letzte Stück ab: Finger heben und genau beim Stopp nach oben wischen. Danach Finger auflegen, schaukeln und loslassen.',
   stamp:'Spring an den Block, er sackt sofort ab. Genau wenn er stoppt nach oben wischen, um den Ruck abzufangen. Dann schaukeln, loslassen und den nächsten Block greifen.',
   drip:'Nach rechts ziehen schiebt den vorderen Griff durch den Schlitz, nach links ziehen holt den hinteren nach. Am Plattenende tippen zum Umstecken. Hände nicht zu weit auseinander, das kostet Kraft.',
   glasses:'Nach rechts ziehen hebt die Brille an und dreht sie nach vorn. Wenn der Ring über dem nächsten Haken ist, tippen zum Einhängen. Am Ende tippen zum Abspringen.'};
@@ -158,6 +160,7 @@ function ninjaEvents(S){for(const e of S.ev){
     else if(e==='flung'){sfx.bad();if(!ninjaAuto)ninjaWord(S,'Abgeworfen! Schneller kreisen','#ff7a6a')}
     else if(e==='spinslip'){sfx.bad();if(!ninjaAuto)ninjaWord(S,'Zu schnell gekreist!','#ff7a6a')}
     else if(e==='spinlate'){if(!ninjaAuto)ninjaWord(S,'Zu spät!','#ff7a6a')}
+    else if(e==='klack'){tone(320,.05,'square',.06);setTimeout(()=>tone(180,.08,'square',.06),60);buzz(20)}
     else if(e==='thud'){tone(90,.16,'square',.07);buzz(25)}
     else if(e==='slipbar'){sfx.bad();if(!ninjaAuto)toast('Zu wild geschaukelt, die Stange ist von der Auflage gerutscht.',1700)}
     else if(e==='plug'){tone(820,.05,'square',.05);buzz(10);if(!ninjaAuto)ninjaWord(S,'Umgesteckt','#ffc857')}
@@ -277,7 +280,7 @@ function ninjaTimeUp(S){if(ninjaKind==='own'){ninjaOwnTimeUp(S);return}if(ninjaO
 /* ---------- Training: ein Hindernis üben oder den Trainingsparcours laufen ---------- */
 /* Hindernisse im Training nach Art gruppiert, mit Farbe und Schnellfilter, innerhalb der Gruppe alphabetisch */
 const NINJA_CATS=[{id:'bal',name:'Sprung & Balance',col:'#7dffb0',ks:['beam','chaos','domino','log','planks','qsteps','rlog','roll','stairs','steps','surf','tpole','tramp','whirl']},
-  {id:'swing',name:'Schwingen',col:'#58e6ff',ks:['bag','bars','curve','flybar','pizza','rings','rjagd','rodeo','rope','saber','sling','stamp','trapeze','wheels']},
+  {id:'swing',name:'Schwingen',col:'#58e6ff',ks:['bag','bars','curve','flybar','kork','pizza','rings','rjagd','rodeo','rope','saber','sling','stamp','trapeze','wheels']},
   {id:'hang',name:'Hangeln & Kraft',col:'#ffc857',ks:['drip','drums','glasses','hlab','ladx','ledges','lgrip','maze','mikado','monkey','window']},
   {id:'spec',name:'Spezial & Finale',col:'#ff7a6a',ks:['burg','combo','kamin','ladder','ropeend','rtower','split','tower','wall']}];
 function ninjaTrainSheet(){const f0=ninjaSave.get('pracF','all'),seen=ninjaSave.get('seen',{}),rep=ninjaSave.get('rep',{});
@@ -375,7 +378,7 @@ function ninjaDraw(c,W,H,S,cam,t,fx,full,camY){if(ninjaStil()!=='klassisch'){nin
 /* Sichtbarkeit: Teile des nicht gewählten Wegs verschwinden, vor der Wahl sind beide Wege angedeutet */
 function ninjaVz(S,o){if(o.alt){if(S.alt===null||S.alt===undefined)return .32;return o.alt===S.alt?1:0}if(o.wt){const w=S.wallType;if(o.wt==='mega')return w==='mega'?1:w?0:.35;return w==='mega'?0:1}return 1}
 /* Anzeigen über der Figur: Balance, Kraft und Tempo an den Fingerleisten, Schwung an der Himmelsleiter */
-function ninjaGauges(c,u,X,Y,S){const hx=X(S.x),hy=Y(S.y+2.75);if(S.mode==='rlog'||S.mode==='whirl')ninjaSpinGauge(c,u,X,Y,S);
+function ninjaGauges(c,u,X,Y,S){const hx=X(S.x),hy=Y(S.y+2.75);if(S.mode==='rlog'||S.mode==='whirl'||S.mode==='kork')ninjaSpinGauge(c,u,X,Y,S);
   if((S.mode==='run'&&S.onBeam)||S.mode==='log'){const cx=hx,cy=hy+u*.1,r=u*.7;c.lineWidth=u*.09;c.strokeStyle='rgba(255,90,78,.8)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.2,Math.PI*1.8);c.stroke();c.strokeStyle='rgba(125,255,176,.9)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.38,Math.PI*1.62);c.stroke();const a=Math.PI*1.5+S.lean*.94;c.fillStyle='#fff';c.beginPath();c.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,u*.11,0,7);c.fill()}
   if(S.mode==='net'){const b=S.C.bars[S.bar],x=X(b.x0+S.nf),y=Y(b.y+.5),full=S.nf-S.ns>=NINJA.NET_MAX-.05;c.fillStyle=full?'#ffc857':'rgba(255,255,255,.3)';c.beginPath();c.arc(x,y,u*.14,0,7);c.fill()}
   if(S.mode==='monkey'){const b=S.C.bars[S.bar],ok=S.rk<b.n-1&&S.om>0&&S.th>-S.D.mk&&S.t-S.mkT>=.35;c.fillStyle=ok?'#7dffb0':'rgba(255,255,255,.25)';c.beginPath();c.arc(X(ninjaRungX(S,b,S.rk)),Y(b.y+.55),u*.16,0,7);c.fill()}
@@ -396,7 +399,7 @@ function ninjaMan(c,u,X,Y,S,t,L){ninjaCur=S;const N=NINJA,C=S.C;let fx=S.x,fy=S.
   {const G=ninjaGearPose(S,t);if(G){ninjaBodyRec(c,u,X,Y,G,t,1,L);return}}
   if(S.freeze>0&&S.falls&&S.mode==='run'&&Math.floor(t*10)%2)return;
   const b=S.bar>=0?C.bars[S.bar]:null;
-  if(S.mode==='hang'){const l=b.L-N.ARM,by=b.kind==='stamp'?b.y+ninjaStampOff(S,b):b.y;hangFrom([b.x+l*Math.sin(S.th),by-l*Math.cos(S.th)],S.th,Math.max(-.6,Math.min(.6,-S.om*.09)))}
+  if(S.mode==='hang'){const l=b.L-N.ARM,by=b.y+ninjaSink(S,b);hangFrom([b.x+l*Math.sin(S.th),by-l*Math.cos(S.th)],S.th,Math.max(-.6,Math.min(.6,-S.om*.09)))}
   else if(S.mode==='ladder'){const by=b.y+S.rk*N.LAD_STEP+S.lby,k=S.lf?Math.max(0,Math.min(1,S.lvv/4)):S.lc;hl=hr=[b.x,by];sh=[b.x-.02,by-.5];hip=[b.x-.08,by-1.12+.15*k];head=[sh[0]-.06,sh[1]+.2];fl=[hip[0]+.25+.35*k,hip[1]-.8+.45*k];fr=[hip[0]+.15+.3*k,hip[1]-.82+.4*k]}
   else if(S.mode==='ledge'){const[hx,hy]=b.path?ninjaPathPt(b,S.ls):[b.x0+S.ls,b.y],sw=Math.sin(S.ls*7)*.12;hangFrom([hx,hy],0,0);hl=[hx-.12+sw,hy];hr=[hx+.12-sw,hy];fl=[hip[0]+.25,hip[1]-.8];fr=[hip[0]+.3,hip[1]-.7]}
   else if(S.mode==='slide'&&b.curve){/* Kurvenrutsche: Hände am Griff auf der Schiene, der Körper hängt quer zur Schiene und schwingt mit jeder Biegung mit */const[rx,ry,ra]=ninjaRail(b,S.su);hangFrom([rx,ry-.35],Math.max(-.75,Math.min(.75,ra*.8)),Math.max(-.5,Math.min(.5,ra*.5)))}
@@ -488,14 +491,14 @@ function ninjaRead(){const S=ninjaS,k=ninjaKey,arrow=k.l||k.r,now=performance.no
    Der Mittelpunkt der Kreise wird laufend aus den letzten Fingerpositionen geschätzt, darum muss man nicht an einer festen Stelle kreisen.
    Wischen nach oben zählt dort nur als frischer, gerader Strich nach dem Absetzen, damit ein Kreis nicht aus Versehen loslässt. */
 let ninjaSpinP={cx:0,cy:0,a:null,t:0,rate:0,hd:null,turn:0,t0:0,x0:0,y0:0},ninjaSpinK={last:'',t:0,rate:0};
-const ninjaSpinMode=()=>!!ninjaS&&(ninjaS.mode==='rlog'||ninjaS.mode==='whirl');
+const ninjaSpinMode=()=>!!ninjaS&&(ninjaS.mode==='rlog'||ninjaS.mode==='whirl'||ninjaS.mode==='kork');
 function ninjaSpinDown(x,y){const P=ninjaSpinP,now=performance.now()/1000;Object.assign(P,{cx:x,cy:y,a:null,t:now,hd:null,turn:0,t0:now,x0:x,y0:y,lx:x,ly:y,q:[[now,x,y]]})}
 function ninjaSpinMove(x,y){const P=ninjaSpinP,now=performance.now()/1000,dt=Math.max(.001,now-P.t),mx=x-P.lx,my=y-P.ly;
   if(Math.hypot(mx,my)>=4){const hd=Math.atan2(my,mx);if(P.hd!==null){let d=hd-P.hd;d-=Math.round(d/(2*Math.PI))*2*Math.PI;P.turn+=Math.abs(d)}P.hd=hd;P.lx=x;P.ly=y}
   /* Mittelpunkt: Mitte des Rechtecks um die Fingerpositionen der letzten Sekunde */
   const Q=P.q||(P.q=[]);Q.push([now,x,y]);while(Q.length&&now-Q[0][0]>1)Q.shift();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[,qx,qy]of Q){x0=Math.min(x0,qx);x1=Math.max(x1,qx);y0=Math.min(y0,qy);y1=Math.max(y1,qy)}
   P.cx=(x0+x1)/2;P.cy=(y0+y1)/2;const dx=x-P.cx,dy=y-P.cy;
-  if(x1-x0>=25&&y1-y0>=25&&Math.hypot(dx,dy)>=10){const a=Math.atan2(-dy,dx);if(P.a!==null){let d=a-P.a;d-=Math.round(d/(2*Math.PI))*2*Math.PI;P.rate+=(d/dt-P.rate)*Math.min(1,dt/.25)}P.a=a}else P.a=null;P.t=now}
+  if(x1-x0>=25&&y1-y0>=25&&Math.hypot(dx,dy)>=10){const a=Math.atan2(-dy,dx);if(P.a!==null){let d=a-P.a;d-=Math.round(d/(2*Math.PI))*2*Math.PI;P.rate+=(d/dt-P.rate)*Math.min(1,dt/.25)}P.a=a}else{/* Finger liegt fast still: das Tempo klingt ab, statt weiterzuzählen */P.a=null;P.rate*=Math.exp(-dt/.2)}P.t=now}
 /* gerader, frischer Strich nach oben: Loslassen am Ende */
 function ninjaSpinFlick(x,y){const P=ninjaSpinP,now=performance.now()/1000,dy=y-P.y0,dx=x-P.x0;return now-P.t0<.4&&P.turn<.8&&dy<-50&&Math.abs(dx)<Math.abs(dy)*.5}
 function ninjaSpinKey(c){const s=c==='ArrowLeft'||c==='a'||c==='A'?'l':c==='ArrowRight'||c==='d'||c==='D'?'r':'';if(!s)return;const K=ninjaSpinK,now=performance.now()/1000;
@@ -572,11 +575,12 @@ Shell.register({id:'ninja',name:'Ninja Gewinner 2033',tagline:'Trainiere für de
 
 /* Anzeige an den Wirbelhindernissen: Bogen wie beim Balken (weißer Punkt rechts heißt zu langsam, links zu schnell), daneben der Taktpunkt, der im Soll-Tempo gegen den Uhrzeigersinn kreist.
    Am Ende ein Pfeil nach oben, grün, solange der Absprung auf die Plattform klappt. */
-function ninjaSpinGauge(c,u,X,Y,S){const b=S.C.bars[S.bar],G=NINJA_SPIN,[gx,gy]=ninjaSpinC(b,S.rws),cx=X(gx),cy=Y(gy+b.R+1.15),r=u*.7;
+function ninjaSpinGauge(c,u,X,Y,S){const b=S.C.bars[S.bar],G=NINJA_SPIN,kork=S.mode==='kork',[gx,gy]=kork?[b.x,b.y+1.8]:ninjaSpinC(b,S.rws),cx=X(gx),cy=Y(gy+(kork?0:b.R+1.15)),r=u*.7;
+  if(kork){/* vor dem Träger: dunkles Feld dahinter, sonst geht die Anzeige unter */c.fillStyle='rgba(6,16,24,.72)';c.beginPath();if(c.roundRect)c.roundRect(cx-u*1.75,cy-u*1.02,u*3.75,u*1.55,u*.3);else c.rect(cx-u*1.75,cy-u*1.02,u*3.75,u*1.55);c.fill()}
   c.lineWidth=u*.09;c.strokeStyle='rgba(255,90,78,.8)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.2,Math.PI*1.8);c.stroke();c.strokeStyle='rgba(125,255,176,.9)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.38,Math.PI*1.62);c.stroke();
   const a=Math.PI*1.5+Math.max(-1,Math.min(1,S.rwl))*.94;c.fillStyle='#fff';c.beginPath();c.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,u*.11,0,7);c.fill();
   c.font=`700 ${Math.round(u*.3)}px sans-serif`;c.textAlign='center';if(S.rwe<0&&Math.abs(S.rwl)>.3){c.fillStyle=S.rwl>0?'#ffc857':'#58e6ff';c.fillText(S.rwl>0?'schneller':'langsamer',cx,cy+u*.35)}
   const tx=cx+r+u*.75,ty=cy-r*.35,tr=u*.32,p=S.rwp||0;c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=u*.04;c.beginPath();c.arc(tx,ty,tr,0,7);c.stroke();
   c.strokeStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(tx,ty,tr*1.35,-.4,-1.4,true);c.stroke();c.fillStyle='#ffc857';c.beginPath();c.arc(tx+Math.cos(p)*tr,ty-Math.sin(p)*tr,u*.09,0,7);c.fill();
-  const left=b.x1-b.x0-S.rws;if(S.rwe>=0||left<=G.ZONE){const tti=S.rwe>=0?S.rwe-S.t:left/Math.max(.3,S.rwv),ok=tti<=G.PRE&&-tti<=(G.POST[S.D.id]||.42),ax=cx-r-u*.7,ay=cy-r*.2;
+  const left=kork?9:b.x1-b.x0-S.rws;if(S.rwe>=0||left<=G.ZONE){const tti=kork?S.sdT+NINJA_KO.T1+NINJA_KO.T2-S.t:S.rwe>=0?S.rwe-S.t:left/Math.max(.3,S.rwv),ok=kork?Math.abs(tti)<=S.D.jolt*NINJA_KO.J:tti<=G.PRE&&-tti<=(G.POST[S.D.id]||.42),ax=cx-r-u*.7,ay=cy-r*.2;
     c.fillStyle=ok?'#7dffb0':'rgba(255,255,255,.3)';c.beginPath();c.moveTo(ax,ay-u*.42);c.lineTo(ax+u*.28,ay-u*.08);c.lineTo(ax+u*.1,ay-u*.08);c.lineTo(ax+u*.1,ay+u*.32);c.lineTo(ax-u*.1,ay+u*.32);c.lineTo(ax-u*.1,ay-u*.08);c.lineTo(ax-u*.28,ay-u*.08);c.fill()}}

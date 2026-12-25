@@ -102,7 +102,7 @@ const ninjaFigur = (() => {
       if (m === 'hang') {
         if (art === 'rope') { if (b.ring) { N.hl = [h[0] + 0.05, h[1] - 0.06]; N.hr = [h[0] - 0.05, h[1] - 0.06] } else { N.hl = an(h, a, 0.06); N.hr = an(h, a, -0.16); N.fl = an(N.hip, a + 0.2 + 0.3 * v, 0.7); N.fr = an(N.hip, a - 0.1 + 0.3 * v, 0.78) } }
         else if (art === 'bag') { /* der Boxsack wird umklammert */ N.hl = [h[0] + 0.24, h[1] + 0.1]; N.hr = [h[0] - 0.28, h[1] + 0.02]; N.sh = an(h, a, 0.26); N.sh[0] -= 0.3; N.head = [N.sh[0] - 0.02, N.sh[1] + 0.23]; N.hip = an(N.sh, a - 0.05, 0.6); N.fl = [N.hip[0] + 0.52, N.hip[1] - 0.12 - 0.06 * v]; N.fr = [N.hip[0] + 0.44, N.hip[1] - 0.46 + 0.06 * v] }
-        else { const br = art === 'wheel' ? 0.13 : art === 'stamp' ? 0.15 : 0.11, sr = art === 'stamp' ? 0 : 0.45; N.hl = [h[0] + br, h[1] + br * sr]; N.hr = [h[0] - br, h[1] - br * sr] }
+        else { const br = art === 'wheel' ? 0.13 : art === 'stamp' ? 0.15 : art === 'kork' ? 0.24 : 0.11, sr = art === 'stamp' || art === 'kork' ? 0 : 0.45; N.hl = [h[0] + br, h[1] + br * sr]; N.hr = [h[0] - br, h[1] - br * sr] }
       }
       if (m === 'fly') { N.hl = [J.hl[0] + 0.1, J.hl[1]]; N.hr = [J.hr[0] - 0.1, J.hr[1]] }
       if (m === 'monkey') { /* eine Hand hält, die andere holt im Schwung aus und greift zur nächsten Sprosse */

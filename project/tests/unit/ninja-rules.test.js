@@ -458,3 +458,18 @@ test('ninja: Eigener Parcours mit Anzahl, XL, Variante und direkten Übergängen
 test('ninja: zusätzliche Verbindungen des eigenen Parcours sind schaffbar und berühren das Turnier nicht',()=>{const L=N.NINJA_LINK;
   for(const k of Object.keys(L.own.in)){assert.ok(!L.in[k],k);assert.ok(N.ninjaSolve(N.ninjaOwn(['rings',{k,l:1}],'goal'),1)>0,k)}
   for(const k of Object.keys(L.own.out)){assert.ok(!L.out[k],k);assert.ok(N.ninjaSolve(N.ninjaOwn([k,{k:'bars',l:1}],'goal'),1)>0,k)}});
+test('ninja: Korkenzieher: ohne Kreisen fliegt man ab, ohne Wisch rutscht man ab, mit beidem hängt man unten und kann weiter',()=>{const K=N.NINJA_KO,C=N.ninjaPractice('kork',3,2),k=C.bars.findIndex(b=>b.kind==='kork');
+  const go=(spin,up)=>{const S=N.ninjaNew(1,{course:C}),ev=[];S.freeze=0;S.x=C.bars[k].x;S.y=C.bars[k].y-N.NINJA.REACH;S.vx=1;S.vy=0;N.ninjaGrab(S,k);assert.strictEqual(S.mode,'kork');
+    for(let i=0;i<120*6&&S.mode==='kork';i++){N.ninjaTick(S,{down:false,spin:spin(S),up:up!==null&&Math.abs(S.t-S.sdT-K.T1-K.T2-up)<.005});ev.push(...S.ev);S.ev.length=0}return{S,ev}};
+  const gut=S=>S.rwq*(1+.8*S.rwl);
+  let q=go(()=>0,0);assert.ok(q.ev.includes('flung')&&q.S.mode==='air');q=go(S=>S.rwq*2.5,0);assert.ok(q.ev.includes('spinslip')&&q.S.mode==='air');
+  q=go(gut,null);assert.strictEqual(q.S.mode,'air');q=go(gut,-.45);assert.ok(q.ev.includes('early')&&q.S.mode==='air','zu früh gewischt');
+  q=go(gut,0);const S=q.S;assert.strictEqual(S.mode,'hang');assert.ok(Math.abs(N.ninjaHands(S)[1]-(C.bars[k].y-K.SK))<.1,'unten');
+  /* nach dem Wisch hält er sich, bis der Finger wieder aufliegt, erst danach lässt Loslassen los */
+  for(let i=0;i<120;i++)N.ninjaTick(S,{down:false});assert.strictEqual(S.mode,'hang');N.ninjaTick(S,{down:true});N.ninjaTick(S,{down:false});assert.strictEqual(S.mode,'air')});
+test('ninja: Korkenzieher: jede Anzahl auf jeder Stufe schaffbar, abgeworfen heißt abgeworfen, erst ab dem Stichtag im Tagesparcours und in der Staffel',()=>{
+  for(const d of[0,1,2])for(const n of[1,2,3,4]){const C=N.ninjaPractice('kork',n+7,n);assert.strictEqual(C.bars.filter(b=>b.kind==='kork').length,n);assert.ok(N.ninjaSolve(C,d)>0,d+' '+n)}
+  const C=N.ninjaPractice('kork',3,2),k=C.bars.findIndex(b=>b.kind==='kork'),S=N.ninjaNew(1,{course:C});S.freeze=0;S.x=C.bars[k].x;S.y=C.bars[k].y-N.NINJA.REACH;S.vx=0;S.vy=0;N.ninjaGrab(S,k);
+  for(let i=0;i<120*8&&!S.falls;i++){N.ninjaTick(S,S.mode==='kork'?{down:true}:{down:true,tap:i%2===0});assert.ok(S.mode!=='hang')}assert.ok(S.falls>0);
+  const [tag,woche]=N.NINJA_AB.kork;for(let j=1;j<=28;j++){const d='2026-11-'+String(j).padStart(2,'0');assert.ok(d<tag&&!N.ninjaDaily(d).kinds.includes('kork'))}
+  for(let i=1;i<=4;i++)assert.ok(!N.ninjaTourCourse(woche-1,i).kinds.includes('kork'));let n=0;for(let w=woche;w<woche+12&&!n;w++)for(let i=1;i<=4;i++)if(N.ninjaTourCourse(w,i).kinds.includes('kork'))n++;assert.ok(n>0,'kommt in der Staffel vor')});
