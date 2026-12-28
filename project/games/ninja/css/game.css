@@ -8,11 +8,22 @@
 html.k3 #ninjaHint{border-radius:0}
 #ninjaTime.ninjaLow{color:#ff5a4e}
 /* Turnierliste, Hindernisauswahl und Ninja-Editor im Blatt */
-#ninjaTourList{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px;counter-reset:nt}
+#ninjaTourList{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;counter-reset:nt}
 #ninjaTourList li{counter-increment:nt;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font:600 14px var(--body)}
 #ninjaTourList li::before{content:counter(nt)'. ';opacity:.6}
 #ninjaTourList li.ok{background:rgba(125,255,176,.16);border-color:rgba(125,255,176,.5)}
 #ninjaTourList li.cur{background:rgba(255,200,87,.18);border-color:rgba(255,200,87,.6)}
+#ninjaTourTop{display:flex;gap:8px}
+#ninjaTourHelpBtn[aria-expanded=true]{background:var(--amber);color:#101426}
+#ninjaTourInfo{font-weight:600}
+#ninjaTourHelp{margin:4px 0 12px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+#ninjaTourHelp h3{margin:10px 0 2px;letter-spacing:.06em}
+#ninjaTourHelp h3:first-child{margin-top:0}
+#ninjaTourHelp p{margin:0}
+#ninjaTourRec{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:46px;margin:0 0 10px;padding:8px 14px}
+#ninjaTourRec b{color:var(--amber)}
+#ninjaTourRec b::after{content:'▾';margin-left:8px}
+#ninjaTourRec[aria-expanded=true] b::after{content:'▴'}
 #ninjaPracF{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 #ninjaPracF button{border:1.5px solid var(--c,rgba(255,255,255,.4));background:transparent;color:inherit;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
 #ninjaPracF button.on{background:var(--c,rgba(255,255,255,.85));color:#101426;font-weight:700}

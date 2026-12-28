@@ -517,11 +517,22 @@ html.k3 .lw,html.k3 .lw-h i{border-radius:0}.lst-w{font:700 12px var(--display);
 html.k3 #ninjaHint{border-radius:0}
 #ninjaTime.ninjaLow{color:#ff5a4e}
 /* Turnierliste, Hindernisauswahl und Ninja-Editor im Blatt */
-#ninjaTourList{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px;counter-reset:nt}
+#ninjaTourList{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;counter-reset:nt}
 #ninjaTourList li{counter-increment:nt;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font:600 14px var(--body)}
 #ninjaTourList li::before{content:counter(nt)'. ';opacity:.6}
 #ninjaTourList li.ok{background:rgba(125,255,176,.16);border-color:rgba(125,255,176,.5)}
 #ninjaTourList li.cur{background:rgba(255,200,87,.18);border-color:rgba(255,200,87,.6)}
+#ninjaTourTop{display:flex;gap:8px}
+#ninjaTourHelpBtn[aria-expanded=true]{background:var(--amber);color:#101426}
+#ninjaTourInfo{font-weight:600}
+#ninjaTourHelp{margin:4px 0 12px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+#ninjaTourHelp h3{margin:10px 0 2px;letter-spacing:.06em}
+#ninjaTourHelp h3:first-child{margin-top:0}
+#ninjaTourHelp p{margin:0}
+#ninjaTourRec{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:46px;margin:0 0 10px;padding:8px 14px}
+#ninjaTourRec b{color:var(--amber)}
+#ninjaTourRec b::after{content:'▾';margin-left:8px}
+#ninjaTourRec[aria-expanded=true] b::after{content:'▴'}
 #ninjaPracF{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 #ninjaPracF button{border:1.5px solid var(--c,rgba(255,255,255,.4));background:transparent;color:inherit;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
 #ninjaPracF button.on{background:var(--c,rgba(255,255,255,.85));color:#101426;font-weight:700}
@@ -1062,7 +1073,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='25.12.2026 23:41 · f26f0';
+window.PX_VER='28.12.2026 11:00 · 100a6';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -7326,12 +7337,30 @@ function ninjaTourNext(S){const i=ninjaTour.stage,last=i===NINJA_TOUR.length-1,t
       <div class="btns"><button class="ghost" id="ninjaHome">Aufhören</button><button class="primary" id="ninjaAgain">Weiter</button></div>`,true);
     sh.querySelector('#ninjaAgain').onclick=()=>{closeSheet();if(last){ninjaTourStart();return}ninjaTour.stage++;ninjaStart('tour')};if(last)sh.querySelector('#ninjaMore').onclick=()=>{closeSheet();ninjaTourStart(true)};
     sh.querySelector('#ninjaHome').onclick=ninjaToHome;if(!last)ninjaTourPre(ninjaTour.season,i+1)},200)}
-function ninjaTourSheet(){const ts=ninjaTourSave();const s=openSheet(`<div class="sh-head"><h2>Turnier · ${ninjaTourLabel(ts)}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
-  <p>Sechs Runden wie in der großen Show, alle am Stück. Du hast drei Leben für das ganze Turnier. Jeder Sturz kostet eins. In Vorrunde und Halbfinale gibt es kein Zeitlimit, ab Stage 1 kostet auch eine abgelaufene Uhr ein Leben. In Stage 3 geht es zwischen manchen Hindernissen ohne Plattform direkt weiter. Einmal pro Runde kannst du dich in Zeitlupe retten: Wische schnell die drei angezeigten Richtungen.</p><p style="font-size:14px"><b>Form:</b> Hangeln und Klettern zehren an deiner Form. Fällt sie unter die Hälfte, geht dir an den Hindernissen schneller die Kraft aus, und alles wird wackliger. Vor jedem Hindernis bleibst du stehen und verschnaufst, bis du tippst. Die Zeit läuft dabei weiter. Zwischen zwei Runden erholst du dich nur ein Stück. Jede Runde bringt Erfahrung, mit der du unter Fähigkeiten deinen Ninja verbesserst.</p><p style="font-size:14px">Jeden Montag beginnt eine neue Staffel mit neuen Parcours. Hast du gewonnen, kannst du in derselben Woche Zusatzturniere mit wieder neuen Parcours starten. Jede Runde, die du in einer Staffel zum ersten Mal erreichst, bringt Münzen: ${NINJA_TOUR.slice(1).map((st,k)=>st.name+' '+NINJA_PAY.tour[k+1]).join(', ')} und für den Sieg ${NINJA_PAY.win}.</p>${ninjaTourList(0)}
-  ${ts.won===ts.season?`<p style="font-size:14px"><b>Rekordjagd:</b> Dieses Turnier hast du schon gewonnen. Bis du ein neues startest, geht es hier um die schnellste Gesamtzeit aller sechs Runden. Nach jeder Runde siehst du den Vergleich mit deinem Rekordlauf, und ein neuer Rekord bringt ${NINJA_PAY.rek} Münzen, bis zu dreimal pro Staffel.</p>${ts.rec&&ts.rec.season===ts.season?ninjaBoardHtml(ts.season,ts.rec.t):''}`:''}
-  <p style="opacity:.8;font-size:14px">${ts.wins?'Gewonnen: '+ts.wins+(ts.wins===1?' Staffel. ':' Staffeln. '):''}${ts.best>=0?'Weiteste Runde in dieser Staffel: '+NINJA_TOUR[ts.best].name+'. ':''}Stufe ${NINJA.DIFF[ninjaDiff()].name}.</p>
-  <div class="btns"><button class="ghost" id="ninjaTourSk">Fähigkeiten</button>${ts.won===ts.season?'<button class="ghost" id="ninjaTourGo">Rekordjagd</button><button class="primary" id="ninjaTourMore">Neues Turnier</button>':'<button class="primary" id="ninjaTourGo">Turnier starten</button>'}</div>`);
-  s.querySelector('#ninjaTourSk').onclick=()=>{closeSheet();setTimeout(ninjaSkillSheet,60)};s.querySelector('#ninjaTourGo').onclick=()=>{closeSheet();ninjaTourStart()};const more=s.querySelector('#ninjaTourMore');if(more)more.onclick=()=>{closeSheet();ninjaTourStart(true)}}
+/* Turnierblatt: Kurzbeschreibung, Runden und Knöpfe passen ohne Scrollen auf ein Handy. Regeln und Bestenliste klappen auf. */
+function ninjaTourSheet() {
+  const ts = ninjaTourSave(), won = ts.won === ts.season, rec = won && ts.rec && ts.rec.season === ts.season ? ts.rec : null
+  const stand = [ninjaTourLabel(ts), 'Stufe ' + NINJA.DIFF[ninjaDiff()].name]
+  if (!won && ts.best >= 0) stand.push('bisher bis ' + NINJA_TOUR[ts.best].name)
+  if (ts.wins) stand.push(ts.wins + (ts.wins === 1 ? ' Sieg' : ' Siege'))
+  const s = openSheet(`<div class="sh-head"><h2>Turnier</h2><div id="ninjaTourTop"><button class="ib" id="ninjaTourHelpBtn" aria-label="Regeln anzeigen" aria-expanded="false" aria-controls="ninjaTourHelp">?</button><button class="ib" data-x aria-label="Schließen">${I.x}</button></div></div>
+  <p id="ninjaTourInfo">${stand.join(' · ')}</p>
+  <p>${won ? 'Gewonnen! Starte ein neues Turnier oder jage deinen Rekord.' : 'Sechs Runden am Stück, drei Leben. Jeder Sturz kostet eins.'}</p>
+  <div id="ninjaTourHelp" hidden>
+    <h3>Leben und Zeit</h3><p>Vorrunde und Halbfinale haben kein Zeitlimit. Ab Stage 1 kostet auch eine abgelaufene Uhr ein Leben. In Stage 3 geht es an manchen Stellen ohne Plattform direkt weiter. Einmal pro Runde kannst du dich in Zeitlupe retten: Wische schnell die drei angezeigten Richtungen.</p>
+    <h3>Form</h3><p>Hangeln und Klettern zehren an deiner Form. Unter der Hälfte geht dir schneller die Kraft aus. Vor jedem Hindernis verschnaufst du, bis du tippst, die Uhr läuft aber weiter. Zwischen den Runden erholst du dich nur ein Stück.</p>
+    <h3>Belohnung</h3><p>Jede Runde bringt Erfahrung für deine Fähigkeiten. Erreichst du eine Runde in einem Turnier zum ersten Mal, gibt es Münzen: ${NINJA_TOUR.slice(1).map((st, k) => st.name + ' ' + NINJA_PAY.tour[k + 1]).join(', ')}, für den Sieg ${NINJA_PAY.win}.</p>
+    <h3>Neue Turniere</h3><p>Jeden Montag kommen neue Parcours. Nach einem Sieg kannst du sofort ein Zusatzturnier starten oder auf Rekordjagd gehen: Dann zählt die Gesamtzeit aller sechs Runden, und ein neuer Rekord bringt ${NINJA_PAY.rek} Münzen, bis zu dreimal pro Turnier.</p>
+  </div>
+  ${ninjaTourList(0)}
+  ${rec ? `<button class="ghost" id="ninjaTourRec" aria-expanded="false" aria-controls="ninjaTourBoard"><span>Dein Rekord</span><b>${ninjaT(rec.t)} s</b></button><div id="ninjaTourBoard" hidden></div>` : ''}
+  <div class="btns"><button class="ghost" id="ninjaTourSk">Fähigkeiten</button>${won ? '<button class="ghost" id="ninjaTourGo">Rekordjagd</button><button class="primary" id="ninjaTourMore">Neues Turnier</button>' : '<button class="primary" id="ninjaTourGo">Starten</button>'}</div>`)
+  const klapp = (knopf, feld) => { const b = s.querySelector(knopf), f = s.querySelector(feld); if (b) b.onclick = () => { f.hidden = !f.hidden; b.setAttribute('aria-expanded', !f.hidden); if (!f.hidden && feld === '#ninjaTourBoard' && !f.innerHTML) f.innerHTML = ninjaBoardHtml(ts.season, rec.t); sfx.tick() } }
+  klapp('#ninjaTourHelpBtn', '#ninjaTourHelp'); klapp('#ninjaTourRec', '#ninjaTourBoard')
+  s.querySelector('#ninjaTourSk').onclick = () => { closeSheet(); setTimeout(ninjaSkillSheet, 60) }
+  s.querySelector('#ninjaTourGo').onclick = () => { closeSheet(); ninjaTourStart() }
+  const more = s.querySelector('#ninjaTourMore'); if (more) more.onclick = () => { closeSheet(); ninjaTourStart(true) }
+}
 /* Karten für die Wahl bei Split Decision und Mega-Wand */
 const ninjaM=h=>h.toFixed(2).replace('.',',')+' m';
 function ninjaPickShow(S){const el=$('#ninjaPick'),on=S.mode==='pick'&&!ninjaAuto&&!ninjaRes.on;if(el.hidden===!on)return;el.hidden=!on;if(!on)return;const z=S.C.zones[S.zi],[a,b]=el.querySelectorAll('button');
