@@ -106,7 +106,7 @@ function ninjaTourPre(season,i){if(i<NINJA_TOUR.length)setTimeout(()=>ninjaTourG
 function ninjaCourseFor(kind){return kind==='train'?ninjaTrain():kind==='rnd'?ninjaGen(ninjaSeed()):kind==='prac'?ninjaPractice(ninjaPracK,ninjaSeed(),ninjaPracN):kind==='own'?ninjaOwnCourse():kind==='tour'?ninjaTourGet(ninjaTour.season,ninjaTour.stage):ninjaToday()}
 function ninjaStart(kind,auto,same){ninjaKind=kind;ninjaAuto=!!auto;ninjaOver=false;if(!same||!ninjaC)ninjaC=ninjaCourseFor(kind);
   ninjaS=ninjaNew(ninjaSeed(),{course:ninjaC,diff:auto?1:ninjaDiff()});if(kind==='tour'&&!auto)ninjaS.limit=ninjaLimit(ninjaC,ninjaS.diff);if(kind==='own'&&!auto)ninjaS.limit=ninjaOwnGet().t;
-  if(!auto){if(kind==='tour')ninjaSkApply(ninjaS,ninjaXp().sk,ninjaTour.form===undefined?null:ninjaTour.form);else ninjaSkApply(ninjaS,ninjaXp().sk)}
+  if(!auto){ninjaS.kk=true;if(kind==='tour')ninjaSkApply(ninjaS,ninjaXp().sk,ninjaTour.form===undefined?null:ninjaTour.form);else ninjaSkApply(ninjaS,ninjaXp().sk)}
   ninjaIn={down:false,tap:false,ix:0,up:false,dn:false,lvl:0};ninjaKey={hold:false,l:false,r:false,lT:0,rT:0};ninjaPtr={down:false,ix:0,sx:0,sy:0,sw:false};
   ninjaCam=ninjaS.x-3.4;ninjaCamY=0;ninjaGhostLoad(ninjaS);ninjaFx=[];ninjaAcc=0;ninjaEnd=0;show('ninja');ninjaHud();
   $('#ninjaHint').textContent=(auto?'Vorführung: ':'')+ninjaC.name+': '+ninjaC.zones.map((z,i)=>(i?z.link?' → ':', ':'')+z.name).join('')+'.'+(ninjaC.zones.some(z=>z.link)?' Der Pfeil heißt: ohne Plattform direkt weiter.':'')+(kind==='tour'&&!auto&&!ninjaS.limit?' Kein Zeitlimit, lass dir Zeit.':'')+(ninjaS.limit?' Zeitlimit '+ninjaS.limit+' Sekunden'+(kind==='tour'?', kein Sturz erlaubt.':'.'):'')+(ninjaS.fm!==undefined&&ninjaC.zones.length>1?' Vor jedem Hindernis bleibst du stehen und verschnaufst, bis du '+(ninjaDesk?'die Leertaste drückst.':'tippst.'):'');
@@ -193,6 +193,7 @@ function ninjaEvents(S){for(const e of S.ev){
     else if(e==='go'||e==='resume'){tone(660,.06,'square',.04)}
     else if(e==='formlow'){if(!ninjaAuto)toast('Deine Form lässt nach. Verschnaufe vor dem nächsten Hindernis.',2200)}
     else if(e==='formcrit'){if(!ninjaAuto){toast('Kaum noch Form! Alles wird schwer.',2200);buzz(40)}}
+    else if(ninjaKanteEvent(S,e)){}
     else if(e==='saved'){ninjaStat(st=>st.saved++);tone(523,.1,'triangle',.06);tone(784,.1,'triangle',.06,.08);tone(1047,.2,'triangle',.06,.16);buzz(15);ninjaWord(S,'Gerettet!','#7dffb0')}
     else if(e==='buzz')ninjaFinish(S)}
   S.ev.length=0}
@@ -254,7 +255,7 @@ function ninjaTourSheet() {
   <p id="ninjaTourInfo">${stand.join(' · ')}</p>
   <p>${won ? 'Gewonnen! Starte ein neues Turnier oder jage deinen Rekord.' : 'Sechs Runden am Stück, drei Leben. Jeder Sturz kostet eins.'}</p>
   <div id="ninjaTourHelp" hidden>
-    <h3>Leben und Zeit</h3><p>Vorrunde und Halbfinale haben kein Zeitlimit. Ab Stage 1 kostet auch eine abgelaufene Uhr ein Leben. In Stage 3 geht es an manchen Stellen ohne Plattform direkt weiter. Einmal pro Runde kannst du dich in Zeitlupe retten: Wische schnell die drei angezeigten Richtungen.</p>
+    <h3>Leben und Zeit</h3><p>Vorrunde und Halbfinale haben kein Zeitlimit. Ab Stage 1 kostet auch eine abgelaufene Uhr ein Leben. In Stage 3 geht es an manchen Stellen ohne Plattform direkt weiter. Einmal pro Runde kannst du dich in Zeitlupe retten: Wische schnell die drei angezeigten Richtungen. Hängst du an einer Kante, wische die Pfeile nach, dann ziehst du dich hoch. Das kostet kein Leben.</p>
     <h3>Form</h3><p>Hangeln und Klettern zehren an deiner Form. Unter der Hälfte geht dir schneller die Kraft aus. Vor jedem Hindernis verschnaufst du, bis du tippst, die Uhr läuft aber weiter. Zwischen den Runden erholst du dich nur ein Stück.</p>
     <h3>Belohnung</h3><p>Jede Runde bringt Erfahrung für deine Fähigkeiten. Erreichst du eine Runde in einem Turnier zum ersten Mal, gibt es Münzen: ${NINJA_TOUR.slice(1).map((st, k) => st.name + ' ' + NINJA_PAY.tour[k + 1]).join(', ')}, für den Sieg ${NINJA_PAY.win}.</p>
     <h3>Neue Turniere</h3><p>Jeden Montag kommen neue Parcours. Nach einem Sieg kannst du sofort ein Zusatzturnier starten oder auf Rekordjagd gehen: Dann zählt die Gesamtzeit aller sechs Runden, und ein neuer Rekord bringt ${NINJA_PAY.rek} Münzen, bis zu dreimal pro Turnier.</p>
@@ -297,9 +298,9 @@ function ninjaGoShow(S){const el=$('#ninjaGo'),on=!!S.resume&&!ninjaAuto&&!ninja
 function ninjaTimeUp(S){if(ninjaKind==='own'){ninjaOwnTimeUp(S);return}if(ninjaOver)return;if(ninjaLife(S,'Zeit'))return;ninjaOver=true;S.done=true;setTimeout(()=>{if(ninjaS===S)ninjaStart('tour',false,true)},1600)}
 /* ---------- Training: ein Hindernis üben oder den Trainingsparcours laufen ---------- */
 /* Hindernisse im Training nach Art gruppiert, mit Farbe und Schnellfilter, innerhalb der Gruppe alphabetisch */
-const NINJA_CATS=[{id:'bal',name:'Sprung & Balance',col:'#7dffb0',ks:['beam','chaos','domino','log','planks','qsteps','rlog','roll','stairs','steps','surf','tpole','tramp','whirl']},
-  {id:'swing',name:'Schwingen',col:'#58e6ff',ks:['bag','bars','curve','flybar','kork','pizza','rings','rjagd','rodeo','rope','saber','sling','stamp','trapeze','wheels']},
-  {id:'hang',name:'Hangeln & Kraft',col:'#ffc857',ks:['drip','drums','glasses','hlab','ladx','ledges','lgrip','maze','mikado','monkey','window']},
+const NINJA_CATS=[{id:'bal',name:'Sprung & Balance',col:'#7dffb0',ks:['beam','chaos','domino','log','planks','qsteps','rlog','roll','stairs','steps','tpole','tramp','whirl']},
+  {id:'swing',name:'Schwingen',col:'#58e6ff',ks:['bag','bars','curve','kork','pizza','rings','rjagd','rodeo','rope','saber','sling','stamp','surf','trapeze','wheels']},
+  {id:'hang',name:'Hangeln & Kraft',col:'#ffc857',ks:['drip','drums','flybar','glasses','hlab','ladx','ledges','lgrip','maze','mikado','monkey','window']},
   {id:'spec',name:'Spezial & Finale',col:'#ff7a6a',ks:['burg','combo','kamin','ladder','ropeend','rtower','split','tower','wall']}];
 function ninjaTrainSheet(){const f0=ninjaSave.get('pracF','all'),seen=ninjaSave.get('seen',{}),rep=ninjaSave.get('rep',{});
   const s=openSheet(`<div class="sh-head"><h2>Training</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Wähle ein Hindernis zum Üben. Danach geht es direkt zum Buzzer. Bei Hindernissen mit mehreren Teilen wählst du, wie viele hintereinander kommen. Unter Eigener Parcours baust du dir einen ganzen Parcours nach deinen Regeln.</p>
@@ -322,7 +323,7 @@ function ninjaRepSheet(k){const R=NINJA_REP[k],all=ninjaSave.get('rep',{}),xl=ni
 function ninjaLoop(now){if(!ninjaS||!$('#ninja').classList.contains('on')){ninjaRaf=0;return}const S=ninjaS,dt=Math.min(.05,(now-ninjaLast)/1000);ninjaLast=now;
   if(!ninjaOver&&!ninjaWait){if(ninjaAuto){ninjaAcc+=dt;while(ninjaAcc>=NINJA.H){ninjaAcc-=NINJA.H;ninjaTick(S,ninjaBot(S))}}
     else if(ninjaRes.on){const f0=S.falls;ninjaStep(S,{down:false,tap:false,ix:0},dt*.05);if(ninjaRes.plan)ninjaRescueStep(S,ninjaRes.plan);ninjaSaveTick(S,now,S.falls>f0||S.ev.includes('slip'))}
-    else{if(!ninjaRes.used&&ninjaDanger(S)){ninjaSaveStart(S,now);ninjaIn.tap=ninjaIn.up=ninjaIn.dn=false}else{ninjaRead();ninjaStep(S,ninjaIn,dt);if(S.ate){ninjaIn.tap=ninjaIn.up=ninjaIn.dn=false;ninjaIn.pzk=0}}}
+    else{if(!ninjaRes.used&&ninjaDanger(S)){ninjaSaveStart(S,now);ninjaIn.tap=ninjaIn.up=ninjaIn.dn=false}else{ninjaRead();ninjaStep(S,ninjaIn,dt);if(S.ate){ninjaIn.tap=ninjaIn.up=ninjaIn.dn=false;ninjaIn.pzk=0;ninjaIn.wi=''}}}
     ninjaPickShow(S);ninjaGoShow(S)
     if(S.limit&&!S.done&&S.t>S.limit){S.ev.length=0;ninjaTimeUp(S)}ninjaEvents(S)}
   for(const p of ninjaFx){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.smoke)p.vy-=6*dt;else p.vx*=.98}ninjaFx=ninjaFx.filter(p=>p.t<p.T);
@@ -392,11 +393,11 @@ function ninjaDraw(c,W,H,S,cam,t,fx,full,camY){if(ninjaStil()!=='klassisch'){nin
   for(const p of fx){const a=1-p.t/p.T;c.globalAlpha=Math.max(0,a)*(p.text?1:p.smoke?.55:.9);c.fillStyle=p.col;
     if(p.text){c.font=`700 ${Math.round(u*.6)}px 'Pixelify Sans',sans-serif`;c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(10,14,26,.8)';c.strokeText(p.text,X(p.x),Y(p.y));c.fillText(p.text,X(p.x),Y(p.y))}
     else{c.beginPath();c.arc(X(p.x),Y(p.y),u*p.r*(p.smoke?1+p.t*1.6:1),0,7);c.fill()}}c.globalAlpha=1;
-  const look=ninjaLook();if(full)ninjaGhostDraw(c,u,X,Y,S,t);ninjaCosmetic(c,u,X,Y,S,t,look);{/* am Burgturm vorn ist man etwas näher an der Kamera */const k=1-.1*(S.dz||0);if(k!==1){c.save();const px=X(S.x),py=Y(S.y);c.translate(px,py);c.scale(k,k);c.translate(-px,-py)}ninjaMan(c,u,X,Y,S,t,look);if(k!==1)c.restore()}ninjaCarryDraw(c,u,X,Y,S);for(const p of S.C.plat)if(p.qs>0&&p.x1>S.x-12&&p.x0<S.x+14)ninjaQsWall(c,u,X,Y,p,wy);if(full)ninjaGhostRec(S);ninjaGauges(c,u,X,Y,S);if(full)ninjaBoomDraw(c,u,X,Y,W,H);if(full&&S.fm!==undefined)ninjaFormHud(c,u,W,H,X,Y,S,t)}
+  const look=ninjaLook();if(full)ninjaGhostDraw(c,u,X,Y,S,t);ninjaCosmetic(c,u,X,Y,S,t,look);{/* am Burgturm vorn ist man etwas näher an der Kamera */const k=1-.1*(S.dz||0);if(k!==1){c.save();const px=X(S.x),py=Y(S.y);c.translate(px,py);c.scale(k,k);c.translate(-px,-py)}ninjaMan(c,u,X,Y,S,t,look);if(k!==1)c.restore()}ninjaCarryDraw(c,u,X,Y,S);for(const p of S.C.plat)if(p.qs>0&&p.x1>S.x-12&&p.x0<S.x+14)ninjaQsWall(c,u,X,Y,p,wy);if(full)ninjaGhostRec(S);ninjaGauges(c,u,X,Y,S,W,H);if(full)ninjaBoomDraw(c,u,X,Y,W,H);if(full&&S.fm!==undefined)ninjaFormHud(c,u,W,H,X,Y,S,t)}
 /* Sichtbarkeit: Teile des nicht gewählten Wegs verschwinden, vor der Wahl sind beide Wege angedeutet */
 function ninjaVz(S,o){if(o.alt){if(S.alt===null||S.alt===undefined)return .32;return o.alt===S.alt?1:0}if(o.wt){const w=S.wallType;if(o.wt==='mega')return w==='mega'?1:w?0:.35;return w==='mega'?0:1}return 1}
 /* Anzeigen über der Figur: Balance, Kraft und Tempo an den Fingerleisten, Schwung an der Himmelsleiter */
-function ninjaGauges(c,u,X,Y,S){const hx=X(S.x),hy=Y(S.y+2.75);if(S.mode==='rlog'||S.mode==='whirl'||S.mode==='kork')ninjaSpinGauge(c,u,X,Y,S);
+function ninjaGauges(c,u,X,Y,S,W,H){if(S.mode==='kante')ninjaKanteHud(c,u,W,H,S);const hx=X(S.x),hy=Y(S.y+2.75);if(S.mode==='rlog'||S.mode==='whirl'||S.mode==='kork')ninjaSpinGauge(c,u,X,Y,S);
   if((S.mode==='run'&&S.onBeam)||S.mode==='log'){const cx=hx,cy=hy+u*.1,r=u*.7;c.lineWidth=u*.09;c.strokeStyle='rgba(255,90,78,.8)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.2,Math.PI*1.8);c.stroke();c.strokeStyle='rgba(125,255,176,.9)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.38,Math.PI*1.62);c.stroke();const a=Math.PI*1.5+S.lean*.94;c.fillStyle='#fff';c.beginPath();c.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,u*.11,0,7);c.fill()}
   if(S.mode==='net'){const b=S.C.bars[S.bar],x=X(b.x0+S.nf),y=Y(b.y+.5),full=S.nf-S.ns>=NINJA.NET_MAX-.05;c.fillStyle=full?'#ffc857':'rgba(255,255,255,.3)';c.beginPath();c.arc(x,y,u*.14,0,7);c.fill()}
   if(S.mode==='monkey'){const b=S.C.bars[S.bar],ok=S.rk<b.n-1&&S.om>0&&S.th>-S.D.mk&&S.t-S.mkT>=.35;c.fillStyle=ok?'#7dffb0':'rgba(255,255,255,.25)';c.beginPath();c.arc(X(ninjaRungX(S,b,S.rk)),Y(b.y+.55),u*.16,0,7);c.fill()}
@@ -552,6 +553,7 @@ function ninjaHelp(){const s=openSheet(`<div class="sh-head"><h2>So geht Ninja G
  <li><i>7</i><span><b>Die Wand:</b> Tippe ganz schnell, jeder Tipp gibt Tempo. Oben tippen zum Greifen, wer zu früh greift, rutscht ab. Drei Versuche.</span></li>
  <li><i>8</i><span><b>Mega-Wand und Split Decision:</b> Hier bleibst du stehen und wählst, nach oben wischen für die obere Karte, nach unten für die untere. Die Mega-Wand ist 5,50 m hoch. Zusätzlich musst du in der gelben Zone vor der Rampe nach oben wischen. Du hast einen Versuch, danach bleibt einer an der normalen Wand. Wer sie schafft, bekommt ${NINJA.MEGA_BONUS} Sekunden Bonus. Bei der Split Decision wählst du zwischen einem Hangel- und einem Balance- oder Sprunghindernis.</span></li>
  <li><i>!</i><span><b>Rettung:</b> Einmal pro Parcours, kurz bevor du stürzt, läuft das Spiel in Zeitlupe. Wische schnell die drei angezeigten Richtungen, am Computer mit den Pfeiltasten. Dann geht es ohne Sturz an einer sicheren Stelle im selben Hindernis weiter, meist kurz vor dem Fehler. Musst du dich dort festhalten, legst du erst den Finger auf, sonst tippst du zum Weitermachen.</span></li>
+ <li><i>!</i><span><b>Rettung an der Kante:</b> Kommst du knapp zu tief an einer Plattform an, krallst du dich fest. Von rechts kommen Pfeile: Wische jeden in seine Richtung, solange er in der Mitte steht, am Computer mit den Pfeiltasten. Nach vier richtigen bist du oben, ein Fehler ist erlaubt.</span></li>
  <li><i>⌨</i><span><b>Am Computer:</b> Die Maus wirkt wie der Finger. Leertaste ist Tippen und Halten, Pfeil links und rechts sind das Ziehen, Pfeil hoch und runter das Wischen.</span></li>
  <li><i>10</i><span><b>Münzen und Shop:</b> Münzen gibt es für geschaffte Parcours, Medaillen, Flow, perfekte Absprünge, die Mega-Wand, Bestzeiten, den ersten Lauf des Tages und jede erreichte Turnierrunde. Jeder Bonus zählt pro Parcours nur einmal, danach bringen nur eine bessere Medaille oder mehr Flow als bisher noch etwas. Flow an einem Hindernis, an dem du scheiterst, verfällt. Zufallsparcours zahlen weniger, im Hindernistraining gibt es keine. Im Shop kaufst du damit neue Sachen für deinen Ninja.</span></li>
  <li><i>9</i><span><b>Spielarten:</b> Jeden Tag gibt es einen Parcours des Tages. Im Turnier spielst du sechs Runden am Stück mit drei Leben. Im Training übst du einzelne Hindernisse oder baust dir unter Eigener Parcours deine eigene Strecke: Plätze antippen, Hindernis wählen, mit + verlängern, mit × kürzen, hinten das Ziel festlegen.</span></li>

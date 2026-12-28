@@ -1073,7 +1073,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='28.12.2026 11:00 · 100a6';
+window.PX_VER='28.12.2026 11:55 · 2e5ac';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -6217,9 +6217,9 @@ function ninjaHarder(o,r){const k=o.k,last=a=>a[a.length-1];
    alle übrigen über 95. Neu: Hangel-Labyrinth 95/100 (vor allem Kraft). Nach Schwunggrenze und Umbau: Ringjagd 85/100, Rodeo 45/90, Säbelzahn-Flieger 100/100 (Einsteiger 85).
    Balance und Ausdauer bildet der Probespieler nur grob nach, dort zählt die Rolle im echten Parcours mehr. */
 const NINJA_TYPE={steps:'jump',stairs:'jump',qsteps:'jump',tpole:'jump',domino:'jump',tramp:'jump',chaos:'jump',
-  beam:'bal',roll:'bal',planks:'bal',log:'bal',surf:'bal',rlog:'dreh',whirl:'dreh',
-  lgrip:'swing',saber:'swing',rodeo:'swing',rjagd:'swing',rope:'swing',trapeze:'swing',bag:'swing',rings:'swing',wheels:'swing',curve:'swing',bars:'swing',sling:'swing',flybar:'swing',stamp:'swing',kork:'swing',pizza:'swing',
-  burg:'kraft',hlab:'kraft',ladder:'kraft',ladx:'kraft',ledges:'kraft',drums:'kraft',monkey:'kraft',maze:'kraft',window:'kraft',glasses:'kraft',drip:'kraft',mikado:'kraft'};
+  beam:'bal',roll:'bal',planks:'bal',log:'bal',rlog:'dreh',whirl:'dreh',
+  surf:'swing',lgrip:'swing',saber:'swing',rodeo:'swing',rjagd:'swing',rope:'swing',trapeze:'swing',bag:'swing',rings:'swing',wheels:'swing',curve:'swing',bars:'swing',sling:'swing',stamp:'swing',kork:'swing',pizza:'swing',
+  burg:'kraft',flybar:'kraft',hlab:'kraft',ladder:'kraft',ladx:'kraft',ledges:'kraft',drums:'kraft',monkey:'kraft',maze:'kraft',window:'kraft',glasses:'kraft',drip:'kraft',mikado:'kraft'};
 const NINJA_TIER={steps:1,stairs:1,qsteps:1,tpole:1,domino:1,tramp:1,lgrip:1,
   chaos:2,beam:2,roll:2,planks:2,rope:2,trapeze:2,bag:2,rings:2,wheels:2,curve:2,
   log:3,surf:3,bars:3,sling:3,ladder:3,ledges:3,drums:3,monkey:3,maze:3,window:3,glasses:3,drip:3,
@@ -6232,15 +6232,15 @@ const NINJA_ONLY={pizza:['f3'],burg:['f1','f2','f3']},NINJA_ONLY_P={pizza:.4,bur
    spec.min: keine leichteren Hindernisse in dieser Runde. */
 /* Rollstamm und Wirbelrad (dreh) sind ein Filter vor dem Schluss, nie selbst das letzte Hindernis.
    Ein Platz darf mit min leichtere Hindernisse zulassen als die Runde, die kommen dann als XL. */
-function ninjaSlots(r,spec){const pick=a=>a[Math.floor(r()*a.length)],ex=spec.ex||[],ks=[],xl=new Set(),slots=spec.slots.filter(sl=>!sl.opt||r()<sl.opt).map(sl=>sl.or&&r()<sl.or[1]?Object.assign({},sl,{t:[sl.or[0]]}):sl),
-    /* spec.fest: Balance und Sprünge nur auf Plätzen, die sie nennen, auch wenn der Vorrat knapp wird */darf=(k,sl)=>!spec.fest||!['bal','jump','dreh'].includes(NINJA_TYPE[k])||(sl.t&&sl.t.includes(NINJA_TYPE[k])),
+function ninjaSlots(r,spec){const art=Object.assign({},NINJA_TYPE,spec.art),pick=a=>a[Math.floor(r()*a.length)],ex=spec.ex||[],ks=[],xl=new Set(),slots=spec.slots.filter(sl=>!sl.opt||r()<sl.opt).map(sl=>sl.or&&r()<sl.or[1]?Object.assign({},sl,{t:[sl.or[0]]}):sl),
+    /* spec.fest: Balance und Sprünge nur auf Plätzen, die sie nennen, auch wenn der Vorrat knapp wird */darf=(k,sl)=>!spec.fest||!['bal','jump','dreh'].includes(art[k])||(sl.t&&sl.t.includes(art[k])),
     sw=k=>k==='ladder'&&ex.includes('ladder')?'ladx':k,fam=k=>NINJA_FAM[k]&&ks.some(q=>NINJA_FAM[q]===NINJA_FAM[k]),
     pool=Object.keys(NINJA_TIER).filter(k=>k!=='ladx'&&(!NINJA_ONLY[k]||(NINJA_ONLY[k].includes(spec.id)&&r()<(NINJA_ONLY_P[k]||1)))&&NINJA_TIER[k]>=Math.min(spec.min||1,...slots.map(sl=>sl.min||9))&&(!spec.not||!spec.not.includes(k)));
   for(const sl of slots){let got=null;
     for(let w=0;w<4&&!got;w++)for(const fresh of[true,false]){if(got)break;for(const strict of[true,false]){
       const c=(sl.k||pool).map(sw).filter(k=>{const t=NINJA_TIER[k];if(ks.includes(k)||(fresh?ex.includes(k):!ex.includes(k)||(k==='ladx'&&!sl.k)||NINJA_ONLY[k])||(strict&&fam(k))||(sl.not&&sl.not.includes(k)))return false;/* Sonderhindernisse (nur in bestimmten Runden) kommen je Turnier höchstens einmal, nie als Wiederholung */if(sl.k)return true;
-        const lo=sl.lv[0]-(w===1||w===3?1:0),hi=sl.lv[1]+(w===1||w===3?1:0);return t>=Math.max(lo,sl.min||spec.min||1)&&t<=hi&&darf(k,sl)&&(w>=2||!sl.t||sl.t.includes(NINJA_TYPE[k]))});
-      if(c.length){got=pick(c);if(sl===slots[slots.length-1]&&NINJA_TYPE[got]==='dreh'){const e=c.filter(k=>NINJA_TYPE[k]!=='dreh');if(!e.length){got=null;continue}got=pick(e)}if(!fresh)xl.add(got);break}}}
+        const lo=sl.lv[0]-(w===1||w===3?1:0),hi=sl.lv[1]+(w===1||w===3?1:0);return t>=Math.max(lo,sl.min||spec.min||1)&&t<=hi&&darf(k,sl)&&(w>=2||!sl.t||sl.t.includes(art[k]))});
+      if(c.length){got=pick(c);if(sl===slots[slots.length-1]&&art[got]==='dreh'){const e=c.filter(k=>art[k]!=='dreh');if(!e.length){got=null;continue}got=pick(e)}if(!fresh)xl.add(got);break}}}
     if(!got){got=pick(pool.filter(k=>!ks.includes(k)&&darf(k,sl)&&NINJA_TIER[k]>=(spec.min||1)));if(ex.includes(got))xl.add(got)}if(NINJA_TIER[got]<(spec.min||1))xl.add(got);ks.push(got)}
   return{ks,xl}}
 function ninjaPick(r,spec){spec=spec||NINJA_SPEC;const pick=a=>a[Math.floor(r()*a.length)],ex=spec.ex||[];let ks=[],xl=new Set(),n,fresh=[];
@@ -6256,8 +6256,8 @@ function ninjaPick(r,spec){spec=spec||NINJA_SPEC;const pick=a=>a[Math.floor(r()*
   }
   const cn=k=>spec.cnt&&spec.cnt[k],list=ks.map(k=>xl.has(k)?ninjaHarder(ninjaParts(k,r,cn(k)),r):ninjaParts(k,r,cn(k))),e=spec.end;
   /* Split Decision: ersetzt ein Hindernis in der Mitte durch die Wahl zwischen Hangeln und Balance */
-  if(spec.split&&n>=3&&r()<spec.split){const mt=a=>{const f=a.filter(k=>NINJA_TIER[k]>=(spec.min||1));return f.length?f:a},A=mt(['bars','rope','rings','wheels','window','curve','trapeze','bag','ledges','monkey','sling']),B=mt(['beam','roll','chaos','domino','planks','surf','log','rlog','whirl']),alt=X=>{const f=X.filter(k=>!ks.includes(k)&&!ex.includes(k));if(f.length){const q=pick(f),o=ninjaParts(q,r);return NINJA_TIER[q]<(spec.min||1)?ninjaHarder(o,r):o}const g=X.filter(k=>!ks.includes(k));if(!g.length)return null;const q=pick(g);return ex.includes(q)?ninjaHarder(ninjaParts(q,r),r):ninjaParts(q,r)};
-    /* im Turnier steht sie auf dem Balance-Platz in der Mitte: wer nicht balancieren will, hangelt dort */const fx=(spec.slots||[]).findIndex(q=>q.sp),si=fx>=0?fx:1+Math.floor(r()*(n-2)),sa=alt(A),sb=alt(fx>=0?['beam','roll','planks','surf','log']:B);if(sa&&sb)list[si]={k:'split',a:sa,b:sb}}
+  if(spec.split&&n>=3&&r()<spec.split){const sfB=!!spec.art&&spec.art.surf==='bal',mt=a=>{const f=a.filter(k=>NINJA_TIER[k]>=(spec.min||1));return f.length?f:a},A=mt(['bars','rope','rings','wheels','window','curve','trapeze','bag','ledges','monkey','sling',...(sfB?[]:['surf'])]),B=mt(['beam','roll','chaos','domino','planks',...(sfB?['surf']:[]),'log','rlog','whirl']),alt=X=>{const f=X.filter(k=>!ks.includes(k)&&!ex.includes(k));if(f.length){const q=pick(f),o=ninjaParts(q,r);return NINJA_TIER[q]<(spec.min||1)?ninjaHarder(o,r):o}const g=X.filter(k=>!ks.includes(k));if(!g.length)return null;const q=pick(g);return ex.includes(q)?ninjaHarder(ninjaParts(q,r),r):ninjaParts(q,r)};
+    /* im Turnier steht sie auf dem Balance-Platz in der Mitte: wer nicht balancieren will, hangelt dort */const fx=(spec.slots||[]).findIndex(q=>q.sp),si=fx>=0?fx:1+Math.floor(r()*(n-2)),sa=alt(A),sb=alt(fx>=0?['beam','roll','planks',...(sfB?['surf']:[]),'log']:B);if(sa&&sb)list[si]={k:'split',a:sa,b:sb}}
   /* Wand zwischendurch: nur, wenn der Parcours nicht mit einer Wand endet */
   if(spec.mid&&spec.end.k!=='wall'&&n>=4&&r()<spec.mid)list.splice(2+Math.floor(r()*(n-3)),0,ninjaParts('wallmid',r));
   const ek=Array.isArray(e.k)?pick(e.k):e.k,last=ek==='wall'?{k:'wall',run:11,h:pick(e.h),mega:true}:ninjaParts(ek,r);if(ek==='kamin'&&e.blocks)last.blocks=[4.3,7.3];
@@ -6267,9 +6267,12 @@ function ninjaPick(r,spec){spec=spec||NINJA_SPEC;const pick=a=>a[Math.floor(r()*
 function ninjaGen(seed,spec){const r=mulberry32(seed>>>0);for(let i=0;i<40;i++){const L=ninjaPick(r,spec);if(spec&&spec.link&&i<30&&L.filter(o=>o.link).length<spec.link)continue;const C=ninjaBuild(L);C.kinds=L.flatMap(o=>o.k==="split"?[o.a.k,o.b.k]:[o.k]);C.xls=L.flatMap(o=>o.k==="split"?[o.a,o.b]:[o]).filter(o=>o.xl).map(o=>o.k);if(ninjaSolve(C,2,{split:'a',wall:'wall'})&&(!C.zones.some(z=>z.type==='split')||ninjaSolve(C,2,{split:'b',wall:'wall'}))){C.id='s'+(seed>>>0);return C}}const C=ninjaTrain();C.id='s'+(seed>>>0);return C}
 /* Neue Hindernisse kommen erst ab einem Datum in den Parcours des Tages und ab einer Turnierwoche in die Staffel, damit sich laufende Parcours nicht ändern: [Datum, Woche] */
 const NINJA_AB={kork:['2026-12-26',5]};
-function ninjaNeu(spec,fehlt){const no=Object.keys(NINJA_AB).filter(fehlt);return no.length?Object.assign({},spec,{not:[...(spec.not||[]),...no]}):spec}
+/* Umgeordnete Hindernisse behalten bis zum Stichtag in der Auslosung ihre alte Art: [alte Art, Datum, Woche] */
+const NINJA_ART_AB={surf:['bal','2026-12-29',6],flybar:['swing','2026-12-29',6]};
+/* vor(Datum, Woche) sagt, ob ein Parcours noch vor dem Stichtag liegt */
+function ninjaNeu(spec,vor){const no=Object.keys(NINJA_AB).filter(k=>vor(...NINJA_AB[k])),al=Object.keys(NINJA_ART_AB).filter(k=>vor(NINJA_ART_AB[k][1],NINJA_ART_AB[k][2])),o={};if(no.length)o.not=[...(spec.not||[]),...no];if(al.length)o.art=Object.fromEntries(al.map(k=>[k,NINJA_ART_AB[k][0]]));return no.length||al.length?Object.assign({},spec,o):spec}
 /* Parcours des Tages: gleicher Startwert für alle an einem Datum */
-function ninjaDaily(date){const C=ninjaGen(hashStr('ninja-'+date),ninjaNeu(NINJA_SPEC,k=>date<NINJA_AB[k][0]));C.id='d'+date;C.name='Parcours des Tages';return C}
+function ninjaDaily(date){const C=ninjaGen(hashStr('ninja-'+date),ninjaNeu(NINJA_SPEC,d=>date<d));C.id='d'+date;C.name='Parcours des Tages';return C}
 /* Zählbare Einheiten für das Training: wie viele Kühe, Pizzastücke, Haken usw. hintereinander, als [Einzahl, Mehrzahl, kleinste, größte, übliche Anzahl im Wettkampf].
    Die größte Anzahl ist so gewählt, dass der Testläufer es auf Normal noch schafft (Säbelzähne hängen jeweils tiefer, an Brettern geht die Kraft aus). */
 const NINJA_REP={kork:['Spindel','Spindeln',1,4,'2'],rodeo:['Kuh','Kühe',1,6,'2'],burg:['Zugbrücke','Zugbrücken',1,4,'2'],pizza:['Pizzastück','Pizzastücke',1,5,'2'],rjagd:['Haken','Haken',2,8,'4 bis 5'],saber:['Säbelzahn','Säbelzähne',2,5,'3'],hlab:['Stange','Stangen',2,7,'4 bis 5'],
@@ -6339,7 +6342,7 @@ function ninjaTourLabel(ts){return'Staffel '+(ts.week||ts.season)+(ts.extra?' ·
 function ninjaTowerKind(season,won){return won?'combo':season%2?'tower':'rtower'}
 const NINJA_TMEMO={};
 function ninjaTourCourse(season,i,won){const mk=season+'-'+i+(won?'w':'');if(NINJA_TMEMO[mk])return NINJA_TMEMO[mk];let st=NINJA_TOUR[i];if(st.end&&st.end.k==='tower')st=Object.assign({},st,{end:{k:ninjaTowerKind(season,won)}});
-  const ex=[];for(let j=0;j<i&&NINJA_TOUR[i].n[1]>0;j++)ex.push(...(ninjaTourCourse(season,j,won).kinds||[]));if(ex.length)st=Object.assign({},st,{ex});st=ninjaNeu(st,k=>season%1001<NINJA_AB[k][1]);
+  const ex=[];for(let j=0;j<i&&NINJA_TOUR[i].n[1]>0;j++)ex.push(...(ninjaTourCourse(season,j,won).kinds||[]));if(ex.length)st=Object.assign({},st,{ex});st=ninjaNeu(st,(d,w)=>season%1001<w);
   const C=NINJA_TMEMO[mk]=ninjaGen(hashStr('ninja-tour-'+season+'-'+st.id+(won?'-w':'')),st);C.id='t'+season+st.id;C.name=st.name;C.stage=i;return C}
 /* Der Drachenturm hat ein festes Zeitlimit (Leiter 16, Seil 20, beides 24 Sekunden), Vorrunde und Halbfinale haben keins (0), die übrigen Runden richten sich nach dem Testläufer */
 function ninjaLimit(C,diff){const st=NINJA_TOUR[C.stage];if(!st||(!st.lim&&!st.limS))return 0;/* Drachenturm: fast unmöglich, nur mit nahezu perfektem Rhythmus und weiten Würfen. Profi wird hier nicht knapper als Normal. */
@@ -6469,7 +6472,7 @@ function ninjaWallPt(w,s){const A=w.r*Math.PI/2;if(s<A){const a=Math.max(0,s)/w.
 function ninjaFall(S,why){S.falls++;S.why=why;S.ev.push('fall');const z=ninjaZone(S.C,S.x);ninjaRespawn(S,z)}
 /* Wer an einem Hindernis scheitert, verliert den Flow und die perfekten Absprünge, die er dort gesammelt hat */
 function ninjaDropFlow(S){if(S.zf>0){S.lostF=S.zf;S.ev.push('flowlost')}S.perfect-=S.zf||0;S.nails-=S.zn||0;S.zf=0;S.zn=0}
-function ninjaRespawn(S,z){ninjaDropFlow(S);if(S.fm!==undefined)S.restZ=-1;S.snaps=[];Object.assign(S,{x:z.cp,y:0,vx:NINJA.RUN,vy:0,mode:'run',freeze:.7,resume:null,carry:null,hlk:-1,bwf:',',dz:0,sbg:-1,sbc:0,sbz:0,sbvz:0,hkt:',',hkFrom:-1,cowd:',',bar:-1,lean:0,lv:0,onBeam:false,lastBar:-1,offT:-9,offP:null,lastTap:-9,big:false,
+function ninjaRespawn(S,z){ninjaDropFlow(S);if(S.fm!==undefined)S.restZ=-1;S.snaps=[];Object.assign(S,{x:z.cp,y:0,vx:NINJA.RUN,vy:0,mode:'run',freeze:.7,resume:null,carry:null,hlk:-1,bwf:',',dz:0,sbg:-1,sbc:0,sbz:0,sbvz:0,hkt:',',hkFrom:-1,cowd:',',bar:-1,lean:0,lv:0,onBeam:false,lastBar:-1,offT:-9,offP:null,lastTap:-9,big:false,kaZ:false,
   tipP:null,ballP:null,lf:false,lc:0,pf:false,pzd:',',lby:0,noLad:false,stG:-1,st:1,tap1:-9,kickT:-1,kq:0,plankP:null,logOff:-1,sfs:','});if(z.type==='split')S.alt=null}
 function ninjaJump(S,y){S.nearK=-1;S.gTap=-9;S.mode='air';S.offP=null;S.vy=NINJA.JUMP;if(y!==undefined)S.y=y;S.offT=-9;S.lastTap=-9;S.ev.push('jump')}
 function ninjaLetGo(S,vx,vy,ev){S.nearK=-1;S.gTap=-9;S.mode='air';S.vx=vx;S.vy=vy;S.offT=-9;S.offP=null;S.lastBar=S.bar;S.lastRel=S.t;S.bar=-1;S.ev.push(ev)}
@@ -6514,7 +6517,7 @@ function ninjaTransfer(S,f){const k=ninjaBarInReach(S,f);if(k<0)return false;con
 /* Rettung im Hindernis: das Spiel merkt sich laufend sichere Haltungen (fest im Griff, sicher auf dem Boden, ruhig auf dem Balken), immer die letzten NINJA_SNAPS.
    Gelingt die Rettung, geht es von der jüngsten Haltung im selben Hindernis weiter, von der aus man es noch schaffen kann (ninjaCanGo).
    Danach wartet das Spiel (S.resume): 'hold' heißt Finger auflegen und halten, weil man sonst sofort loslässt, 'tap' heißt tippen. */
-const NINJA_NOSNAP=new Set(['C','D','fm','fmx','fq','sk','D0','ev','t','falls','perfect','nails','zf','zn','snaps','snapAt','snapT','kpm','resume','resT','resH','done','fin','why','acc','ate','lastTap','gTap','megaWin','bot','limit','lastUp']);
+const NINJA_NOSNAP=new Set(['C','D','fm','fmx','fq','sk','D0','ev','t','falls','perfect','nails','zf','zn','snaps','snapAt','snapT','kpm','resume','resT','resH','done','fin','why','acc','ate','lastTap','gTap','megaWin','bot','limit','lastUp','kk','kaT','kaE','kaS']);
 /* Zeitpunkte im Zustand: beim Zurücksetzen wandern sie mit der Uhr mit, damit Fristen (Kippen, Umdrehen, Abfangen) wieder von vorn zählen. Negative Werte sind Platzhalter und bleiben. */
 const NINJA_TKEYS=['bwT','bwq','bfT','htap','ptap','crel','kickT','lastRel','ldT','lrec','lrest','ltap','lzt','mkT','nearT','offT','ptT','qsT','rwe','rwt0','sdT','tap1','tipT','trapT','wt0'];
 const NINJA_SNAPS=12;
@@ -6533,7 +6536,7 @@ function ninjaSafeNow(S){if(S.freeze>0||S.resume||S.rest||S.done||ninjaDanger(S)
   if(['hang','fly','monkey','trap','pole','log','hlab','hook'].includes(m)&&Math.abs(S.th||0)>.6)return false;
   if(m==='hang'&&S.C.bars[S.bar].kind==='stamp'&&!S.sjolt)return false;return true}
 /* Neue Haltung merken: alle 0,35 Sekunden und sofort beim Landen oder Greifen. Die Liste wird neu angelegt, damit Kopien des Spiels sie nicht teilen. */
-function ninjaKeepSafe(S){const nm=S.mode!==S.kpm;S.kpm=S.mode;if(S.done||S.resume||(!nm&&S.t-(S.snapT||-9)<.35)||!ninjaSafeNow(S))return;const o={snapAt:S.t};for(const k in S)if(!NINJA_NOSNAP.has(k))o[k]=S[k];
+function ninjaKeepSafe(S){if(S.mode==='kante')return;const nm=S.mode!==S.kpm;S.kpm=S.mode;if(S.done||S.resume||(!nm&&S.t-(S.snapT||-9)<.35)||!ninjaSafeNow(S))return;const o={snapAt:S.t};for(const k in S)if(!NINJA_NOSNAP.has(k))o[k]=S[k];
   S.snaps=(S.snaps||[]).concat([o]).slice(-NINJA_SNAPS);S.snapT=S.t}
 function ninjaApplySnap(S,o){const dt=S.t-o.snapAt;for(const k in o)if(k!=='snapAt')S[k]=o[k];for(const k of NINJA_TKEYS)if(typeof o[k]==='number'&&o[k]>=0)S[k]=o[k]+dt;
   if(S.om)S.om*=.3;S.lean=0;S.lv=0;S.vy=Math.min(0,S.vy||0);
@@ -6648,7 +6651,9 @@ function ninjaTick0(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+
       if(p.tramp){S.mode='tramp';S.tc=0;S.vimp=-S.vy;S.vy=0;S.big=S.t-S.lastTap<=D.tramp;S.ev.push('tramp');return}
       if(p.qs){S.mode='qs';S.qsP=p;S.qsT=S.t;S.vx=0;S.vy=0;S.x=(p.x0+p.x1)/2;S.ev.push('land');if(S.t-S.lastUp<=D.buf)ninjaQsJump(S,C,true);return}
       S.vy=0;S.mode='run';S.vx=N.RUN;S.ev.push('land');if(!p.beam&&!p.top&&S.t-S.lastTap<=D.buf){if(p.ball)S.vx=N.RUN;ninjaJump(S)}return}
+    if(S.kk&&S.vy<0&&ninjaKante(S))return;
     if(S.y<N.WATER)ninjaFall(S,'water');return}
+  if(S.mode==='kante'){ninjaKanteTick(S,inp);return}
   if(S.mode==='pick'){/* Wahl: nach oben wischen nimmt die erste Möglichkeit, nach unten die zweite */
     if(inp.up||inp.dn){const first=!!inp.up;if(z.type==='split'){S.alt=first?'a':'b';S.zone=z.opts[first?0:1];S.ev.push('zone')}else{S.wallType=first?'mega':'wall';S.wtLeft=first?1:3}S.mode='run';S.vx=N.RUN;S.ev.push('chose')}return}
   if(S.mode==='tramp'){S.tc+=h;if(inp.tap&&S.tc<=D.tramp)S.big=true;
@@ -6875,7 +6880,7 @@ function ninjaWallFail(S,z){if(S.wallType==='mega'){S.wallType='wall';S.wtLeft=1
   S.falls++;S.why='slip';S.ev.push('slip');ninjaRespawn(S,z);S.freeze=.6;S.wallType=null;S.wtLeft=0}
 /* Steht ein Sturz kurz bevor? Dann kann das Spiel die Rettung anbieten.
    In der Luft unter Plattformhöhe, kurz vor dem Kippen vom Balken, fast ohne Kraft an den Fingerleisten oder beim Abrutschen unter der Wandkante. */
-function ninjaDanger(S){if(S.done||S.freeze>0||S.resume)return false;if(S.mode==='rlog'||S.mode==='whirl'||S.mode==='kork')return S.rwe<0&&Math.abs(S.rwl)>.75&&S.rwl*S.rwlv>0;if(S.mode==='air')return S.y<-.25&&S.vy<0;if(S.mode==='run')return S.onBeam&&Math.abs(S.lean)>.75&&S.lean*S.lv>0;
+function ninjaDanger(S){if(S.done||S.freeze>0||S.resume)return false;if(S.mode==='rlog'||S.mode==='whirl'||S.mode==='kork')return S.rwe<0&&Math.abs(S.rwl)>.75&&S.rwl*S.rwlv>0;if(S.mode==='air')return S.y<-.25&&S.vy<0&&!S.kaZ&&!(S.kk&&ninjaKanteBald(S));if(S.mode==='run')return S.onBeam&&Math.abs(S.lean)>.75&&S.lean*S.lv>0;
   if(S.mode==='ledge'||S.mode==='net'||S.mode==='crope'||S.mode==='chim'||S.mode==='drip'||S.mode==='glass'||S.mode==='pizza'||S.mode==='hlab'||S.mode==='hook'||S.mode==='sab'||S.mode==='bclimb'||S.mode==='bflip'||S.mode==='blk'||S.mode==='ladder')return S.st<.05;if(S.mode==='fly')return!S.ff&&Math.abs(S.th)>1.18&&S.th*S.om>0;if(S.mode==="tpole")return S.pa>.85&&S.tph<NINJA.TP_L-1.5-.4;if(S.mode==='log')return Math.abs(S.lean)>.75&&S.lean*S.lv>0;if(S.mode==='wall')return S.wallType!=='mega'&&S.wtLeft<=1&&S.wv<0&&S.y+NINJA.REACH<ninjaWallH(S)-S.D.wallTol;return false}
 /* Rettungsplan: die gemerkten Haltungen im aktuellen Hindernis, jüngste zuerst. Das Spiel prüft während der Zeitlupe pro Bild eine davon (ninjaRescueStep),
    damit nichts ruckelt. Gelingt die Rettung, geht es von der ersten bestandenen Haltung weiter, sonst vom Anfang des Hindernisses. Ein Sturz zählt nicht. */
@@ -6893,7 +6898,8 @@ function ninjaRescueFail(S){if(S.done)return;if(S.mode==='chim'||S.mode==='crope
 function ninjaStep(S,inp,dt){S.acc=(S.acc||0)+Math.min(.1,dt);let first=true;while(S.acc>=NINJA.H){S.acc-=NINJA.H;ninjaTick(S,first?inp:{down:inp.down,tap:false,ix:inp.ix,up:false,dn:false,lvl:inp.lvl,spin:inp.spin});first=false}S.ate=!first;return S}
 /* ---------- Testläufer ----------
    Er probiert jede Entscheidung vorher in einer Kopie des Spiels aus und dient den Tests, der Prüfung neuer Parcours und der Vorführung. */
-function ninjaClone(S){return Object.assign({},S,{ev:[],bot:null,acc:0})}
+/* Kopien laufen ohne Rettung an der Kante: Dort geht es darum, ob etwas ohne Glück gelingt */
+function ninjaClone(S){return Object.assign({},S,{ev:[],bot:null,acc:0,kk:false})}
 function ninjaAirPol(T){if(T.mode==='tramp')return{down:false,tap:!T.big,ix:0};
   if(T.mode==='air'&&T.carry&&ninjaHookNear(T,.75)>=0)return{down:true,tap:true,ix:0};
   if(T.mode==='air'){const k=ninjaBarInReach(T,.72);const k2=k<0&&T.vy<-1?ninjaBarInReach(T):k;if(k2>=0)return{down:true,tap:true,ix:0}}return{down:false,tap:false,ix:0}}
@@ -7061,6 +7067,30 @@ function ninjaSpinRelease(S,b,tti){const N=NINJA,G=NINJA_SPIN,[cx,cy]=ninjaSpinC
 /* Testläufer: kreist im Soll-Tempo und gleicht die Anzeige aus, springt ab, sobald der Sprung sicher landet */
 function ninjaSpinBot(S,I){const b=S.C.bars[S.bar];I.down=true;if(S.rwe<0){const g=ninjaSpinGoal(S,b);I.spin=g.q0*(1+1.2*S.rwl+g.dist/g.A)}
   if(S.rwe>=0||b.x1-b.x0-S.rws<=NINJA_SPIN.ZONE){const T=ninjaClone(S);ninjaTick(T,{down:true,up:true,spin:I.spin});const o=ninjaSimAir(T,300);if(ninjaGood(S,o,null))I.up=true}return I}
+/* ---------- Rettung an der Kante ----------
+   Früher zählte eine Landung nur, wenn die Füße die Oberkante von oben kreuzten. Wer knapp darunter ankam, fiel durch die Plattform und startete dann trotzdem auf ihr neu.
+   Jetzt gilt an der Vorderkante: höchstens STUFE zu tief heißt noch gelandet. Tiefer (bis UNTER) krallt er sich fest und rettet sich mit N richtigen Bewegungen hoch, FEHL Fehler sind frei.
+   Noch tiefer prallt er an einer niedrigen Plattform ab. S.kk schaltet das ein, nur in echten Läufen, damit Testläufer und ausgeloste Parcours unverändert bleiben.
+   ZU: so weit vor der Kante reichen die Arme. IN: Einflug des Pfeils, WIN: Zeit in der Mitte (mal Schwierigkeit und Fokus), PAUSE dazwischen, AUF: Aufstehen.
+   S.kaP Plattform, kaI geschafft, kaM Fehler, kaV Haltung (0 bis 4), kaT Beginn des Pfeils, kaD Richtung, kaL die davor, kaE Beginn des Aufstehens, kaS letzter Fehler, kaZ abgerutscht. */
+const NINJA_KA={N:4,FEHL:1,IN:.34,WIN:.6,PAUSE:.14,START:.4,AUF:.45,ZU:.55,INNEN:.7,STUFE:.14,UNTER:1.75};
+function ninjaKanteWin(S){return NINJA_KA.WIN*S.D.save/NINJA.DIFF[1].save}
+/* Plattform, an deren Vorderkante man bei (x, y) hängen bleiben kann */
+function ninjaKantePlat(S,x,y,vx){const K=NINJA_KA,w=S.C.wall;if(vx<-.5)return null;for(const p of S.C.plat){if(p===S.offP||p.ball||p.beam||p.roll||p.tramp||p.qs||p.board||p.domino||p.plank||p.ramp||(w&&Math.abs(p.x0-w.x)<.01)||!ninjaOn(S,p))continue;
+    const d=x-p.x0;if(p.y>y&&d>=-K.ZU&&d<=Math.min(K.INNEN,(p.x1-p.x0)/2))return p}return null}
+/* Fliegt er gleich gegen eine Kante? Dann kommt keine Zeitlupen-Rettung dazwischen. */
+function ninjaKanteBald(S){const h=1/60;let x=S.x,y=S.y,vy=S.vy;for(let i=0;i<90&&y>NINJA.WATER;i++){const p=ninjaKantePlat(S,x,y,S.vx);if(p&&p.y-y<=NINJA_KA.UNTER)return true;vy-=NINJA.G*h;x+=S.vx*h;y+=vy*h}return false}
+function ninjaKante(S){const K=NINJA_KA,p=ninjaKantePlat(S,S.x,S.y,S.vx);if(!p)return false;const t=p.y-S.y,d=S.x-p.x0;
+  if(t<=K.STUFE){if(d<-.12)return false;S.x=Math.max(p.x0+.02,S.x);S.y=p.y;S.vy=0;S.mode='run';S.vx=NINJA.RUN;S.offT=-9;S.offP=null;S.ev.push('land');return true}
+  if(t<=K.UNTER){Object.assign(S,{mode:'kante',bar:-1,vx:0,vy:0,carry:null,kaP:p,kaI:0,kaM:0,kaV:0,kaE:0,kaS:0,kaL:'',kaD:'',kaN0:S.t});ninjaKanteNext(S,K.START);S.x=p.x0-.35;S.y=p.y-1.5;S.ev.push('kante');return true}
+  if(p.y<=1.5&&d>-.3){S.x=p.x0-.3;S.vx=0}return false}
+function ninjaKanteNext(S,w){S.kaC=(S.kaC||0)+1;S.kaL=S.kaD;const a=['l','r','u','d'].filter(k=>k!==S.kaL);S.kaD=a[Math.floor(mulberry32((S.seed+S.kaC*7919+Math.round(S.t*120))>>>0)()*a.length)];S.kaT=S.t+w}
+function ninjaKanteTick(S,inp){const K=NINJA_KA,p=S.kaP,h=NINJA.H;S.kaV+=(S.kaI-S.kaV)*Math.min(1,h*9);S.x=p.x0-.35;S.y=p.y-1.5+.35*S.kaV;
+  if(S.kaE){if(S.t-S.kaE>=K.AUF){Object.assign(S,{mode:'run',x:p.x0+.34,y:p.y,vx:NINJA.RUN,vy:0,offT:-9,offP:null,lastTap:-9});S.ev.push('land','kanteok')}return}
+  const q=S.t-S.kaT;if(q<0)return;const zeit=q>K.IN+ninjaKanteWin(S),wi=q>=K.IN*.45?inp.wi:'';if(!wi&&!zeit)return;
+  if(wi===S.kaD){S.kaI++;if(S.kaI>=K.N){S.kaL=S.kaD;S.kaE=S.t}else ninjaKanteNext(S,K.PAUSE);S.ev.push('kaok');return}
+  S.kaM++;S.kaS=S.t;ninjaKanteNext(S,K.PAUSE+.2);if(S.kaM<=K.FEHL){S.ev.push('kamiss');return}
+  S.mode='air';S.vx=-.4;S.vy=-.5;S.offP=p;S.offT=-9;S.lastTap=-9;S.kaZ=true;S.ev.push('kafail')}
 /* ---------- Korkenzieher ----------
    Ein Griff hängt an einer Gewindespindel. Springt man daran, schraubt sie sich T1 Sekunden lang herunter und dreht einen dabei im Kreis, die Fliehkraft zieht nach außen.
    Gegensteuern wie im Wirbelrad: Kreise im Tempo des Punkts, S.rwl ist die Anzeige (über 0 zu langsam, unter 0 zu schnell, bei ±1 fliegt man ab).
@@ -7089,7 +7119,7 @@ function ninjaKoTick(S,inp){const N=NINJA,K=NINJA_KO,D=S.D,h=N.H,b=S.C.bars[S.ba
   S.x=b.x;S.y=b.y+ninjaKoOff(S,b)-N.REACH}
 /* Testläufer: kreist im Soll-Tempo und fängt den Ruck genau beim Stopp ab */
 function ninjaKoBot(S,I){const K=NINJA_KO;I.down=true;if(S.t<S.sdT+K.T1){const g=ninjaKoGoal(S);if(g.A>0)I.spin=g.q0*(1+1.2*S.rwl+g.dist/g.A)}else I.up=S.t>=S.sdT+K.T1+K.T2-.004;return I}
-if(typeof module!=='undefined')module.exports={NINJA_KO,NINJA_AB,ninjaKoOff,ninjaKoGoal,ninjaKoY,ninjaSink,NINJA_LINK,ninjaLinkOut,ninjaLinkIn,NINJA_OWN_XL,NINJA_OWN_VAR,NINJA_OWN_TMAX,ninjaOwnTime,ninjaOwnItem,ninjaOwnPack,ninjaOwnLinkOk,NINJA_ONLY,ninjaTourReset,ninjaTourRoll,ninjaTourMore,ninjaTourLabel,ninjaBwFlip,ninjaBwSag,ninjaBwRot,ninjaBkLen,ninjaBkPt,NINJA_REP,ninjaRepOf,ninjaTapOk,ninjaSabA,ninjaSabPt,ninjaSabV,ninjaSwCap,NINJA_SKILLS,NINJA_SK_MAX,NINJA_FORM,NINJA_XP,ninjaSkCost,ninjaSkZero,ninjaNinjaLevel,ninjaFormPen,ninjaEffD,ninjaFormMax,ninjaFormRate,ninjaPauseRate,ninjaRoundRegen,ninjaSkApply,ninjaXpRound,ninjaXpOut,NINJA_SPIN,ninjaSpinC,ninjaSpinGoal,ninjaSpinHands,ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaNeedHold,ninjaCanGo,NINJA_TKEYS,NINJA_NOSNAP,ninjaRescuePlan,ninjaRescueStep,NINJA_SNAPS,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaOwn,NINJA_OWN_END,NINJA_OWN_MAX,NINJA_TIER,NINJA_TYPE,NINJA_ONLY,ninjaSlots,ninjaHlReach,ninjaHlHand,ninjaHookNear,ninjaPzA,ninjaPzLow,ninjaPzTop,ninjaPzDev,ninjaPzWin,ninjaTourCourse,ninjaLimit,
+if(typeof module!=='undefined')module.exports={NINJA_KA,ninjaKanteWin,ninjaKanteBald,NINJA_KO,NINJA_AB,NINJA_ART_AB,ninjaKoOff,ninjaKoGoal,ninjaKoY,ninjaSink,NINJA_LINK,ninjaLinkOut,ninjaLinkIn,NINJA_OWN_XL,NINJA_OWN_VAR,NINJA_OWN_TMAX,ninjaOwnTime,ninjaOwnItem,ninjaOwnPack,ninjaOwnLinkOk,NINJA_ONLY,ninjaTourReset,ninjaTourRoll,ninjaTourMore,ninjaTourLabel,ninjaBwFlip,ninjaBwSag,ninjaBwRot,ninjaBkLen,ninjaBkPt,NINJA_REP,ninjaRepOf,ninjaTapOk,ninjaSabA,ninjaSabPt,ninjaSabV,ninjaSwCap,NINJA_SKILLS,NINJA_SK_MAX,NINJA_FORM,NINJA_XP,ninjaSkCost,ninjaSkZero,ninjaNinjaLevel,ninjaFormPen,ninjaEffD,ninjaFormMax,ninjaFormRate,ninjaPauseRate,ninjaRoundRegen,ninjaSkApply,ninjaXpRound,ninjaXpOut,NINJA_SPIN,ninjaSpinC,ninjaSpinGoal,ninjaSpinHands,ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaNeedHold,ninjaCanGo,NINJA_TKEYS,NINJA_NOSNAP,ninjaRescuePlan,ninjaRescueStep,NINJA_SNAPS,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaOwn,NINJA_OWN_END,NINJA_OWN_MAX,NINJA_TIER,NINJA_TYPE,NINJA_ONLY,ninjaSlots,ninjaHlReach,ninjaHlHand,ninjaHookNear,ninjaPzA,ninjaPzLow,ninjaPzTop,ninjaPzDev,ninjaPzWin,ninjaTourCourse,ninjaLimit,
   ninjaZone,ninjaZoneI,ninjaNew,ninjaDanger,ninjaRescue,ninjaOn,ninjaWallH,ninjaLogTh,ninjaClone,ninjaSimAir,ninjaPathPt,ninjaPathLen,ninjaLedgeLen,ninjaRail,ninjaSway,ninjaRungX,ninjaVel,ninjaGrab,ninjaWobble,ninjaRoll,ninjaTip,ninjaSurf,ninjaGround,ninjaHands,ninjaGrabPt,ninjaBarInReach,ninjaWallPt,ninjaTick,ninjaStep,ninjaBot,ninjaSolve,ninjaRef,ninjaMedal};
 /* ================= Ninja Gewinner 2033: Bildschirm, Eingabe, Zeichnen, Spielarten, Ninja-Editor =================
    Die Regeln stehen in core.js. Hier wird nur gezeichnet, Eingabe gelesen, Ton gemacht und der Ablauf der Spielarten gesteuert. */
@@ -7199,7 +7229,7 @@ function ninjaTourPre(season,i){if(i<NINJA_TOUR.length)setTimeout(()=>ninjaTourG
 function ninjaCourseFor(kind){return kind==='train'?ninjaTrain():kind==='rnd'?ninjaGen(ninjaSeed()):kind==='prac'?ninjaPractice(ninjaPracK,ninjaSeed(),ninjaPracN):kind==='own'?ninjaOwnCourse():kind==='tour'?ninjaTourGet(ninjaTour.season,ninjaTour.stage):ninjaToday()}
 function ninjaStart(kind,auto,same){ninjaKind=kind;ninjaAuto=!!auto;ninjaOver=false;if(!same||!ninjaC)ninjaC=ninjaCourseFor(kind);
   ninjaS=ninjaNew(ninjaSeed(),{course:ninjaC,diff:auto?1:ninjaDiff()});if(kind==='tour'&&!auto)ninjaS.limit=ninjaLimit(ninjaC,ninjaS.diff);if(kind==='own'&&!auto)ninjaS.limit=ninjaOwnGet().t;
-  if(!auto){if(kind==='tour')ninjaSkApply(ninjaS,ninjaXp().sk,ninjaTour.form===undefined?null:ninjaTour.form);else ninjaSkApply(ninjaS,ninjaXp().sk)}
+  if(!auto){ninjaS.kk=true;if(kind==='tour')ninjaSkApply(ninjaS,ninjaXp().sk,ninjaTour.form===undefined?null:ninjaTour.form);else ninjaSkApply(ninjaS,ninjaXp().sk)}
   ninjaIn={down:false,tap:false,ix:0,up:false,dn:false,lvl:0};ninjaKey={hold:false,l:false,r:false,lT:0,rT:0};ninjaPtr={down:false,ix:0,sx:0,sy:0,sw:false};
   ninjaCam=ninjaS.x-3.4;ninjaCamY=0;ninjaGhostLoad(ninjaS);ninjaFx=[];ninjaAcc=0;ninjaEnd=0;show('ninja');ninjaHud();
   $('#ninjaHint').textContent=(auto?'Vorführung: ':'')+ninjaC.name+': '+ninjaC.zones.map((z,i)=>(i?z.link?' → ':', ':'')+z.name).join('')+'.'+(ninjaC.zones.some(z=>z.link)?' Der Pfeil heißt: ohne Plattform direkt weiter.':'')+(kind==='tour'&&!auto&&!ninjaS.limit?' Kein Zeitlimit, lass dir Zeit.':'')+(ninjaS.limit?' Zeitlimit '+ninjaS.limit+' Sekunden'+(kind==='tour'?', kein Sturz erlaubt.':'.'):'')+(ninjaS.fm!==undefined&&ninjaC.zones.length>1?' Vor jedem Hindernis bleibst du stehen und verschnaufst, bis du '+(ninjaDesk?'die Leertaste drückst.':'tippst.'):'');
@@ -7286,6 +7316,7 @@ function ninjaEvents(S){for(const e of S.ev){
     else if(e==='go'||e==='resume'){tone(660,.06,'square',.04)}
     else if(e==='formlow'){if(!ninjaAuto)toast('Deine Form lässt nach. Verschnaufe vor dem nächsten Hindernis.',2200)}
     else if(e==='formcrit'){if(!ninjaAuto){toast('Kaum noch Form! Alles wird schwer.',2200);buzz(40)}}
+    else if(ninjaKanteEvent(S,e)){}
     else if(e==='saved'){ninjaStat(st=>st.saved++);tone(523,.1,'triangle',.06);tone(784,.1,'triangle',.06,.08);tone(1047,.2,'triangle',.06,.16);buzz(15);ninjaWord(S,'Gerettet!','#7dffb0')}
     else if(e==='buzz')ninjaFinish(S)}
   S.ev.length=0}
@@ -7347,7 +7378,7 @@ function ninjaTourSheet() {
   <p id="ninjaTourInfo">${stand.join(' · ')}</p>
   <p>${won ? 'Gewonnen! Starte ein neues Turnier oder jage deinen Rekord.' : 'Sechs Runden am Stück, drei Leben. Jeder Sturz kostet eins.'}</p>
   <div id="ninjaTourHelp" hidden>
-    <h3>Leben und Zeit</h3><p>Vorrunde und Halbfinale haben kein Zeitlimit. Ab Stage 1 kostet auch eine abgelaufene Uhr ein Leben. In Stage 3 geht es an manchen Stellen ohne Plattform direkt weiter. Einmal pro Runde kannst du dich in Zeitlupe retten: Wische schnell die drei angezeigten Richtungen.</p>
+    <h3>Leben und Zeit</h3><p>Vorrunde und Halbfinale haben kein Zeitlimit. Ab Stage 1 kostet auch eine abgelaufene Uhr ein Leben. In Stage 3 geht es an manchen Stellen ohne Plattform direkt weiter. Einmal pro Runde kannst du dich in Zeitlupe retten: Wische schnell die drei angezeigten Richtungen. Hängst du an einer Kante, wische die Pfeile nach, dann ziehst du dich hoch. Das kostet kein Leben.</p>
     <h3>Form</h3><p>Hangeln und Klettern zehren an deiner Form. Unter der Hälfte geht dir schneller die Kraft aus. Vor jedem Hindernis verschnaufst du, bis du tippst, die Uhr läuft aber weiter. Zwischen den Runden erholst du dich nur ein Stück.</p>
     <h3>Belohnung</h3><p>Jede Runde bringt Erfahrung für deine Fähigkeiten. Erreichst du eine Runde in einem Turnier zum ersten Mal, gibt es Münzen: ${NINJA_TOUR.slice(1).map((st, k) => st.name + ' ' + NINJA_PAY.tour[k + 1]).join(', ')}, für den Sieg ${NINJA_PAY.win}.</p>
     <h3>Neue Turniere</h3><p>Jeden Montag kommen neue Parcours. Nach einem Sieg kannst du sofort ein Zusatzturnier starten oder auf Rekordjagd gehen: Dann zählt die Gesamtzeit aller sechs Runden, und ein neuer Rekord bringt ${NINJA_PAY.rek} Münzen, bis zu dreimal pro Turnier.</p>
@@ -7390,9 +7421,9 @@ function ninjaGoShow(S){const el=$('#ninjaGo'),on=!!S.resume&&!ninjaAuto&&!ninja
 function ninjaTimeUp(S){if(ninjaKind==='own'){ninjaOwnTimeUp(S);return}if(ninjaOver)return;if(ninjaLife(S,'Zeit'))return;ninjaOver=true;S.done=true;setTimeout(()=>{if(ninjaS===S)ninjaStart('tour',false,true)},1600)}
 /* ---------- Training: ein Hindernis üben oder den Trainingsparcours laufen ---------- */
 /* Hindernisse im Training nach Art gruppiert, mit Farbe und Schnellfilter, innerhalb der Gruppe alphabetisch */
-const NINJA_CATS=[{id:'bal',name:'Sprung & Balance',col:'#7dffb0',ks:['beam','chaos','domino','log','planks','qsteps','rlog','roll','stairs','steps','surf','tpole','tramp','whirl']},
-  {id:'swing',name:'Schwingen',col:'#58e6ff',ks:['bag','bars','curve','flybar','kork','pizza','rings','rjagd','rodeo','rope','saber','sling','stamp','trapeze','wheels']},
-  {id:'hang',name:'Hangeln & Kraft',col:'#ffc857',ks:['drip','drums','glasses','hlab','ladx','ledges','lgrip','maze','mikado','monkey','window']},
+const NINJA_CATS=[{id:'bal',name:'Sprung & Balance',col:'#7dffb0',ks:['beam','chaos','domino','log','planks','qsteps','rlog','roll','stairs','steps','tpole','tramp','whirl']},
+  {id:'swing',name:'Schwingen',col:'#58e6ff',ks:['bag','bars','curve','kork','pizza','rings','rjagd','rodeo','rope','saber','sling','stamp','surf','trapeze','wheels']},
+  {id:'hang',name:'Hangeln & Kraft',col:'#ffc857',ks:['drip','drums','flybar','glasses','hlab','ladx','ledges','lgrip','maze','mikado','monkey','window']},
   {id:'spec',name:'Spezial & Finale',col:'#ff7a6a',ks:['burg','combo','kamin','ladder','ropeend','rtower','split','tower','wall']}];
 function ninjaTrainSheet(){const f0=ninjaSave.get('pracF','all'),seen=ninjaSave.get('seen',{}),rep=ninjaSave.get('rep',{});
   const s=openSheet(`<div class="sh-head"><h2>Training</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Wähle ein Hindernis zum Üben. Danach geht es direkt zum Buzzer. Bei Hindernissen mit mehreren Teilen wählst du, wie viele hintereinander kommen. Unter Eigener Parcours baust du dir einen ganzen Parcours nach deinen Regeln.</p>
@@ -7415,7 +7446,7 @@ function ninjaRepSheet(k){const R=NINJA_REP[k],all=ninjaSave.get('rep',{}),xl=ni
 function ninjaLoop(now){if(!ninjaS||!$('#ninja').classList.contains('on')){ninjaRaf=0;return}const S=ninjaS,dt=Math.min(.05,(now-ninjaLast)/1000);ninjaLast=now;
   if(!ninjaOver&&!ninjaWait){if(ninjaAuto){ninjaAcc+=dt;while(ninjaAcc>=NINJA.H){ninjaAcc-=NINJA.H;ninjaTick(S,ninjaBot(S))}}
     else if(ninjaRes.on){const f0=S.falls;ninjaStep(S,{down:false,tap:false,ix:0},dt*.05);if(ninjaRes.plan)ninjaRescueStep(S,ninjaRes.plan);ninjaSaveTick(S,now,S.falls>f0||S.ev.includes('slip'))}
-    else{if(!ninjaRes.used&&ninjaDanger(S)){ninjaSaveStart(S,now);ninjaIn.tap=ninjaIn.up=ninjaIn.dn=false}else{ninjaRead();ninjaStep(S,ninjaIn,dt);if(S.ate){ninjaIn.tap=ninjaIn.up=ninjaIn.dn=false;ninjaIn.pzk=0}}}
+    else{if(!ninjaRes.used&&ninjaDanger(S)){ninjaSaveStart(S,now);ninjaIn.tap=ninjaIn.up=ninjaIn.dn=false}else{ninjaRead();ninjaStep(S,ninjaIn,dt);if(S.ate){ninjaIn.tap=ninjaIn.up=ninjaIn.dn=false;ninjaIn.pzk=0;ninjaIn.wi=''}}}
     ninjaPickShow(S);ninjaGoShow(S)
     if(S.limit&&!S.done&&S.t>S.limit){S.ev.length=0;ninjaTimeUp(S)}ninjaEvents(S)}
   for(const p of ninjaFx){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.smoke)p.vy-=6*dt;else p.vx*=.98}ninjaFx=ninjaFx.filter(p=>p.t<p.T);
@@ -7485,11 +7516,11 @@ function ninjaDraw(c,W,H,S,cam,t,fx,full,camY){if(ninjaStil()!=='klassisch'){nin
   for(const p of fx){const a=1-p.t/p.T;c.globalAlpha=Math.max(0,a)*(p.text?1:p.smoke?.55:.9);c.fillStyle=p.col;
     if(p.text){c.font=`700 ${Math.round(u*.6)}px 'Pixelify Sans',sans-serif`;c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(10,14,26,.8)';c.strokeText(p.text,X(p.x),Y(p.y));c.fillText(p.text,X(p.x),Y(p.y))}
     else{c.beginPath();c.arc(X(p.x),Y(p.y),u*p.r*(p.smoke?1+p.t*1.6:1),0,7);c.fill()}}c.globalAlpha=1;
-  const look=ninjaLook();if(full)ninjaGhostDraw(c,u,X,Y,S,t);ninjaCosmetic(c,u,X,Y,S,t,look);{/* am Burgturm vorn ist man etwas näher an der Kamera */const k=1-.1*(S.dz||0);if(k!==1){c.save();const px=X(S.x),py=Y(S.y);c.translate(px,py);c.scale(k,k);c.translate(-px,-py)}ninjaMan(c,u,X,Y,S,t,look);if(k!==1)c.restore()}ninjaCarryDraw(c,u,X,Y,S);for(const p of S.C.plat)if(p.qs>0&&p.x1>S.x-12&&p.x0<S.x+14)ninjaQsWall(c,u,X,Y,p,wy);if(full)ninjaGhostRec(S);ninjaGauges(c,u,X,Y,S);if(full)ninjaBoomDraw(c,u,X,Y,W,H);if(full&&S.fm!==undefined)ninjaFormHud(c,u,W,H,X,Y,S,t)}
+  const look=ninjaLook();if(full)ninjaGhostDraw(c,u,X,Y,S,t);ninjaCosmetic(c,u,X,Y,S,t,look);{/* am Burgturm vorn ist man etwas näher an der Kamera */const k=1-.1*(S.dz||0);if(k!==1){c.save();const px=X(S.x),py=Y(S.y);c.translate(px,py);c.scale(k,k);c.translate(-px,-py)}ninjaMan(c,u,X,Y,S,t,look);if(k!==1)c.restore()}ninjaCarryDraw(c,u,X,Y,S);for(const p of S.C.plat)if(p.qs>0&&p.x1>S.x-12&&p.x0<S.x+14)ninjaQsWall(c,u,X,Y,p,wy);if(full)ninjaGhostRec(S);ninjaGauges(c,u,X,Y,S,W,H);if(full)ninjaBoomDraw(c,u,X,Y,W,H);if(full&&S.fm!==undefined)ninjaFormHud(c,u,W,H,X,Y,S,t)}
 /* Sichtbarkeit: Teile des nicht gewählten Wegs verschwinden, vor der Wahl sind beide Wege angedeutet */
 function ninjaVz(S,o){if(o.alt){if(S.alt===null||S.alt===undefined)return .32;return o.alt===S.alt?1:0}if(o.wt){const w=S.wallType;if(o.wt==='mega')return w==='mega'?1:w?0:.35;return w==='mega'?0:1}return 1}
 /* Anzeigen über der Figur: Balance, Kraft und Tempo an den Fingerleisten, Schwung an der Himmelsleiter */
-function ninjaGauges(c,u,X,Y,S){const hx=X(S.x),hy=Y(S.y+2.75);if(S.mode==='rlog'||S.mode==='whirl'||S.mode==='kork')ninjaSpinGauge(c,u,X,Y,S);
+function ninjaGauges(c,u,X,Y,S,W,H){if(S.mode==='kante')ninjaKanteHud(c,u,W,H,S);const hx=X(S.x),hy=Y(S.y+2.75);if(S.mode==='rlog'||S.mode==='whirl'||S.mode==='kork')ninjaSpinGauge(c,u,X,Y,S);
   if((S.mode==='run'&&S.onBeam)||S.mode==='log'){const cx=hx,cy=hy+u*.1,r=u*.7;c.lineWidth=u*.09;c.strokeStyle='rgba(255,90,78,.8)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.2,Math.PI*1.8);c.stroke();c.strokeStyle='rgba(125,255,176,.9)';c.beginPath();c.arc(cx,cy,r,Math.PI*1.38,Math.PI*1.62);c.stroke();const a=Math.PI*1.5+S.lean*.94;c.fillStyle='#fff';c.beginPath();c.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,u*.11,0,7);c.fill()}
   if(S.mode==='net'){const b=S.C.bars[S.bar],x=X(b.x0+S.nf),y=Y(b.y+.5),full=S.nf-S.ns>=NINJA.NET_MAX-.05;c.fillStyle=full?'#ffc857':'rgba(255,255,255,.3)';c.beginPath();c.arc(x,y,u*.14,0,7);c.fill()}
   if(S.mode==='monkey'){const b=S.C.bars[S.bar],ok=S.rk<b.n-1&&S.om>0&&S.th>-S.D.mk&&S.t-S.mkT>=.35;c.fillStyle=ok?'#7dffb0':'rgba(255,255,255,.25)';c.beginPath();c.arc(X(ninjaRungX(S,b,S.rk)),Y(b.y+.55),u*.16,0,7);c.fill()}
@@ -7645,6 +7676,7 @@ function ninjaHelp(){const s=openSheet(`<div class="sh-head"><h2>So geht Ninja G
  <li><i>7</i><span><b>Die Wand:</b> Tippe ganz schnell, jeder Tipp gibt Tempo. Oben tippen zum Greifen, wer zu früh greift, rutscht ab. Drei Versuche.</span></li>
  <li><i>8</i><span><b>Mega-Wand und Split Decision:</b> Hier bleibst du stehen und wählst, nach oben wischen für die obere Karte, nach unten für die untere. Die Mega-Wand ist 5,50 m hoch. Zusätzlich musst du in der gelben Zone vor der Rampe nach oben wischen. Du hast einen Versuch, danach bleibt einer an der normalen Wand. Wer sie schafft, bekommt ${NINJA.MEGA_BONUS} Sekunden Bonus. Bei der Split Decision wählst du zwischen einem Hangel- und einem Balance- oder Sprunghindernis.</span></li>
  <li><i>!</i><span><b>Rettung:</b> Einmal pro Parcours, kurz bevor du stürzt, läuft das Spiel in Zeitlupe. Wische schnell die drei angezeigten Richtungen, am Computer mit den Pfeiltasten. Dann geht es ohne Sturz an einer sicheren Stelle im selben Hindernis weiter, meist kurz vor dem Fehler. Musst du dich dort festhalten, legst du erst den Finger auf, sonst tippst du zum Weitermachen.</span></li>
+ <li><i>!</i><span><b>Rettung an der Kante:</b> Kommst du knapp zu tief an einer Plattform an, krallst du dich fest. Von rechts kommen Pfeile: Wische jeden in seine Richtung, solange er in der Mitte steht, am Computer mit den Pfeiltasten. Nach vier richtigen bist du oben, ein Fehler ist erlaubt.</span></li>
  <li><i>⌨</i><span><b>Am Computer:</b> Die Maus wirkt wie der Finger. Leertaste ist Tippen und Halten, Pfeil links und rechts sind das Ziehen, Pfeil hoch und runter das Wischen.</span></li>
  <li><i>10</i><span><b>Münzen und Shop:</b> Münzen gibt es für geschaffte Parcours, Medaillen, Flow, perfekte Absprünge, die Mega-Wand, Bestzeiten, den ersten Lauf des Tages und jede erreichte Turnierrunde. Jeder Bonus zählt pro Parcours nur einmal, danach bringen nur eine bessere Medaille oder mehr Flow als bisher noch etwas. Flow an einem Hindernis, an dem du scheiterst, verfällt. Zufallsparcours zahlen weniger, im Hindernistraining gibt es keine. Im Shop kaufst du damit neue Sachen für deinen Ninja.</span></li>
  <li><i>9</i><span><b>Spielarten:</b> Jeden Tag gibt es einen Parcours des Tages. Im Turnier spielst du sechs Runden am Stück mit drei Leben. Im Training übst du einzelne Hindernisse oder baust dir unter Eigener Parcours deine eigene Strecke: Plätze antippen, Hindernis wählen, mit + verlängern, mit × kürzen, hinten das Ziel festlegen.</span></li>
@@ -7945,7 +7977,7 @@ function ninjaGear(c,u,X,Y,S,t,b,k,near,ring,wy){const N=NINJA,T=Y(N.TRUSS),on=S
     b.blocks.forEach((by,j)=>{const gone=on?j<S.kb:S.x>b.x+.5||S.y>by;if(gone)return;const sh=on&&j===S.kb?S.kp*.12:0;c.fillStyle='#8a5a3c';c.fillRect(xl+u*.05,Y(by+.25+sh),xr-xl-u*.1,u*.3);c.fillStyle='rgba(255,255,255,.2)';c.fillRect(xl+u*.05,Y(by+.25+sh),xr-xl-u*.1,u*.06)});return true}
   return false}
 /* Haltungen der Figur an den neuen Geräten. Liefert Gelenke oder null. */
-function ninjaGearPose(S,t){const N=NINJA;if(S.mode==='qs'){/* an der schrägen Wand: erst beide Hände an der Kante, dann löst sich eine Hand und der Ninja dreht sich zum nächsten Sprung */
+function ninjaGearPose(S,t){const N=NINJA;if(S.mode==='kante')return ninjaKantePose(S);if(S.mode==='qs'){/* an der schrägen Wand: erst beide Hände an der Kante, dann löst sich eine Hand und der Ninja dreht sich zum nächsten Sprung */
     const q=Math.min(1,(S.t-S.qsT)/N.QS_TURN),x=S.x,y=S.y,p=S.qsP,top=y+1.75,lean=(p.qs||1)*.45,ex=x+lean*.95,e=Math.min(1,q/.5),r=Math.max(0,(q-.5)/.5),sw=Math.sin(q*Math.PI);
     return{hl:[ex-.18+.1*r,top-.6*r],hr:[ex+.18*(1-e)+.45*e,top-.95*e],sh:[x+lean*.6-.15*sw,y+1.32-.05*sw],head:[x+lean*.7-.25*sw,y+1.56],hip:[x+lean*.25-.1*sw,y+.8-.1*r],fl:[x-.15,y],fr:[x+.12,y]}}
   if(S.mode==='fpole'){const x=S.x,y=S.y;return{hl:[x,y+2.05],hr:[x,y+1.8],sh:[x-.14,y+1.55],head:[x-.24,y+1.74],hip:[x-.16,y+.95],fl:[x-.02,y+.35],fr:[x+.02,y+.55]}}
@@ -9848,6 +9880,7 @@ const ninjaNeuBild = (() => {
   const KRAFT = ['ledge', 'net', 'crope', 'chim', 'drip', 'glass', 'pizza', 'hlab', 'hook', 'sab', 'bclimb', 'bflip', 'blk', 'ladder']
   function anzeigen(G) {
     const { c, u, X, Y, S, t } = G, hx = X(S.x), m = S.mode, N = NINJA
+    if (m === 'kante') ninjaKanteHud(c, u, G.W, G.H, S)
     if (m === 'rlog' || m === 'whirl' || m === 'kork') ninjaSpinGauge(c, u, X, Y, S)
     if ((m === 'run' && S.onBeam) || m === 'log') {
       const r = u * 0.95, cy = Y(S.y + 2.1), bog = (a, b, col, w) => { c.strokeStyle = col; c.lineWidth = u * w; c.lineCap = 'round'; c.beginPath(); c.arc(hx, cy, r, a, b); c.stroke(); c.lineCap = 'butt' }; bog(Math.PI * 1.22, Math.PI * 1.78, Z.M.ink, 0.2); bog(Math.PI * 1.22, Math.PI * 1.78, '#ff7a5e', 0.1); bog(Math.PI * 1.38, Math.PI * 1.62, Z.JETZT, 0.1)
@@ -10035,6 +10068,7 @@ const NINJA_ACH=[
     ['f20','Ninja-Flow','20-mal Flow in einem Lauf',s=>[s.flowMax,20]],
     ['f500','Flow-Meister','500-mal Flow insgesamt',s=>[s.flows,500]],
     ['n100','Präzision','100 perfekte Absprünge insgesamt',s=>[s.nails,100]],
+    ['kante','Auf Messers Schneide','Sich an der Kante einer Plattform hochretten',s=>[s.kante||0,1]],
     ['save','Zweite Chance','Sich mit der Zeitlupe retten',s=>[s.saved,1]],
     ['allk','Alles gesehen','Jedes Hindernis einmal schaffen',s=>ninjaAllIn(s.kinds,NINJA_ALL)]]],
   ['Sammlung','',[
@@ -10207,6 +10241,87 @@ function ninjaOwnEndPick(){const o=ninjaOwnGet();
   <div class="btns"><button class="ghost" id="ninjaOwnBack">Zurück</button></div>`);
   s.querySelector('#ninjaOwnEnds').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;o.e=b.dataset.e;ninjaOwnSet(o);sfx.tick();ninjaOwnSheet('end')};
   s.querySelector('#ninjaOwnBack').onclick=()=>ninjaOwnSheet('end')}
+/* ================= Ninja Gewinner 2033: Rettung an der Kante =================
+   Haltung, Anzeige und Eingabe. Die Regeln stehen in core.js (NINJA_KA, ninjaKanteTick).
+   Mit jeder richtigen Bewegung kommt der Ninja ein Stück höher: zweite Hand, Unterarm und Brust, ein Bein, Knie, stehen. */
+
+/* Gelenke je Stufe, gemessen von der Vorderkante der Plattform */
+const NINJA_KA_POSE = [
+  { hl: [0.1, 0.03], hr: [-0.78, -0.62], sh: [-0.3, -0.44], head: [-0.38, -0.23], hip: [-0.42, -1.04], fl: [-0.2, -1.9], fr: [-0.66, -1.84] },
+  { hl: [0.16, 0.03], hr: [0.02, 0.03], sh: [-0.27, -0.38], head: [-0.27, -0.15], hip: [-0.36, -0.99], fl: [-0.14, -1.84], fr: [-0.52, -1.88] },
+  { hl: [0.44, 0.05], hr: [0.12, 0.04], sh: [-0.08, 0.16], head: [0.02, 0.38], hip: [-0.3, -0.42], fl: [-0.12, -1.24], fr: [-0.5, -1.3] },
+  { hl: [0.56, 0.05], hr: [0.26, 0.04], sh: [0.08, 0.34], head: [0.24, 0.52], hip: [-0.2, -0.16], fl: [0.36, 0.07], fr: [-0.42, -1.02] },
+  { hl: [0.62, 0.3], hr: [0.2, 0.36], sh: [0.3, 0.86], head: [0.4, 1.08], hip: [0.14, 0.36], fl: [0.52, 0.02], fr: [-0.02, 0.05] },
+  { hl: [0.62, 0.96], hr: [0.12, 0.94], sh: [0.36, 1.42], head: [0.38, 1.64], hip: [0.32, 0.84], fl: [0.46, 0], fr: [0.22, 0] },
+]
+function ninjaKantePose(S) {
+  const p = S.kaP, v = S.kaE ? 4 + Math.min(1, (S.t - S.kaE) / NINJA_KA.AUF) : Math.min(4, S.kaV), i = Math.min(4, Math.floor(v)), f = v - i, q = f * f * (3 - 2 * f), A = NINJA_KA_POSE[i], B = NINJA_KA_POSE[i + 1], J = {}
+  /* nach einem Fehler sackt er ab und verliert kurz eine Hand */
+  const ab = S.kaS ? Math.exp(-(S.t - S.kaS) * 5) : 0, z = Math.sin(S.t * 9), zappel = Math.max(0, 1 - v / 3.4), tief = 0.16 * ab * Math.min(1, 4 - v)
+  for (const k in A) J[k] = [p.x0 + A[k][0] + (B[k][0] - A[k][0]) * q, p.y + A[k][1] + (B[k][1] - A[k][1]) * q]
+  for (const k of ['sh', 'head', 'hip', 'fl', 'fr']) if (!(k === 'fl' && v > 2.6)) J[k][1] -= tief
+  J.fl[0] += v > 2.6 ? 0 : 0.2 * z * zappel; J.fl[1] += v > 2.6 ? 0 : 0.12 * Math.max(0, z) * zappel; J.fr[0] -= 0.22 * z * zappel; J.fr[1] += 0.12 * Math.max(0, -z) * zappel
+  J.hip[0] += 0.05 * z * zappel; J.sh[1] += 0.015 * Math.sin(S.t * 23) * zappel
+  if (v < 1) { J.hr[0] += 0.14 * Math.sin(S.t * 12) * (1 - v); J.hr[1] += 0.2 * Math.cos(S.t * 12) * (1 - v) }
+  if (v >= 1 && v < 4) { J.hr[0] -= 0.4 * ab; J.hr[1] -= 0.35 * ab }
+  return J
+}
+
+/* Laufband über dem Ninja: Der Pfeil kommt von rechts, bleibt in der Mitte stehen, wächst, und ein Ring zeigt die Zeit */
+const NINJA_KA_WINKEL = { r: 0, u: -Math.PI / 2, l: Math.PI, d: Math.PI / 2 }
+let ninjaKaTreffer = { t: -9, d: 'r', ok: true }
+function ninjaKanteHud(c, u, W, H, S) {
+  const K = NINJA_KA, cx = W / 2, cy = Math.max(u * 3.6, H * 0.3), r = Math.min(u * 1.05, W * 0.12), breit = Math.min(W * 0.46, u * 6), q = S.t - S.kaT, win = ninjaKanteWin(S)
+  const pfeil = (x, y, d, gr, fuell, rand) => {
+    c.save(); c.translate(x, y); c.scale(gr, gr); c.fillStyle = '#0a1020'; c.beginPath(); c.arc(0, 0, r * 1.08, 0, 7); c.fill(); c.fillStyle = fuell; c.beginPath(); c.arc(0, 0, r * 0.96, 0, 7); c.fill()
+    c.rotate(NINJA_KA_WINKEL[d]); c.fillStyle = rand; c.beginPath(); c.moveTo(r * 0.68, 0); c.lineTo(r * 0.04, -r * 0.6); c.lineTo(r * 0.04, -r * 0.22); c.lineTo(-r * 0.62, -r * 0.22); c.lineTo(-r * 0.62, r * 0.22); c.lineTo(r * 0.04, r * 0.22); c.lineTo(r * 0.04, r * 0.6); c.closePath(); c.fill(); c.restore()
+  }
+  c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'
+  c.fillStyle = 'rgba(6,12,24,.78)'; c.beginPath(); if (c.roundRect) c.roundRect(cx - breit, cy - r * 1.45, breit * 2, r * 2.9, r * 0.6); else c.rect(cx - breit, cy - r * 1.45, breit * 2, r * 2.9); c.fill()
+  c.fillStyle = '#ffffff'; c.font = `800 ${Math.round(u * 0.58)}px Figtree, sans-serif`; c.lineWidth = u * 0.14; c.strokeStyle = 'rgba(6,12,24,.9)'; c.lineJoin = 'round'
+  const text = S.kaE ? 'Geschafft!' : S.kaM ? 'Letzte Chance!' : ninjaDesk ? 'Festkrallen! Pfeiltasten!' : 'Festkrallen! Wischen!'; c.strokeText(text, cx, cy - r * 2.05); c.fillStyle = S.kaE ? '#7dffb0' : S.kaM ? '#ff9a7a' : '#ffd76a'; c.fillText(text, cx, cy - r * 2.05)
+  /* Fortschritt: vier Punkte */
+  for (let i = 0; i < K.N; i++) { c.fillStyle = '#0a1020'; c.beginPath(); c.arc(cx + (i - (K.N - 1) / 2) * u * 0.62, cy + r * 1.95, u * 0.24, 0, 7); c.fill(); c.fillStyle = i < S.kaI ? '#7dffb0' : 'rgba(255,255,255,.28)'; c.beginPath(); c.arc(cx + (i - (K.N - 1) / 2) * u * 0.62, cy + r * 1.95, u * 0.17, 0, 7); c.fill() }
+  /* Zielring in der Mitte */
+  c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = u * 0.07; c.beginPath(); c.arc(cx, cy, r * 1.16, 0, 7); c.stroke()
+  /* der letzte Pfeil verschwindet grün nach oben oder rot nach unten */
+  const n = (S.t - ninjaKaTreffer.t) / 0.3; if (n >= 0 && n < 1) { c.globalAlpha = 1 - n; pfeil(cx - breit * 0.55 * n, cy, ninjaKaTreffer.d, 1.1 + 0.3 * n, ninjaKaTreffer.ok ? '#7dffb0' : '#ff5a4e', '#0a1020'); c.globalAlpha = 1 }
+  if (!S.kaE && q >= 0) {
+    c.save(); c.beginPath(); c.rect(cx - breit, 0, breit * 2, H); c.clip()
+    const e = Math.min(1, q / K.IN), s = 1 - Math.pow(1 - e, 3), da = Math.max(0, q - K.IN), g = da > 0 ? 1 + 0.3 * Math.min(1, da / 0.14) : 0.85 + 0.15 * s, rest = Math.max(0, 1 - da / win)
+    pfeil(cx + breit * 1.1 * (1 - s), cy, S.kaD, g, rest < 0.35 ? '#ff9a4a' : '#ffc857', '#0a1020')
+    if (da > 0) { c.strokeStyle = rest < 0.35 ? '#ff5a4e' : '#ffffff'; c.lineWidth = u * 0.13; c.lineCap = 'round'; c.beginPath(); c.arc(cx, cy, r * 1.52, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * rest); c.stroke() }
+    c.restore()
+  }
+  c.restore()
+}
+
+/* Töne, Vibration und Worte dazu */
+function ninjaKanteEvent(S, e) {
+  if (e === 'kante') { ninjaKaTreffer.t = -9; $('#ninjaHint').textContent = ''; tone(180, 0.18, 'sawtooth', 0.06); tone(120, 0.25, 'sine', 0.07, 0.05); buzz(45) }
+  else if (e === 'kaok') { ninjaKaTreffer = { t: S.t, d: S.kaL, ok: true }; tone(480 + S.kaI * 130, 0.09, 'triangle', 0.07); buzz(12) }
+  else if (e === 'kamiss' || e === 'kafail') { ninjaKaTreffer = { t: S.t, d: S.kaL, ok: false }; sfx.bad(); buzz(35); if (e === 'kafail') ninjaWord(S, 'Abgerutscht!', '#ff7a6a') }
+  else if (e === 'kanteok') { ninjaStat(st => { st.kante = (st.kante || 0) + 1 }); tone(523, 0.1, 'triangle', 0.07); tone(784, 0.1, 'triangle', 0.07, 0.08); tone(1047, 0.25, 'triangle', 0.07, 0.16); buzz(20); ninjaWord(S, 'Hochgerettet!', '#7dffb0') }
+  else return false
+  return true
+}
+
+/* Wischen: ein Strich je Berührung. Liegt der Finger beim Festkrallen schon auf, zählt der Weg ab dort. */
+{
+  const el = $('#ninja'), F = { x: 0, y: 0, an: false, k: null }, los = () => { F.an = false }
+  const aktiv = () => !!ninjaS && !ninjaAuto && ninjaS.mode === 'kante' && !ninjaS.kaE
+  el.addEventListener('pointerdown', e => { F.x = e.clientX; F.y = e.clientY; F.an = true; F.k = ninjaS && ninjaS.mode === 'kante' ? ninjaS.kaN0 : null })
+  el.addEventListener('pointermove', e => {
+    if (!F.an) return
+    if (!aktiv()) { F.x = e.clientX; F.y = e.clientY; return }
+    if (F.k === 'fertig') return
+    const dx = e.clientX - F.x, dy = e.clientY - F.y
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 32) return
+    F.k = 'fertig'; ninjaIn.wi = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u'
+  })
+  el.addEventListener('pointerup', los); el.addEventListener('pointercancel', los)
+  addEventListener('keydown', e => { const m = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', a: 'l', d: 'r', w: 'u', s: 'd' }[e.key]; if (m && !e.repeat && !sheetOpen && aktiv()) ninjaIn.wi = m })
+}
 /* ================= Cosmodoku: Spielregeln, Generator, Löser, Tagesdienst und Wertung =================
    Diese Datei kennt keinen Browser. Alles, was über Lösung, Eindeutigkeit, Schwierigkeit, Sterne und Erfolge entscheidet, steht hier und wird in tests/unit/cosmodoku-*.test.js geprüft.
    Das Rätsel: Ein N×N-Grundriss einer Basis mit Modulen, Objekten und Außenfeldern. N Crewmitglieder stehen so, dass in jeder Zeile und jeder Spalte genau eine Person steht.

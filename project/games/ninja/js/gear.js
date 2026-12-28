@@ -148,7 +148,7 @@ function ninjaGear(c,u,X,Y,S,t,b,k,near,ring,wy){const N=NINJA,T=Y(N.TRUSS),on=S
     b.blocks.forEach((by,j)=>{const gone=on?j<S.kb:S.x>b.x+.5||S.y>by;if(gone)return;const sh=on&&j===S.kb?S.kp*.12:0;c.fillStyle='#8a5a3c';c.fillRect(xl+u*.05,Y(by+.25+sh),xr-xl-u*.1,u*.3);c.fillStyle='rgba(255,255,255,.2)';c.fillRect(xl+u*.05,Y(by+.25+sh),xr-xl-u*.1,u*.06)});return true}
   return false}
 /* Haltungen der Figur an den neuen Geräten. Liefert Gelenke oder null. */
-function ninjaGearPose(S,t){const N=NINJA;if(S.mode==='qs'){/* an der schrägen Wand: erst beide Hände an der Kante, dann löst sich eine Hand und der Ninja dreht sich zum nächsten Sprung */
+function ninjaGearPose(S,t){const N=NINJA;if(S.mode==='kante')return ninjaKantePose(S);if(S.mode==='qs'){/* an der schrägen Wand: erst beide Hände an der Kante, dann löst sich eine Hand und der Ninja dreht sich zum nächsten Sprung */
     const q=Math.min(1,(S.t-S.qsT)/N.QS_TURN),x=S.x,y=S.y,p=S.qsP,top=y+1.75,lean=(p.qs||1)*.45,ex=x+lean*.95,e=Math.min(1,q/.5),r=Math.max(0,(q-.5)/.5),sw=Math.sin(q*Math.PI);
     return{hl:[ex-.18+.1*r,top-.6*r],hr:[ex+.18*(1-e)+.45*e,top-.95*e],sh:[x+lean*.6-.15*sw,y+1.32-.05*sw],head:[x+lean*.7-.25*sw,y+1.56],hip:[x+lean*.25-.1*sw,y+.8-.1*r],fl:[x-.15,y],fr:[x+.12,y]}}
   if(S.mode==='fpole'){const x=S.x,y=S.y;return{hl:[x,y+2.05],hr:[x,y+1.8],sh:[x-.14,y+1.55],head:[x-.24,y+1.74],hip:[x-.16,y+.95],fl:[x-.02,y+.35],fr:[x+.02,y+.55]}}

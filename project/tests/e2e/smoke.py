@@ -195,6 +195,14 @@ async def main():
           ninjaKind=alt;ninjaSave.set('stil','klassisch');return{n,bad,arten:[...new Set(Object.keys(NINJA_KINDS).flatMap(k=>{try{return ninjaPractice(k,5,0).bars.map(b=>b.kind)}catch(e){return[]}}))].filter(k=>!ninjaGeraete.arten.includes(k))}})()""")
         check('Ninja: Neue Grafik zeichnet alle Hindernisse und das Finale fehlerfrei',r['n']>500 and not r['bad'] and not r['arten']);print('   ',r['n'],r['bad'][:3],r['arten']) if r['bad'] or r['arten'] else None
         check('Ninja: Neue Grafik kennt Anfang und Ende jedes Geräts',await ev("Object.keys(NINJA_KINDS).flatMap(k=>{try{return ninjaPractice(k,5,0).bars}catch(e){return[]}}).filter(b=>!ninjaNeuBild.spanne(b).every(Number.isFinite)).map(b=>b.kind).join()")=='')
+        await ev("ninjaPracK='bars';ninjaPracN=2;ninjaStart('prac')");await wait(3200)
+        await ev("(()=>{const S=ninjaS,z=S.C.zones[1],p=S.C.plat.find(q=>q.x0<=z.cp&&q.x1>=z.cp);S.freeze=0;Object.assign(S,{falls:0,mode:'air',x:p.x0-1.3,y:.5,vx:4,vy:-2,bar:-1})})()");alt=-1
+        for _ in range(900):
+          k=await ev("[ninjaS.mode,ninjaS.kaC||0,ninjaS.kaD,ninjaS.t-(ninjaS.kaT||99),ninjaS.kaE||0,ninjaS.falls,ninjaS.kaI||0]")
+          if k[5] or (k[6]>=4 and k[0]!='kante'):break
+          if k[0]=='kante' and not k[4] and k[1]!=alt and k[3]>.36:alt=k[1];await pg.keyboard.press({'l':'ArrowLeft','r':'ArrowRight','u':'ArrowUp','d':'ArrowDown'}[k[2]])
+          await wait(10)
+        check('Ninja: Rettung an der Kante gelingt mit den Pfeiltasten ohne Sturz',k[5]==0 and k[6]>=4,str(k));await ev("ninjaStop();show('home')")
         r=await ev(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ninja_vergleich.js'),encoding='utf-8').read());check('Ninja: Vorgezeichnete Geräte sind vollständig zu sehen',r['n']>500 and not r['bad'],str(r['bad']))
         await ev("openSettings()");await wait(400);await pg.click('#ninjaStilSeg [data-v="neu"]');await wait(200);check('Ninja: Grafikstil lässt sich in den Einstellungen umschalten',await ev("ninjaStil()==='neu'&&ninjaKulisseFuer('prac')==='halle'&&ninjaKulisseFuer('tour')==='studio'&&ninjaKulisseFuer('day')==='studio'&&ninjaKulisseFuer('rnd')==='arena'&&document.querySelector('#ninja').classList.contains('ninjaNeu')"))
         await pg.click('#ninjaStilSeg [data-v="klassisch"]');await wait(200);await ev("closeSheet()");await wait(300)

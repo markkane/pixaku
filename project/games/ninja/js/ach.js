@@ -68,6 +68,7 @@ const NINJA_ACH=[
     ['f20','Ninja-Flow','20-mal Flow in einem Lauf',s=>[s.flowMax,20]],
     ['f500','Flow-Meister','500-mal Flow insgesamt',s=>[s.flows,500]],
     ['n100','Präzision','100 perfekte Absprünge insgesamt',s=>[s.nails,100]],
+    ['kante','Auf Messers Schneide','Sich an der Kante einer Plattform hochretten',s=>[s.kante||0,1]],
     ['save','Zweite Chance','Sich mit der Zeitlupe retten',s=>[s.saved,1]],
     ['allk','Alles gesehen','Jedes Hindernis einmal schaffen',s=>ninjaAllIn(s.kinds,NINJA_ALL)]]],
   ['Sammlung','',[
