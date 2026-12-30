@@ -1073,7 +1073,7 @@ html.k3 #cosmodokuNodes .cosmodokuNode,html.k3 #cosmodokuNodes .cosmodokuNode i,
 window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const f=new File([data],filename,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Pixaku'});return{status:'saved'}}catch(e){throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return{status:'saved'}}}};
-window.PX_VER='28.12.2026 11:55 · 2e5ac';
+window.PX_VER='30.12.2026 11:29 · 2dd1a';
 (()=>{let fresh=false;try{fresh=!!sessionStorage.getItem('pxr');sessionStorage.removeItem('pxr')}catch(e){}
   const t0=performance.now(),hide=()=>{const s=document.getElementById('splash');if(!s)return;setTimeout(()=>{s.classList.add('off');setTimeout(()=>s.remove(),600)},Math.max(0,(fresh?350:900)-(performance.now()-t0)))};
   const reload=()=>{try{sessionStorage.setItem('pxr','1')}catch(e){}location.reload()};
@@ -5946,7 +5946,10 @@ if(typeof module!=='undefined'&&typeof mulberry32==='undefined')Object.assign(gl
 const NINJA={G:20,RUN:5.5,SPRINT:10,ACC:6,JUMP:7,REACH:1.9,ARM:1.5,PUMP:5.2,DAMP:.35,TRAP_P:1.2,TRAP_F:6,TRAP_D:.14,TRAP_IN:1,BEAM_V:2.6,BEAM_C:6,BEAM_D:1.6,
   WALL_K:.95,WALL_D:11,WALL_F:1,WALL_R:2,TRUSS:6.6,TRAMP_T:.16,TRAMP_LO:.7,TRAMP_HI:11,WATER:-2.2,H:1/120,
   /* LAD_MIN: so viel Schwung (0,2 s Halten) braucht ein Wurf an der Himmelsleiter. Wer nur zum Einrasten tippt und gleich loslässt, wirft nicht, denn jeder Wurf kostet Kraft */
-  LAD_MIN:.4,LAD_STEP:.8,LAD_WIN:[1,.62,.4,.24],LAD_COST:[.05,.13,.27,.44],LAD_REST:.12,LAD_DRAIN:.025,LAD_REC:.2,LAD_G:14,LAD_MAX:1.25,LEDGE_V:1.6,LACHE_VX:4.2,LACHE_VY:3.8,GOAL_V:4,
+  LAD_MIN:.4,LAD_STEP:.8,LAD_WIN:[1,.62,.4,.24],LAD_COST:[.05,.13,.27,.44],LAD_REST:.12,
+  /* Einhaken: Nur wer die Stange fast genau auf Höhe der Halterung einrastet (Anteil LAD_KLAR am Fangfenster, je Wurfweite), hat beide Seiten drin. Im Rest des Fensters hakt nur eine Seite ein.
+     Dann muss man noch einmal kurz halten (LAD_HK Sekunden mal zwei an Schwung) und loslassen, die zweite Seite kommt in LAD_HT Sekunden nach. Das kostet Zeit und LAD_HC Kraft. */
+  LAD_KLAR:[.3,.5,.65,.8],LAD_HK:.4,LAD_HT:.2,LAD_HC:.07,LAD_DRAIN:.025,LAD_REC:.2,LAD_G:14,LAD_MAX:1.25,LEDGE_V:1.6,LACHE_VX:4.2,LACHE_VY:3.8,GOAL_V:4,
   /* Wand: jeder Tipp gibt TAPV Tempo, ohne Tippen fällt es mit TAPK zurück. Der Absprung vor der Rampe gibt an der Mega-Wand bis zu WALL_J Schwung, an der normalen Wand gibt es WALL_AUTO ohne Absprung. Mega-Wand MEGA Meter, Bonus MEGA_BONUS Sekunden */
   TAPV:.45,TAPK:.7,WALL_J:1.3,WALL_AUTO:1.3,
   /* Trommeln, Räder, Sprossenleiter, Netz, Kletterseil */
@@ -6147,7 +6150,7 @@ function ninjaParts(k,r,n){/* n: gewünschte Anzahl der Einheiten (siehe NINJA_R
   if(k==='surf')return{k,len:5.5,rise:1.5+r()*.3,hx:1.4+r()*.4,sy:4.7,rl:7+r()*3,drop:1.2+r()*.6};
   if(k==='ladder')return{k,n:cnt(5+Math.floor(r()*3)),y0:3};
   if(k==='ladx')return{k,n:2+Math.floor(r()*2),f:['glasses','bars','ledges'][Math.floor(r()*3)]};
-  if(k==='tower')return{k,n:20,y0:3};if(k==='rtower')return{k,H:20};if(k==='combo')return{k,H1:12,n:14};
+  if(k==='tower')return{k,n:20,y0:3};if(k==='rtower')return{k,H:20};if(k==='combo')return{k,H1:15,n:16};
   if(k==='ledges')return{k,boards:Array.from({length:cnt(2+Math.floor(r()*2))},()=>[2.2+r()*.8,3.1+(r()-.5)*.4,1.4+r()*.5]),land:1.6};
   if(k==='wall')return{k,run:11,h:4.6,mega:true};
   if(k==='drums')return{k,n:cnt(2),d0:2.2+r()*.3,gap:.4+r()*.15,land:2.4};
@@ -6344,9 +6347,9 @@ const NINJA_TMEMO={};
 function ninjaTourCourse(season,i,won){const mk=season+'-'+i+(won?'w':'');if(NINJA_TMEMO[mk])return NINJA_TMEMO[mk];let st=NINJA_TOUR[i];if(st.end&&st.end.k==='tower')st=Object.assign({},st,{end:{k:ninjaTowerKind(season,won)}});
   const ex=[];for(let j=0;j<i&&NINJA_TOUR[i].n[1]>0;j++)ex.push(...(ninjaTourCourse(season,j,won).kinds||[]));if(ex.length)st=Object.assign({},st,{ex});st=ninjaNeu(st,(d,w)=>season%1001<w);
   const C=NINJA_TMEMO[mk]=ninjaGen(hashStr('ninja-tour-'+season+'-'+st.id+(won?'-w':'')),st);C.id='t'+season+st.id;C.name=st.name;C.stage=i;return C}
-/* Der Drachenturm hat ein festes Zeitlimit (Leiter 16, Seil 20, beides 24 Sekunden), Vorrunde und Halbfinale haben keins (0), die übrigen Runden richten sich nach dem Testläufer */
+/* Der Drachenturm hat ein festes Zeitlimit (Leiter 20, Seil 20, beides 25 Sekunden, auf Leicht 27), Vorrunde und Halbfinale haben keins (0), die übrigen Runden richten sich nach dem Testläufer */
 function ninjaLimit(C,diff){const st=NINJA_TOUR[C.stage];if(!st||(!st.lim&&!st.limS))return 0;/* Drachenturm: fast unmöglich, nur mit nahezu perfektem Rhythmus und weiten Würfen. Profi wird hier nicht knapper als Normal. */
-  if(st.limS){const tk=C.zones[C.zones.length-1].type,base=tk==='combo'?24:tk==='rtower'?20:st.limS;return Math.ceil(base*Math.max(1,NINJA.DIFF[diff].lim))}return Math.ceil(ninjaRef(C)*st.lim*NINJA.DIFF[diff].lim)}
+  if(st.limS){const tk=C.zones[C.zones.length-1].type,base=tk==='rtower'?20:st.limS;if(tk==='combo')return diff?25:27;return Math.ceil(base*Math.max(1,NINJA.DIFF[diff].lim))}return Math.ceil(ninjaRef(C)*st.lim*NINJA.DIFF[diff].lim)}
 function ninjaZoneI(C,x){for(let i=0;i<C.zones.length;i++)if(x>=C.zones[i].x0&&x<C.zones[i].x1)return i;return x<0?0:C.zones.length-1}
 function ninjaZone(C,x){return C.zones[ninjaZoneI(C,x)]}
 function ninjaNew(seed,o){o=o||{};const C=o.course||ninjaTrain(),r=mulberry32(seed>>>0),diff=o.diff===undefined?1:o.diff;
@@ -6429,9 +6432,11 @@ function ninjaPzWin(S,D){const d=Math.abs(ninjaPzDev(S)),T=NINJA.PZ_TOL;return d
 const NINJA_TAPM=['ladder','pizza','monkey','glass'];
 function ninjaTapOk(S){if(S.done||S.freeze>0)return null;
   if(S.mode==='air'&&S.carry){const k=ninjaHookNear(S,1);if(k<0)return null;const b=S.C.bars[k];return[b.x,b.y]}
-  if(!NINJA_TAPM.includes(S.mode))return null;const T=ninjaClone(S),m=S.mode;T.ev=[];ninjaTick(T,{down:true,tap:true,ix:0});
+  if(!NINJA_TAPM.includes(S.mode)||(S.mode==='ladder'&&S.lhk))return null;const T=ninjaClone(S),m=S.mode;T.ev=[];ninjaTick(T,{down:true,tap:true,ix:0});
   /* ein früher Tipp wird kurz gemerkt (D.buf), darum zählt auch ein Fang in den nächsten Augenblicken */
   for(let i=0;i<18&&!T.ev.includes('catch')&&T.mode===m;i++)ninjaTick(T,{down:true,tap:false,ix:0});return T.ev.includes('catch')?ninjaHands(S):null}
+/* Verhakte Himmelsleiter: wie weit die beiden Enden der Stange unter der Halterung hängen (vorderes, hinteres) */
+function ninjaHakenEnden(S){if(!S.lhk)return[0,0];const p=S.lhp,q=NINJA.LAD_STEP*(1-p*p*(3-2*p));return S.lhk>0?[q,0]:[0,q]}
 /* Greifpunkt eines Griffs für Hände an der Stelle hx */
 /* Säbelzahn-Flieger: Winkel des Zahns (0 zeigt nach vorn in Laufrichtung, Sinus positiv heißt hinten), Griff als x, y und Tiefe, Tempo des Griffs in x und Tiefe.
    Die Zähne eines Hindernisses drehen erst, wenn man dort einen gegriffen hat (S.sbg ist dann der erste Zahn, S.sbc die Uhr seit dem Greifen). */
@@ -6480,7 +6485,7 @@ function ninjaClimbTo(S,x0,y0,x1,y1){S.mode='climb';S.cl=0;S.clx0=x0;S.cly0=y0;S
 /* Greifen: setzt die Art des Hängens je nach Griff. S.vx und S.vy sind die Geschwindigkeit der Hände. */
 function ninjaGrab(S,k){const hlj=ninjaHlNext(S,S.C.bars[k]);S.hlk=-1;const N=NINJA,C=S.C,b=C.bars[k],flow=S.lastBar>=0&&S.lastBar!==k&&S.t-S.lastRel<1.2,[hx,hy]=ninjaHands(S);S.bar=k;if(S.carry&&b.kind!=='hook')S.carry=null;
   if(b.kind==='hook'){S.carry=b.pre;S.hkt=(S.hkt||',')+k+',';ninjaHookOn(S,k,1);return}
-  if(b.kind==='ladder'){S.mode='ladder';S.rk=0;S.lc=0;S.lf=false;S.lby=0;S.lupl=0;S.lrest=S.t;S.ltap=-9;S.st=1}
+  if(b.kind==='ladder'){S.mode='ladder';S.rk=0;S.lc=0;S.lf=false;S.lby=0;S.lupl=0;S.lrest=S.t;S.ltap=-9;S.lhk=0;S.lhp=0;S.st=1}
   else if(b.kind==='ledge'){S.mode='ledge';S.ls=b.path?ninjaPathNear(b,hx,hy):Math.max(0,Math.min(b.x1-b.x0,S.x-b.x0));if(S.stG!==b.g){S.stG=b.g;S.st=1}S.tap1=-9}
   else if(b.kind==='pole'){S.mode='pole';S.py=Math.max(b.y0+.4,Math.min(b.y1,hy));S.th=Math.asin(Math.max(-.95,Math.min(.95,(S.x-b.x)/N.ARM)));S.om=(S.vx*Math.cos(S.th)+S.vy*Math.sin(S.th))/N.ARM}
   else if(b.kind==='sling'){S.mode='sling';S.sg=0}
@@ -6774,18 +6779,23 @@ function ninjaTick0(S,inp){const N=NINJA,D=S.D,C=S.C,h=N.H;if(S.done)return;S.t+
      Je mehr Stufen, desto knapper das Fenster zum Einrasten. Jeder Wurf kostet Kraft, weite Würfe weit überproportional: Ein Vierer frisst fast den halben Balken, nach ein oder zwei davon braucht man
      Einzelstufen oder eine Pause ohne Berühren. Auch das Vormerken eines zu frühen Tipps wird bei weiten Würfen knapper. */
     const b=C.bars[S.bar],st0=S.st,lv=Math.max(0,Math.min(3,inp.lvl||0));
-    if(!S.lf){if(inp.down&&S.t<S.lrec){/* nach einem weiten Wurf erst wieder fangen */}else if(inp.down){S.lc=Math.min(1,S.lc+h/.5);S.lupl=Math.max(S.lupl||0,lv);S.lrest=S.t}
+    const oben=()=>{if(S.rk<b.n)return false;const dy=b.y+b.n*N.LAD_STEP;ninjaClimbTo(S,b.x-.1,dy-N.REACH,b.x+.6,dy);S.ev.push(C.goal&&C.goal.y===dy?'top':'deck');return true};
+    if(S.lhk){/* verhakt: eine Seite sitzt, die andere hängt noch eine Stufe tiefer */S.lrest=S.t;S.st-=N.LAD_DRAIN*D.str*h;
+      if(S.lhp>0){S.lhp=Math.min(1,S.lhp+h/N.LAD_HT);if(S.lhp>=1){S.lhk=0;S.lhp=0;S.lc=0;S.ev.push('catch');if(oben())return}}
+      else if(inp.down)S.lc=Math.min(1,S.lc+h/.5);else if(S.lc>=N.LAD_HK){S.lhp=.001;S.lc=0;S.st-=N.LAD_HC*D.str;S.ev.push('haken2')}else S.lc=Math.max(0,S.lc-2*h)}
+    else if(!S.lf){if(inp.down&&S.t<S.lrec){/* nach einem weiten Wurf erst wieder fangen */}else if(inp.down){S.lc=Math.min(1,S.lc+h/.5);S.lupl=Math.max(S.lupl||0,lv);S.lrest=S.t}
       else if(S.lc>N.LAD_MIN){/* weite Würfe brauchen vollen Schwung und fliegen immer ein Stück über die Zielstufe hinaus, damit man sie im Flug treffen muss */const up=S.lc>=.6?Math.min(Math.max(S.lupl||0,lv),b.n-S.rk-1):0;S.lf=true;S.lup=up;S.lvv=Math.sqrt(2*N.LAD_G*(up?N.LAD_STEP*(up+1)+.35:N.LAD_MAX*S.lc));S.lc=0;S.lupl=0;S.st-=N.LAD_COST[up]*D.str;S.ev.push(up?'launchx':'launch')}
       else{S.lc=Math.max(0,S.lc-2*h);S.lupl=0}
       if(!inp.down&&S.lc===0&&S.t-S.lrest>.3)S.st=Math.min(1,S.st+N.LAD_REST*h);else S.st-=N.LAD_DRAIN*D.str*h}
     else{S.lby+=S.lvv*h;S.lvv-=N.LAD_G*h;S.st-=N.LAD_DRAIN*D.str*h;
       const maxJ=Math.min(4,b.n-S.rk);let wj=0;for(let j=S.lup?S.lup+1:1;j<=(S.lup?S.lup+1:maxJ);j++)if(Math.abs(S.lby-j*N.LAD_STEP)<=D.lad*N.LAD_WIN[j-1]){wj=j;break}
       if(inp.tap&&!wj){const below=S.lvv<0&&S.lby<N.LAD_STEP-D.lad;if(below){S.noLad=true;ninjaLetGo(S,0,Math.min(0,S.lvv),'miss');return}S.ltap=S.t;inp={...inp,tap:false}}
-      if(wj&&(inp.tap||S.t-S.ltap<=(D.buf+.08)*N.LAD_WIN[S.lup||0])){S.ltap=-9;S.rk+=wj;S.lby=0;S.lf=false;S.lc=0;S.lrest=S.t;S.lrec=S.t+N.LAD_REC*(wj-1);S.ev.push('catch');if(wj>1){S.ev.push('catch'+wj);if(wj>=2){S.perfect++;S.zf++;S.ev.push('flow')}}
-        if(S.rk>=b.n){const dy=b.y+b.n*N.LAD_STEP;ninjaClimbTo(S,b.x-.1,dy-N.REACH,b.x+.6,dy);S.ev.push(C.goal&&C.goal.y===dy?'top':'deck');return}}
+      if(wj&&(inp.tap||S.t-S.ltap<=(D.buf+.08)*N.LAD_WIN[S.lup||0])){const ab=Math.abs(S.lby-wj*N.LAD_STEP);S.ltap=-9;S.rk+=wj;S.lby=0;S.lf=false;S.lc=0;S.lrest=S.t;S.lrec=S.t+N.LAD_REC*(wj-1);
+        if(ab>D.lad*N.LAD_WIN[wj-1]*N.LAD_KLAR[wj-1]){S.lhk=S.rk%2?1:-1;S.lhp=0;S.ev.push('haken')}
+        else{S.ev.push('catch');if(wj>1){S.ev.push('catch'+wj);S.perfect++;S.zf++;S.ev.push('flow')}if(oben())return}}
       else if(S.lby<=0&&S.lvv<0){S.lby=0;S.lf=false;S.lrest=S.t;S.ev.push('reseat')}}
     if(S.st<=0){S.st=0;ninjaLetGo(S,0,-1,'drop');return}if(S.st<.3&&Math.floor(S.st*20)!==Math.floor(st0*20))S.ev.push('weak');
-    S.x=b.x-.1;S.y=b.y+S.rk*N.LAD_STEP+S.lby-N.REACH-(S.lf?0:.3*S.lc);return}
+    S.x=b.x-.1;S.y=b.y+S.rk*N.LAD_STEP+S.lby-N.REACH-(S.lf?0:.3*S.lc)-(S.lhk?.5*N.LAD_STEP*(1-S.lhp):0);return}
   if(S.mode==='bclimb'){/* Zugbrücke hochklettern: die Füße stehen an der Wand, festhalten muss man nicht. Jeder Tipp greift einen Griff höher (frühestens alle BW_T,
      ein früher Tipp wird kurz gemerkt). Vom obersten Griff greift ein Tipp die Stange oben, dann löst die Brücke. */
     const b=C.bars[S.bar],st0=S.st;S.st-=N.BW_DR*D.str*h;if(inp.tap)S.bwq=S.t;
@@ -6935,7 +6945,7 @@ function ninjaBot(S){const N=NINJA,C=S.C,D=S.D,m=S.bot||(S.bot={down:false,safe:
     if(S.om>.3&&S.th>.15){const rel=X=>{const T=ninjaClone(X);ninjaTick(T,{down:false,tap:false,ix:0});const o=ninjaSimAir(T,300);return ninjaGood(X,o,null)&&(o.grab===undefined||o.grab>S.bar)};
       if(rel(S)){const T=ninjaClone(S);let ok=true;for(let q=0;q<2&&ok;q++){for(let j=0;j<3;j++)ninjaTick(T,{down:true,tap:false,ix:I.ix});if(T.mode!==S.mode||T.bar!==S.bar)break;ok=rel(T)}if(ok){I.down=false;I.ix=0}}}
     m.down=I.down;return I}
-  if(S.mode==='ladder'){if(!S.lf){if(S.lc<N.LAD_MIN&&(m.rest||S.st<.22)){m.rest=S.st<.55;return I}I.down=S.lc<.7;m.down=I.down;return I}if(Math.abs(S.lby-N.LAD_STEP)<=D.lad*.5&&S.lvv<=.8){I.tap=true;I.down=true}m.down=I.down;return I}
+  if(S.mode==='ladder'){if(S.lhk){I.down=S.lc<.5&&!S.lhp;m.down=I.down;return I}if(!S.lf){if(S.lc<N.LAD_MIN&&(m.rest||S.st<.22)){m.rest=S.st<.55;return I}I.down=S.lc<.7;m.down=I.down;return I}if(Math.abs(S.lby-N.LAD_STEP)<=D.lad*.25&&S.lvv<=.8){I.tap=true;I.down=true}m.down=I.down;return I}
   if(S.mode==='bclimb'){const top=S.bwk>=C.bars[S.bar].grips.length-1;if(S.t-S.bwT>=N.BW_T+.02)I.tap=true;I.down=top;m.down=top;return I}
   if(S.mode==='bflip'){I.down=true;I.up=!S.bfj&&S.t-S.bfT>=N.BW_FT+N.BW_ST-.004;m.down=true;return I}
   if(S.mode==='blk'){const b=C.bars[S.bar];if(S.ls<ninjaBkLen(b)-.02&&!m.dbl){I.down=true;I.ix=1;return I}
@@ -7119,7 +7129,7 @@ function ninjaKoTick(S,inp){const N=NINJA,K=NINJA_KO,D=S.D,h=N.H,b=S.C.bars[S.ba
   S.x=b.x;S.y=b.y+ninjaKoOff(S,b)-N.REACH}
 /* Testläufer: kreist im Soll-Tempo und fängt den Ruck genau beim Stopp ab */
 function ninjaKoBot(S,I){const K=NINJA_KO;I.down=true;if(S.t<S.sdT+K.T1){const g=ninjaKoGoal(S);if(g.A>0)I.spin=g.q0*(1+1.2*S.rwl+g.dist/g.A)}else I.up=S.t>=S.sdT+K.T1+K.T2-.004;return I}
-if(typeof module!=='undefined')module.exports={NINJA_KA,ninjaKanteWin,ninjaKanteBald,NINJA_KO,NINJA_AB,NINJA_ART_AB,ninjaKoOff,ninjaKoGoal,ninjaKoY,ninjaSink,NINJA_LINK,ninjaLinkOut,ninjaLinkIn,NINJA_OWN_XL,NINJA_OWN_VAR,NINJA_OWN_TMAX,ninjaOwnTime,ninjaOwnItem,ninjaOwnPack,ninjaOwnLinkOk,NINJA_ONLY,ninjaTourReset,ninjaTourRoll,ninjaTourMore,ninjaTourLabel,ninjaBwFlip,ninjaBwSag,ninjaBwRot,ninjaBkLen,ninjaBkPt,NINJA_REP,ninjaRepOf,ninjaTapOk,ninjaSabA,ninjaSabPt,ninjaSabV,ninjaSwCap,NINJA_SKILLS,NINJA_SK_MAX,NINJA_FORM,NINJA_XP,ninjaSkCost,ninjaSkZero,ninjaNinjaLevel,ninjaFormPen,ninjaEffD,ninjaFormMax,ninjaFormRate,ninjaPauseRate,ninjaRoundRegen,ninjaSkApply,ninjaXpRound,ninjaXpOut,NINJA_SPIN,ninjaSpinC,ninjaSpinGoal,ninjaSpinHands,ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaNeedHold,ninjaCanGo,NINJA_TKEYS,NINJA_NOSNAP,ninjaRescuePlan,ninjaRescueStep,NINJA_SNAPS,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaOwn,NINJA_OWN_END,NINJA_OWN_MAX,NINJA_TIER,NINJA_TYPE,NINJA_ONLY,ninjaSlots,ninjaHlReach,ninjaHlHand,ninjaHookNear,ninjaPzA,ninjaPzLow,ninjaPzTop,ninjaPzDev,ninjaPzWin,ninjaTourCourse,ninjaLimit,
+if(typeof module!=='undefined')module.exports={ninjaHakenEnden,NINJA_KA,ninjaKanteWin,ninjaKanteBald,NINJA_KO,NINJA_AB,NINJA_ART_AB,ninjaKoOff,ninjaKoGoal,ninjaKoY,ninjaSink,NINJA_LINK,ninjaLinkOut,ninjaLinkIn,NINJA_OWN_XL,NINJA_OWN_VAR,NINJA_OWN_TMAX,ninjaOwnTime,ninjaOwnItem,ninjaOwnPack,ninjaOwnLinkOk,NINJA_ONLY,ninjaTourReset,ninjaTourRoll,ninjaTourMore,ninjaTourLabel,ninjaBwFlip,ninjaBwSag,ninjaBwRot,ninjaBkLen,ninjaBkPt,NINJA_REP,ninjaRepOf,ninjaTapOk,ninjaSabA,ninjaSabPt,ninjaSabV,ninjaSwCap,NINJA_SKILLS,NINJA_SK_MAX,NINJA_FORM,NINJA_XP,ninjaSkCost,ninjaSkZero,ninjaNinjaLevel,ninjaFormPen,ninjaEffD,ninjaFormMax,ninjaFormRate,ninjaPauseRate,ninjaRoundRegen,ninjaSkApply,ninjaXpRound,ninjaXpOut,NINJA_SPIN,ninjaSpinC,ninjaSpinGoal,ninjaSpinHands,ninjaRescueFail,ninjaKeepSafe,ninjaSafeNow,ninjaNeedHold,ninjaCanGo,NINJA_TKEYS,NINJA_NOSNAP,ninjaRescuePlan,ninjaRescueStep,NINJA_SNAPS,ninjaHarder,NINJA_EASY,NINJA_HARD,ninjaTpPt,ninjaLgY,ninjaQsJump,ninjaStampOff,ninjaFlyPos,ninjaDripPt,ninjaDripHands,ninjaGlass,ninjaSeason,ninjaTowerKind,NINJA_PAY,NINJA_SHOP,ninjaEarn,ninjaSum,NINJA,NINJA_KINDS,NINJA_ALL,NINJA_TOUR,NINJA_HANG,ninjaBuild,ninjaTrain,ninjaParts,ninjaPick,ninjaGen,ninjaDaily,ninjaPractice,ninjaOwn,NINJA_OWN_END,NINJA_OWN_MAX,NINJA_TIER,NINJA_TYPE,NINJA_ONLY,ninjaSlots,ninjaHlReach,ninjaHlHand,ninjaHookNear,ninjaPzA,ninjaPzLow,ninjaPzTop,ninjaPzDev,ninjaPzWin,ninjaTourCourse,ninjaLimit,
   ninjaZone,ninjaZoneI,ninjaNew,ninjaDanger,ninjaRescue,ninjaOn,ninjaWallH,ninjaLogTh,ninjaClone,ninjaSimAir,ninjaPathPt,ninjaPathLen,ninjaLedgeLen,ninjaRail,ninjaSway,ninjaRungX,ninjaVel,ninjaGrab,ninjaWobble,ninjaRoll,ninjaTip,ninjaSurf,ninjaGround,ninjaHands,ninjaGrabPt,ninjaBarInReach,ninjaWallPt,ninjaTick,ninjaStep,ninjaBot,ninjaSolve,ninjaRef,ninjaMedal};
 /* ================= Ninja Gewinner 2033: Bildschirm, Eingabe, Zeichnen, Spielarten, Ninja-Editor =================
    Die Regeln stehen in core.js. Hier wird nur gezeichnet, Eingabe gelesen, Ton gemacht und der Ablauf der Spielarten gesteuert. */
@@ -7131,7 +7141,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   beam:'Kippst du nach links, drück Pfeil rechts. Kippst du nach rechts, drück Pfeil links.',roll:'Die Walze dreht dich zur Seite. Mit der Pfeiltaste zur anderen Seite dagegen halten.',
   bars:'Leertaste zum Greifen und halten. Pfeiltasten holen Schwung, loslassen lässt los.',rope:'Spring ans Seil und halte die Leertaste. Pfeiltasten holen Schwung, im Vorschwung loslassen.',
   rings:'Spring an den Ring und halte die Leertaste. Pfeiltasten holen Schwung, loslassen und den nächsten Ring greifen.',
-  ladder:'Leertaste halten holt Schwung, loslassen wirft die Stange, auf der nächsten Stufe wieder drücken. Mit Pfeil hoch beim Halten fliegt sie zwei bis vier Stufen: schwer zu fangen und sehr anstrengend. Kurze Pausen bringen Kraft zurück.',
+  ladder:'Leertaste halten holt Schwung, loslassen wirft die Stange, auf der nächsten Stufe wieder drücken. Drückst du nicht genau auf Höhe der Halterung, hakt nur eine Seite ein: noch einmal kurz halten und loslassen. Mit Pfeil hoch beim Halten fliegt sie zwei bis vier Stufen: schwer zu fangen und sehr anstrengend. Kurze Pausen bringen Kraft zurück.',
   ledges:'Pfeil rechts halten zum Hangeln, je länger, desto schneller. Zweimal Leertaste springt zum nächsten Brett.',
   surf:'Lauf das Brett hoch. Wenn es kippt, spring an den Griff und halte die Leertaste bis zum Ende der Rutsche.',
   tramp:'Drück die Leertaste genau beim Aufkommen auf dem Trampolin.',wall:'Leertaste ganz schnell drücken für Tempo. Oben an der Wand nochmal Leertaste zum Greifen.',
@@ -7158,7 +7168,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   rlog:'Spring an den Stamm. Er rollt die Schiene hinunter und will dich abwerfen. Drück abwechselnd Pfeil links und Pfeil rechts im Takt des kreisenden Punkts, jeder Wechsel ist eine halbe Drehung. Zu langsam wirft dich die Fliehkraft ab, zu schnell rutschst du aus dem Griff. Kurz vor oder beim Anschlag unten Pfeil hoch.',
   whirl:'Spring ins Wirbelrad. Es rollt hinunter, wird mal schneller, mal langsamer und schaukelt dich hin und her. Drück abwechselnd Pfeil links und Pfeil rechts im Takt des kreisenden Punkts und halte den weißen Punkt im Grünen. Kurz vor oder beim Anschlag unten Pfeil hoch.',
   rtower:'Zwanzig Meter Seil. Jede Leertaste zieht dich hoch, zu schnell kostet viel Kraft. Kurze Pausen bringen sie zurück, aber die Zeit läuft.',
-  combo:'Erst zwanzig Meter Seil, dann oben die Himmelsleiter. Kraft einteilen!',
+  combo:'Erst fünfzehn Meter Seil, dann oben sechzehn Stufen Himmelsleiter. Kraft einteilen!',
   flybar:'Am Seil hoch an die lose Stange. Mit den Pfeiltasten schaukeln, Pfeil hoch springt mit der Stange zur nächsten Auflage. Nicht zu wild, sonst rutscht sie ab. Wer eine Auflage verfehlt, fällt ins Wasser. Von der letzten Auflage schwingst du dich ebenfalls mit Pfeil hoch zur Plattform, am besten ganz vorn im Schwung. Liegen die Auflagen versetzt, brauchst du nach oben vollen Schwung und springst nach unten weiter. Beim Aufstieg landest du am Ende auf einem Podest.',
   saber:'Spring an den Griff des ersten Säbelzahns und halte die Leertaste. Die Zähne drehen sich wie Propeller und tragen dich auf die andere Seite. Lass dort los, wenn der nächste Griff herankommt, und greif ihn mit der Leertaste. Vom letzten lässt du dich aufs Podest fallen.',
   hlab:'Leertaste halten und Pfeil rechts hangelt die schräge Stange entlang, bergauf kostet mehr Kraft. Am Ende pendelst du mit Pfeil links und rechts, lässt die Leertaste im Vorwärtsschwung los und drückst sie wieder, sobald an der nächsten Stange der grüne Ring erscheint. Am letzten Ende lässt du los und springst ab.',
@@ -7175,7 +7185,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   beam:'Kippst du nach links, zieh nach rechts. Kippst du nach rechts, zieh nach links.',roll:'Die Walze dreht dich zur Seite. Halten und zur anderen Seite ziehen.',
   bars:'Tippen zum Greifen und halten. Ziehen holt Schwung, loslassen lässt los.',rope:'Spring ans Seil, tippen und halten. Ziehen holt Schwung, im Vorschwung loslassen.',
   rings:'Spring an den Ring, tippen und halten. Ziehen holt Schwung, loslassen und den nächsten Ring greifen.',
-  ladder:'Halten holt Schwung, loslassen wirft die Stange, auf der nächsten Stufe tippen. Beim Loslassen hochwischen wirft zwei bis vier Stufen: schwer zu fangen und sehr anstrengend. Kurze Pausen bringen Kraft zurück.',
+  ladder:'Halten holt Schwung, loslassen wirft die Stange, auf der nächsten Stufe tippen. Tippst du nicht genau auf Höhe der Halterung, hakt nur eine Seite ein: noch einmal kurz halten und loslassen. Beim Loslassen hochwischen wirft zwei bis vier Stufen: schwer zu fangen und sehr anstrengend. Kurze Pausen bringen Kraft zurück.',
   ledges:'Halten und nach rechts ziehen zum Hangeln. Zu schnell kostet Kraft, zu langsam auch. Doppeltipp springt zum nächsten Brett.',
   surf:'Lauf das Brett hoch. Wenn es kippt, spring an den Griff und halte fest bis zum Ende der Rutsche.',
   tramp:'Tippe genau beim Aufkommen auf dem Trampolin.',wall:'Tippe ganz schnell für Tempo. Oben an der Wand tippen zum Greifen.',
@@ -7202,7 +7212,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   rlog:'Spring an den Stamm. Er rollt die Schiene hinunter und will dich abwerfen. Zeichne mit dem Finger Kreise gegen den Uhrzeigersinn, im Takt des kreisenden Punkts. Zu langsam wirft dich die Fliehkraft ab, zu schnell rutschst du aus dem Griff. Kurz vor oder beim Anschlag unten den Finger heben und nach oben wischen.',
   whirl:'Spring ins Wirbelrad. Es rollt hinunter, wird mal schneller, mal langsamer und schaukelt dich hin und her. Zeichne Kreise gegen den Uhrzeigersinn im Takt des kreisenden Punkts und halte den weißen Punkt im Grünen. Kurz vor oder beim Anschlag unten den Finger heben und nach oben wischen.',
   rtower:'Zwanzig Meter Seil. Jeder Tipp zieht dich hoch, zu schnell kostet viel Kraft. Kurze Pausen bringen sie zurück, aber die Zeit läuft.',
-  combo:'Erst zwanzig Meter Seil, dann oben die Himmelsleiter. Kraft einteilen!',
+  combo:'Erst fünfzehn Meter Seil, dann oben sechzehn Stufen Himmelsleiter. Kraft einteilen!',
   flybar:'Am Seil hoch an die lose Stange. Ziehen schaukelt, nach oben wischen springt mit der Stange zur nächsten Auflage. Nicht zu wild, sonst rutscht sie ab. Wer eine Auflage verfehlt, fällt ins Wasser. Von der letzten Auflage schwingst du dich ebenfalls mit Wischen nach oben zur Plattform, am besten ganz vorn im Schwung. Liegen die Auflagen versetzt, brauchst du nach oben vollen Schwung und springst nach unten weiter. Beim Aufstieg landest du am Ende auf einem Podest.',
   saber:'Spring an den Griff des ersten Säbelzahns und halte fest. Die Zähne drehen sich wie Propeller und tragen dich auf die andere Seite. Lass dort los, wenn der nächste Griff herankommt, und tipp, um ihn zu fassen. Vom letzten lässt du dich aufs Podest fallen.',
   hlab:'Halten und nach rechts ziehen hangelt die schräge Stange entlang, bergauf kostet mehr Kraft. Am Ende pendelst du mit Ziehen hin und her, lässt im Vorwärtsschwung los und tippst, sobald an der nächsten Stange der grüne Ring erscheint. Am letzten Ende loslassen springt ab.',
@@ -7260,6 +7270,8 @@ function ninjaEvents(S){for(const e of S.ev){
     else if(e==='tip')tone(110,.25,'sawtooth',.04)
     else if(e==='launch')tone(330,.06,'triangle',.05)
     else if(e==='catch'){tone(990,.05,'square',.05);buzz(12);if(!S.ev.some(q=>/^catch\d/.test(q)))ninjaWord(S,'Klack!','#ffc857');ninjaSnap=performance.now()/1000}
+    else if(e==='haken'){tone(260,.12,'sawtooth',.05);tone(990,.04,'square',.03);buzz([15,40,25]);ninjaWord(S,'Verhakt!','#ff9a4a')}
+    else if(e==='haken2')tone(420,.09,'triangle',.05);
     else if(/^catch[234]$/.test(e)){const n=+e[5];tone(1180,.08,'square',.05);if(!ninjaAuto)ninjaWord(S,n+' Stufen!',n>=4?'#ff6bd6':n>=3?'#58e6ff':'#7dffb0');ninjaStat(st=>{st['lad'+n]=(st['lad'+n]||0)+1})}
     else if(e==='launchx'){tone(300,.12,'triangle',.05)}
     else if(e==='reseat'){tone(200,.06,'square',.04);if(!ninjaAuto)ninjaWord(S,'Zu wenig Schwung','#cfd8e0')}
@@ -7542,7 +7554,7 @@ function ninjaMan(c,u,X,Y,S,t,L){ninjaCur=S;const N=NINJA,C=S.C;let fx=S.x,fy=S.
   if(S.freeze>0&&S.falls&&S.mode==='run'&&Math.floor(t*10)%2)return;
   const b=S.bar>=0?C.bars[S.bar]:null;
   if(S.mode==='hang'){const l=b.L-N.ARM,by=b.y+ninjaSink(S,b);hangFrom([b.x+l*Math.sin(S.th),by-l*Math.cos(S.th)],S.th,Math.max(-.6,Math.min(.6,-S.om*.09)))}
-  else if(S.mode==='ladder'){const by=b.y+S.rk*N.LAD_STEP+S.lby,k=S.lf?Math.max(0,Math.min(1,S.lvv/4)):S.lc;hl=hr=[b.x,by];sh=[b.x-.02,by-.5];hip=[b.x-.08,by-1.12+.15*k];head=[sh[0]-.06,sh[1]+.2];fl=[hip[0]+.25+.35*k,hip[1]-.8+.45*k];fr=[hip[0]+.15+.3*k,hip[1]-.82+.4*k]}
+  else if(S.mode==='ladder'){const by=b.y+S.rk*N.LAD_STEP+S.lby-(ninjaHakenEnden(S)[0]+ninjaHakenEnden(S)[1])/2,k=S.lf?Math.max(0,Math.min(1,S.lvv/4)):S.lc;hl=hr=[b.x,by];sh=[b.x-.02,by-.5];hip=[b.x-.08,by-1.12+.15*k];head=[sh[0]-.06,sh[1]+.2];fl=[hip[0]+.25+.35*k,hip[1]-.8+.45*k];fr=[hip[0]+.15+.3*k,hip[1]-.82+.4*k]}
   else if(S.mode==='ledge'){const[hx,hy]=b.path?ninjaPathPt(b,S.ls):[b.x0+S.ls,b.y],sw=Math.sin(S.ls*7)*.12;hangFrom([hx,hy],0,0);hl=[hx-.12+sw,hy];hr=[hx+.12-sw,hy];fl=[hip[0]+.25,hip[1]-.8];fr=[hip[0]+.3,hip[1]-.7]}
   else if(S.mode==='slide'&&b.curve){/* Kurvenrutsche: Hände am Griff auf der Schiene, der Körper hängt quer zur Schiene und schwingt mit jeder Biegung mit */const[rx,ry,ra]=ninjaRail(b,S.su);hangFrom([rx,ry-.35],Math.max(-.75,Math.min(.75,ra*.8)),Math.max(-.5,Math.min(.5,ra*.5)))}
   else if(S.mode==='slide'){const dx=b.x1-b.x0,dy=b.y1-b.y0,L2=Math.hypot(dx,dy),q=S.su/L2;hangFrom([b.x0+dx*q,b.y0+dy*q-.35],-.25,.4)}
@@ -7582,10 +7594,11 @@ function ninjaLadder(c,u,X,Y,S,b,k,wy){const N=NINJA,st=N.LAD_STEP,top=b.y+b.n*s
       const path=()=>{c.beginPath();c.moveTo(X(e),Y(y-.12));c.lineTo(X(e-.32),Y(y+.12));c.lineTo(X(e-.32),Y(y+.24));c.stroke()};
       c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=u*.13;path();c.strokeStyle=col;c.lineWidth=u*.09;path();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=u*.025;c.beginPath();c.moveTo(X(e),Y(y-.1));c.lineTo(X(e-.3),Y(y+.13));c.stroke()}c.lineCap='butt';c.lineJoin='miter'};
   rail(b.x+dx+sh,dz/2,true);hooks(b.x+dx+sh,dz/2,true);
-  /* Stange: dick, metallisch, orange Endkappen */const ax=X(b.x-dx+sh-.2),ay=Y(yb-dz/2),bx2=X(b.x+dx+sh-.2),by2=Y(yb+dz/2);
+  /* Stange: dick, metallisch, orange Endkappen */const ax=X(b.x-dx+sh-.2),[hv,hh]=on?ninjaHakenEnden(S):[0,0],ay=Y(yb-dz/2-hv),bx2=X(b.x+dx+sh-.2),by2=Y(yb+dz/2-hh);
   c.lineCap='round';c.strokeStyle='#2a2f3e';c.lineWidth=u*.22;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx2,by2);c.stroke();c.strokeStyle='#aeb8c8';c.lineWidth=u*.17;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx2,by2);c.stroke();
   c.strokeStyle='#eef3fa';c.lineWidth=u*.07;c.beginPath();c.moveTo(ax,ay-u*.04);c.lineTo(bx2,by2-u*.04);c.stroke();c.lineCap='butt';
   for(const[x,y]of[[ax,ay],[bx2,by2]]){c.fillStyle='#ff7a2a';c.beginPath();c.ellipse(x,y,u*.06,u*.11,-.4,0,7);c.fill();c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.ellipse(x-u*.015,y-u*.03,u*.02,u*.04,-.4,0,7);c.fill()}
+  if(on&&S.lhk&&!S.lhp)for(const[x,y,q]of[[ax,ay,hv],[bx2,by2,hh]])if(q){c.strokeStyle='rgba(255,122,42,'+(.55+.4*Math.sin(S.t*14))+')';c.lineWidth=u*.07;c.beginPath();c.arc(x,y,u*.3,0,7);c.stroke()}
   if(on&&sn<.25){const a=1-sn/.25;c.save();c.globalAlpha=a;c.strokeStyle='#fff6c8';c.lineWidth=u*.035;for(const[x,y]of[[ax,ay],[bx2,by2]])for(let q=0;q<6;q++){const w=q*Math.PI/3,r0=u*.13,r1=u*(.22+.18*(1-a));c.beginPath();c.moveTo(x+Math.cos(w)*r0,y+Math.sin(w)*r0);c.lineTo(x+Math.cos(w)*r1,y+Math.sin(w)*r1);c.stroke()}c.restore()}
   rail(b.x-dx+sh,-dz/2,false);hooks(b.x-dx+sh,-dz/2,false)}
 /* ---------- Effekte der besonderen Shop-Sachen: Glitzerspur mit verblassenden Schatten, Goldfunken, Feuerstoß der Raketenschuhe ---------- */
@@ -7666,7 +7679,7 @@ function ninjaHelp(){const s=openSheet(`<div class="sh-head"><h2>So geht Ninja G
  <ul class="rules"><li><i>1</i><span><b>Springen:</b> Die Figur läuft von allein. Tippe kurz vor der Kante. Auf den Chaosbällen stehst du still, die Kugel trägt dich weg, also schnell weiterspringen.</span></li>
  <li><i>2</i><span><b>Balancieren:</b> Halten und ziehen. Kippst du nach links, zieh nach rechts. Halte den weißen Punkt im grünen Bereich.</span></li>
  <li><i>3</i><span><b>Schwingen:</b> Im Flug tippen, wenn Stange, Seil oder Ring grün aufleuchten, und halten. Ziehen holt Schwung, loslassen lässt los, wieder tippen greift. Schnell nachgreifen ergibt einen Flow.</span></li>
- <li><i>4</i><span><b>Himmelsleiter:</b> Halten holt Schwung, loslassen wirft die Stange hoch. Tippe genau, wenn sie die nächste Stufe erreicht. Mit zu wenig Schwung fällt sie zurück, wer falsch tippt, fällt ins Wasser. Der grüne Strich in der Schwunganzeige ist der beste Moment zum Loslassen.</span></li>
+ <li><i>4</i><span><b>Himmelsleiter:</b> Halten holt Schwung, loslassen wirft die Stange hoch. Tippe genau, wenn sie die nächste Stufe erreicht, dann leuchtet der grüne Ring. Etwas daneben hakt nur eine Seite ein: Halte noch einmal kurz und lass los, das kostet Zeit und Kraft. Mit zu wenig Schwung fällt sie zurück, wer falsch tippt, fällt ins Wasser. Der grüne Strich in der Schwunganzeige ist der beste Moment zum Loslassen.</span></li>
  <li><i>5</i><span><b>Fingerleisten:</b> Halten und nach rechts ziehen zum Hangeln. Der obere Balken ist deine Kraft, der untere dein Tempo. Im grünen Bereich hält die Kraft am längsten. Ein Doppeltipp springt zum nächsten Brett. Wird die Kraft knapp, vibriert das Handy.</span></li>
  <li><i>+</i><span><b>Griffkraft:</b> An Hängetrommeln ziehst du die Trommel herum und greifst oben um. An Rädern schwingst du an einer Hand unter dem Rad durch und tippst ganz vorne für das nächste Rad. An der Sprossenleiter tippst du, wenn der Punkt über dir grün ist. Am Boxsack holst du Schwung und greifst das Seil, am Seil tippst du dich hoch. Vom Trapez wischst du nach oben ans Netz und hangelst dich im Takt durch. An der Kurvenrutsche lässt du auf dem letzten Anstieg los, sonst rutschst du zurück.</span></li>
  <li><i>+</i><span><b>Neue Hindernisse:</b> Auf dem Pendel-Stamm balancierst du und wischst nach oben zum Absprung. Am Schleudergang ziehst du nach hinten und lässt los. Beim Hangel-Mikado hältst du dich an senkrechten Stangen fest, rutschst dabei langsam ab und fliegst mit Schwung zur nächsten. Domino-Klötze kippen weg, also nicht stehen bleiben.</span></li>
@@ -9000,9 +9013,10 @@ const ninjaGeraete = (() => {
       }
       c.lineCap = 'butt'; c.lineJoin = 'miter'
     }
-    holm(b.x + 0.36, 0.2, true); const ax = X(b.x - 0.9), ay = Y(yb - 0.2), bx = X(b.x + 0.14), by = Y(yb + 0.2)
+    holm(b.x + 0.36, 0.2, true); const [hv, hh] = on ? ninjaHakenEnden(S) : [0, 0], ax = X(b.x - 0.9), ay = Y(yb - 0.2 - hv), bx = X(b.x + 0.14), by = Y(yb + 0.2 - hh)
     stange(c, ax, ay, bx, by, u * 0.17); c.fillStyle = ROT(); for (const [x, y] of [[ax, ay], [bx, by]]) { c.beginPath(); c.ellipse(x, y, u * 0.06, u * 0.12, -0.4, 0, TAU); c.fill() }
     holm(b.x - 0.64, -0.2, false)
+    if (on && S.lhk && !S.lhp) for (const [x, y, q] of [[ax, ay, hv], [bx, by, hh]]) if (q) { c.strokeStyle = `rgba(255,140,60,${0.6 + 0.35 * Math.sin(S.t * 14)})`; c.lineWidth = u * 0.07; c.beginPath(); c.arc(x, y, u * 0.32, 0, TAU); c.stroke() }
     if (on && sn < 0.25) { const a = 1 - sn / 0.25; for (const [x, y] of [[ax, ay], [bx, by]]) { glow(c, x, y, u * 0.9, '255,230,150', a); c.globalAlpha = a; c.strokeStyle = '#fff6c8'; c.lineWidth = u * 0.035; for (let q = 0; q < 6; q++) { const w = q * Math.PI / 3; c.beginPath(); c.moveTo(x + Math.cos(w) * u * 0.13, y + Math.sin(w) * u * 0.13); c.lineTo(x + Math.cos(w) * u * (0.4 - 0.18 * a), y + Math.sin(w) * u * (0.4 - 0.18 * a)); c.stroke() } c.globalAlpha = 1 } }
   }
   /* Fingerleisten und Rohr-Labyrinth: Tafel hinter der Figur */
@@ -9385,7 +9399,9 @@ const ninjaFigur = (() => {
     }
     if (m === 'ladder') { /* Himmelsleiter: Stange breit gefasst, Knie anziehen, dann den Körper hochreißen */
       const by = J.hl[1], x = b.x - 0.38, k = clamp(S.lf ? S.lvv / 4 : 0, 0, 1), l = S.lf ? 0 : S.lc || 0, ab = S.lf && S.lvv < 0 ? 1 : 0
-      N.hl = [x + 0.27, by + 0.1]; N.hr = [x - 0.27, by - 0.1]; N.sh = [x, by - 0.52 + 0.2 * k - 0.05 * l]; N.head = [x + 0.02, N.sh[1] + 0.22]; N.hip = [x - 0.06 * l, N.sh[1] - 0.62 + 0.1 * l]
+      const [hv, hh] = ninjaHakenEnden(S), sch = (hv - hh) * 0.26, zieh = S.lhk && S.lhp ? Math.sin(Math.PI * S.lhp) : 0
+      N.hl = [x + 0.27, by + 0.1 + sch]; N.hr = [x - 0.27, by - 0.1 - sch]; N.sh = [x, by - 0.52 + 0.2 * k - 0.05 * l]; N.head = [x + 0.02, N.sh[1] + 0.22]; N.hip = [x - 0.06 * l, N.sh[1] - 0.62 + 0.1 * l]
+      if (S.lhk) { const s = Math.sign(hv - hh), z = S.lhp ? 0 : Math.sin(S.t * 7); N.sh[0] += 0.07 * s + 0.02 * z; N.sh[1] += 0.12 * zieh; N.head[0] += 0.06 * s; N.head[1] += 0.12 * zieh; N.hip[0] -= 0.1 * s - 0.07 * z; N.hip[1] += 0.18 * zieh }
       N.fl = [N.hip[0] + 0.12 + 0.3 * l + 0.05 * ab, N.hip[1] - 0.94 + 0.5 * l + 0.06 * k]; N.fr = [N.hip[0] - 0.06 + 0.3 * l - 0.12 * k, N.hip[1] - 0.93 + 0.44 * l + 0.14 * k]
       return N
     }

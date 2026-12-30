@@ -8,7 +8,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   beam:'Kippst du nach links, drück Pfeil rechts. Kippst du nach rechts, drück Pfeil links.',roll:'Die Walze dreht dich zur Seite. Mit der Pfeiltaste zur anderen Seite dagegen halten.',
   bars:'Leertaste zum Greifen und halten. Pfeiltasten holen Schwung, loslassen lässt los.',rope:'Spring ans Seil und halte die Leertaste. Pfeiltasten holen Schwung, im Vorschwung loslassen.',
   rings:'Spring an den Ring und halte die Leertaste. Pfeiltasten holen Schwung, loslassen und den nächsten Ring greifen.',
-  ladder:'Leertaste halten holt Schwung, loslassen wirft die Stange, auf der nächsten Stufe wieder drücken. Mit Pfeil hoch beim Halten fliegt sie zwei bis vier Stufen: schwer zu fangen und sehr anstrengend. Kurze Pausen bringen Kraft zurück.',
+  ladder:'Leertaste halten holt Schwung, loslassen wirft die Stange, auf der nächsten Stufe wieder drücken. Drückst du nicht genau auf Höhe der Halterung, hakt nur eine Seite ein: noch einmal kurz halten und loslassen. Mit Pfeil hoch beim Halten fliegt sie zwei bis vier Stufen: schwer zu fangen und sehr anstrengend. Kurze Pausen bringen Kraft zurück.',
   ledges:'Pfeil rechts halten zum Hangeln, je länger, desto schneller. Zweimal Leertaste springt zum nächsten Brett.',
   surf:'Lauf das Brett hoch. Wenn es kippt, spring an den Griff und halte die Leertaste bis zum Ende der Rutsche.',
   tramp:'Drück die Leertaste genau beim Aufkommen auf dem Trampolin.',wall:'Leertaste ganz schnell drücken für Tempo. Oben an der Wand nochmal Leertaste zum Greifen.',
@@ -35,7 +35,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   rlog:'Spring an den Stamm. Er rollt die Schiene hinunter und will dich abwerfen. Drück abwechselnd Pfeil links und Pfeil rechts im Takt des kreisenden Punkts, jeder Wechsel ist eine halbe Drehung. Zu langsam wirft dich die Fliehkraft ab, zu schnell rutschst du aus dem Griff. Kurz vor oder beim Anschlag unten Pfeil hoch.',
   whirl:'Spring ins Wirbelrad. Es rollt hinunter, wird mal schneller, mal langsamer und schaukelt dich hin und her. Drück abwechselnd Pfeil links und Pfeil rechts im Takt des kreisenden Punkts und halte den weißen Punkt im Grünen. Kurz vor oder beim Anschlag unten Pfeil hoch.',
   rtower:'Zwanzig Meter Seil. Jede Leertaste zieht dich hoch, zu schnell kostet viel Kraft. Kurze Pausen bringen sie zurück, aber die Zeit läuft.',
-  combo:'Erst zwanzig Meter Seil, dann oben die Himmelsleiter. Kraft einteilen!',
+  combo:'Erst fünfzehn Meter Seil, dann oben sechzehn Stufen Himmelsleiter. Kraft einteilen!',
   flybar:'Am Seil hoch an die lose Stange. Mit den Pfeiltasten schaukeln, Pfeil hoch springt mit der Stange zur nächsten Auflage. Nicht zu wild, sonst rutscht sie ab. Wer eine Auflage verfehlt, fällt ins Wasser. Von der letzten Auflage schwingst du dich ebenfalls mit Pfeil hoch zur Plattform, am besten ganz vorn im Schwung. Liegen die Auflagen versetzt, brauchst du nach oben vollen Schwung und springst nach unten weiter. Beim Aufstieg landest du am Ende auf einem Podest.',
   saber:'Spring an den Griff des ersten Säbelzahns und halte die Leertaste. Die Zähne drehen sich wie Propeller und tragen dich auf die andere Seite. Lass dort los, wenn der nächste Griff herankommt, und greif ihn mit der Leertaste. Vom letzten lässt du dich aufs Podest fallen.',
   hlab:'Leertaste halten und Pfeil rechts hangelt die schräge Stange entlang, bergauf kostet mehr Kraft. Am Ende pendelst du mit Pfeil links und rechts, lässt die Leertaste im Vorwärtsschwung los und drückst sie wieder, sobald an der nächsten Stange der grüne Ring erscheint. Am letzten Ende lässt du los und springst ab.',
@@ -52,7 +52,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   beam:'Kippst du nach links, zieh nach rechts. Kippst du nach rechts, zieh nach links.',roll:'Die Walze dreht dich zur Seite. Halten und zur anderen Seite ziehen.',
   bars:'Tippen zum Greifen und halten. Ziehen holt Schwung, loslassen lässt los.',rope:'Spring ans Seil, tippen und halten. Ziehen holt Schwung, im Vorschwung loslassen.',
   rings:'Spring an den Ring, tippen und halten. Ziehen holt Schwung, loslassen und den nächsten Ring greifen.',
-  ladder:'Halten holt Schwung, loslassen wirft die Stange, auf der nächsten Stufe tippen. Beim Loslassen hochwischen wirft zwei bis vier Stufen: schwer zu fangen und sehr anstrengend. Kurze Pausen bringen Kraft zurück.',
+  ladder:'Halten holt Schwung, loslassen wirft die Stange, auf der nächsten Stufe tippen. Tippst du nicht genau auf Höhe der Halterung, hakt nur eine Seite ein: noch einmal kurz halten und loslassen. Beim Loslassen hochwischen wirft zwei bis vier Stufen: schwer zu fangen und sehr anstrengend. Kurze Pausen bringen Kraft zurück.',
   ledges:'Halten und nach rechts ziehen zum Hangeln. Zu schnell kostet Kraft, zu langsam auch. Doppeltipp springt zum nächsten Brett.',
   surf:'Lauf das Brett hoch. Wenn es kippt, spring an den Griff und halte fest bis zum Ende der Rutsche.',
   tramp:'Tippe genau beim Aufkommen auf dem Trampolin.',wall:'Tippe ganz schnell für Tempo. Oben an der Wand tippen zum Greifen.',
@@ -79,7 +79,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   rlog:'Spring an den Stamm. Er rollt die Schiene hinunter und will dich abwerfen. Zeichne mit dem Finger Kreise gegen den Uhrzeigersinn, im Takt des kreisenden Punkts. Zu langsam wirft dich die Fliehkraft ab, zu schnell rutschst du aus dem Griff. Kurz vor oder beim Anschlag unten den Finger heben und nach oben wischen.',
   whirl:'Spring ins Wirbelrad. Es rollt hinunter, wird mal schneller, mal langsamer und schaukelt dich hin und her. Zeichne Kreise gegen den Uhrzeigersinn im Takt des kreisenden Punkts und halte den weißen Punkt im Grünen. Kurz vor oder beim Anschlag unten den Finger heben und nach oben wischen.',
   rtower:'Zwanzig Meter Seil. Jeder Tipp zieht dich hoch, zu schnell kostet viel Kraft. Kurze Pausen bringen sie zurück, aber die Zeit läuft.',
-  combo:'Erst zwanzig Meter Seil, dann oben die Himmelsleiter. Kraft einteilen!',
+  combo:'Erst fünfzehn Meter Seil, dann oben sechzehn Stufen Himmelsleiter. Kraft einteilen!',
   flybar:'Am Seil hoch an die lose Stange. Ziehen schaukelt, nach oben wischen springt mit der Stange zur nächsten Auflage. Nicht zu wild, sonst rutscht sie ab. Wer eine Auflage verfehlt, fällt ins Wasser. Von der letzten Auflage schwingst du dich ebenfalls mit Wischen nach oben zur Plattform, am besten ganz vorn im Schwung. Liegen die Auflagen versetzt, brauchst du nach oben vollen Schwung und springst nach unten weiter. Beim Aufstieg landest du am Ende auf einem Podest.',
   saber:'Spring an den Griff des ersten Säbelzahns und halte fest. Die Zähne drehen sich wie Propeller und tragen dich auf die andere Seite. Lass dort los, wenn der nächste Griff herankommt, und tipp, um ihn zu fassen. Vom letzten lässt du dich aufs Podest fallen.',
   hlab:'Halten und nach rechts ziehen hangelt die schräge Stange entlang, bergauf kostet mehr Kraft. Am Ende pendelst du mit Ziehen hin und her, lässt im Vorwärtsschwung los und tippst, sobald an der nächsten Stange der grüne Ring erscheint. Am letzten Ende loslassen springt ab.',
@@ -137,6 +137,8 @@ function ninjaEvents(S){for(const e of S.ev){
     else if(e==='tip')tone(110,.25,'sawtooth',.04)
     else if(e==='launch')tone(330,.06,'triangle',.05)
     else if(e==='catch'){tone(990,.05,'square',.05);buzz(12);if(!S.ev.some(q=>/^catch\d/.test(q)))ninjaWord(S,'Klack!','#ffc857');ninjaSnap=performance.now()/1000}
+    else if(e==='haken'){tone(260,.12,'sawtooth',.05);tone(990,.04,'square',.03);buzz([15,40,25]);ninjaWord(S,'Verhakt!','#ff9a4a')}
+    else if(e==='haken2')tone(420,.09,'triangle',.05);
     else if(/^catch[234]$/.test(e)){const n=+e[5];tone(1180,.08,'square',.05);if(!ninjaAuto)ninjaWord(S,n+' Stufen!',n>=4?'#ff6bd6':n>=3?'#58e6ff':'#7dffb0');ninjaStat(st=>{st['lad'+n]=(st['lad'+n]||0)+1})}
     else if(e==='launchx'){tone(300,.12,'triangle',.05)}
     else if(e==='reseat'){tone(200,.06,'square',.04);if(!ninjaAuto)ninjaWord(S,'Zu wenig Schwung','#cfd8e0')}
@@ -419,7 +421,7 @@ function ninjaMan(c,u,X,Y,S,t,L){ninjaCur=S;const N=NINJA,C=S.C;let fx=S.x,fy=S.
   if(S.freeze>0&&S.falls&&S.mode==='run'&&Math.floor(t*10)%2)return;
   const b=S.bar>=0?C.bars[S.bar]:null;
   if(S.mode==='hang'){const l=b.L-N.ARM,by=b.y+ninjaSink(S,b);hangFrom([b.x+l*Math.sin(S.th),by-l*Math.cos(S.th)],S.th,Math.max(-.6,Math.min(.6,-S.om*.09)))}
-  else if(S.mode==='ladder'){const by=b.y+S.rk*N.LAD_STEP+S.lby,k=S.lf?Math.max(0,Math.min(1,S.lvv/4)):S.lc;hl=hr=[b.x,by];sh=[b.x-.02,by-.5];hip=[b.x-.08,by-1.12+.15*k];head=[sh[0]-.06,sh[1]+.2];fl=[hip[0]+.25+.35*k,hip[1]-.8+.45*k];fr=[hip[0]+.15+.3*k,hip[1]-.82+.4*k]}
+  else if(S.mode==='ladder'){const by=b.y+S.rk*N.LAD_STEP+S.lby-(ninjaHakenEnden(S)[0]+ninjaHakenEnden(S)[1])/2,k=S.lf?Math.max(0,Math.min(1,S.lvv/4)):S.lc;hl=hr=[b.x,by];sh=[b.x-.02,by-.5];hip=[b.x-.08,by-1.12+.15*k];head=[sh[0]-.06,sh[1]+.2];fl=[hip[0]+.25+.35*k,hip[1]-.8+.45*k];fr=[hip[0]+.15+.3*k,hip[1]-.82+.4*k]}
   else if(S.mode==='ledge'){const[hx,hy]=b.path?ninjaPathPt(b,S.ls):[b.x0+S.ls,b.y],sw=Math.sin(S.ls*7)*.12;hangFrom([hx,hy],0,0);hl=[hx-.12+sw,hy];hr=[hx+.12-sw,hy];fl=[hip[0]+.25,hip[1]-.8];fr=[hip[0]+.3,hip[1]-.7]}
   else if(S.mode==='slide'&&b.curve){/* Kurvenrutsche: Hände am Griff auf der Schiene, der Körper hängt quer zur Schiene und schwingt mit jeder Biegung mit */const[rx,ry,ra]=ninjaRail(b,S.su);hangFrom([rx,ry-.35],Math.max(-.75,Math.min(.75,ra*.8)),Math.max(-.5,Math.min(.5,ra*.5)))}
   else if(S.mode==='slide'){const dx=b.x1-b.x0,dy=b.y1-b.y0,L2=Math.hypot(dx,dy),q=S.su/L2;hangFrom([b.x0+dx*q,b.y0+dy*q-.35],-.25,.4)}
@@ -459,10 +461,11 @@ function ninjaLadder(c,u,X,Y,S,b,k,wy){const N=NINJA,st=N.LAD_STEP,top=b.y+b.n*s
       const path=()=>{c.beginPath();c.moveTo(X(e),Y(y-.12));c.lineTo(X(e-.32),Y(y+.12));c.lineTo(X(e-.32),Y(y+.24));c.stroke()};
       c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=u*.13;path();c.strokeStyle=col;c.lineWidth=u*.09;path();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=u*.025;c.beginPath();c.moveTo(X(e),Y(y-.1));c.lineTo(X(e-.3),Y(y+.13));c.stroke()}c.lineCap='butt';c.lineJoin='miter'};
   rail(b.x+dx+sh,dz/2,true);hooks(b.x+dx+sh,dz/2,true);
-  /* Stange: dick, metallisch, orange Endkappen */const ax=X(b.x-dx+sh-.2),ay=Y(yb-dz/2),bx2=X(b.x+dx+sh-.2),by2=Y(yb+dz/2);
+  /* Stange: dick, metallisch, orange Endkappen */const ax=X(b.x-dx+sh-.2),[hv,hh]=on?ninjaHakenEnden(S):[0,0],ay=Y(yb-dz/2-hv),bx2=X(b.x+dx+sh-.2),by2=Y(yb+dz/2-hh);
   c.lineCap='round';c.strokeStyle='#2a2f3e';c.lineWidth=u*.22;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx2,by2);c.stroke();c.strokeStyle='#aeb8c8';c.lineWidth=u*.17;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx2,by2);c.stroke();
   c.strokeStyle='#eef3fa';c.lineWidth=u*.07;c.beginPath();c.moveTo(ax,ay-u*.04);c.lineTo(bx2,by2-u*.04);c.stroke();c.lineCap='butt';
   for(const[x,y]of[[ax,ay],[bx2,by2]]){c.fillStyle='#ff7a2a';c.beginPath();c.ellipse(x,y,u*.06,u*.11,-.4,0,7);c.fill();c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.ellipse(x-u*.015,y-u*.03,u*.02,u*.04,-.4,0,7);c.fill()}
+  if(on&&S.lhk&&!S.lhp)for(const[x,y,q]of[[ax,ay,hv],[bx2,by2,hh]])if(q){c.strokeStyle='rgba(255,122,42,'+(.55+.4*Math.sin(S.t*14))+')';c.lineWidth=u*.07;c.beginPath();c.arc(x,y,u*.3,0,7);c.stroke()}
   if(on&&sn<.25){const a=1-sn/.25;c.save();c.globalAlpha=a;c.strokeStyle='#fff6c8';c.lineWidth=u*.035;for(const[x,y]of[[ax,ay],[bx2,by2]])for(let q=0;q<6;q++){const w=q*Math.PI/3,r0=u*.13,r1=u*(.22+.18*(1-a));c.beginPath();c.moveTo(x+Math.cos(w)*r0,y+Math.sin(w)*r0);c.lineTo(x+Math.cos(w)*r1,y+Math.sin(w)*r1);c.stroke()}c.restore()}
   rail(b.x-dx+sh,-dz/2,false);hooks(b.x-dx+sh,-dz/2,false)}
 /* ---------- Effekte der besonderen Shop-Sachen: Glitzerspur mit verblassenden Schatten, Goldfunken, Feuerstoß der Raketenschuhe ---------- */
@@ -543,7 +546,7 @@ function ninjaHelp(){const s=openSheet(`<div class="sh-head"><h2>So geht Ninja G
  <ul class="rules"><li><i>1</i><span><b>Springen:</b> Die Figur läuft von allein. Tippe kurz vor der Kante. Auf den Chaosbällen stehst du still, die Kugel trägt dich weg, also schnell weiterspringen.</span></li>
  <li><i>2</i><span><b>Balancieren:</b> Halten und ziehen. Kippst du nach links, zieh nach rechts. Halte den weißen Punkt im grünen Bereich.</span></li>
  <li><i>3</i><span><b>Schwingen:</b> Im Flug tippen, wenn Stange, Seil oder Ring grün aufleuchten, und halten. Ziehen holt Schwung, loslassen lässt los, wieder tippen greift. Schnell nachgreifen ergibt einen Flow.</span></li>
- <li><i>4</i><span><b>Himmelsleiter:</b> Halten holt Schwung, loslassen wirft die Stange hoch. Tippe genau, wenn sie die nächste Stufe erreicht. Mit zu wenig Schwung fällt sie zurück, wer falsch tippt, fällt ins Wasser. Der grüne Strich in der Schwunganzeige ist der beste Moment zum Loslassen.</span></li>
+ <li><i>4</i><span><b>Himmelsleiter:</b> Halten holt Schwung, loslassen wirft die Stange hoch. Tippe genau, wenn sie die nächste Stufe erreicht, dann leuchtet der grüne Ring. Etwas daneben hakt nur eine Seite ein: Halte noch einmal kurz und lass los, das kostet Zeit und Kraft. Mit zu wenig Schwung fällt sie zurück, wer falsch tippt, fällt ins Wasser. Der grüne Strich in der Schwunganzeige ist der beste Moment zum Loslassen.</span></li>
  <li><i>5</i><span><b>Fingerleisten:</b> Halten und nach rechts ziehen zum Hangeln. Der obere Balken ist deine Kraft, der untere dein Tempo. Im grünen Bereich hält die Kraft am längsten. Ein Doppeltipp springt zum nächsten Brett. Wird die Kraft knapp, vibriert das Handy.</span></li>
  <li><i>+</i><span><b>Griffkraft:</b> An Hängetrommeln ziehst du die Trommel herum und greifst oben um. An Rädern schwingst du an einer Hand unter dem Rad durch und tippst ganz vorne für das nächste Rad. An der Sprossenleiter tippst du, wenn der Punkt über dir grün ist. Am Boxsack holst du Schwung und greifst das Seil, am Seil tippst du dich hoch. Vom Trapez wischst du nach oben ans Netz und hangelst dich im Takt durch. An der Kurvenrutsche lässt du auf dem letzten Anstieg los, sonst rutschst du zurück.</span></li>
  <li><i>+</i><span><b>Neue Hindernisse:</b> Auf dem Pendel-Stamm balancierst du und wischst nach oben zum Absprung. Am Schleudergang ziehst du nach hinten und lässt los. Beim Hangel-Mikado hältst du dich an senkrechten Stangen fest, rutschst dabei langsam ab und fliegst mit Schwung zur nächsten. Domino-Klötze kippen weg, also nicht stehen bleiben.</span></li>

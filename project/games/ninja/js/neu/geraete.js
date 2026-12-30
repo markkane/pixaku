@@ -124,9 +124,10 @@ const ninjaGeraete = (() => {
       }
       c.lineCap = 'butt'; c.lineJoin = 'miter'
     }
-    holm(b.x + 0.36, 0.2, true); const ax = X(b.x - 0.9), ay = Y(yb - 0.2), bx = X(b.x + 0.14), by = Y(yb + 0.2)
+    holm(b.x + 0.36, 0.2, true); const [hv, hh] = on ? ninjaHakenEnden(S) : [0, 0], ax = X(b.x - 0.9), ay = Y(yb - 0.2 - hv), bx = X(b.x + 0.14), by = Y(yb + 0.2 - hh)
     stange(c, ax, ay, bx, by, u * 0.17); c.fillStyle = ROT(); for (const [x, y] of [[ax, ay], [bx, by]]) { c.beginPath(); c.ellipse(x, y, u * 0.06, u * 0.12, -0.4, 0, TAU); c.fill() }
     holm(b.x - 0.64, -0.2, false)
+    if (on && S.lhk && !S.lhp) for (const [x, y, q] of [[ax, ay, hv], [bx, by, hh]]) if (q) { c.strokeStyle = `rgba(255,140,60,${0.6 + 0.35 * Math.sin(S.t * 14)})`; c.lineWidth = u * 0.07; c.beginPath(); c.arc(x, y, u * 0.32, 0, TAU); c.stroke() }
     if (on && sn < 0.25) { const a = 1 - sn / 0.25; for (const [x, y] of [[ax, ay], [bx, by]]) { glow(c, x, y, u * 0.9, '255,230,150', a); c.globalAlpha = a; c.strokeStyle = '#fff6c8'; c.lineWidth = u * 0.035; for (let q = 0; q < 6; q++) { const w = q * Math.PI / 3; c.beginPath(); c.moveTo(x + Math.cos(w) * u * 0.13, y + Math.sin(w) * u * 0.13); c.lineTo(x + Math.cos(w) * u * (0.4 - 0.18 * a), y + Math.sin(w) * u * (0.4 - 0.18 * a)); c.stroke() } c.globalAlpha = 1 } }
   }
   /* Fingerleisten und Rohr-Labyrinth: Tafel hinter der Figur */

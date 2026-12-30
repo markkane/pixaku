@@ -70,9 +70,16 @@ function ladder(n, tactic, sd, seed, k) {
   let throws = 0
   let miss = 0
   let pause = 0
+  let hook = 0
   while (S.mode === 'ladder' && S.t - t0 < 120) {
     const inp = { down: false, tap: false, ix: 0 }
-    if (!S.lf) {
+    if (S.lhk) {
+      /* verhakt: nach kurzer Schrecksekunde halten und loslassen */
+      tapAt = null
+      hook += H
+      inp.down = hook > 0.15 && S.lc < 0.45 && !S.lhp
+    } else if (!S.lf) {
+      hook = 0
       if (tapAt !== null) {
         tapAt = null
         if (S.rk < aim) miss++

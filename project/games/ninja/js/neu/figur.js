@@ -113,7 +113,9 @@ const ninjaFigur = (() => {
     }
     if (m === 'ladder') { /* Himmelsleiter: Stange breit gefasst, Knie anziehen, dann den Körper hochreißen */
       const by = J.hl[1], x = b.x - 0.38, k = clamp(S.lf ? S.lvv / 4 : 0, 0, 1), l = S.lf ? 0 : S.lc || 0, ab = S.lf && S.lvv < 0 ? 1 : 0
-      N.hl = [x + 0.27, by + 0.1]; N.hr = [x - 0.27, by - 0.1]; N.sh = [x, by - 0.52 + 0.2 * k - 0.05 * l]; N.head = [x + 0.02, N.sh[1] + 0.22]; N.hip = [x - 0.06 * l, N.sh[1] - 0.62 + 0.1 * l]
+      const [hv, hh] = ninjaHakenEnden(S), sch = (hv - hh) * 0.26, zieh = S.lhk && S.lhp ? Math.sin(Math.PI * S.lhp) : 0
+      N.hl = [x + 0.27, by + 0.1 + sch]; N.hr = [x - 0.27, by - 0.1 - sch]; N.sh = [x, by - 0.52 + 0.2 * k - 0.05 * l]; N.head = [x + 0.02, N.sh[1] + 0.22]; N.hip = [x - 0.06 * l, N.sh[1] - 0.62 + 0.1 * l]
+      if (S.lhk) { const s = Math.sign(hv - hh), z = S.lhp ? 0 : Math.sin(S.t * 7); N.sh[0] += 0.07 * s + 0.02 * z; N.sh[1] += 0.12 * zieh; N.head[0] += 0.06 * s; N.head[1] += 0.12 * zieh; N.hip[0] -= 0.1 * s - 0.07 * z; N.hip[1] += 0.18 * zieh }
       N.fl = [N.hip[0] + 0.12 + 0.3 * l + 0.05 * ab, N.hip[1] - 0.94 + 0.5 * l + 0.06 * k]; N.fr = [N.hip[0] - 0.06 + 0.3 * l - 0.12 * k, N.hip[1] - 0.93 + 0.44 * l + 0.14 * k]
       return N
     }
