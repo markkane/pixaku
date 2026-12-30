@@ -2,7 +2,8 @@
 const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Marke: Eine eigenständige App aus diesem Rahmen setzt vor dem Rahmen window.SHELL_BRAND={store:'präfix.',skin:'rund'}.
-   store trennt ihre Spielstände von anderen Apps derselben Adresse, skin legt den Look fest und blendet die Wahl in den Optionen aus. */
+   store trennt ihre Spielstände von anderen Apps derselben Adresse, skin legt den Look fest und blendet die Wahl in den Optionen aus.
+   info ist HTML für das Blatt „Datenschutz und Lizenzen“, das die App aus dem Store in den Optionen zeigt. */
 const BRAND=window.SHELL_BRAND||{},STORE_PRE=BRAND.store||'pixaku.';
 const store={get(k,d){try{const v=localStorage.getItem(STORE_PRE+k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(STORE_PRE+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(STORE_PRE+k)}catch(e){}}};
