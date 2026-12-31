@@ -155,8 +155,8 @@
 #questApp .lvb .st i{color:#dcc9a0}
 #questApp .lvb small{color:#8d2450;font-size:11px;line-height:9px;min-height:11px;letter-spacing:0}
 #questApp .lw .lvb.cur{background:#ffd23f;border-color:#fff0a8 #eba823 #d98d12 #ffe27a;box-shadow:0 5px 0 #a9650a;color:var(--ink)}
-#questApp .lw .lvb.lock{opacity:1;background:#eadfc6;border-color:#eadfc6;box-shadow:none;color:#8b7c98}
-#questApp .lw .lvb.lock small{color:#8b7c98}
+#questApp .lw .lvb.lock{opacity:1;background:#eadfc6;border-color:#eadfc6;box-shadow:none;color:#675a78}
+#questApp .lw .lvb.lock small{color:#675a78}
 #questApp .lwf button{font-size:16px;min-height:48px}
 #questApp #sheet .lw-n{font-size:13px!important;opacity:1}
 

@@ -1,0 +1,264 @@
+/* ================= Pixaku, Look der App: das Fenster über dem Leuchttisch =================
+   Jede Fläche ist eine Scheibe Glas in Blei. --g ist die Farbe des Glases, --schlieren kommt als Bild aus look.js.
+   Hell durchleuchtet ist nur, was startet oder gewählt ist. */
+#pixakuApp{--display:'Jost','Figtree',sans-serif;--ink:#141b1d;--blei:#1b2326;--rute:#3a4648;--rauch:#33474c;--licht:#ffeec2;--amber:#ffd489;--mint:#8ddcb8;--rose:#f08aa0;--coral:#f0a07a;--text:#f3f1e6;--muted:#b9c8c8;--line:rgba(200,220,220,.26);
+  --glanz:linear-gradient(128deg,rgba(255,255,255,.26),rgba(255,255,255,.05) 22%,rgba(255,255,255,0) 46%,rgba(0,0,0,.16))}
+#pixakuApp body{background:var(--blei)}
+#pixakuApp #bg{background:linear-gradient(#20292c,#141b1d)}
+#pixakuApp #bg i,#pixakuApp #bg::after,#pixakuApp #strip,#pixakuApp #logo,#pixakuApp .tagline,#pixakuApp #gLbl{display:none}
+
+/* Scheibe */
+#pixakuApp .gbtn,#pixakuApp .hm-top .ib,#pixakuApp #pixakuMarke b{border:0;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 0 22px rgba(0,0,0,.34);background:var(--glanz),var(--schlieren),var(--g,var(--rauch));background-size:auto,320px,auto;color:var(--text);-webkit-backdrop-filter:none;backdrop-filter:none;text-transform:none;letter-spacing:0;transform:none;transition:filter .12s}
+#pixakuApp .gbtn:active,#pixakuApp .hm-top .ib:active{transform:none;filter:brightness(1.75) saturate(1.15)}
+#pixakuApp button:focus-visible{outline:3px solid #fff6da;outline-offset:-3px}
+
+/* ---------- Startseite: sechs Spalten, lückenlos gefüllt ---------- */
+#pixakuApp #pixakuBlei{position:absolute;inset:0;width:100%;height:100%}
+#pixakuApp .hm{max-width:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:48px clamp(64px,10.5vh,112px) minmax(0,1fr) repeat(4,clamp(48px,7.4vh,84px));gap:8px;padding:calc(8px + var(--sat)) 8px calc(8px + var(--sab));align-items:stretch;justify-content:stretch}
+#pixakuApp .z1,#pixakuApp .z2,#pixakuApp .z3,#pixakuApp .gmenu.on,#pixakuApp .hm-top,#pixakuApp #pixakuMarke{display:contents}
+#pixakuApp #pixakuFenster{grid-area:1/1/2/4;min-height:0;padding:0 14px;justify-content:flex-start;gap:7px;font:500 15px/1.1 var(--body)}
+#pixakuApp #pixakuFenster b{font:700 17px/1 var(--display);white-space:nowrap}
+#pixakuApp #pixakuFenster small{font-size:13.5px;white-space:nowrap;color:#dfe7e2}
+#pixakuApp .hm-top .ib{width:auto;height:auto;font:700 21px var(--display)}
+#pixakuApp #pixakuMarke b{display:grid;place-items:center;padding-bottom:.04em;font:700 clamp(40px,7.2vh,76px)/1 var(--display);color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.28)}
+#pixakuApp #pixakuMarke b:nth-child(1){--g:#c2452f}
+#pixakuApp #pixakuMarke b:nth-child(2){--g:#b87a17}
+#pixakuApp #pixakuMarke b:nth-child(3){--g:#157d63}
+#pixakuApp #pixakuMarke b:nth-child(4){--g:#b03358}
+#pixakuApp #pixakuMarke b:nth-child(5){--g:#2566a8}
+#pixakuApp #pixakuMarke b:nth-child(6){--g:#b87a17}
+#pixakuApp #pixakuHaupt{grid-area:3/1/4/7;position:relative;display:grid}
+#pixakuApp #hero{position:absolute;z-index:1;pointer-events:none;border:0;border-radius:0;background:none;box-shadow:none;animation:none}
+#pixakuApp #pixakuHaupt .gbtn{grid-area:1/1;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-width:0;min-height:0;padding:0 22px 16px;text-align:left;color:#231f14;background:linear-gradient(128deg,rgba(255,255,255,.8),rgba(255,255,255,0) 34%),var(--hellglas),radial-gradient(120% 90% at 50% 42%,#fffbee,#ffeec0 58%,#f3cd84);background-size:auto,320px,auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 -10px 30px rgba(196,130,40,.24)}
+#pixakuApp #pixakuHaupt .gbtn:active{filter:brightness(1.06)}
+#pixakuApp #pixakuHaupt span{min-width:0;flex:1}
+#pixakuApp #pixakuHaupt b,#pixakuApp #pixakuHaupt span small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pixakuApp #pixakuHaupt b{font:700 clamp(29px,8.4vw,38px)/1.08 var(--display);letter-spacing:-.015em}
+#pixakuApp #pixakuHaupt small{font:600 15px/1.3 var(--body);color:#4a4230;opacity:1}
+#pixakuApp #pixakuHaupt .pixakuPfeil{flex:none;width:0;height:0;margin:0 2px 9px 0;border-left:27px solid #231f14;border-top:17px solid transparent;border-bottom:17px solid transparent}
+#pixakuApp #bCont .pl{display:none}
+#pixakuApp #bCont #contCv{position:absolute;inset:0;width:100%;height:100%;border-radius:0;opacity:0;background:none}
+#pixakuApp #bCont .tag{position:absolute;right:14px;top:14px;left:auto;padding:5px 11px;border:0;border-radius:3px;background:#231f14;color:#fff3cf;font:500 14px/1.2 var(--display)}
+/* Scheiben mit Beschriftung oben, Zähler unten, Bild in der Ecke */
+#pixakuApp .gmenu .gbtn{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;min-height:0;aspect-ratio:auto;padding:9px 12px;text-align:left;overflow:hidden}
+#pixakuApp .gmenu .gbtn>b{display:block;font:700 clamp(18px,5vw,22px)/1.12 var(--display);letter-spacing:-.01em}
+#pixakuApp .gmenu .gbtn .tag,#pixakuApp .gmenu .gbtn small{position:static;display:block;margin-top:2px;padding:0;border:0;border-radius:0;box-shadow:none;background:none;color:#eef2ea;font:600 14px/1.25 var(--body)}
+#pixakuApp .gmenu .gbtn canvas{position:absolute;right:10px;bottom:10px;width:clamp(36px,10.5vw,64px);height:auto;aspect-ratio:1;border:0;border-radius:2px;box-shadow:0 0 0 2px rgba(10,16,18,.55)}
+#pixakuApp #bDaily{grid-area:4/1/6/3;--g:#7a2440}
+#pixakuApp #bCamp{grid-area:4/3/5/7;--g:#1c5a49;flex-direction:row;align-items:center;justify-content:space-between}
+#pixakuApp #bCamp .tag{margin:0;font:700 17px/1 var(--display);color:var(--amber)}
+#pixakuApp #bPlay{grid-area:5/3/8/5;--g:#274a72}
+#pixakuApp #bArcade{grid-area:5/5/6/7;--g:#6d4a14}
+#pixakuApp #bUpload{grid-area:6/1/8/3;--g:#3b4a4d}
+#pixakuApp #bGal{grid-area:6/5/8/7;--g:#3b4a4d}
+#pixakuApp #bArcade canvas{display:none}
+#pixakuApp .mute{filter:none;opacity:1}
+@media(max-height:700px){
+#pixakuApp .hm{grid-template-rows:46px 58px minmax(0,1fr) repeat(4,46px);gap:7px}
+#pixakuApp .gmenu .gbtn{padding:6px 10px}
+#pixakuApp .gmenu .gbtn canvas{width:32px}
+#pixakuApp #pixakuHaupt .gbtn{padding:0 18px 11px}
+#pixakuApp .gmenu .gbtn .tag,#pixakuApp .gmenu .gbtn small{font-size:13px}
+#pixakuApp #bCamp .tag{font-size:16px}
+}
+@media(min-width:700px) and (min-height:700px){
+#pixakuApp .hm{gap:12px;padding:calc(12px + var(--sat)) 12px calc(12px + var(--sab));grid-template-rows:60px 120px minmax(0,1fr) repeat(4,84px)}
+#pixakuApp #pixakuFenster b{font-size:22px}
+#pixakuApp #pixakuFenster small{font-size:18px}
+#pixakuApp #pixakuHaupt .gbtn{padding:0 40px 30px}
+#pixakuApp #pixakuHaupt b{font-size:54px}
+#pixakuApp #pixakuHaupt small{font-size:21px}
+#pixakuApp .gmenu .gbtn{padding:18px 22px}
+#pixakuApp .gmenu .gbtn>b{font-size:31px}
+#pixakuApp .gmenu .gbtn .tag,#pixakuApp .gmenu .gbtn small{font-size:18px}
+#pixakuApp .gmenu .gbtn canvas{width:84px;right:18px;bottom:18px}
+}
+/* Querformat: links der Leuchttisch, rechts die übrigen Scheiben */
+@media(max-height:520px) and (min-width:560px){
+#pixakuApp .hm{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:1.05fr 46px repeat(4,1fr);padding:calc(7px + var(--sat)) calc(7px + env(safe-area-inset-right,0px)) calc(7px + var(--sab)) calc(7px + env(safe-area-inset-left,0px));gap:7px}
+#pixakuApp #pixakuHaupt{grid-area:1/1/7/6}
+#pixakuApp #pixakuMarke b{grid-row:1;font-size:42px}
+#pixakuApp #pixakuMarke b:nth-child(1){grid-column:6/7}
+#pixakuApp #pixakuMarke b:nth-child(2){grid-column:7/8}
+#pixakuApp #pixakuMarke b:nth-child(3){grid-column:8/9}
+#pixakuApp #pixakuMarke b:nth-child(4){grid-column:9/10}
+#pixakuApp #pixakuMarke b:nth-child(5){grid-column:10/11}
+#pixakuApp #pixakuMarke b:nth-child(6){grid-column:11/13}
+#pixakuApp #pixakuFenster{grid-area:2/6/3/10}
+#pixakuApp .hm-top .ib{grid-row:2}
+#pixakuApp #bDaily{grid-area:3/6/5/8}
+#pixakuApp #bCamp{grid-area:3/8/4/13}
+#pixakuApp #bPlay{grid-area:4/8/7/10}
+#pixakuApp #bArcade{grid-area:4/10/5/13}
+#pixakuApp #bUpload{grid-area:5/6/7/8}
+#pixakuApp #bGal{grid-area:5/10/7/13}
+}
+
+/* ---------- Knöpfe und Felder ---------- */
+#pixakuApp .primary,#pixakuApp .ghost,#pixakuApp .ib{border:0;border-radius:3px;-webkit-backdrop-filter:none;backdrop-filter:none;transition:filter .12s}
+#pixakuApp .primary{min-height:58px;color:#231f14;font:700 21px/1.1 var(--display);letter-spacing:0;text-transform:none;background:linear-gradient(128deg,rgba(255,255,255,.75),rgba(255,255,255,0) 40%),var(--hellglas),linear-gradient(#fff4d2,#f7d48c);box-shadow:0 0 0 3px var(--blei),0 0 0 4px var(--rute),inset 0 0 0 1px rgba(255,255,255,.7)}
+#pixakuApp .primary:active{transform:none!important;filter:brightness(1.12)}
+#pixakuApp .ghost,#pixakuApp .ib{color:var(--text);background:var(--glanz),var(--schlieren),var(--rauch);box-shadow:0 0 0 3px var(--blei),0 0 0 4px var(--rute),inset 0 0 0 1px rgba(255,255,255,.1)}
+#pixakuApp .ghost{min-height:52px;font:500 18px/1.1 var(--display);letter-spacing:0;text-transform:none}
+#pixakuApp .ghost:active,#pixakuApp .ib:active{transform:none;filter:brightness(1.7)}
+#pixakuApp .ib{width:44px;height:44px;font:700 21px var(--display)}
+#pixakuApp .btns{gap:14px}
+#pixakuApp .opt,#pixakuApp .svo,#pixakuApp .stats div,#pixakuApp .pkCard,#pixakuApp .ach,#pixakuApp .wcard,#pixakuApp .gi{border:0;border-radius:3px;background:var(--glanz),var(--schlieren),#2c3c40;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 26px rgba(0,0,0,.25);-webkit-backdrop-filter:none;backdrop-filter:none}
+#pixakuApp .opt{padding:14px 16px}
+#pixakuApp .opt b{font:700 19px/1.15 var(--display)}
+#pixakuApp .opt small{font-size:14px;color:#cfdbd9}
+#pixakuApp .tg{width:62px;height:34px;border:0;border-radius:3px;background:#172023;box-shadow:inset 0 0 0 2px #56676a}
+#pixakuApp .tg::after{left:5px;top:5px;width:24px;height:24px;border-radius:2px;background:#6c7f82;box-shadow:none}
+#pixakuApp .opt.on .tg{background:#172023;box-shadow:inset 0 0 0 2px #56676a}
+#pixakuApp .opt.on .tg::after{transform:translateX(28px);background:linear-gradient(#fff4d2,#f7cf80);box-shadow:0 0 14px rgba(255,214,130,.75)}
+#pixakuApp .seg{gap:4px;padding:0;border:0;border-radius:0;background:none}
+#pixakuApp .seg button{min-height:48px;border-radius:3px;background:var(--glanz),#2c3c40;font:500 15.5px/1.1 var(--display);letter-spacing:0;color:var(--text)}
+#pixakuApp .seg button.sel{background:linear-gradient(#fff4d2,#f7d48c);color:#231f14;font-weight:700}
+#pixakuApp input[type=range]{height:44px}
+#pixakuApp input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:2px;background:#0f1618;box-shadow:inset 0 0 0 1px #4a5a5c}
+#pixakuApp input[type=range]::-webkit-slider-thumb{width:28px;height:34px;margin-top:-13px;border:0;border-radius:3px;background:linear-gradient(#fff4d2,#f7cf80);box-shadow:0 0 0 3px var(--blei)}
+#pixakuApp .stats{gap:4px}
+#pixakuApp .stats div{padding:12px 4px}
+#pixakuApp .stats b{font:700 23px/1.1 var(--display)}
+#pixakuApp .stats span{font-size:13px;color:#cfdbd9}
+#pixakuApp .stars{font-size:56px;letter-spacing:6px;color:#ffd98c;text-shadow:none}
+
+/* ---------- Glastafel ---------- */
+#pixakuApp #scrim{background:rgba(6,10,11,.72)}
+#pixakuApp #sheet{gap:16px;padding:0 18px calc(22px + var(--sab));border:0;border-radius:0;background:linear-gradient(#263033,#1b2326 220px);box-shadow:0 -1px 0 #7d8a88,0 -7px 0 #323d3f,0 -8px 0 #0c1112;max-height:calc(100% - 16px - var(--sat));-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .22s ease-in}
+#pixakuApp #sheet.on{transition:transform .32s cubic-bezier(.14,.86,.24,1)}
+#pixakuApp #sheet>.sh-head:first-child{position:sticky;top:0;z-index:5;gap:12px;margin:0 -18px;padding:16px 14px 12px 18px;background:#263033}
+#pixakuApp #sheet .sh-head h2{flex:1;min-width:0;font:700 29px/1.1 var(--display);letter-spacing:-.015em}
+#pixakuApp #sheet p{color:#d5dfdc;font-size:15px;line-height:1.5}
+#pixakuApp #sheet h3{margin-top:4px;font:700 20px/1.15 var(--display);letter-spacing:0;text-transform:none;color:var(--text)}
+#pixakuApp #sheet h3 output{font:500 15px var(--display);color:var(--amber)}
+#pixakuApp .rules{gap:4px}
+#pixakuApp .rules li{grid-template-columns:44px 1fr;gap:4px;align-items:stretch;font-size:15px;line-height:1.48;color:#e3eae6}
+#pixakuApp .rules li i{width:auto;height:auto;border-radius:3px;background:var(--glanz),var(--schlieren),var(--g);font:700 23px var(--display);color:#fff}
+#pixakuApp .rules li span{padding:11px 13px;border-radius:3px;background:#263437}
+#pixakuApp .rules li:nth-child(4n+1){--g:#a63d2b}
+#pixakuApp .rules li:nth-child(4n+2){--g:#94600f}
+#pixakuApp .rules li:nth-child(4n+3){--g:#146a55}
+#pixakuApp .rules li:nth-child(4n){--g:#23598f}
+#pixakuApp #sheet details{border-top:1px solid #465557}
+#pixakuApp #sheet summary{min-height:48px;display:flex;align-items:center;font:500 18px var(--display)}
+#pixakuApp .svl{gap:4px}
+#pixakuApp .svi{gap:4px}
+#pixakuApp .svo{min-height:72px;padding:12px 14px}
+#pixakuApp .svo b{font:700 19px/1.15 var(--display)}
+#pixakuApp .svo small{font-size:14px;line-height:1.35;color:#cfdbd9}
+#pixakuApp .svo img{border-radius:2px;background:linear-gradient(#fffbee,#fbdc9c)}
+#pixakuApp .svd{min-height:0;padding:0 14px;font-size:15px;box-shadow:none}
+#pixakuApp .tk em{padding:10px 13px;border-radius:3px;background:linear-gradient(#fff4d2,#f7d48c);color:#231f14;font:700 16px/1 var(--display)}
+#pixakuApp .ck{width:32px;height:32px;border:2px solid #6c7f82;border-radius:3px}
+#pixakuApp .ck.on{background:var(--mint)}
+#pixakuApp .ck.on~em{background:none;color:var(--mint);padding:10px 0}
+#pixakuApp .wkrow canvas{border:0;border-radius:2px;background:linear-gradient(#fffbee,#fbdc9c);box-shadow:0 0 0 5px #10181a,0 0 0 6px #5c6a6a}
+#pixakuApp .wkd{gap:4px}
+#pixakuApp .wkd button{min-height:46px;border:0;border-radius:3px;background:#2c3c40;font:500 16px var(--display)}
+#pixakuApp .wkd button.on{background:var(--mint);color:#0d2a20}
+#pixakuApp .wkd button.av{background:linear-gradient(#fff4d2,#f7d48c);color:#231f14}
+#pixakuApp .wkd button:disabled{opacity:1;color:#8fa1a2}
+#pixakuApp .art{border-radius:0;box-shadow:0 0 0 8px #10181a,0 0 0 9px #7d8a88,0 0 60px rgba(255,220,150,.32)}
+#pixakuApp .big{font:700 84px/1 var(--display);color:#ffd98c}
+#pixakuApp .reward{border:0;border-radius:3px;background:#263437}
+#pixakuApp .reward i{border-radius:2px}
+#pixakuApp .reward b{font:700 17px/1.2 var(--display)}
+/* Neues Bild, Sammlungen, Zuschnitt */
+#pixakuApp .pvrow .frame{width:112px;height:112px;border:0;border-radius:3px;background:linear-gradient(#fffbee,#fbdc9c);box-shadow:0 0 0 4px #10181a,0 0 0 5px #5c6a6a}
+#pixakuApp .pvrow b{font:700 24px/1.1 var(--display)}
+#pixakuApp #reroll{min-height:44px!important}
+#pixakuApp .mo{font-size:12.5px;color:#d5dfdc}
+#pixakuApp .mo canvas,#pixakuApp .mo .up{border:0;border-radius:2px;background:#10181a}
+#pixakuApp .mo .up{background:var(--glanz),var(--rauch)}
+#pixakuApp .mo.sel canvas{box-shadow:0 0 0 3px #1b2326,0 0 0 6px #ffd98c}
+#pixakuApp .pal{font-size:12.5px;color:#d5dfdc}
+#pixakuApp .pal i{border:0;border-radius:2px}
+#pixakuApp .pal.sel i{box-shadow:0 0 0 3px #1b2326,0 0 0 6px #ffd98c}
+#pixakuApp .strip{padding-top:7px}
+#pixakuApp .sw::before{background:linear-gradient(90deg,#1b2326,rgba(27,35,38,0))}
+#pixakuApp .sw::after{background:linear-gradient(270deg,#1b2326,rgba(27,35,38,0))}
+#pixakuApp .sw .ar{border:0;border-radius:3px;background:var(--rauch)}
+#pixakuApp #go{box-shadow:0 0 0 10px #1b2326,0 0 0 11px var(--rute)}
+#pixakuApp .stepper .ib{width:46px;height:46px}
+#pixakuApp .pkList{gap:4px}
+#pixakuApp .pkCard{padding:12px}
+#pixakuApp .pkCard b{font:700 18px/1.15 var(--display)}
+#pixakuApp .pkCard small{font-size:13.5px;color:#cfdbd9}
+#pixakuApp .pkCard .tag{border:0;border-radius:2px;background:var(--mint);color:#0d2a20;font:500 13px/1.3 var(--display)}
+#pixakuApp .pkTh canvas{border-radius:2px;background:#10181a}
+#pixakuApp .pkNew .up{border:0;border-radius:3px;background:linear-gradient(#fff4d2,#f7d48c);color:#231f14}
+#pixakuApp .myName{min-height:46px;border:0;border-radius:3px;background:#10181a;box-shadow:inset 0 0 0 1px #56676a;font:500 19px var(--display)}
+#pixakuApp .myAct button{min-height:44px;border-radius:3px;font-size:13px}
+#pixakuApp .edPals{gap:4px}
+#pixakuApp .edPals button{min-height:44px;border:0;border-radius:3px;background:#2c3c40;font:500 15px var(--display);color:var(--text)}
+#pixakuApp .edPals button.sel{background:linear-gradient(#fff4d2,#f7d48c);color:#231f14}
+#pixakuApp .edC{width:44px;height:44px;border-radius:3px}
+
+/* ---------- Kampagne, Erfolge, Galerie ---------- */
+#pixakuApp #camp .wrap,#pixakuApp #ach .wrap,#pixakuApp #gallery .wrap{padding:0 14px calc(30px + var(--sab));gap:14px}
+#pixakuApp .top{position:sticky;top:0;z-index:4;margin:0 -14px;padding:calc(10px + var(--sat)) 16px 12px 12px;background:#20292c;box-shadow:0 1px 0 #4a5759}
+#pixakuApp .top h1{font:700 29px/1 var(--display)!important;letter-spacing:-.015em}
+#pixakuApp .top .ib{background:none;box-shadow:none}
+#pixakuApp .top .ghost{min-height:44px;font-size:16px;padding:0 14px}
+#pixakuApp .ws{font:700 18px var(--display);color:var(--amber)}
+#pixakuApp .wcard{padding:18px 16px;gap:13px}
+#pixakuApp .wcard h2{font:700 24px/1.1 var(--display);letter-spacing:-.01em}
+#pixakuApp .wcard p{font-size:15px;line-height:1.5;color:#dbe4e1}
+#pixakuApp .wcard.locked{opacity:1;background:#232e31}
+#pixakuApp .wmap{border:0;border-radius:0;box-shadow:0 0 0 6px #10181a,0 0 0 7px #5c6a6a;margin:6px}
+#pixakuApp .wmap>canvas{border-radius:0}
+#pixakuApp .nd{width:46px;height:46px;border:0;border-radius:3px;background:#2c3c40;box-shadow:0 0 0 3px #10181a,0 0 0 4px #7d8a88;font:700 21px var(--display)}
+#pixakuApp .nd canvas{border-radius:2px}
+#pixakuApp .nd.next{color:#231f14;background:linear-gradient(#fffbee,#f9d58c);box-shadow:0 0 0 3px #10181a,0 0 0 4px #7d8a88,0 0 26px 6px rgba(255,220,140,.6);animation:none}
+#pixakuApp .nd:disabled{color:#b9c8c8}
+#pixakuApp .nd .st{margin-top:5px;font-size:12px}
+#pixakuApp .mk{display:none}
+#pixakuApp .achl{gap:4px}
+#pixakuApp #campList{gap:14px;margin-top:4px}
+#pixakuApp .ach{padding:13px 14px}
+#pixakuApp .ach .ic{width:46px;height:46px;border-radius:3px;background:#172023;color:#8fa1a2}
+#pixakuApp .ach.got .ic{background:linear-gradient(#fff4d2,#f7cf80);color:#231f14}
+#pixakuApp .ach b{font:700 18px/1.2 var(--display)}
+#pixakuApp .ach span{font-size:14px;color:#cfdbd9}
+#pixakuApp .ach:not(.got) b{color:#d5dfdc}
+#pixakuApp .ach .pb{height:6px;border-radius:1px;background:#10181a}
+#pixakuApp .ach .pb u{background:#ffd98c}
+#pixakuApp .gal{gap:22px 18px;padding:8px 6px}
+#pixakuApp .gi{padding:0 0 12px;gap:4px;background:none;box-shadow:none}
+#pixakuApp .gi canvas{border-radius:0;margin-bottom:12px;background:linear-gradient(#fffbee,#fbdc9c);box-shadow:0 0 0 6px #10181a,0 0 0 7px #7d8a88,0 10px 34px 4px rgba(255,220,150,.2)}
+#pixakuApp .gi b{font:700 17px/1.15 var(--display)}
+#pixakuApp .gi span{font-size:13.5px;color:#cfdbd9}
+#pixakuApp .galCheck{width:30px;height:30px;border-radius:3px}
+#pixakuApp .galBar{border:0;border-radius:3px;background:#2c3c40;box-shadow:0 0 0 4px #10181a,0 0 0 5px #7d8a88;-webkit-backdrop-filter:none;backdrop-filter:none}
+#pixakuApp .empty{display:grid;place-items:center;min-height:240px;padding:28px;border:0;border-radius:3px;color:#231f14;font:500 18px/1.4 var(--display);background:linear-gradient(128deg,rgba(255,255,255,.8),rgba(255,255,255,0) 34%),radial-gradient(#fffbee,#ffe9b4);box-shadow:0 0 0 6px #10181a,0 0 0 7px #7d8a88;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ---------- Am Brett ---------- */
+#pixakuApp #game .glass{border:0;border-radius:3px!important;background:linear-gradient(rgba(48,64,68,.97),rgba(33,45,49,.98));box-shadow:0 0 0 3px #10181a,0 0 0 4px #56676a,0 12px 30px rgba(0,0,0,.5)}
+#pixakuApp #game .bar .ib{border:0;border-radius:3px!important;background:none;box-shadow:none}
+#pixakuApp #game .bar .t b{font:700 20px/1.15 var(--display)}
+#pixakuApp #game .bar .t span{font-size:13.5px;color:#cfdbd9}
+#pixakuApp #game .bar .n{font:700 24px/1 var(--display)}
+#pixakuApp #game .bar .n small{font-size:13px;color:#cfdbd9}
+#pixakuApp #game .bar .prog{background:#ffd98c;box-shadow:none}
+#pixakuApp #game .tools{padding:4px}
+#pixakuApp #game .tb{flex:1;border-radius:3px!important;font-size:12.5px;color:var(--text)}
+#pixakuApp #game .tb+.tb{box-shadow:-2px 0 0 -1px #141b1d}
+#pixakuApp #game .tb.act{background:linear-gradient(#fff4d2,#f7d48c);color:#231f14}
+#pixakuApp #game .tb.act svg{color:#231f14}
+#pixakuApp #game #bubble{border-radius:3px!important;font:700 17px var(--display)}
+#pixakuApp #coach{bottom:calc(100px + var(--sab))}
+#pixakuApp #coachStep{letter-spacing:0;font:700 16px var(--display)}
+#pixakuApp #coachSkip{min-height:44px;font-size:16px}
+
+/* ---------- Kleine Meldungen ---------- */
+#pixakuApp #toast{padding:13px 18px;border:0;border-radius:3px;background:linear-gradient(#fff4d2,#f9dda0);color:#231f14;font:600 15px/1.35 var(--body);box-shadow:0 0 0 4px #10181a,0 0 0 5px #7d8a88}
+#pixakuApp #loader div{border:0;border-radius:3px;background:#263033;box-shadow:0 0 0 5px #10181a,0 0 0 6px #7d8a88;-webkit-backdrop-filter:none;backdrop-filter:none;font:500 18px var(--display)}
+#pixakuApp #loader s{gap:4px}
+#pixakuApp #loader s u{width:20px;height:20px;border-radius:2px;background:#c2452f}
+#pixakuApp #loader s u:nth-child(2){background:#e0a43a}
+#pixakuApp #loader s u:nth-child(3){background:#1f9a7a}
+#pixakuApp #bonus{border:0;border-radius:3px;background:linear-gradient(#fff4d2,#f7d48c);box-shadow:0 0 0 5px #10181a,0 0 0 6px #7d8a88}
+#pixakuApp #bonus b{color:#14573f}
+#pixakuApp #bonus small{color:#231f14}
+#pixakuApp #cdn b{font:700 clamp(150px,50vw,240px)/1 var(--display);color:#fff3cf;text-shadow:0 0 46px rgba(255,214,130,.75)}
