@@ -129,15 +129,14 @@ function ninjaOwnTimeUp(S) {
   }, 700)
 }
 /* Hindernis für Platz i wählen, mit denselben Gruppen wie im Training. Finale gibt es nur am Ende. */
-function ninjaOwnPick(i){const o=ninjaOwnGet(),cur=(ninjaOwnItem(o.s[i])||{}).k,f0=ninjaSave.get('pracF','all'),cats=NINJA_CATS.map(g=>Object.assign({},g,{ks:g.ks.filter(ninjaOwnOk)})).filter(g=>g.ks.length);
-  const s=openSheet(`<div class="sh-head"><h2>Platz ${i+1}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>${cur?'Jetzt: <b>'+NINJA_KINDS[cur]+'</b>. Wähle ein anderes Hindernis zum Austauschen.':'Wähle ein Hindernis für diesen Platz.'}</p>
-  <div id="ninjaPracF"><button data-f="all">Alle</button>${cats.map(g=>`<button data-f="${g.id}" style="--c:${g.col}">${g.name}</button>`).join('')}</div>
-  <div id="ninjaPrac">${cats.map(g=>`<div class="ninjaPG" data-c="${g.id}" style="--c:${g.col}"><h3>${g.name}</h3><div class="ninjaPGrid">${g.ks.slice().sort((a,b)=>NINJA_KINDS[a].localeCompare(NINJA_KINDS[b],'de')).map(k=>`<button class="ghost${k===cur?' on':''}" data-k="${k}">${NINJA_KINDS[k]}</button>`).join('')}</div></div>`).join('')}</div>
-  <div class="btns"><button class="ghost" id="ninjaOwnBack">Zurück</button></div>`);
-  const filt=f=>{s.querySelectorAll('#ninjaPracF [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===f));s.querySelectorAll('#ninjaPrac .ninjaPG').forEach(g=>g.hidden=f!=='all'&&g.dataset.c!==f);ninjaSave.set('pracF',f)};
-  filt(cats.some(g=>g.id===f0)?f0:'all');s.querySelector('#ninjaPracF').onclick=e=>{const b=e.target.closest('[data-f]');if(b)filt(b.dataset.f)};
-  s.querySelector('#ninjaPrac').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k!==cur)o.s[i]={k:b.dataset.k,l:!!(ninjaOwnItem(o.s[i])||{}).l};ninjaOwnSet(o);sfx.tick();ninjaOwnSheet(i)};
-  s.querySelector('#ninjaOwnBack').onclick=()=>cur?ninjaOwnEdit(i):ninjaOwnSheet(i)}
+function ninjaOwnPick(i) {
+  const o = ninjaOwnGet(), cur = (ninjaOwnItem(o.s[i]) || {}).k, cats = NINJA_CATS.map(g => Object.assign({}, g, { ks: g.ks.filter(ninjaOwnOk) })).filter(g => g.ks.length)
+  const s = openSheet(`<div class="sh-head"><h2>Platz ${i + 1}</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>${cur ? 'Jetzt: <b>' + NINJA_KINDS[cur] + '</b>. Wähle ein anderes Hindernis zum Austauschen.' : 'Wähle ein Hindernis für diesen Platz.'}</p>
+  <div id="ninjaWahl"></div>
+  <div class="btns"><button class="ghost" id="ninjaOwnBack">Zurück</button></div>`)
+  ninjaWahl(s, cats, { cur, los: k => { if (k !== cur) o.s[i] = { k, l: !!(ninjaOwnItem(o.s[i]) || {}).l }; ninjaOwnSet(o); sfx.tick(); ninjaOwnSheet(i) } })
+  s.querySelector('#ninjaOwnBack').onclick = () => cur ? ninjaOwnEdit(i) : ninjaOwnSheet(i)
+}
 /* Ziel wählen: Buzzer oder ein Finale */
 function ninjaOwnEndPick(){const o=ninjaOwnGet();
   const s=openSheet(`<div class="sh-head"><h2>Ziel</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Womit soll dein Parcours enden?</p>

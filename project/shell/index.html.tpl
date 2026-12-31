@@ -84,6 +84,7 @@
 %%INCLUDE games/ninja/js/neu/bild.js%%
 %%INCLUDE games/ninja/js/shop.js%%
 %%INCLUDE games/ninja/js/ach.js%%
+%%INCLUDE games/ninja/js/auswahl.js%%
 %%INCLUDE games/ninja/js/own.js%%
 %%INCLUDE games/ninja/js/kante.js%%
 %%INCLUDE games/cosmodoku/core.js%%

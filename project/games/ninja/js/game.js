@@ -8,7 +8,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   beam:'Kippst du nach links, drück Pfeil rechts. Kippst du nach rechts, drück Pfeil links.',roll:'Die Walze dreht dich zur Seite. Mit der Pfeiltaste zur anderen Seite dagegen halten.',
   bars:'Leertaste zum Greifen und halten. Pfeiltasten holen Schwung, loslassen lässt los.',rope:'Spring ans Seil und halte die Leertaste. Pfeiltasten holen Schwung, im Vorschwung loslassen.',
   rings:'Spring an den Ring und halte die Leertaste. Pfeiltasten holen Schwung, loslassen und den nächsten Ring greifen.',
-  ladder:'Leertaste halten holt Schwung, loslassen wirft die Stange, auf der nächsten Stufe wieder drücken. Drückst du nicht genau auf Höhe der Halterung, hakt nur eine Seite ein: noch einmal kurz halten und loslassen. Mit Pfeil hoch beim Halten fliegt sie zwei bis vier Stufen: schwer zu fangen und sehr anstrengend. Kurze Pausen bringen Kraft zurück.',
+  ladder:'Leertaste halten holt Schwung, loslassen wirft die Stange, auf der nächsten Stufe wieder drücken. Erwischst du sie nur gerade so, hakt manchmal nur eine Seite ein: noch einmal kurz halten und loslassen. Mit Pfeil hoch beim Halten fliegt sie zwei bis vier Stufen: schwer zu fangen und sehr anstrengend. Kurze Pausen bringen Kraft zurück.',
   ledges:'Pfeil rechts halten zum Hangeln, je länger, desto schneller. Zweimal Leertaste springt zum nächsten Brett.',
   surf:'Lauf das Brett hoch. Wenn es kippt, spring an den Griff und halte die Leertaste bis zum Ende der Rutsche.',
   tramp:'Drück die Leertaste genau beim Aufkommen auf dem Trampolin.',wall:'Leertaste ganz schnell drücken für Tempo. Oben an der Wand nochmal Leertaste zum Greifen.',
@@ -52,7 +52,7 @@ const NINJA_TXT=ninjaDesk?{steps:'Leertaste oder Klick kurz vor der Kante zum Sp
   beam:'Kippst du nach links, zieh nach rechts. Kippst du nach rechts, zieh nach links.',roll:'Die Walze dreht dich zur Seite. Halten und zur anderen Seite ziehen.',
   bars:'Tippen zum Greifen und halten. Ziehen holt Schwung, loslassen lässt los.',rope:'Spring ans Seil, tippen und halten. Ziehen holt Schwung, im Vorschwung loslassen.',
   rings:'Spring an den Ring, tippen und halten. Ziehen holt Schwung, loslassen und den nächsten Ring greifen.',
-  ladder:'Halten holt Schwung, loslassen wirft die Stange, auf der nächsten Stufe tippen. Tippst du nicht genau auf Höhe der Halterung, hakt nur eine Seite ein: noch einmal kurz halten und loslassen. Beim Loslassen hochwischen wirft zwei bis vier Stufen: schwer zu fangen und sehr anstrengend. Kurze Pausen bringen Kraft zurück.',
+  ladder:'Halten holt Schwung, loslassen wirft die Stange, auf der nächsten Stufe tippen. Erwischst du sie nur gerade so, hakt manchmal nur eine Seite ein: noch einmal kurz halten und loslassen. Beim Loslassen hochwischen wirft zwei bis vier Stufen: schwer zu fangen und sehr anstrengend. Kurze Pausen bringen Kraft zurück.',
   ledges:'Halten und nach rechts ziehen zum Hangeln. Zu schnell kostet Kraft, zu langsam auch. Doppeltipp springt zum nächsten Brett.',
   surf:'Lauf das Brett hoch. Wenn es kippt, spring an den Griff und halte fest bis zum Ende der Rutsche.',
   tramp:'Tippe genau beim Aufkommen auf dem Trampolin.',wall:'Tippe ganz schnell für Tempo. Oben an der Wand tippen zum Greifen.',
@@ -304,14 +304,13 @@ const NINJA_CATS=[{id:'bal',name:'Sprung & Balance',col:'#7dffb0',ks:['beam','ch
   {id:'swing',name:'Schwingen',col:'#58e6ff',ks:['bag','bars','curve','kork','pizza','rings','rjagd','rodeo','rope','saber','sling','stamp','surf','trapeze','wheels']},
   {id:'hang',name:'Hangeln & Kraft',col:'#ffc857',ks:['drip','drums','flybar','glasses','hlab','ladx','ledges','lgrip','maze','mikado','monkey','window']},
   {id:'spec',name:'Spezial & Finale',col:'#ff7a6a',ks:['burg','combo','kamin','ladder','ropeend','rtower','split','tower','wall']}];
-function ninjaTrainSheet(){const f0=ninjaSave.get('pracF','all'),seen=ninjaSave.get('seen',{}),rep=ninjaSave.get('rep',{});
-  const s=openSheet(`<div class="sh-head"><h2>Training</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>Wähle ein Hindernis zum Üben. Danach geht es direkt zum Buzzer. Bei Hindernissen mit mehreren Teilen wählst du, wie viele hintereinander kommen. Unter Eigener Parcours baust du dir einen ganzen Parcours nach deinen Regeln.</p>
-  <div id="ninjaPracF"><button data-f="all">Alle</button>${NINJA_CATS.map(g=>`<button data-f="${g.id}" style="--c:${g.col}">${g.name}</button>`).join('')}</div>
-  <div id="ninjaPrac">${NINJA_CATS.map(g=>`<div class="ninjaPG" data-c="${g.id}" style="--c:${g.col}"><h3>${g.name}</h3><div class="ninjaPGrid">${g.ks.slice().sort((a,b)=>NINJA_KINDS[a].localeCompare(NINJA_KINDS[b],'de')).map(k=>`<button class="ghost" data-k="${k}">${NINJA_KINDS[k]}${NINJA_REP[k]&&rep[k]?` <small>×${rep[k]}</small>`:''}</button>`).join('')}</div></div>`).join('')}</div>
-  <div class="btns"><button class="ghost" id="ninjaOwnBtn">Eigener Parcours</button><button class="primary" id="ninjaCourse">Trainingsparcours</button></div>`);
-  const filt=f=>{s.querySelectorAll('#ninjaPracF [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===f));s.querySelectorAll('#ninjaPrac .ninjaPG').forEach(g=>g.hidden=f!=='all'&&g.dataset.c!==f);ninjaSave.set('pracF',f)};
-  filt(NINJA_CATS.some(g=>g.id===f0)?f0:'all');s.querySelector('#ninjaPracF').onclick=e=>{const b=e.target.closest('[data-f]');if(b)filt(b.dataset.f)};
-  s.querySelector('#ninjaPrac').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(NINJA_REP[k]){ninjaRepSheet(k);return}closeSheet();ninjaPracK=k;ninjaPracN=0;ninjaStart('prac')};s.querySelector('#ninjaCourse').onclick=()=>{closeSheet();ninjaStart('train')};s.querySelector('#ninjaOwnBtn').onclick=()=>ninjaOwnSheet()}
+/* Trainingsblatt: oben die beiden Parcours, darunter Suche, Favoriten und die Gruppen zum Aufklappen (Liste in auswahl.js). zurueck behält Suche und Stelle bei. */
+function ninjaTrainSheet(zurueck){const rep=ninjaSave.get('rep',{}),own=ninjaOwnGet().s.filter(x=>ninjaOwnItem(x)).length;
+  const s=openSheet(`<div class="sh-head"><h2>Training</h2><button class="ib" data-x aria-label="Schließen">${I.x}</button></div>
+  <div id="ninjaTrTop"><button class="primary" id="ninjaOwnBtn"><b>Eigener Parcours</b><small>${own?own+(own===1?' Hindernis':' Hindernisse')+' gewählt':'Selbst bauen'}</small></button><button class="ghost" id="ninjaCourse"><b>Trainingsparcours</b><small>Zum Einstieg</small></button></div>
+  <div id="ninjaWahl"></div>`);
+  ninjaWahl(s,NINJA_CATS,{zurueck:zurueck===true,mehr:k=>NINJA_REP[k]&&rep[k]?` <small>×${rep[k]}</small>`:'',los:k=>{if(NINJA_REP[k]){ninjaRepSheet(k);return}closeSheet();ninjaZuletzt(k);ninjaPracK=k;ninjaPracN=0;ninjaStart('prac')}});
+  s.querySelector('#ninjaCourse').onclick=()=>{closeSheet();ninjaStart('train')};s.querySelector('#ninjaOwnBtn').onclick=()=>ninjaOwnSheet()}
 /* Training mit Anzahl: wie viele Kühe, Pizzastücke, Haken usw. hintereinander. 0 heißt wie im Wettkampf (zufällig, üblich). Die Wahl bleibt je Hindernis gespeichert. */
 let ninjaPracN=0;
 function ninjaRepSheet(k){const R=NINJA_REP[k],all=ninjaSave.get('rep',{}),xl=ninjaRepOf(ninjaHarder(ninjaParts(k,mulberry32(7)),mulberry32(8)))-ninjaRepOf(ninjaParts(k,mulberry32(7)));let n=all[k]||0;
@@ -320,8 +319,8 @@ function ninjaRepSheet(k){const R=NINJA_REP[k],all=ninjaSave.get('rep',{}),xl=ni
   <div class="btns"><button class="ghost" id="ninjaRepBack">Zurück</button><button class="primary" id="ninjaRepGo">Spielen</button></div>`);
   const show=()=>{s.querySelector('#ninjaRep b').textContent=n?n+' '+(n===1?R[0]:R[1]):'wie im Wettkampf';s.querySelector('[data-d="-1"]').disabled=!n;s.querySelector('[data-d="1"]').disabled=n>=R[3]};show();
   s.querySelector('#ninjaRep').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;n=d>0?(n?Math.min(R[3],n+1):R[2]):(n>R[2]?n-1:0);sfx.tick();show()};
-  s.querySelector('#ninjaRepBack').onclick=()=>ninjaTrainSheet();
-  s.querySelector('#ninjaRepGo').onclick=()=>{const a=ninjaSave.get('rep',{});a[k]=n;ninjaSave.set('rep',a);closeSheet();ninjaPracK=k;ninjaPracN=n;ninjaStart('prac')}}
+  s.querySelector('#ninjaRepBack').onclick=()=>ninjaTrainSheet(true);
+  s.querySelector('#ninjaRepGo').onclick=()=>{const a=ninjaSave.get('rep',{});a[k]=n;ninjaSave.set('rep',a);closeSheet();ninjaZuletzt(k);ninjaPracK=k;ninjaPracN=n;ninjaStart('prac')}}
 function ninjaLoop(now){if(!ninjaS||!$('#ninja').classList.contains('on')){ninjaRaf=0;return}const S=ninjaS,dt=Math.min(.05,(now-ninjaLast)/1000);ninjaLast=now;
   if(!ninjaOver&&!ninjaWait){if(ninjaAuto){ninjaAcc+=dt;while(ninjaAcc>=NINJA.H){ninjaAcc-=NINJA.H;ninjaTick(S,ninjaBot(S))}}
     else if(ninjaRes.on){const f0=S.falls;ninjaStep(S,{down:false,tap:false,ix:0},dt*.05);if(ninjaRes.plan)ninjaRescueStep(S,ninjaRes.plan);ninjaSaveTick(S,now,S.falls>f0||S.ev.includes('slip'))}
@@ -546,7 +545,7 @@ function ninjaHelp(){const s=openSheet(`<div class="sh-head"><h2>So geht Ninja G
  <ul class="rules"><li><i>1</i><span><b>Springen:</b> Die Figur läuft von allein. Tippe kurz vor der Kante. Auf den Chaosbällen stehst du still, die Kugel trägt dich weg, also schnell weiterspringen.</span></li>
  <li><i>2</i><span><b>Balancieren:</b> Halten und ziehen. Kippst du nach links, zieh nach rechts. Halte den weißen Punkt im grünen Bereich.</span></li>
  <li><i>3</i><span><b>Schwingen:</b> Im Flug tippen, wenn Stange, Seil oder Ring grün aufleuchten, und halten. Ziehen holt Schwung, loslassen lässt los, wieder tippen greift. Schnell nachgreifen ergibt einen Flow.</span></li>
- <li><i>4</i><span><b>Himmelsleiter:</b> Halten holt Schwung, loslassen wirft die Stange hoch. Tippe genau, wenn sie die nächste Stufe erreicht, dann leuchtet der grüne Ring. Etwas daneben hakt nur eine Seite ein: Halte noch einmal kurz und lass los, das kostet Zeit und Kraft. Mit zu wenig Schwung fällt sie zurück, wer falsch tippt, fällt ins Wasser. Der grüne Strich in der Schwunganzeige ist der beste Moment zum Loslassen.</span></li>
+ <li><i>4</i><span><b>Himmelsleiter:</b> Halten holt Schwung, loslassen wirft die Stange hoch. Tippe genau, wenn sie die nächste Stufe erreicht, dann leuchtet der grüne Ring. Erwischst du sie nur gerade so, hakt manchmal nur eine Seite ein: Halte noch einmal kurz und lass los, das kostet Zeit und Kraft. Mit zu wenig Schwung fällt sie zurück, wer falsch tippt, fällt ins Wasser. Der grüne Strich in der Schwunganzeige ist der beste Moment zum Loslassen.</span></li>
  <li><i>5</i><span><b>Fingerleisten:</b> Halten und nach rechts ziehen zum Hangeln. Der obere Balken ist deine Kraft, der untere dein Tempo. Im grünen Bereich hält die Kraft am längsten. Ein Doppeltipp springt zum nächsten Brett. Wird die Kraft knapp, vibriert das Handy.</span></li>
  <li><i>+</i><span><b>Griffkraft:</b> An Hängetrommeln ziehst du die Trommel herum und greifst oben um. An Rädern schwingst du an einer Hand unter dem Rad durch und tippst ganz vorne für das nächste Rad. An der Sprossenleiter tippst du, wenn der Punkt über dir grün ist. Am Boxsack holst du Schwung und greifst das Seil, am Seil tippst du dich hoch. Vom Trapez wischst du nach oben ans Netz und hangelst dich im Takt durch. An der Kurvenrutsche lässt du auf dem letzten Anstieg los, sonst rutschst du zurück.</span></li>
  <li><i>+</i><span><b>Neue Hindernisse:</b> Auf dem Pendel-Stamm balancierst du und wischst nach oben zum Absprung. Am Schleudergang ziehst du nach hinten und lässt los. Beim Hangel-Mikado hältst du dich an senkrechten Stangen fest, rutschst dabei langsam ab und fliegst mit Schwung zur nächsten. Domino-Klötze kippen weg, also nicht stehen bleiben.</span></li>
@@ -589,7 +588,7 @@ function ninjaHero(){const run=++heroRun,cv=$('#hero'),c=cv.getContext('2d'),w=H
     cam+=(S.x-3-cam)*Math.min(1,dt*6);cy+=(Math.max(0,S.y-2)-cy)*Math.min(1,dt*4);c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);c.save();c.beginPath();c.rect(0,0,w,h);c.clip();ninjaDraw(c,w,h,S,cam,now/1000,[],false,cy);c.restore();if(!reduce)requestAnimationFrame(f)})(last)}
 function ninjaHome(){const db=ninjaSave.get('bday',0),dd=db&&db.date===today()?db.t:0,C=ninjaToday(),ts=ninjaTourSave();$('#ninjaSkTag').hidden=!ninjaXpFree();
   $('#ninjaBest').textContent=[`Heute ${C.zones.length} Hindernisse`,dd?'Bestzeit heute '+ninjaT(dd)+' s':'',ts.wins?ts.wins+'× Turniersieg':'',ninjaCoins()+' Münzen',NINJA.DIFF[ninjaDiff()].name].filter(Boolean).join(' · ')}
-$('#ninjaPlay').onclick=()=>ninjaStart('day');$('#ninjaTourBtn').onclick=ninjaTourSheet;$('#ninjaTrain').onclick=ninjaTrainSheet;$('#ninjaRnd').onclick=()=>ninjaStart('rnd');$('#ninjaLookBtn').onclick=ninjaEditor;$('#ninjaShopBtn').onclick=ninjaShop;$('#ninjaRules').onclick=ninjaHelp;
+$('#ninjaPlay').onclick=()=>ninjaStart('day');$('#ninjaTourBtn').onclick=ninjaTourSheet;$('#ninjaTrain').onclick=()=>ninjaTrainSheet();$('#ninjaRnd').onclick=()=>ninjaStart('rnd');$('#ninjaLookBtn').onclick=ninjaEditor;$('#ninjaShopBtn').onclick=ninjaShop;$('#ninjaRules').onclick=ninjaHelp;
 $('#ninjaBack').innerHTML=I.back;$('#ninjaBack').onclick=()=>{ninjaStop();show('home')};
 Shell.register({id:'ninja',name:'Ninja Gewinner 2033',tagline:'Trainiere für den Parcours',logo:ninjaLogo,hero:ninjaHero,help:ninjaHelp,records:ninjaRecords,onHome:ninjaHome,
   onShow(id){if(id!=='ninja')ninjaStop()},
