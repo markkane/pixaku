@@ -11,7 +11,12 @@
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.3.0",
     "@fontsource/figtree": "^5.3.0",
+    "@fontsource/grandstander": "^6.0.2",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@fontsource/jost": "^6.0.1",
+    "@fontsource/oxanium": "^6.0.1",
     "@fontsource/pixelify-sans": "^5.3.0",
+    "@fontsource/saira-extra-condensed": "^6.0.1",
     "gsap": "^3.15.1",
     "three": "^0.128.0"
   }

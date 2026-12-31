@@ -1,0 +1,276 @@
+/* ================= Ninja Gewinner, Look der App: die Halle bei Nacht =================
+   #ninjaApp sitzt am html-Element und wird in look.js gesetzt. Schräge Schnitte, schmale Sportschrift, Gold nur für das, was losgeht. */
+#ninjaApp{--display:'Saira Extra Condensed','Figtree',sans-serif;--ink:#0a0820;--nacht:#120d36;--lila:#6b56d8;--gold:#ffc23d;--rot:#ff4b3e;--amber:#ffc23d;--text:#f5f2ff;--muted:#bdb4e6;--line:rgba(150,130,240,.38);--schnitt:12px;--seil:max(92px,14vh)}
+#ninjaApp body{background:var(--ink)}
+#ninjaApp #bg{background:linear-gradient(180deg,#0a0820,#1a1150)}
+#ninjaApp #bg i,#ninjaApp #bg::after,#ninjaApp #strip,#ninjaApp #logo,#ninjaApp .tagline,#ninjaApp #gLbl{display:none}
+
+/* ---------- Startseite ---------- */
+#ninjaApp .hm{max-width:none;display:block;padding:0}
+#ninjaApp .zone{width:auto}
+#ninjaApp #hero{position:absolute;left:0;top:0;border:0;border-radius:0;box-shadow:none;background:none;animation:none}
+#ninjaApp .z2{position:absolute;inset:0;display:block}
+#ninjaApp .z1{position:absolute;z-index:2;left:0;right:0;top:0;display:block;padding:calc(12px + var(--sat)) 20px 0;pointer-events:none}
+#ninjaApp .hm-top{align-items:center;gap:2px;margin:0 -10px 26px 0}
+#ninjaApp .hm-top button{pointer-events:auto}
+#ninjaApp .hm-top .ib{width:44px;height:44px;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font:800 26px var(--display)}
+#ninjaApp #ninjaShopBtn{margin-right:auto;min-height:44px;padding:0 18px 0 12px;gap:7px;border:0;border-radius:0;box-shadow:none;color:#fff;background:rgba(10,8,32,.72);clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%);margin-left:-20px;padding-left:20px;-webkit-backdrop-filter:none;backdrop-filter:none;text-transform:none;letter-spacing:0;font:800 22px var(--display)}
+#ninjaApp #ninjaShopBtn span{font:600 18px var(--display);color:#d9d2f7}
+#ninjaApp .ninjaCoin{display:inline-block;width:.86em;height:.86em;border-radius:50%;vertical-align:-.08em;background:radial-gradient(circle at 38% 32%,#fff3b0,#ffc23d 55%,#c07c00);box-shadow:inset 0 0 0 1.5px rgba(120,70,0,.5)}
+#ninjaApp #ninjaMarke{font-family:var(--display);font-weight:800;font-style:italic;line-height:.8;text-transform:uppercase;letter-spacing:-.012em;color:#fff}
+#ninjaApp #ninjaMarke b{display:block;font-weight:800;font-size:clamp(64px,26vw,124px)}
+#ninjaApp #ninjaMarke b+b{font-size:clamp(46px,18.4vw,90px);color:var(--gold);margin-top:.05em}
+
+#ninjaApp .z3{position:absolute;z-index:2;left:0;right:0;bottom:0;display:block;padding:0 0 calc(10px + var(--sab))}
+#ninjaApp .gmenu.on{display:block}
+#ninjaApp #ninjaPlay{display:grid;grid-template-columns:1fr auto;align-items:center;justify-items:start;column-gap:16px;row-gap:0;width:calc(100% - 26px);min-height:92px;padding:10px 34px 14px 20px;border:0;border-radius:0;text-align:left;color:#23103a;background:linear-gradient(180deg,#ffd873,#ffb52e 62%,#f59a1c);box-shadow:none;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%);-webkit-backdrop-filter:none;backdrop-filter:none;transition:filter .12s}
+#ninjaApp #ninjaPlay::after{content:'';grid-row:1/3;grid-column:2;width:0;height:0;border-left:26px solid #23103a;border-top:17px solid transparent;border-bottom:17px solid transparent}
+#ninjaApp #ninjaPlay b{font:italic 800 clamp(30px,9.4vw,42px)/.95 var(--display);text-transform:none;letter-spacing:-.005em}
+#ninjaApp #ninjaPlay span{font:600 15px/1.25 var(--body);text-transform:none;letter-spacing:0}
+#ninjaApp #ninjaPlay i{position:absolute;left:0;right:0;bottom:0;height:6px;display:flex;gap:3px;background:#23103a;padding-top:2px}
+#ninjaApp #ninjaPlay i u{flex:1}
+#ninjaApp #ninjaPlay:active{transform:none;filter:brightness(1.12)}
+#ninjaApp #ninjaBahnen{padding:8px 0 0}
+#ninjaApp #ninjaBahnen .gbtn{position:relative;overflow:hidden;width:100%;min-height:58px;padding:0 20px;display:flex;justify-content:space-between;gap:14px;border:0;border-bottom:1.5px solid rgba(107,86,216,.42);border-radius:0;background:none;box-shadow:none;text-transform:none;letter-spacing:0;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
+#ninjaApp #ninjaBahnen .gbtn:last-child{border-bottom:0}
+#ninjaApp #ninjaBahnen .gbtn::before{content:'';position:absolute;inset:0;background:var(--lila);transform:translateX(-115%) skewX(-14deg);transform-origin:0 100%;transition:transform .16s ease-out}
+#ninjaApp #ninjaBahnen .gbtn:active::before{transform:translateX(-30%) skewX(-14deg)}
+#ninjaApp #ninjaBahnen b{position:relative;font:italic 800 32px/1 var(--display);white-space:nowrap}
+#ninjaApp #ninjaBahnen span{position:relative;display:flex;align-items:center;gap:10px;font:600 14px/1.2 var(--body);color:#cfc7f2;text-align:right}
+#ninjaApp .ninjaRunden{display:flex;gap:3px;transform:skewX(-14deg)}
+#ninjaApp .ninjaRunden u{width:7px;height:18px;background:rgba(150,130,240,.32)}
+#ninjaApp .ninjaRunden u.an{background:var(--gold)}
+#ninjaApp #ninjaLookBtn{position:absolute;z-index:3;display:block;min-height:0;padding:0;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
+#ninjaApp #ninjaLookBtn b{position:absolute;right:62%;bottom:20%;min-height:32px;display:flex;align-items:center;padding:0 12px 0 10px;white-space:nowrap;font:600 17px var(--display);text-transform:none;letter-spacing:.01em;color:#fff;background:rgba(10,8,32,.78);clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+#ninjaApp #ninjaLookBtn .tag{top:auto;right:62%;bottom:calc(20% + 34px);border:0;border-radius:0;white-space:nowrap;background:var(--rot);color:#fff;font:800 15px var(--display);padding:3px 10px;clip-path:polygon(0 0,100% 0,calc(100% - 5px) 100%,0 100%);box-shadow:none}
+@media(max-height:700px){
+#ninjaApp .hm-top{margin-bottom:14px}
+#ninjaApp #ninjaMarke b{font-size:clamp(52px,20vw,96px)}
+#ninjaApp #ninjaMarke b+b{font-size:clamp(38px,14.2vw,70px)}
+#ninjaApp #ninjaPlay{min-height:80px}
+#ninjaApp #ninjaBahnen .gbtn{min-height:50px}
+#ninjaApp #ninjaBahnen b{font-size:28px}
+}
+@media(min-width:700px) and (min-height:700px){
+#ninjaApp .z1{padding-left:44px;padding-right:44px}
+#ninjaApp #ninjaShopBtn{margin-left:-44px;padding-left:44px}
+#ninjaApp #ninjaPlay{width:calc(100% - 90px);padding-left:44px;min-height:120px}
+#ninjaApp #ninjaPlay b{font-size:56px}
+#ninjaApp #ninjaPlay span{font-size:18px}
+#ninjaApp #ninjaBahnen .gbtn{padding:0 44px;min-height:78px}
+#ninjaApp #ninjaBahnen b{font-size:44px}
+#ninjaApp #ninjaBahnen span{font-size:18px}
+}
+/* Querformat: links die Plattform, rechts die Bahnen */
+@media(max-height:520px) and (min-width:560px){
+#ninjaApp .z1{z-index:3;right:44%;padding-left:calc(20px + env(safe-area-inset-left,0px))}
+#ninjaApp .hm-top{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(8px + var(--sat));margin:0}
+#ninjaApp #ninjaShopBtn{margin-left:0;padding-left:12px}
+#ninjaApp #ninjaMarke b{display:inline;font-size:44px;margin-right:.16em}
+#ninjaApp #ninjaMarke b+b{font-size:44px}
+#ninjaApp #ninjaPlay{position:absolute;left:0;bottom:calc(22px + var(--sab));width:54%;padding-left:calc(20px + env(safe-area-inset-left,0px))}
+#ninjaApp .z3{top:0;padding:0}
+#ninjaApp #ninjaBahnen{position:absolute;left:57%;right:0;top:0;bottom:0;padding:calc(58px + var(--sat)) env(safe-area-inset-right,0px) calc(12px + var(--sab)) 34px;display:flex;flex-direction:column;justify-content:center;background:#0a0820;clip-path:polygon(58px 0,100% 0,100% 100%,0 100%)}
+#ninjaApp #ninjaBahnen .gbtn{min-height:66px}
+}
+
+/* ---------- Knöpfe ---------- */
+#ninjaApp .primary,#ninjaApp .ghost{border:0;border-radius:0;font:italic 800 22px/1 var(--display);letter-spacing:.01em;text-transform:none;min-height:52px;clip-path:polygon(var(--schnitt) 0,100% 0,calc(100% - var(--schnitt)) 100%,0 100%);transition:filter .1s}
+#ninjaApp .primary{color:#23103a;background:linear-gradient(180deg,#ffd873,#ffb52e);box-shadow:none}
+#ninjaApp .ghost{color:#fff;background:#392b87;box-shadow:none}
+#ninjaApp .primary:active,#ninjaApp .ghost:active{transform:translateX(3px)!important;filter:brightness(1.2)}
+#ninjaApp .primary:focus-visible,#ninjaApp .ghost:focus-visible,#ninjaApp #ninjaPlay:focus-visible{outline:0;box-shadow:inset 0 0 0 3px #fff}
+#ninjaApp .sh-head .ib{width:46px;height:46px;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font:800 28px var(--display)}
+#ninjaApp .sh-head .ib svg{width:28px;height:28px;stroke-width:2.6}
+
+/* ---------- Seitenwand: fährt von rechts herein, volle Höhe ---------- */
+/* Die Anzeigen im Lauf liegen auf einer eigenen Ebene, Blätter gehören darüber */
+#ninjaApp #scrim{z-index:20;background:rgba(6,4,24,.72)}
+#ninjaApp #sheet{z-index:21}
+#ninjaApp #flash{z-index:22}
+#ninjaApp #fx{z-index:23}
+#ninjaApp #loader{z-index:24}
+#ninjaApp #toast{z-index:41}
+#ninjaApp #sheet{border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;gap:14px}
+#ninjaApp #sheet.ninjaSeite{left:auto;right:0;top:0;bottom:0;width:100%;max-width:560px;max-height:none;opacity:1;padding:0 20px;background:linear-gradient(200deg,#2b1c74 0,#160f44 190px,#0f0b30 60%);transform:translateX(102%);transition:transform .2s ease-in}
+#ninjaApp #sheet.ninjaSeite.on{transform:none;transition:none;animation:ninjaRein .3s cubic-bezier(.15,.85,.25,1)}
+@keyframes ninjaRein{from{transform:translateX(100%) skewX(-7deg)}}
+#ninjaApp #sheet .sh-head{gap:12px}
+#ninjaApp #sheet.ninjaSeite .sh-head{position:sticky;top:0;z-index:5;margin:0 -20px;padding:calc(14px + var(--sat)) 12px 10px 20px;background:linear-gradient(180deg,#2a1b72 78%,rgba(42,27,114,0))}
+#ninjaApp #sheet .sh-head h2{font:italic 800 42px/.92 var(--display);letter-spacing:-.005em;overflow-wrap:anywhere;min-width:0}
+#ninjaApp #sheet.ninjaSeite .btns{position:sticky;bottom:0;z-index:5;margin:auto -20px 0;padding:16px 20px calc(16px + var(--sab));background:linear-gradient(0deg,#0f0b30 80%,rgba(15,11,48,0))}
+#ninjaApp #sheet.ninjaSeite .btns:not(:last-child){position:static;margin:0;padding:0;background:none}
+#ninjaApp .btns{gap:6px}
+#ninjaApp #sheet p{color:#d3ccf2;font-size:15px;line-height:1.5}
+#ninjaApp #sheet h3{font:italic 800 24px/1 var(--display);letter-spacing:0;text-transform:none;color:var(--gold)}
+#ninjaApp #sheet h3 small{font:600 15px var(--body);color:var(--muted)}
+#ninjaApp #sheet.ninjaSeite>p:last-child{padding-bottom:calc(18px + var(--sab))}
+
+/* ---------- Anzeigetafel: hängt an zwei Seilen von der Decke ---------- */
+#ninjaApp #sheet.ninjaTafel{left:50%;right:auto;top:0;bottom:auto;width:min(calc(100% - 28px),480px);max-height:100%;opacity:1;padding:calc(var(--seil) + 22px) 20px calc(22px + var(--sab));gap:10px;background:linear-gradient(#8d7be0,#8d7be0) 16% 0/3px var(--seil) no-repeat,linear-gradient(#8d7be0,#8d7be0) 84% 0/3px var(--seil) no-repeat,linear-gradient(var(--gold),var(--gold)) 0 var(--seil)/100% 5px no-repeat,radial-gradient(circle,rgba(130,110,235,.2) 1px,transparent 1.4px) 0 var(--seil)/7px 7px,linear-gradient(#0c0928,#0c0928) 0 var(--seil)/100% 100% no-repeat;transform:translate(-50%,-103%);transition:transform .22s ease-in;transform-origin:50% 0}
+#ninjaApp #sheet.ninjaTafel{background-repeat:no-repeat,no-repeat,no-repeat,repeat-x,no-repeat;background-size:3px var(--seil),3px var(--seil),100% 5px,7px 7px,100% 100%}
+#ninjaApp #sheet.ninjaTafel:has(#ninjaBoard){--seil:46px}
+#ninjaApp #sheet.ninjaTafel.on{transform:translate(-50%,0);transition:none;animation:ninjaRunter .55s cubic-bezier(.2,1.25,.4,1)}
+@keyframes ninjaRunter{from{transform:translate(-50%,-100%)}}
+#ninjaApp #sheet.ninjaTafel .sh-head{justify-content:center;text-align:center;position:relative}
+#ninjaApp #sheet.ninjaTafel .sh-head h2{font-size:clamp(38px,12vw,54px)}
+#ninjaApp #sheet.ninjaTafel .sh-head .ib{position:absolute;right:-10px;top:-14px}
+#ninjaApp #sheet.ninjaTafel>p{text-align:center;text-wrap:pretty}
+#ninjaApp #sheet.ninjaTafel>p[style*='34px'],#ninjaApp #sheet.ninjaTafel>p[style*='30px']{font:800 76px/.9 var(--display)!important;color:var(--gold);margin:0!important;font-variant-numeric:tabular-nums}
+#ninjaApp #sheet.ninjaTafel>p[style*='22px']{font:italic 800 28px/1 var(--display)!important}
+#ninjaApp #ninjaEarn{border:0;border-radius:0;background:none;padding:0;margin:0;gap:0;font-size:15px}
+#ninjaApp #ninjaEarn div{padding:7px 2px;border-top:1.5px solid rgba(107,86,216,.42)}
+#ninjaApp #ninjaEarn div b{font:800 20px/1 var(--display)}
+#ninjaApp #ninjaEarn .sum{font-weight:700;color:var(--gold);border-top:3px solid var(--gold)}
+#ninjaApp #ninjaEarn .sum b{font-size:26px}
+
+/* ---------- Inhalte der Blätter ---------- */
+#ninjaApp .opt{border:0;border-radius:0;padding:14px 0;background:none;border-bottom:1.5px solid rgba(107,86,216,.42)}
+#ninjaApp .opt b{font:italic 800 25px/1.05 var(--display)}
+#ninjaApp .opt small{font-size:14px;line-height:1.4;color:var(--muted)}
+#ninjaApp .tg{width:62px;height:32px;border:0;border-radius:0;background:#392b87;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+#ninjaApp .tg::after{left:4px;top:4px;width:28px;height:24px;border-radius:0;background:#a99be8;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);box-shadow:none}
+#ninjaApp .opt.on .tg{background:var(--gold)}
+#ninjaApp .opt.on .tg::after{background:#23103a;transform:translateX(26px)}
+#ninjaApp .seg{gap:3px;padding:0;border:0;border-radius:0;background:none}
+#ninjaApp .seg button{min-height:46px;border-radius:0;font:800 19px var(--display);letter-spacing:0;color:#d9d2f7;background:#2a1f6a;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+#ninjaApp .seg button.sel{background:var(--gold);color:#23103a}
+#ninjaApp .rules{gap:0}
+#ninjaApp .rules li{grid-template-columns:44px 1fr;gap:12px;padding:14px 0;border-bottom:1.5px solid rgba(107,86,216,.42);font-size:15px;line-height:1.5;color:#d3ccf2}
+#ninjaApp .rules li b{display:block;font:italic 800 23px/1.1 var(--display);color:#fff;margin-bottom:2px}
+#ninjaApp .rules li i{width:auto;height:auto;display:block;border-radius:0;background:none;font:italic 800 38px/.9 var(--display);color:var(--gold)}
+
+#ninjaApp #ninjaTourTop{gap:0}
+#ninjaApp #ninjaTourHelpBtn[aria-expanded=true]{background:var(--gold);color:#23103a}
+#ninjaApp #ninjaTourInfo{font:600 19px/1.2 var(--display)!important;color:#fff!important}
+#ninjaApp #ninjaTourHelp{border:0;border-radius:0;background:rgba(107,86,216,.18);padding:14px 16px}
+/* Die sechs Runden stehen als Turm da: unten die Vorrunde, oben der Drachenturm */
+#ninjaApp #ninjaTourList{display:flex;flex-direction:column-reverse;align-items:center;gap:4px;margin:4px 0}
+#ninjaApp #ninjaTourList li{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:4px 18px;border:0;border-radius:0;background:#261b62;color:#d9d2f7;font:italic 800 22px/1 var(--display);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 100%,0 100%)}
+#ninjaApp #ninjaTourList li::before{content:counter(nt);opacity:1;color:#9d8cf0}
+#ninjaApp #ninjaTourList li:nth-child(2){width:calc(100% - 18px)}
+#ninjaApp #ninjaTourList li:nth-child(3){width:calc(100% - 36px)}
+#ninjaApp #ninjaTourList li:nth-child(4){width:calc(100% - 54px)}
+#ninjaApp #ninjaTourList li:nth-child(5){width:calc(100% - 72px)}
+#ninjaApp #ninjaTourList li:nth-child(6){width:calc(100% - 90px);min-height:58px;font-size:27px;background:#7c1f3a;color:#fff}
+#ninjaApp #ninjaTourList li:nth-child(6)::before{color:#ffb3a8}
+#ninjaApp #ninjaTourList li.ok{background:#8a6414;color:#fff}
+#ninjaApp #ninjaTourList li.ok::before{color:#ffe08a}
+#ninjaApp #ninjaTourList li.cur{background:var(--gold);color:#23103a}
+#ninjaApp #ninjaTourList li.cur::before{color:#7a4a00}
+#ninjaApp .ninjaTafel #ninjaTourList li{min-height:32px;font-size:18px}
+#ninjaApp #ninjaTourRec{font-size:20px}
+#ninjaApp #ninjaBoard li{border:0;border-radius:0;margin:0;padding:10px 4px;background:none;border-bottom:1.5px solid rgba(107,86,216,.42);font-size:16px}
+#ninjaApp #ninjaBoard li b{font:800 22px/1 var(--display)}
+#ninjaApp #ninjaBoard li.me{background:var(--gold);color:#23103a;padding:10px}
+#ninjaApp #ninjaBoard li.me::before{color:#23103a}
+
+#ninjaApp #ninjaPracF{gap:4px;margin:0;position:sticky;top:calc(64px + var(--sat));z-index:4;background:#150e41;padding:6px 0 8px}
+#ninjaApp #ninjaPracF button{min-height:44px;border:0;border-radius:0;padding:0 14px;font:800 17px var(--display);color:#fff;background:#2a1f6a;box-shadow:inset 0 -4px 0 var(--c,#fff)}
+#ninjaApp #ninjaPracF button.on{background:var(--c,#fff);color:#14103a}
+#ninjaApp #ninjaPrac{margin:0}
+#ninjaApp #ninjaPrac .ninjaPG{margin:0 0 16px}
+#ninjaApp #ninjaPrac .ninjaPG h3{font:italic 800 24px/1 var(--display);letter-spacing:0;text-transform:none;color:var(--c);margin:0 0 4px}
+#ninjaApp #ninjaPrac .ninjaPGrid{gap:0 18px}
+#ninjaApp #ninjaPrac .ninjaPGrid button{justify-content:flex-start;min-height:48px;padding:0;border:0;border-bottom:1.5px solid rgba(107,86,216,.42);background:none;clip-path:none;font:600 20px/1.05 var(--display);color:#fff}
+#ninjaApp #ninjaPrac .ninjaPGrid button.on{background:none;color:var(--gold)}
+#ninjaApp #ninjaPrac .ninjaPGrid button:active{color:var(--c)}
+#ninjaApp #ninjaRep button{border-radius:0;font:800 32px var(--display)}
+#ninjaApp #ninjaRep b{font:800 28px/1 var(--display);min-width:6.4em}
+
+#ninjaApp #ninjaShop{max-height:none;overflow:visible}
+#ninjaApp #ninjaAch{max-height:none;overflow:visible}
+#ninjaApp #ninjaEd{max-height:none;overflow:visible}
+#ninjaApp #ninjaPurse{font-size:14.5px!important}
+#ninjaApp #ninjaShop h3{margin:18px 0 8px}
+#ninjaApp #ninjaShop .ninjaItems{grid-template-columns:repeat(3,1fr);gap:4px}
+#ninjaApp #ninjaShop .ninjaItem{border:0;border-radius:0;padding:10px 0 0;gap:4px;background:linear-gradient(180deg,rgba(107,86,216,.05),rgba(107,86,216,.32))}
+#ninjaApp #ninjaShop .ninjaItem.has{background:linear-gradient(180deg,rgba(255,194,61,.04),rgba(255,194,61,.26))}
+#ninjaApp #ninjaShop .ninjaItem canvas{width:84px;height:98px}
+#ninjaApp #ninjaShop .ninjaItem b{display:grid;place-items:center;padding:0 6px;font:600 17px/1.02 var(--display);min-height:2.1em}
+#ninjaApp #ninjaShop .ninjaItem button{min-height:44px;font:800 19px var(--display);clip-path:none}
+#ninjaApp #ninjaShop .ninjaItem button[disabled]{opacity:1;filter:none;background:#2a1f6a;color:#a99be8}
+
+#ninjaApp #ninjaEd canvas{width:100%;height:auto;max-width:300px;border-radius:0;background:radial-gradient(60% 14% at 50% 90%,rgba(255,226,160,.65),transparent),linear-gradient(180deg,rgba(255,232,180,.34),rgba(255,232,180,.08));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+#ninjaApp #ninjaEd .ninjaEdRow{gap:8px;padding:12px 0;border-top:1.5px solid rgba(107,86,216,.42)}
+#ninjaApp #ninjaEd .ninjaEdRow b{font:italic 800 23px/1 var(--display);opacity:1}
+#ninjaApp #ninjaEd .ninjaChips{gap:3px}
+#ninjaApp #ninjaEd .ninjaChips button{min-height:44px;padding:0 15px;border:0;border-radius:0;background:#2a1f6a;font:600 18px var(--display);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+#ninjaApp #ninjaEd .ninjaChips button.sel{background:var(--gold);color:#23103a;font-weight:800}
+#ninjaApp #ninjaEd .ninjaSw{gap:2px}
+#ninjaApp #ninjaEd .ninjaSw button{width:44px;height:44px;border:8px solid #0f0b30;border-radius:50%;background-clip:padding-box!important;box-shadow:none}
+#ninjaApp #ninjaEd .ninjaSw button.sel{border:4px solid #0f0b30;box-shadow:0 0 0 3px var(--gold) inset,0 0 0 0 transparent;outline:3px solid var(--gold);outline-offset:-3px}
+#ninjaApp #ninjaEd .ninjaSkLink{min-height:56px;margin:0;padding:10px 16px;border:0;border-radius:0;background:var(--rot);color:#fff;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+#ninjaApp #ninjaEd .ninjaSkLink b{font:italic 800 23px/1 var(--display)}
+#ninjaApp #ninjaEd .ninjaSkLink small{opacity:1;font-weight:600}
+
+#ninjaApp #ninjaAch .ninjaTiles{gap:16px 10px;margin:4px 0 20px}
+#ninjaApp #ninjaAch .ninjaTiles div{padding:0;border:0;border-radius:0;background:none;text-align:left}
+#ninjaApp #ninjaAch .ninjaTiles b{font:italic 800 46px/.85 var(--display);color:#fff}
+#ninjaApp #ninjaAch .ninjaTiles span{font-size:13.5px}
+#ninjaApp #ninjaAch .ninjaA{margin:0;padding:12px 0;border:0;border-radius:0;background:none;border-bottom:1.5px solid rgba(107,86,216,.42)}
+#ninjaApp #ninjaAch .ninjaA b{font:800 22px/1.05 var(--display)}
+#ninjaApp #ninjaAch .ninjaA span{display:block;font-size:14px;text-wrap:balance}
+#ninjaApp #ninjaAch .ninjaA.on i{text-shadow:none}
+#ninjaApp #ninjaAch .ninjaA u{height:6px;border-radius:0;background:#2a1f6a}
+#ninjaApp #ninjaAch .ninjaA u s{background:var(--gold)}
+#ninjaApp #ninjaAch h3{align-items:baseline;margin:20px 0 4px}
+
+#ninjaApp #ninjaSk{gap:0}
+#ninjaApp #ninjaSk .ninjaSkRow{border-radius:0;background:none;padding:14px 0;border-bottom:1.5px solid rgba(107,86,216,.42)}
+#ninjaApp #ninjaSk .ninjaSkHead b{font:italic 800 25px/1 var(--display)}
+#ninjaApp #ninjaSk .ninjaSkBar i{height:14px;border-radius:0;background:#2a1f6a;transform:skewX(-14deg)}
+#ninjaApp #ninjaSk .ninjaSkBar i.on{background:var(--gold)}
+#ninjaApp #ninjaSk small{font-size:14px;opacity:1;color:var(--muted)}
+#ninjaApp #ninjaSk button{min-height:44px;font-size:19px;padding:0 24px}
+
+#ninjaApp #ninjaOwnLine .ninjaOSb{border:0;border-radius:0;background:#261b62;border-top:6px solid var(--c);height:92px}
+#ninjaApp #ninjaOwnLine .ninjaOS.ninjaOSe .ninjaOSb{background:#1a124a;border-top:6px solid var(--c)}
+#ninjaApp #ninjaOwnLine .ninjaOSb b{font:600 17px/1.02 var(--display)}
+#ninjaApp #ninjaOwnLine .ninjaOSb i{font:800 16px/1 var(--display);opacity:1;color:#b9adf0}
+#ninjaApp #ninjaOwnLine .ninjaOSx{width:34px;height:34px;border:0;border-radius:0;background:#5744b8}
+#ninjaApp #ninjaOwnLine .ninjaOSx::after{content:'';position:absolute;inset:-8px -6px -4px -8px}
+#ninjaApp #ninjaOwnAdd{border-radius:0;height:92px;background:none;border:2px dashed var(--lila);font:800 40px var(--display)}
+#ninjaApp #ninjaOwnTime b{color:var(--gold)}
+#ninjaApp #ninjaOwnSet .ninjaOwnBtns{gap:4px}
+#ninjaApp #ninjaOwnSet .ninjaOwnBtns button{font-size:19px;min-height:50px}
+#ninjaApp #ninjaOwnSet .ninjaOwnBtns button.on{background:var(--gold);color:#23103a}
+#ninjaApp #ninjaOwnSet .ninjaOwnCnt button{border-radius:0;font:800 24px var(--display)}
+#ninjaApp #ninjaOwnSet .ninjaOwnCnt b{font:800 26px/1 var(--display)}
+#ninjaApp #ninjaOwnEnds button{border-left:0;clip-path:none;font-size:20px}
+#ninjaApp #ninjaOwnEnds button small{font:600 13px/1.2 var(--body);opacity:1;color:#d3ccf2}
+#ninjaApp #ninjaOwnEnds button.on{background:var(--gold);color:#23103a}
+#ninjaApp #ninjaOwnEnds button.on small{color:#4a2c10}
+
+/* ---------- Anzeigen im Lauf ---------- */
+#ninjaApp #ninja .bar.glass{left:0;right:0;top:0;max-width:none;padding:calc(6px + var(--sat)) 18px 8px 6px;border:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,rgba(10,8,32,.94) 70%,rgba(10,8,32,.0))}
+#ninjaApp #ninja .bar .ib{width:46px;height:46px;border:0;background:none;box-shadow:none}
+#ninjaApp #ninja .bar .t b{font:italic 800 25px/1 var(--display)}
+#ninjaApp #ninja .bar .t small{font-size:13px;color:#d3ccf2}
+#ninjaApp #ninja .bar .n{font:800 38px/1 var(--display);font-style:normal;color:var(--gold)}
+#ninjaApp #ninja .bar .n.ninjaLow{color:#ff8478}
+#ninjaApp #ninja #ninjaHint{border:0;border-radius:0;box-shadow:none;background:rgba(10,8,32,.86);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);padding:9px 20px;font-size:14px}
+#ninjaApp #ninjaSave b{font:italic 800 62px/1 var(--display)}
+#ninjaApp #ninjaArrows span{border-radius:0;background:#392b87;border:3px solid #6b56d8}
+#ninjaApp #ninjaArrows span.now{border-color:var(--gold);background:#23184f}
+#ninjaApp #ninjaArrows span.ok{background:#1f7a55}
+#ninjaApp #ninjaSaveBar{border-radius:0;height:10px}
+#ninjaApp #ninjaPick small{font:italic 800 24px/1 var(--display);letter-spacing:0;text-transform:none}
+#ninjaApp #ninjaPick button{border:0;border-radius:0;background:rgba(15,11,48,.94);box-shadow:inset 6px 0 0 var(--lila);padding:14px 18px}
+#ninjaApp #ninjaPick button[data-v=up]{box-shadow:inset 6px 0 0 var(--gold)}
+#ninjaApp #ninjaPick button b{font:italic 800 28px/1 var(--display)}
+#ninjaApp #ninjaGo{border:0;border-radius:0;background:rgba(15,11,48,.92)}
+#ninjaApp #ninjaGo b{font:italic 800 38px/1 var(--display)}
+
+/* ---------- Kleine Meldungen ---------- */
+#ninjaApp #toast{border:0;border-radius:0;background:#fff;color:#23103a;font:800 19px/1.15 var(--display);padding:12px 24px;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+#ninjaApp #cdn b{font:italic 800 clamp(150px,52vw,260px)/.8 var(--display);color:var(--gold);text-shadow:none}
+#ninjaApp #cdn small{border-radius:0;background:rgba(10,8,32,.86)}
+#ninjaApp #loader div{border:0;border-radius:0;background:#160f44;box-shadow:none;font:800 20px var(--display)}
+#ninjaApp #loader s u{border-radius:0;transform:skewX(-14deg);background:var(--gold)}
+#ninjaApp #sheet details{border-bottom:1.5px solid rgba(107,86,216,.42)}
+#ninjaApp #sheet summary{min-height:48px;display:flex;align-items:center;font:800 20px var(--display)}
+@media(prefers-reduced-motion:reduce){
+#ninjaApp #sheet.ninjaSeite.on{animation:none}
+#ninjaApp #sheet.ninjaTafel.on{animation:none}
+}

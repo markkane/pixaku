@@ -11,7 +11,7 @@ function homeMenuFix(z3){const ms=[...z3.querySelectorAll('.gmenu')],on=ms.find(
   const nat=z3.offsetHeight,rows=[...on.children].filter(e=>e.offsetHeight>40&&!e.classList.contains('quad')),add=rows.length?Math.min(16,(mx-nat)/rows.length):0;
   if(add>0)rows.forEach(e=>{e.style.minHeight=(e.offsetHeight+add)+'px';e.dataset.grow=1});
   const cs=getComputedStyle(z3),pad=cs.boxSizing==='content-box'?parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom):0;z3.style.height=(mx-pad)+'px'}
-function layoutHome(){const hm=$('.hm');if(!hm.clientWidth)return;const k3=document.documentElement.classList.contains('k3'),cs=getComputedStyle(hm),zs=getComputedStyle($('.z2')),
+function layoutHome(){if(Shell.look&&Shell.look.layout){Shell.look.layout();return}const hm=$('.hm');if(!hm.clientWidth)return;const k3=document.documentElement.classList.contains('k3'),cs=getComputedStyle(hm),zs=getComputedStyle($('.z2')),
     zx=k3?parseFloat(zs.paddingLeft)*2:0,zy=k3?parseFloat(zs.paddingTop)*2:0,iw=hm.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-zx,ih=hm.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),z1=$('.z1'),z3=$('.z3'),lg=$('#logo'),cv=$('#hero');
   hm.style.transform='';HOME.col=Math.floor(Math.min(iw,440));hm.style.setProperty('--colw',HOME.col+'px');lg.style.width=HOME.col+'px';lg.style.height=HOME.col*5/28+'px';
   homeMenuFix(z3);
