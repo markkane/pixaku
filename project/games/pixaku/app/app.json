@@ -2,7 +2,17 @@
   "name": "Pixaku",
   "appId": "io.github.markkane.pixaku",
   "version": "0.9.0",
-  "farbe": "#06131b",
-  "symbolGrund": "#0a2a39",
-  "kamera": "Für Rätsel aus eigenen Fotos kannst du hier direkt ein Bild aufnehmen."
+  "farbe": "#0f1618",
+  "symbolGrund": "#141d20",
+  "kamera": "Für Rätsel aus eigenen Fotos kannst du hier direkt ein Bild aufnehmen.",
+  "schriften": [
+    {
+      "paket": "jost",
+      "familie": "Jost",
+      "staerken": [
+        500,
+        700
+      ]
+    }
+  ]
 }

@@ -60,14 +60,17 @@ let run = await ready()
 console.log('  Webansicht', await run("navigator.userAgent.match(/Chrome\\/[\\d.]+/)[0]+', Fläche '+innerWidth+' x '+innerHeight+', Ränder '+getComputedStyle($('#sa')).paddingTop+' / '+getComputedStyle($('#sa')).paddingBottom"))
 check('Ein Spiel ist angemeldet', await run('Shell.games.length') === 1, await run('Shell.game.id'))
 check('Keine Programmfehler beim Start', await run('PX_FEHLER.length') === 0, await run('PX_FEHLER.join()'))
+console.log('  Bilder pro Sekunde auf der Startseite', await run('new Promise(r=>{let n=0;const t=performance.now(),f=()=>{n++;performance.now()-t>4000?r(Math.round(n/4)):requestAnimationFrame(f)};f()})'))
 check('WebGL und three.js', await run('Shell3D.load().then(()=>!Shell3D.failed&&!!window.THREE)') === true)
 
 /* Zurück-Taste: Blatt schließen, vom Bildschirm zur Startseite, App in den Hintergrund */
 await run('openSettings()')
 await sleep(800)
 adb('shell', 'input', 'keyevent', 'BACK')
-await sleep(1200)
-check('Zurück schließt die Einstellungen', await run('sheetOpen') === false)
+/* Der simulierte Grafikchip ist langsam, deshalb bis zu zehn Sekunden warten und die Dauer nennen */
+const pressed = Date.now()
+while (await run('sheetOpen') !== false && Date.now() - pressed < 10000) await sleep(200)
+check('Zurück schließt die Einstellungen', await run('sheetOpen') === false, `nach ${Date.now() - pressed} ms`)
 check('Und bleibt auf der Startseite', await run("$('#home').classList.contains('on')") === true)
 
 /* Zweitkopie der Spielstände */
