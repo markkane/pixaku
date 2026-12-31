@@ -26,12 +26,14 @@ const connect = async () => {
       return expression => new Promise((resolve, reject) => {
         const call = ++next
         const timer = setTimeout(() => reject(new Error('Keine Antwort: ' + expression)), 20000)
-        socket.addEventListener('message', ({ data, }) => {
+        const receive = ({ data, }) => {
           const message = JSON.parse(data)
           if (message.id !== call) return
           clearTimeout(timer)
+          socket.removeEventListener('message', receive)
           resolve(message.result?.result?.value ?? message.result?.exceptionDetails?.exception?.description)
-        })
+        }
+        socket.addEventListener('message', receive)
         socket.send(JSON.stringify({
           id: call,
           method: 'Runtime.evaluate',
