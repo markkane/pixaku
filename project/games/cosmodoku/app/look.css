@@ -120,7 +120,8 @@
 #cosmodokuApp #sheet .sh-head h2{flex:1;font:700 26px/1.12 var(--display);letter-spacing:-.01em}
 #cosmodokuApp #sheet p{color:#d3d9f2;font-size:15px;line-height:1.55}
 #cosmodokuApp #sheet h3{margin-top:6px;font:700 19px/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--gold)}
-#cosmodokuApp #sheet h3 output{font:500 14px var(--mono);color:var(--text)}
+#cosmodokuApp #sheet h3{gap:12px}
+#cosmodokuApp #sheet h3 output{flex:none;font:500 14px var(--mono);color:var(--text)}
 #cosmodokuApp #sheet .rules{gap:14px}
 #cosmodokuApp #sheet .rules li{grid-template-columns:28px 1fr;gap:12px;font-size:15px;line-height:1.5;color:#d3d9f2}
 #cosmodokuApp #sheet .rules li i{width:auto;height:auto;display:block;border-radius:0;background:none;font:500 17px/1.32 var(--mono);color:var(--rost)}
@@ -149,6 +150,7 @@
 #cosmodokuApp #sheet #cosmodokuMissions .lvb.cur{background:linear-gradient(var(--rost),var(--rost)) 0 0/100% 3px no-repeat}
 #cosmodokuApp #sheet #cosmodokuMissions .lvb.lock{opacity:1}
 #cosmodokuApp #sheet #cosmodokuMissions .lvb.lock b,#cosmodokuApp #sheet #cosmodokuMissions .lvb.lock small,#cosmodokuApp #sheet #cosmodokuMissions .lvb.lock .st{color:#8f9bcb}
+#cosmodokuApp #sheet>.btns:last-child{position:sticky;bottom:calc(-24px - var(--sab));z-index:4;margin:0 -24px calc(-24px - var(--sab));padding:16px 24px calc(24px + var(--sab));background:linear-gradient(rgba(19,29,76,0),var(--blatt) 26%)}
 #cosmodokuApp #sheet .btns .primary{flex-grow:1.7;padding:0 10px;font-size:18px}
 #cosmodokuApp #sheet .btns .ghost{padding:0 10px;font-size:16px}
 /* Einsatzbesprechung */
@@ -270,6 +272,20 @@
 #cosmodokuApp #cosmodokuCoach p{font-size:15px;line-height:1.45}
 #cosmodokuApp #cosmodokuCoach button{min-height:32px;font-size:14px;color:var(--text)}
 #cosmodokuApp #cosmodoku.cosmodokuPaused #cosmodokuPauseLayer{inset:0;border-radius:0;background:rgba(11,18,51,.72);color:var(--text)}
+
+/* Querformat auf dem Handy: links der Plan in voller Höhe, rechts Kopf, Aussage, Crew und Werkzeuge */
+@media(max-height:520px) and (min-width:560px){
+#cosmodokuApp #cosmodoku.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,46%);grid-template-rows:auto auto 1fr auto;gap:6px 14px;padding:calc(6px + var(--sat)) calc(12px + env(safe-area-inset-right,0px)) calc(6px + var(--sab)) calc(12px + env(safe-area-inset-left,0px))}
+#cosmodokuApp #cosmodokuMain{grid-column:1;grid-row:1/5;height:100%}
+#cosmodokuApp #cosmodoku .bar{grid-column:2;grid-row:1;margin:0}
+#cosmodokuApp #cosmodokuTicker,#cosmodokuApp #cosmodokuCoach{grid-column:2;grid-row:2;align-self:start}
+#cosmodokuApp #cosmodokuCoach:not([hidden])~#cosmodokuTicker{grid-row:3}
+#cosmodokuApp #cosmodokuCoach:not([hidden])~#cosmodokuTray{display:none}
+#cosmodokuApp #cosmodokuTray{grid-column:2;grid-row:3;align-self:start;max-height:100%;overflow:auto}
+#cosmodokuApp #cosmodokuHow{display:none}
+#cosmodokuApp #cosmodoku .tools{grid-column:2;grid-row:4;margin:0}
+}
+@media(max-width:380px){#cosmodokuApp #cosmodokuMap h1{font-size:21px;white-space:nowrap}}
 
 /* ---------- Kleine Meldungen ---------- */
 #cosmodokuApp #toast{padding:13px 18px;border:0;border-radius:0;background:var(--papier);color:var(--nacht);font:600 15px/1.35 var(--body);box-shadow:inset 4px 0 0 var(--rost)}
