@@ -35,12 +35,6 @@ jobs:
       - run: npm ci --no-audit --no-fund && npm ci --prefix app --no-audit --no-fund && pip install --break-system-packages pillow
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - run: app/android.sh "$SPIEL" test
-      - run: app/android.sh "$SPIEL" store
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ${{ matrix.spiel }}-android
-          path: project/dist/ergebnis/
       - run: echo "APPID=$(python3 -c "import json;print(json.load(open('games/$SPIEL/app/app.json'))['appId'])").test" >> "$GITHUB_ENV"
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
@@ -51,6 +45,12 @@ jobs:
           profile: pixel_7
           working-directory: project
           script: app/emulator.sh "dist/ergebnis/$SPIEL-test.apk" "$APPID" dist/bilder
+      - run: app/android.sh "$SPIEL" store
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.spiel }}-android
+          path: project/dist/ergebnis/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
