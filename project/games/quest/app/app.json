@@ -2,6 +2,16 @@
   "name": "Pias Quest",
   "appId": "io.github.markkane.piasquest",
   "version": "0.9.0",
-  "farbe": "#0b1430",
-  "symbolGrund": "#0b1430"
+  "farbe": "#5ab8f5",
+  "symbolGrund": "#5ab8f5",
+  "schriften": [
+    {
+      "paket": "grandstander",
+      "familie": "Grandstander",
+      "staerken": [
+        600,
+        800
+      ]
+    }
+  ]
 }

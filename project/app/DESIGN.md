@@ -25,9 +25,9 @@ Der eigene Ninja steht im Scheinwerfer auf der Startplattform, und deren Stirnse
 - **Farben:** Nacht `#0a0820`, Hallenviolett `#1a1150`, Traverse `#6b56d8`, Gold `#ffc23d` für den Start, Stirnband `#ff4b3e`.
 - **Bewegung:** Blätter fahren von rechts wie eine Seitenwand herein. Ergebnisse hängen als Anzeigetafel an zwei Seilen von der Decke. Beim Start läuft der Ninja los.
 
-## Pias Quest: das Weltmodell auf dem Tisch
+## Pias Quest: schwebende Inseln
 
-Eine kleine Insel aus gefasten Würfeln in der Farbe der aktuellen Welt. Pia wartet auf dem Weg zum nächsten Level, die geschafften Felder leuchten.
+Eine schwebende Insel aus gefasten Würfeln zeigt die aktuelle Welt. Ihr Weg hat fünfzehn Felder, eins je Level. Geschaffte leuchten, Pia wartet auf dem nächsten. Die Reise reiht alle dreizehn Inseln auf. Die Bilder entstehen mit den Klötzen aus dem Spiel (`welten.py`).
 
 - **Form:** Klötze mit sichtbarer Fase, Seitenfläche und Schlagschatten. Rundungen nur an der Kugel.
 - **Schrift:** Grandstander 800, freundlich und schwer.
