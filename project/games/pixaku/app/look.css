@@ -124,8 +124,14 @@
 #pixakuApp .stars{font-size:56px;letter-spacing:6px;color:#ffd98c;text-shadow:none}
 
 /* ---------- Glastafel ---------- */
-#pixakuApp #scrim{background:rgba(6,10,11,.72)}
-#pixakuApp #sheet{gap:16px;padding:0 18px calc(22px + var(--sab));border:0;border-radius:0;background:linear-gradient(#263033,#1b2326 220px);box-shadow:0 -1px 0 #7d8a88,0 -7px 0 #323d3f,0 -8px 0 #0c1112;max-height:calc(100% - 16px - var(--sat));-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .22s ease-in}
+/* Blätter gehören über die klebenden Kopfzeilen von Kampagne und Galerie */
+#pixakuApp #scrim{z-index:20;background:rgba(6,10,11,.72)}
+#pixakuApp #flash{z-index:22}
+#pixakuApp #fx{z-index:23}
+#pixakuApp #loader{z-index:24}
+#pixakuApp #toast{z-index:41}
+#pixakuApp #sheet>.btns:last-child{position:sticky;bottom:calc(-22px - var(--sab));z-index:4;margin:0 -18px calc(-22px - var(--sab));padding:12px 22px calc(22px + var(--sab));background:linear-gradient(rgba(27,35,38,0),#1b2326 22%)}
+#pixakuApp #sheet{z-index:21;gap:16px;padding:0 18px calc(22px + var(--sab));border:0;border-radius:0;background:linear-gradient(#263033,#1b2326 220px);box-shadow:0 -1px 0 #7d8a88,0 -7px 0 #323d3f,0 -8px 0 #0c1112;max-height:calc(100% - 16px - var(--sat));-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .22s ease-in}
 #pixakuApp #sheet.on{transition:transform .32s cubic-bezier(.14,.86,.24,1)}
 #pixakuApp #sheet>.sh-head:first-child{position:sticky;top:0;z-index:5;gap:12px;margin:0 -18px;padding:16px 14px 12px 18px;background:#263033}
 #pixakuApp #sheet .sh-head h2{flex:1;min-width:0;font:700 29px/1.1 var(--display);letter-spacing:-.015em}
@@ -145,6 +151,8 @@
 #pixakuApp .svl{gap:4px}
 #pixakuApp .svi{gap:4px}
 #pixakuApp .svo{min-height:72px;padding:12px 14px}
+#pixakuApp .svo.tk{grid-template-columns:auto minmax(0,1fr) auto!important}
+#pixakuApp .tk b{white-space:normal}
 #pixakuApp .svo b{font:700 19px/1.15 var(--display)}
 #pixakuApp .svo small{font-size:14px;line-height:1.35;color:#cfdbd9}
 #pixakuApp .svo img{border-radius:2px;background:linear-gradient(#fffbee,#fbdc9c)}

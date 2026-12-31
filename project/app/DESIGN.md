@@ -48,7 +48,7 @@ Die Startseite ist die Titelseite des aktuellen Falls: Illustration des Orts, da
 Das Menü ist selbst ein gelöstes Shikaku. Jede Funktion ist eine Glasscheibe in Bleifassung, ihre Größe zeigt ihre Bedeutung. Nur die Scheibe, mit der es weitergeht, wird voll durchleuchtet.
 
 - **Form:** Rechtecke im festen Raster, verbunden durch Bleiruten mit Lötpunkten. Glas mit Schlieren, Glanzkante oben links.
-- **Schrift:** Jost, geometrisch wie die Glasmalerei der zwanziger Jahre. Der Schriftzug besteht aus Glasstücken.
+- **Schrift:** Jost, geometrisch wie die Glasmalerei der zwanziger Jahre. Jeder Buchstabe des Namens sitzt auf einer eigenen Scheibe.
 - **Farben:** Werkstatt `#0e1416`, Blei `#2a3033`, Rauchglas in Blaugrün, dazu Rubin, Bernstein, Smaragd und Kobalt, immer nur wenig auf einmal.
 - **Bewegung:** Scheiben leuchten auf, Blätter gleiten wie eine Glastafel über den Tisch.
 

@@ -115,6 +115,7 @@
 #ninjaApp #sheet.ninjaTafel .sh-head{justify-content:center;text-align:center;position:relative}
 #ninjaApp #sheet.ninjaTafel .sh-head h2{font-size:clamp(38px,12vw,54px)}
 #ninjaApp #sheet.ninjaTafel .sh-head .ib{position:absolute;right:-10px;top:-14px}
+#ninjaApp #sheet.ninjaTafel>.btns:last-child{position:sticky;bottom:calc(-22px - var(--sab));z-index:4;margin:0 -20px calc(-22px - var(--sab));padding:14px 20px calc(22px + var(--sab));background:linear-gradient(rgba(12,9,40,0),#0c0928 26%)}
 #ninjaApp #sheet.ninjaTafel>p{text-align:center;text-wrap:pretty}
 #ninjaApp #sheet.ninjaTafel>p[style*='34px'],#ninjaApp #sheet.ninjaTafel>p[style*='30px']{font:800 76px/.9 var(--display)!important;color:var(--gold);margin:0!important;font-variant-numeric:tabular-nums}
 #ninjaApp #sheet.ninjaTafel>p[style*='22px']{font:italic 800 28px/1 var(--display)!important}
@@ -200,7 +201,7 @@
 #ninjaApp #ninjaEd .ninjaSw{gap:2px}
 #ninjaApp #ninjaEd .ninjaSw button{width:44px;height:44px;border:8px solid #0f0b30;border-radius:50%;background-clip:padding-box!important;box-shadow:none}
 #ninjaApp #ninjaEd .ninjaSw button.sel{border:4px solid #0f0b30;box-shadow:0 0 0 3px var(--gold) inset,0 0 0 0 transparent;outline:3px solid var(--gold);outline-offset:-3px}
-#ninjaApp #ninjaEd .ninjaSkLink{min-height:56px;margin:0;padding:10px 16px;border:0;border-radius:0;background:var(--rot);color:#fff;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+#ninjaApp #ninjaEd .ninjaSkLink{min-height:56px;margin:0;padding:10px 16px;border:0;border-radius:0;background:#cf2c22;color:#fff;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
 #ninjaApp #ninjaEd .ninjaSkLink b{font:italic 800 23px/1 var(--display)}
 #ninjaApp #ninjaEd .ninjaSkLink small{opacity:1;font-weight:600}
 

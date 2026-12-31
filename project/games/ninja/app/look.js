@@ -62,7 +62,7 @@
     }).join('')
     $('#ninjaTourBtn span').innerHTML = `<i class="ninjaRunden" aria-hidden="true">${NINJA_TOUR.map((r, i) => `<u${i < geschafft ? ' class="an"' : ''}></u>`).join('')}</i>${sieg ? 'gewonnen' : ts.best >= 0 ? NINJA_TOUR[Math.min(5, ts.best + 1)].name + ' ist offen' : 'sechs Runden'}`
     const trainiert = ninjaStats().pracK.length
-    $('#ninjaTrain span').textContent = trainiert ? `${trainiert} von ${NINJA_ALL.length} geübt` : 'Hindernisse üben'
+    $('#ninjaTrain span').textContent = trainiert ? `${trainiert} von ${NINJA_CATS.reduce((n, g) => n + g.ks.length, 0)} geübt` : 'Hindernisse üben'
     $('#ninjaRnd span').textContent = NINJA.DIFF[ninjaDiff()].name
     $('#ninjaShopBtn').innerHTML = `<i class="ninjaCoin"></i><b>${ninjaCoins()}</b><span>Shop</span>`
   }
