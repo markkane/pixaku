@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Baut aus Rahmen und Spielen eine einzige HTML-Datei: dist/index.html.
 Der Rahmen (shell/index.html.tpl) enthält Platzhalter, in die jedes Spiel seinen Code bekommt.
-Mit --nur <kennung> entsteht dist/nur-<kennung>.html, die allein dieses Spiel enthält (Grundlage der App, siehe tools/build_app.py)."""
+Mit --nur <kennung> entsteht dist/nur-<kennung>.html, die allein dieses Spiel enthält (Grundlage der App, siehe tools/build_app.py).
+Mit --app kommt der eigene Look der App dazu, falls es ihn gibt: games/<kennung>/app/start.html ersetzt die gemeinsame Startseite, look.css und look.js werden ans Ende gehängt."""
 import os,sys
 NUR=sys.argv[sys.argv.index('--nur')+1] if '--nur' in sys.argv else None
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'));os.chdir(ROOT)
@@ -17,6 +18,11 @@ def nur(s):
     if not NUR:return s
     s=re.sub(r' *<div class="gmenu" data-game="(?!%s")[^"]*">\n.*?</div>\n'%NUR,'',s,flags=re.S)
     return re.sub(r'%%%%INCLUDE games/(?!%s/)[^%%]+%%%%\n'%NUR,'',s)
+APP=f'games/{NUR}/app/' if NUR and '--app' in sys.argv else None
+if APP:
+    for datei,vor,nach in(('start.html','%%INCLUDE shell/html/home.html%%\n',''),('look.css','</style>\n</head>','</style>\n</head>'),('look.js','%%INCLUDE shell/js/boot.js%%\n','%%INCLUDE shell/js/boot.js%%\n')):
+        if os.path.exists(APP+datei):
+            assert vor in t,vor;t=t.replace(vor,f'%%INCLUDE {APP}{datei}%%\n'+nach,1)
 t=nur(t)
 while '%%INCLUDE' in t:t=nur(re.sub(r'%%INCLUDE ([^%]+)%%\n',lambda m:rd(m.group(1)),t))
 assert '%%INCLUDE' not in t
