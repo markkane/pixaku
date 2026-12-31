@@ -3,5 +3,6 @@
   "appId": "io.github.markkane.pixaku",
   "version": "0.9.0",
   "farbe": "#06131b",
-  "symbolGrund": "#0a2a39"
+  "symbolGrund": "#0a2a39",
+  "kamera": "Für Rätsel aus eigenen Fotos kannst du hier direkt ein Bild aufnehmen."
 }

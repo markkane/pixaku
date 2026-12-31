@@ -44,6 +44,8 @@ brand={'store':G+'.','info':info}
 ver=f"{A['version']}{' (Test)' if ART=='test' else ''} · {datetime.date.today():%d.%m.%Y}"
 js=lambda x:json.dumps(x,ensure_ascii=False).replace('</','<\\/')
 rep('</head>',f'<script>window.SHELL_BRAND={js(brand)};window.PX_VER={js(ver)}</script>\n<script src="vendor/capacitor.js"></script>\n<script src="nativ.js"></script>\n</head>')
+if ART=='test':
+    shutil.copy('app/testmeldung.js',f'{out}/testmeldung.js');rep('<script src="vendor/capacitor.js">','<script src="testmeldung.js"></script>\n<script src="vendor/capacitor.js">')
 rest=[u for u in re.findall(r'(?:src|href)="(https?://[^"]+)"',h)]
 assert not rest,rest
 open(f'{out}/index.html','w',encoding='utf-8').write(h)

@@ -8,14 +8,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 G=$1; ART=$2
 python3 tools/build_app.py "$G" "$ART"
-rm -rf dist/android && mkdir -p dist/android
-cp app/package.json app/package-lock.json dist/android/
-ln -s "$PWD/app/node_modules" dist/android/node_modules
-python3 app/android.py "$G" "$ART" konfig
-(cd dist/android && npx cap add android)
-python3 app/android.py "$G" "$ART" anpassen
+rm -rf dist/android-$G && mkdir -p dist/android-$G
+cp app/package.json app/package-lock.json dist/android-$G/
+ln -s "$PWD/app/node_modules" dist/android-$G/node_modules
+python3 app/konfig.py "$G" "$ART" "dist/android-$G"
+(cd dist/android-$G && npx cap add android)
+python3 app/android.py "$G" "$ART"
 [ "${NUR_VORBEREITEN:-}" ] && exit 0
-cd dist/android/android
+cd dist/android-$G/android
 mkdir -p ../../ergebnis
 if [ "$ART" = test ]; then
   ./gradlew --no-daemon assembleRelease

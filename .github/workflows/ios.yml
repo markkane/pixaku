@@ -1,0 +1,43 @@
+name: iOS-Apps
+# Baut für jedes Spiel die Testversion für den iPhone-Simulator, startet sie dort und baut das Geräte-Archiv ohne Unterschrift.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['project/app/**', 'project/games/*/app/**', 'project/tools/build*.py', '.github/workflows/ios.yml']
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  bau:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        spiel: [pixaku, quest, ninja, cosmodoku]
+    env:
+      SPIEL: ${{ matrix.spiel }}
+    defaults:
+      run:
+        working-directory: project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: xcodebuild -version && npm ci --no-audit --no-fund && npm ci --prefix app --no-audit --no-fund && pip install pillow
+      - run: app/ios.sh "$SPIEL" test
+      - run: app/simulator.sh "dist/ergebnis/$SPIEL-simulator.app" "$(python3 -c "import json;print(json.load(open('games/$SPIEL/app/app.json'))['appId'])").test" dist/bilder
+      - run: app/ios.sh "$SPIEL" store
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.spiel }}-ios-bilder
+          path: project/dist/bilder/

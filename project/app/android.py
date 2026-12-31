@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
-"""Hilfsschritte von app/android.sh: Capacitor-Konfiguration schreiben und das erzeugte Android-Projekt anpassen."""
+"""Hilfsschritt von app/android.sh: das von Capacitor erzeugte Android-Projekt anpassen."""
 import glob,json,os,re,sys
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'));os.chdir(ROOT)
-G,ART,SCHRITT=sys.argv[1:4];A=json.load(open(f'games/{G}/app/app.json',encoding='utf-8'))
+G,ART=sys.argv[1:3];A=json.load(open(f'games/{G}/app/app.json',encoding='utf-8'))
 appid=A['appId']+('.test' if ART=='test' else '');name=A['name']+(' Test' if ART=='test' else '')
-if SCHRITT=='konfig':
-    json.dump({'appId':appid,'appName':name,'webDir':'../app-'+G,'backgroundColor':A['farbe'],
-        'plugins':{'SystemBars':{'insetsHandling':'native','initialViewportFitValueHint':'cover','style':'DARK'}}},open('dist/android/capacitor.config.json','w'),ensure_ascii=False,indent=2)
-    sys.exit()
 from PIL import Image
-P='dist/android/android/app';RES=P+'/src/main/res'
+sys.path.insert(0,'app');from symbole import laden
+P=f'dist/android-{G}/android/app';RES=P+'/src/main/res'
 def aendern(f,*paare):
     s=open(f,encoding='utf-8').read()
     for a,b in paare:
@@ -29,7 +26,7 @@ aendern(RES+'/values/styles.xml',('<item name="android:background">@null</item>'
 open(RES+'/values/app_farben.xml','w').write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="app_grund">{A["farbe"]}</color>\n</resources>\n')
 f=RES+'/values/ic_launcher_background.xml';s=open(f).read();open(f,'w').write(re.sub(r'>#[0-9A-Fa-f]+<','>'+A.get('symbolGrund',A['farbe'])+'<',s))
 # Symbole
-vg=Image.open(f'games/{G}/app/vordergrund-432.png').convert('RGBA');voll=Image.open(f'games/{G}/app/symbol-512.png').convert('RGBA')
+voll,vg=laden(G,A,ART)
 from PIL import ImageDraw
 def rund(im):
     m=Image.new('L',im.size,0);ImageDraw.Draw(m).ellipse([0,0,im.width-1,im.height-1],fill=255);r=im.copy();r.putalpha(m);return r

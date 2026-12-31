@@ -6,6 +6,7 @@
   const App = cap.registerPlugin('App')
   const Share = cap.registerPlugin('Share')
   const Filesystem = cap.registerPlugin('Filesystem')
+  const Haptics = cap.registerPlugin('Haptics')
 
   const base64 = blob => new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -32,6 +33,41 @@
 
   if (!cap.Capacitor.isNativePlatform()) return
 
+  /* iPhones kennen navigator.vibrate nicht: Muster und Dauer in die drei Stärken der Haptik übersetzen */
+  if (!navigator.vibrate) {
+    navigator.vibrate = pattern => {
+      const longest = Math.max(...[].concat(pattern))
+      if (longest <= 0) return true
+      const style = longest < 15 ? 'LIGHT' : longest < 45 ? 'MEDIUM' : 'HEAVY'
+      Haptics.impact({ style, }).catch(() => {})
+      return true
+    }
+  }
+
+  /* Zweitkopie der Spielstände als Datei der App. Wird der Speicher der Webansicht geleert, zum Beispiel von iOS bei Platzmangel, kommt sie beim Start zurück. */
+  const COPY = { path: 'spielstand.json', directory: 'LIBRARY', encoding: 'utf8', }
+  let written = ''
+  const backup = async () => {
+    const entries = JSON.stringify({ ...localStorage, })
+    if (entries === '{}' || entries === written) return
+    await Filesystem.writeFile({ ...COPY, data: entries, })
+    written = entries
+  }
+  const restore = async () => {
+    if (localStorage.length) return
+    let entries
+    try {
+      entries = JSON.parse((await Filesystem.readFile(COPY)).data)
+    } catch (error) {
+      return
+    }
+    /* In der Zwischenzeit kann das Spiel schon etwas Neues gespeichert haben, etwa die Begrüßung. Der alte Stand geht vor. */
+    for (const [key, value,] of Object.entries(entries)) localStorage.setItem(key, value)
+    location.reload()
+  }
+  window.PX_SICHERN = backup
+  restore()
+
   /* Zurück-Taste und Wischgeste: erst Blätter schließen, dann im Rahmen zurück, auf der Startseite die App in den Hintergrund legen */
   App.addListener('backButton', () => {
     if (navDepth > 0) history.back()
@@ -40,5 +76,8 @@
     } else App.minimizeApp()
   })
   /* Android kann eine App im Hintergrund jederzeit beenden: Stand vorher sichern */
-  App.addListener('pause', () => Shell.each('onHide'))
+  App.addListener('pause', () => {
+    Shell.each('onHide')
+    backup().catch(() => {})
+  })
 })()

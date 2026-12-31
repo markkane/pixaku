@@ -1,18 +1,25 @@
-name: Android-App
-# Baut Testversion (APK) und Store-Paket (AAB, ohne Unterschrift) und startet die Testversion auf einem simulierten Handy.
+name: Android-Apps
+# Baut für jedes Spiel Testversion (APK) und Store-Paket (AAB, ohne Unterschrift) und prüft die Testversion auf einem simulierten Handy.
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['project/app/**', 'project/games/*/app/**', '.github/workflows/android.yml']
+    paths: ['project/app/**', 'project/games/*/app/**', 'project/tools/build*.py', '.github/workflows/android.yml']
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   bau:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        spiel: [pixaku, quest, ninja, cosmodoku]
     env:
-      SPIEL: pixaku
+      SPIEL: ${{ matrix.spiel }}
     defaults:
       run:
         working-directory: project
@@ -30,9 +37,11 @@ jobs:
       - run: app/android.sh "$SPIEL" test
       - run: app/android.sh "$SPIEL" store
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: app
+          name: ${{ matrix.spiel }}-android
           path: project/dist/ergebnis/
+      - run: echo "APPID=$(python3 -c "import json;print(json.load(open('games/$SPIEL/app/app.json'))['appId'])").test" >> "$GITHUB_ENV"
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -41,9 +50,9 @@ jobs:
           target: google_apis
           profile: pixel_7
           working-directory: project
-          script: app/emulator.sh dist/ergebnis/pixaku-test.apk io.github.markkane.pixaku.test dist/bilder
+          script: app/emulator.sh "dist/ergebnis/$SPIEL-test.apk" "$APPID" dist/bilder
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bilder
+          name: ${{ matrix.spiel }}-android-bilder
           path: project/dist/bilder/

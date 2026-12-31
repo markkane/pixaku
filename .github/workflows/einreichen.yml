@@ -1,0 +1,76 @@
+name: Im Store einreichen
+# Nur von Hand zu starten. Baut ein Spiel für einen Store, unterschreibt es und lädt es zu Apple hoch (landet dort in TestFlight, noch nicht im Store).
+# Für Google entsteht das unterschriebene Paket als Download, das man in der Play Console hochlädt.
+# Schlüssel liegen als Geheimnisse des Repositorys unter Settings > Secrets and variables > Actions, siehe project/app/README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      spiel:
+        type: choice
+        options: [pixaku, quest, ninja, cosmodoku]
+      store:
+        type: choice
+        options: [google, apple]
+permissions:
+  contents: read
+env:
+  SPIEL: ${{ inputs.spiel }}
+jobs:
+  google:
+    if: inputs.store == 'google'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --no-audit --no-fund && npm ci --prefix app --no-audit --no-fund && pip install --break-system-packages pillow
+      - run: app/android.sh "$SPIEL" store
+      - name: Unterschreiben
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          [ -n "$KEYSTORE_B64" ] || { echo "::error::Der Android-Schlüssel ist noch nicht hinterlegt"; exit 1; }
+          base64 -d <<< "$KEYSTORE_B64" > "$RUNNER_TEMP/upload.keystore"
+          jarsigner -keystore "$RUNNER_TEMP/upload.keystore" -storepass:env KEYSTORE_PASS -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "dist/ergebnis/$SPIEL-store.aab" "dist/ergebnis/$SPIEL-store-ohne-unterschrift.aab" upload
+          rm "$RUNNER_TEMP/upload.keystore" "dist/ergebnis/$SPIEL-store-ohne-unterschrift.aab"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.spiel }}-google
+          path: project/dist/ergebnis/
+  apple:
+    if: inputs.store == 'apple'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci --no-audit --no-fund && npm ci --prefix app --no-audit --no-fund && pip install pillow
+      - env:
+          APPLE_TEAM: ${{ secrets.APPLE_TEAM }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER: ${{ secrets.ASC_ISSUER }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          [ -n "$ASC_KEY_P8" ] || { echo "::error::Der Apple-Schlüssel ist noch nicht hinterlegt"; exit 1; }
+          export ASC_KEY_DATEI="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s' "$ASC_KEY_P8" > "$ASC_KEY_DATEI"
+          app/ios.sh "$SPIEL" hochladen
+          rm "$ASC_KEY_DATEI"
