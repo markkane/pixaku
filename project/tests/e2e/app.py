@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prüft die Webseite der App ohne Netz: python3 tests/e2e/app.py <kennung> [ordner für bilder]"""
-import asyncio,os,sys
+import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'));G=sys.argv[1];BILD=sys.argv[2] if len(sys.argv)>2 else None;W=os.path.join(ROOT,'dist','app-'+G)
 bad=[];errs=[]
@@ -24,7 +24,7 @@ async def main():
         check('Die Spielauswahl ist versteckt',await ev("$('#gPrev').hidden&&$('#gNext').hidden&&$('#gDots').hidden"))
         check('Menüknöpfe sind sichtbar',await ev("[...document.querySelectorAll('.gmenu.on button')].filter(b=>b.offsetParent).length>1"));await bild('start')
         await ev('openSettings()');await pg.wait_for_timeout(300);check('Knopf für Datenschutz und Lizenzen',await ev("!!$('#oInfo')"));await ev("$('#oInfo').click()");await pg.wait_for_timeout(400)
-        check('Vier Lizenztexte sind enthalten',await ev("document.querySelectorAll('#sheet details').length")==4);await bild('info');await ev('closeSheet()')
+        soll=4+len(json.load(open(os.path.join(ROOT,'games',G,'app','app.json'),encoding='utf-8')).get('schriften',[]));check('Alle Lizenztexte sind enthalten',await ev("document.querySelectorAll('#sheet details').length")==soll);await bild('info');await ev('closeSheet()')
         await ev('Shell3D.load()');check('three.js kommt aus der App',await ev('!!window.THREE'))
         check('Kein Zugriff auf das Netz',not fremd,fremd[:3]);check('Keine Programmfehler',not errs,errs[:3]);await b.close()
 asyncio.run(main());sys.exit(1 if bad else 0)

@@ -1,0 +1,280 @@
+/* ================= Cosmodoku, Look der App: die Fallakte =================
+   Nachtblau, feine Linien, rechte Winkel. Eckmarken in Rost rahmen, was wichtig ist. Oxanium für Titel, IBM Plex Mono für Kennungen und Messwerte. */
+#cosmodokuApp{--display:'Oxanium','Figtree',sans-serif;--mono:'IBM Plex Mono',monospace;--ink:#0b1233;--nacht:#0b1233;--blatt:#131d4c;--papier:#f3efe4;--rost:#f0764a;--gold:#f0c060;--amber:#f0c060;--mint:#7fd8b4;--rose:#f0764a;--text:#f3efe4;--muted:#b4bde0;--line:rgba(180,196,255,.28);--glass:#1a2660;
+  --linien:linear-gradient(rgba(150,172,255,.055) 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,rgba(150,172,255,.055) 1px,transparent 1px) 0 0/24px 100%;
+  --marken:linear-gradient(var(--rost),var(--rost)) 0 0/18px 2px no-repeat,linear-gradient(var(--rost),var(--rost)) 0 0/2px 18px no-repeat,linear-gradient(var(--rost),var(--rost)) 100% 0/18px 2px no-repeat,linear-gradient(var(--rost),var(--rost)) 100% 0/2px 18px no-repeat,linear-gradient(var(--rost),var(--rost)) 0 100%/18px 2px no-repeat,linear-gradient(var(--rost),var(--rost)) 0 100%/2px 18px no-repeat,linear-gradient(var(--rost),var(--rost)) 100% 100%/18px 2px no-repeat,linear-gradient(var(--rost),var(--rost)) 100% 100%/2px 18px no-repeat}
+#cosmodokuApp body{background:var(--nacht)}
+#cosmodokuApp #bg{background:var(--linien),var(--nacht)}
+#cosmodokuApp #bg i,#cosmodokuApp #bg::after,#cosmodokuApp #strip,#cosmodokuApp #logo,#cosmodokuApp .tagline,#cosmodokuApp #gLbl{display:none}
+
+/* ---------- Startseite ---------- */
+#cosmodokuApp .hm{max-width:none;display:block;padding:0}
+#cosmodokuApp .zone{width:auto}
+#cosmodokuApp .z1{position:absolute;z-index:2;left:0;right:0;top:0;padding:calc(10px + var(--sat)) 6px 34px 20px;background:linear-gradient(rgba(8,12,38,.82),rgba(8,12,38,.5) 55%,rgba(8,12,38,0));pointer-events:none}
+#cosmodokuApp .hm-top{align-items:center;gap:0;justify-content:flex-end}
+#cosmodokuApp .hm-top .ib{width:44px;height:44px;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font:700 21px var(--display);pointer-events:auto}
+#cosmodokuApp #cosmodokuMarke{margin-right:auto}
+#cosmodokuApp #cosmodokuMarke b{font:700 clamp(27px,8vw,40px)/1 var(--display);letter-spacing:-.01em;color:#fff}
+#cosmodokuApp .z2{position:absolute;inset:0;display:block}
+#cosmodokuApp #hero{position:absolute;left:0;top:0;border:0;border-radius:0;box-shadow:none;background:#0b0e22;animation:none}
+#cosmodokuApp .z3{position:absolute;z-index:2;left:0;right:0;bottom:0;display:block}
+#cosmodokuApp .gmenu.on{display:block}
+/* Register: ragen hinter der Akte hervor, jedes mit eigener Farbe */
+#cosmodokuApp #cosmodokuRegister{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr;gap:4px;padding:0 12px;align-items:end}
+#cosmodokuApp #cosmodokuRegister .gbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;min-height:62px;padding:9px 0 0 11px;border:0;border-radius:0;box-shadow:none;background:var(--r);color:var(--nacht);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);-webkit-backdrop-filter:none;backdrop-filter:none;letter-spacing:0;text-transform:none;transform:none;transition:none}
+#cosmodokuApp #cosmodokuRegister .gbtn:active{transform:translateY(5px);filter:brightness(1.1)}
+#cosmodokuApp #cosmodokuRegister b{font:700 15.5px/1.1 var(--display);letter-spacing:-.01em}
+#cosmodokuApp #cosmodokuRegister .tag{position:static;padding:0;border:0;border-radius:0;box-shadow:none;background:none;color:inherit;font:500 13px/1.2 var(--mono)}
+#cosmodokuApp #cosmodokuCamp{--r:#f0c060}
+#cosmodokuApp #cosmodokuToday{--r:#9fc6e8}
+#cosmodokuApp #cosmodokuSim{--r:#a9d9bd}
+#cosmodokuApp #cosmodokuSky{--r:#c9b6ea}
+#cosmodokuApp #cosmodokuAkte{position:relative;padding:26px 24px calc(24px + var(--sab));background:var(--linien),var(--blatt)}
+#cosmodokuApp #cosmodokuAkte::before{content:'';position:absolute;inset:10px 10px calc(10px + var(--sab));background:var(--marken);pointer-events:none}
+#cosmodokuApp #cosmodokuZeichen{font:500 13.5px/1.3 var(--mono);color:var(--gold)}
+#cosmodokuApp #cosmodokuTitelH{margin:5px 0 8px;font:700 clamp(25px,7.2vw,34px)/1.1 var(--display);letter-spacing:-.01em;text-wrap:balance}
+#cosmodokuApp #cosmodokuKurz{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:15px;line-height:1.5;color:#d3d9f2}
+#cosmodokuApp #cosmodokuLeute{display:flex;align-items:center;gap:6px;margin:14px 0 18px}
+#cosmodokuApp #cosmodokuLeute i{width:40px;height:40px;flex:none}
+#cosmodokuApp #cosmodokuLeute svg{width:100%;height:100%;display:block}
+#cosmodokuApp #cosmodokuLeute b{font:500 14px var(--mono);color:var(--muted);margin-left:4px}
+#cosmodokuApp #cosmodokuAktion{display:flex;gap:10px}
+#cosmodokuApp #cosmodokuAktion .gbtn{flex:1.5;min-height:62px;padding:0 18px;border:0;border-radius:0;letter-spacing:0;text-transform:none;font:700 22px/1.1 var(--display);-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--nacht);background:var(--rost);box-shadow:none;transition:none}
+#cosmodokuApp #cosmodokuAktion .gbtn:active{transform:none;background:#ff9a72}
+#cosmodokuApp #cosmodokuAktion #cosmodokuLesen{flex:1;padding:0 8px;font-size:17px;color:var(--text);background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+#cosmodokuApp #cosmodokuAktion #cosmodokuLesen:active{background:#24327a}
+#cosmodokuApp #cosmodokuCont span{display:flex;flex-direction:column;gap:3px;align-items:center}
+#cosmodokuApp #cosmodokuCont b{font:inherit}
+#cosmodokuApp #cosmodokuCont small{font:500 13px/1.2 var(--mono);opacity:1}
+@media(max-height:700px){
+#cosmodokuApp #cosmodokuKurz{-webkit-line-clamp:2}
+#cosmodokuApp #cosmodokuAkte{padding:20px 22px calc(20px + var(--sab))}
+#cosmodokuApp #cosmodokuLeute{margin:10px 0 14px}
+#cosmodokuApp #cosmodokuLeute i{width:34px;height:34px}
+#cosmodokuApp #cosmodokuAktion .gbtn{min-height:54px}
+#cosmodokuApp #cosmodokuRegister .gbtn{min-height:56px}
+}
+@media(min-width:700px) and (min-height:700px){
+#cosmodokuApp .z1{padding-left:44px;padding-right:30px}
+#cosmodokuApp #cosmodokuMarke b{font-size:56px}
+#cosmodokuApp #cosmodokuRegister{padding:0 44px;gap:8px}
+#cosmodokuApp #cosmodokuRegister .gbtn{min-height:80px;padding-left:20px}
+#cosmodokuApp #cosmodokuRegister b{font-size:22px}
+#cosmodokuApp #cosmodokuRegister .tag{font-size:17px}
+#cosmodokuApp #cosmodokuAkte{padding:44px 60px 52px}
+#cosmodokuApp #cosmodokuAkte::before{inset:22px}
+#cosmodokuApp #cosmodokuZeichen{font-size:18px}
+#cosmodokuApp #cosmodokuTitelH{font-size:46px}
+#cosmodokuApp #cosmodokuKurz{font-size:19px;max-width:640px}
+#cosmodokuApp #cosmodokuLeute i{width:60px;height:60px}
+#cosmodokuApp #cosmodokuAktion .gbtn{min-height:76px;font-size:27px}
+#cosmodokuApp #cosmodokuAktion #cosmodokuLesen{font-size:22px}
+}
+/* Querformat: links der Ort, rechts die Akte */
+@media(max-height:520px) and (min-width:560px){
+#cosmodokuApp .z1{right:54%;padding-right:6px;padding-left:calc(16px + env(safe-area-inset-left,0px))}
+#cosmodokuApp #cosmodokuMarke b{font-size:25px}
+#cosmodokuApp .z3{left:46%;top:0;bottom:0;display:flex;flex-direction:column}
+#cosmodokuApp .gmenu.on{display:flex;flex-direction:column;flex:1;min-height:0;background:#0b1233}
+#cosmodokuApp #cosmodokuRegister{padding:8px calc(12px + env(safe-area-inset-right,0px)) 0 12px}
+#cosmodokuApp #cosmodokuAkte{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px calc(24px + env(safe-area-inset-right,0px)) 18px 24px}
+#cosmodokuApp #cosmodokuKurz{-webkit-line-clamp:3}
+}
+
+/* ---------- Knöpfe, Felder, Schalter ---------- */
+#cosmodokuApp .primary,#cosmodokuApp .ghost{border:0;border-radius:0;box-shadow:none;font:700 19px/1.1 var(--display);letter-spacing:0;text-transform:none;min-height:54px;transition:none}
+#cosmodokuApp .primary{background:var(--rost);color:var(--nacht)}
+#cosmodokuApp .primary:active{transform:none!important;background:#ff9a72}
+#cosmodokuApp .ghost{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--text);font-size:17px}
+#cosmodokuApp .ghost:active{transform:none;background:#24327a}
+#cosmodokuApp button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#cosmodokuApp .ib{width:44px;height:44px;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font:700 21px var(--display)}
+#cosmodokuApp .opt{padding:16px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+#cosmodokuApp .opt b{font:700 19px/1.15 var(--display)}
+#cosmodokuApp .opt small{font-size:14px}
+#cosmodokuApp .tg{width:62px;height:32px;border:1.5px solid var(--muted);border-radius:0;background:none}
+#cosmodokuApp .tg::after{left:3px;top:3px;width:26px;height:23px;border-radius:0;background:var(--muted);box-shadow:none}
+#cosmodokuApp .opt.on .tg{background:none;border-color:var(--gold)}
+#cosmodokuApp .opt.on .tg::after{background:var(--gold);transform:translateX(27px)}
+#cosmodokuApp .seg{gap:0;padding:0;border:1.5px solid var(--line);border-radius:0;background:none}
+#cosmodokuApp .seg button{min-height:48px;border-radius:0;font:500 15px var(--mono);letter-spacing:0;color:var(--text)}
+#cosmodokuApp .seg button+button{border-left:1px solid var(--line)}
+#cosmodokuApp .seg button.sel{background:var(--papier);color:var(--nacht)}
+#cosmodokuApp .stats{gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}
+#cosmodokuApp .stats div{padding:11px 4px;border:0;border-radius:0;background:none}
+#cosmodokuApp .stats div+div{border-left:1px solid var(--line)}
+#cosmodokuApp .stats b{font:500 20px/1.2 var(--mono)}
+#cosmodokuApp .stats span{font-size:12.5px}
+#cosmodokuApp .stars{font-size:52px;color:var(--gold);text-shadow:none}
+#cosmodokuApp .stats b.stars{font-size:18px;letter-spacing:1px}
+
+/* ---------- Blätter der Akte ---------- */
+#cosmodokuApp #scrim{z-index:20;background:rgba(5,8,28,.72)}
+#cosmodokuApp #sheet{z-index:21;gap:15px;padding:0 24px calc(24px + var(--sab));border:0;border-top:3px solid var(--rost);border-radius:0;box-shadow:none;background:var(--linien),var(--blatt);background-attachment:local;-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .2s ease-in}
+#cosmodokuApp #sheet.on{transition:transform .34s cubic-bezier(.16,.8,.24,1)}
+#cosmodokuApp #flash{z-index:22}
+#cosmodokuApp #fx{z-index:23}
+#cosmodokuApp #loader{z-index:24}
+#cosmodokuApp #toast{z-index:41}
+#cosmodokuApp #sheet>.sh-head{position:sticky;top:0;z-index:5;gap:10px;margin:0 -24px;padding:14px 12px 12px 24px;background:var(--blatt)}
+#cosmodokuApp #sheet .sh-head h2{flex:1;font:700 26px/1.12 var(--display);letter-spacing:-.01em}
+#cosmodokuApp #sheet p{color:#d3d9f2;font-size:15px;line-height:1.55}
+#cosmodokuApp #sheet h3{margin-top:6px;font:700 19px/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--gold)}
+#cosmodokuApp #sheet h3 output{font:500 14px var(--mono);color:var(--text)}
+#cosmodokuApp #sheet .rules{gap:14px}
+#cosmodokuApp #sheet .rules li{grid-template-columns:28px 1fr;gap:12px;font-size:15px;line-height:1.5;color:#d3d9f2}
+#cosmodokuApp #sheet .rules li i{width:auto;height:auto;display:block;border-radius:0;background:none;font:500 17px/1.32 var(--mono);color:var(--rost)}
+#cosmodokuApp #sheet details{border-top:1px solid var(--line)}
+#cosmodokuApp #sheet summary{min-height:48px;display:flex;align-items:center;font:700 16px var(--display);letter-spacing:0;text-transform:none;color:var(--text)}
+#cosmodokuApp #sheet summary::after{content:'+';margin-left:auto;font:500 20px var(--mono);color:var(--rost)}
+#cosmodokuApp #sheet details[open]>summary::after{content:'−'}
+/* Ort: Bild bis an den Rand, darüber Kennung und Vorspann */
+#cosmodokuApp #sheet #cosmodokuStage{margin:0 -24px;height:min(56vh,520px);border-radius:0}
+#cosmodokuApp #sheet #cosmodokuStageTop{padding:8px 8px 26px 24px}
+#cosmodokuApp #sheet #cosmodokuStageTop span{font:500 14px var(--mono);letter-spacing:0;text-transform:none}
+#cosmodokuApp #sheet #cosmodokuCrawl{padding:58px 24px 60px}
+#cosmodokuApp #sheet #cosmodokuCrawl p.cosmodokuCrawlT{letter-spacing:-.01em;font-size:24px;color:var(--gold)}
+#cosmodokuApp #sheet #cosmodokuCrawlTip{left:24px;border-radius:0;border:0;padding:6px 10px;font-size:13px}
+#cosmodokuApp #sheet #cosmodokuGo{margin-top:-15px;margin-left:-24px;margin-right:-24px;min-height:74px;gap:4px}
+#cosmodokuApp #sheet #cosmodokuGo b{font:700 23px/1 var(--display);letter-spacing:0;text-transform:none}
+#cosmodokuApp #sheet #cosmodokuGo small{font:500 13.5px/1.2 var(--mono);opacity:1}
+#cosmodokuApp #sheet #cosmodokuRuleBox,#cosmodokuApp #sheet #cosmodokuStorm{padding:2px 0 2px 14px;border:0;border-left:3px solid var(--rost);border-radius:0;background:none;font-size:15px;line-height:1.5}
+#cosmodokuApp #sheet #cosmodokuRuleBox b{font:700 17px/1.25 var(--display);color:var(--text)}
+#cosmodokuApp #sheet #cosmodokuMissions{grid-template-columns:repeat(2,1fr);gap:0;border-top:1px solid var(--line)}
+#cosmodokuApp #sheet #cosmodokuMissions .lvb{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:0 8px;align-content:start;justify-items:start;min-height:88px;padding:12px 10px 10px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left}
+#cosmodokuApp #sheet #cosmodokuMissions .lvb:nth-child(even){border-left:1px solid var(--line);padding-left:14px}
+#cosmodokuApp #sheet #cosmodokuMissions .lvb b{font:500 22px/1 var(--mono);color:var(--gold)}
+#cosmodokuApp #sheet #cosmodokuMissions .lvb .st{font-size:14px;justify-self:end;align-self:center}
+#cosmodokuApp #sheet #cosmodokuMissions .lvb small{grid-column:1/3;margin-top:6px;padding:0;font:600 14px/1.3 var(--body);color:var(--text);text-align:left}
+#cosmodokuApp #sheet #cosmodokuMissions .lvb.cur{background:linear-gradient(var(--rost),var(--rost)) 0 0/100% 3px no-repeat}
+#cosmodokuApp #sheet #cosmodokuMissions .lvb.lock{opacity:1}
+#cosmodokuApp #sheet #cosmodokuMissions .lvb.lock b,#cosmodokuApp #sheet #cosmodokuMissions .lvb.lock small,#cosmodokuApp #sheet #cosmodokuMissions .lvb.lock .st{color:#8f9bcb}
+#cosmodokuApp #sheet .btns .primary{flex-grow:1.7;padding:0 10px;font-size:18px}
+#cosmodokuApp #sheet .btns .ghost{padding:0 10px;font-size:16px}
+/* Einsatzbesprechung */
+#cosmodokuApp #sheet #cosmodokuGoalBox{position:relative;padding:14px 18px;border:0;border-radius:0;background:var(--marken);font:700 17px/1.4 var(--display)}
+#cosmodokuApp #sheet #cosmodokuBriefCrew{justify-content:flex-start;gap:8px 6px}
+#cosmodokuApp #sheet #cosmodokuBriefCrew span{width:54px}
+#cosmodokuApp #sheet #cosmodokuBriefCrew svg{width:48px;height:48px}
+#cosmodokuApp #sheet #cosmodokuBriefCrew small{font-size:12.5px;color:var(--text)}
+#cosmodokuApp #cosmodokuBriefTags i,#cosmodokuApp #cosmodokuTags i{border-radius:0;font:500 12px/1.6 var(--mono);letter-spacing:0;text-transform:none;color:var(--gold)}
+#cosmodokuApp #sheet #cosmodokuBriefBtns,#cosmodokuApp #sheet #cosmodokuListBtns{bottom:calc(-24px - var(--sab));margin:0 -24px calc(-24px - var(--sab));padding:18px 24px calc(20px + var(--sab));background:linear-gradient(rgba(19,29,76,0),var(--blatt) 30%)}
+#cosmodokuApp #sheet #cosmodokuCrewList{gap:0}
+#cosmodokuApp #sheet #cosmodokuCrewList span{grid-template-columns:48px 1fr;padding:10px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+#cosmodokuApp #sheet #cosmodokuCrewList svg{width:48px;height:48px}
+#cosmodokuApp #sheet #cosmodokuCrewList b{font:700 17px/1.2 var(--display)}
+#cosmodokuApp #sheet #cosmodokuCrewList small{font-size:13.5px}
+#cosmodokuApp #sheet #cosmodokuList li{padding:12px 4px;border-radius:0;border-top:1px solid var(--line)}
+#cosmodokuApp #sheet #cosmodokuList li::before,#cosmodokuApp #cosmodokuSideList li::before,#cosmodokuApp #cosmodokuClue em{padding:0 4px 0 0;border-radius:0;background:none;font:500 15px/1.4 var(--mono);color:var(--rost)}
+#cosmodokuApp #sheet #cosmodokuList li.cosmodokuCur,#cosmodokuApp #cosmodokuSideList li.cosmodokuCur{background:rgba(240,192,96,.12)}
+#cosmodokuApp #sheet #cosmodokuAccuse{gap:8px}
+#cosmodokuApp #sheet #cosmodokuAccuse button{padding:10px 4px;border:0;border-radius:0;background:none;box-shadow:inset 0 0 0 1px var(--line);font-size:14px}
+#cosmodokuApp #sheet #cosmodokuAccuse i{width:52px;height:52px}
+#cosmodokuApp #sheet #cosmodokuAccuse button.cosmodokuSel{background:var(--papier);color:var(--nacht);box-shadow:none}
+#cosmodokuApp #sheet #cosmodokuAccuse .cosmodokuNumI{border:0;border-radius:0;background:none;font:500 24px var(--mono)}
+#cosmodokuApp #sheet #cosmodokuComp{padding:12px 14px;border:0;border-radius:0;background:#0a1030;font:500 13px/1.7 var(--mono)}
+#cosmodokuApp #sheet #cosmodokuBig{font:500 64px/1 var(--mono)}
+#cosmodokuApp #sheet #cosmodokuBadge{padding:14px 0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:none}
+#cosmodokuApp #sheet #cosmodokuAchNew span{padding:10px 0;border:0;border-radius:0;border-top:1px solid var(--line);background:none}
+#cosmodokuApp #sheet #cosmodokuShareB{margin:0}
+/* Dienstplan und Sterne */
+#cosmodokuApp #sheet #cosmodokuTasks{gap:0;border-bottom:1px solid var(--line)}
+#cosmodokuApp #sheet #cosmodokuTasks .cosmodokuTask{min-height:72px;padding:12px 0;gap:14px;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+#cosmodokuApp #sheet #cosmodokuTasks .cosmodokuTask i{width:28px;height:28px;border-radius:0;border:1.5px solid var(--muted)}
+#cosmodokuApp #sheet #cosmodokuTasks .cosmodokuTask i.cosmodokuGot{border-color:var(--mint)}
+#cosmodokuApp #sheet #cosmodokuTasks .cosmodokuTask b{font:700 18px/1.25 var(--display)}
+#cosmodokuApp #sheet #cosmodokuTasks .cosmodokuTask small{font-size:14px;line-height:1.35}
+#cosmodokuApp #sheet #cosmodokuTasks .cosmodokuTask em{padding:9px 12px;background:var(--rost);color:var(--nacht);font:700 15px/1 var(--display)}
+#cosmodokuApp #sheet #cosmodokuTasks .cosmodokuGot~em{padding:9px 0;background:none;color:var(--text);font:500 16px/1 var(--mono)}
+#cosmodokuApp #sheet #cosmodokuSkyCv{border:0;border-radius:0}
+#cosmodokuApp #sheet #cosmodokuWeek{gap:0;margin-top:-15px;border:1px solid var(--line)}
+#cosmodokuApp #sheet #cosmodokuWeek button{min-height:46px;border:0;border-radius:0;background:none;font:500 14.5px var(--mono)}
+#cosmodokuApp #sheet #cosmodokuWeek button+button{border-left:1px solid var(--line)}
+#cosmodokuApp #sheet #cosmodokuWeek button.cosmodokuGot{background:var(--gold);color:var(--nacht)}
+#cosmodokuApp #sheet #cosmodokuWeek button.cosmodokuNow{box-shadow:inset 0 -4px 0 var(--rost)}
+#cosmodokuApp #sheet #cosmodokuWeek button:disabled{opacity:1;color:#8390c4}
+#cosmodokuApp #sheet #cosmodokuSkies{gap:18px 14px}
+#cosmodokuApp #sheet #cosmodokuSkies>button{padding:0;gap:3px;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#cosmodokuApp #sheet #cosmodokuSkies>button.cosmodokuNow canvas{outline:2px solid var(--gold);outline-offset:3px}
+#cosmodokuApp #sheet #cosmodokuSkies canvas{border-radius:0;margin-bottom:5px}
+#cosmodokuApp #sheet #cosmodokuSkies b{font:700 17px/1.2 var(--display)}
+#cosmodokuApp #sheet #cosmodokuSkies>button:not(.cosmodokuGot) b{color:var(--text)}
+#cosmodokuApp #sheet #cosmodokuSee{padding:2px 0 2px 14px;border:0;border-left:3px solid var(--gold);border-radius:0;background:none;font-size:15px}
+#cosmodokuApp #sheet #cosmodokuNames{font:500 12.5px/1.6 var(--mono)}
+#cosmodokuApp #sheet #cosmodokuLegend{font-size:14px;gap:9px 12px}
+#cosmodokuApp #sheet #cosmodokuLegend i{border-radius:0;width:20px;height:20px}
+#cosmodokuApp #sheet #cosmodokuLegend svg{border-radius:0;width:26px;height:26px}
+
+/* ---------- Karte der Reise: füllt den Bildschirm ---------- */
+#cosmodokuApp #cosmodokuMap .wrap{max-width:none;padding:0;gap:0}
+#cosmodokuApp #cosmodokuMap .top{position:sticky;top:0;z-index:4;padding:calc(6px + var(--sat)) 18px 22px 6px;margin-bottom:calc(-72px - var(--sat));background:linear-gradient(rgba(8,12,38,.88),rgba(8,12,38,.6) 60%,rgba(8,12,38,0))}
+#cosmodokuApp #cosmodokuMap h1,#cosmodokuApp #cosmodokuRec h1{font:700 25px/1.1 var(--display);letter-spacing:-.01em}
+#cosmodokuApp .ws{font:500 16px var(--mono);color:var(--gold)}
+#cosmodokuApp #cosmodokuSpace{width:100%;max-width:640px;margin:0 auto;border:0;border-radius:0;box-shadow:none}
+#cosmodokuApp #cosmodokuMapNote{margin:0;padding:16px 24px calc(20px + var(--sab));font-size:14px;color:#d3d9f2}
+#cosmodokuApp #cosmodokuNodes .cosmodokuNode{min-height:46px;padding:4px 12px 4px 5px;border:0;border-radius:0;background:rgba(11,18,51,.92);box-shadow:none}
+#cosmodokuApp #cosmodokuNodes .cosmodokuNode b{font:700 15.5px/1.2 var(--display)}
+#cosmodokuApp #cosmodokuNodes .cosmodokuNode small{font:500 12.5px/1.3 var(--mono);color:#d3d9f2}
+#cosmodokuApp #cosmodokuNodes .cosmodokuNode i{border-radius:0;font:500 16px var(--mono)}
+#cosmodokuApp #cosmodokuNodes .cosmodokuNode.cosmodokuLock{opacity:1;background:rgba(11,18,51,.72)}
+#cosmodokuApp #cosmodokuNodes .cosmodokuNode.cosmodokuLock i{background:none}
+#cosmodokuApp #cosmodokuNodes .cosmodokuNode.cosmodokuCurP{background:var(--rost)}
+#cosmodokuApp #cosmodokuNodes .cosmodokuNode.cosmodokuCurP small{color:var(--nacht)}
+
+/* ---------- Logbuch ---------- */
+#cosmodokuApp #cosmodokuRec .wrap{padding:calc(6px + var(--sat)) 24px calc(36px + var(--sab));gap:14px}
+#cosmodokuApp #cosmodokuRec .top{margin:0 -6px 6px -18px}
+#cosmodokuApp #cosmodokuRec h3{font:700 19px/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--gold);margin:12px 0 4px}
+#cosmodokuApp #cosmodokuRecStats{gap:0;border-top:1px solid var(--line)}
+#cosmodokuApp #cosmodokuRecStats div{padding:14px 6px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+#cosmodokuApp #cosmodokuRecStats div:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
+#cosmodokuApp #cosmodokuRecStats b{font:500 25px/1.1 var(--mono)}
+#cosmodokuApp #cosmodokuRecStats span{display:block;margin-top:4px;font-size:12.5px;line-height:1.25}
+#cosmodokuApp #cosmodokuBadges{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
+#cosmodokuApp #cosmodokuBadges span{flex-direction:column;gap:5px;padding:0;border:0;border-radius:0;background:none;text-align:center;line-height:1.2}
+#cosmodokuApp #cosmodokuBadges i.cosmodokuBadgeArt{width:60px;height:60px}
+#cosmodokuApp #cosmodokuBestT span{border:0;border-radius:0;background:#0a1030;font:500 13px var(--mono)}
+#cosmodokuApp #cosmodokuRecList{gap:0}
+#cosmodokuApp #cosmodokuRecList .cosmodokuAch{padding:13px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;opacity:1;-webkit-backdrop-filter:none;backdrop-filter:none}
+#cosmodokuApp #cosmodokuRecList .cosmodokuAch b{font:700 17px/1.25 var(--display)}
+#cosmodokuApp #cosmodokuRecList .cosmodokuAch:not(.cosmodokuGot) b{color:var(--muted)}
+#cosmodokuApp #cosmodokuRecList .cosmodokuAch span{font-size:14px}
+#cosmodokuApp #cosmodokuRecList .cosmodokuAch u{height:4px;border-radius:0;background:rgba(180,196,255,.2)}
+#cosmodokuApp #cosmodokuRecList .cosmodokuAch s{background:var(--rost)}
+
+/* ---------- Am Tatort: Leisten rund um den Plan ---------- */
+#cosmodokuApp #cosmodoku{padding:calc(4px + var(--sat)) 10px calc(8px + var(--sab));background:var(--linien),var(--nacht)}
+#cosmodokuApp #cosmodoku .glass{border:0;border-radius:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#cosmodokuApp #cosmodoku .bar{padding:4px 4px 8px 0;border-bottom:1px solid var(--line)}
+#cosmodokuApp #cosmodoku .bar .ib{background:none}
+#cosmodokuApp #cosmodoku .bar .t b{font:700 19px/1.2 var(--display)}
+#cosmodokuApp #cosmodoku .bar .t span{font-size:13.5px;color:#d3d9f2}
+#cosmodokuApp #cosmodoku .bar .n{font:500 22px/1.1 var(--mono);color:var(--gold)}
+#cosmodokuApp #cosmodoku .bar .prog{height:2px;background:var(--rost)}
+#cosmodokuApp #cosmodokuFrame{border:0;border-radius:0;padding:6px 10px 10px 4px;background:var(--marken);box-shadow:none}
+#cosmodokuApp #cosmodokuBoard{border-radius:0}
+#cosmodokuApp #cosmodokuColH,#cosmodokuApp #cosmodokuRowH{font:500 12px var(--mono);color:#d3d9f2}
+#cosmodokuApp #cosmodokuTicker{gap:0;border:1px solid var(--line);background:var(--blatt)}
+#cosmodokuApp #cosmodokuTicker>button{flex-basis:46px;border:0;border-radius:0;background:none;font:500 24px var(--mono)}
+#cosmodokuApp #cosmodokuClue{border-left:1px solid var(--line);border-right:1px solid var(--line);font-size:15px}
+#cosmodokuApp #cosmodokuTray button{min-height:44px;border:0;border-radius:0;background:none;box-shadow:inset 0 0 0 1px var(--line);font-size:14px}
+#cosmodokuApp #cosmodokuTray button.cosmodokuSel{background:var(--papier);color:var(--nacht);box-shadow:none}
+#cosmodokuApp #cosmodokuTray button.cosmodokuSel small{color:#4a5588}
+#cosmodokuApp #cosmodokuHow{font-size:12.5px;color:#c3cbec}
+#cosmodokuApp #cosmodoku .tools{padding:2px 0 0;border-top:1px solid var(--line)}
+#cosmodokuApp #cosmodoku .tb{flex:1;font-size:12.5px;color:var(--text);border-radius:0}
+#cosmodokuApp #cosmodoku .tb+.tb{border-left:1px solid var(--line)}
+#cosmodokuApp #cosmodoku .tools .tb em{border-radius:0;background:var(--rost);color:var(--nacht);font:500 12px/1.4 var(--mono)}
+#cosmodokuApp #cosmodokuCoach{padding:12px 16px;border:0;border-radius:0;background:var(--marken),var(--blatt)!important}
+#cosmodokuApp #cosmodokuCoach b{font:500 13px var(--mono)}
+#cosmodokuApp #cosmodokuCoach p{font-size:15px;line-height:1.45}
+#cosmodokuApp #cosmodokuCoach button{min-height:32px;font-size:14px;color:var(--text)}
+#cosmodokuApp #cosmodoku.cosmodokuPaused #cosmodokuPauseLayer{inset:0;border-radius:0;background:rgba(11,18,51,.72);color:var(--text)}
+
+/* ---------- Kleine Meldungen ---------- */
+#cosmodokuApp #toast{padding:13px 18px;border:0;border-radius:0;background:var(--papier);color:var(--nacht);font:600 15px/1.35 var(--body);box-shadow:inset 4px 0 0 var(--rost)}
+#cosmodokuApp #loader{background:rgba(5,8,28,.6)}
+#cosmodokuApp #loader div{padding:26px 34px;border:0;border-radius:0;box-shadow:none;background:var(--marken),var(--blatt);-webkit-backdrop-filter:none;backdrop-filter:none;font:500 15px var(--mono)}
+#cosmodokuApp #loader s u{width:10px;height:22px;border-radius:0;background:var(--rost)}
+#cosmodokuApp #loader s u:nth-child(2){background:var(--gold)}
+#cosmodokuApp #loader s u:nth-child(3){background:#9fc6e8}

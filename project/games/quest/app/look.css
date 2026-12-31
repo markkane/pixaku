@@ -1,0 +1,255 @@
+/* ================= Pias Quest, Look der App: schwebende Inseln =================
+   Alles, was man drücken kann, ist ein Klotz mit Fase: Der Rahmen bildet die vier Fasen, das Licht kommt von oben links, darunter liegt die Seitenfläche. */
+#questApp{--display:'Grandstander','Figtree',sans-serif;--ink:#2a1746;--text:#2a1746;--muted:#695788;--papier:#fff7e6;--gold:#ffd23f;--amber:#a35a00;--mint:#0c7a55;--line:rgba(42,23,70,.16);
+  --f:#fff3d6;--f1:#fffdf6;--f2:#f8e6bd;--f3:#dcc391;--f4:#c9ab74;--fs:#a58653;color-scheme:light}
+#questApp body{background:#5ab8f5;color:var(--ink)}
+#questApp #bg{background:linear-gradient(#4fb2f4,#ffe7a6)}
+#questApp #bg i,#questApp #bg::after,#questApp #strip,#questApp #logo,#questApp .tagline,#questApp #gLbl{display:none}
+
+/* Der Klotz: Farben über --f (Fläche), --f1 bis --f4 (Fasen oben, links, rechts, unten) und --fs (Seite) */
+#questApp .gbtn,#questApp .primary,#questApp .ghost,#questApp .ib,#questApp .seg button.sel,#questApp #questTaler{border:5px solid;border-color:var(--f1) var(--f3) var(--f4) var(--f2);border-radius:3px;background:var(--f);color:var(--ink);box-shadow:0 6px 0 var(--fs),5px 15px 12px rgba(30,14,50,.3);text-transform:none;letter-spacing:0;-webkit-backdrop-filter:none;backdrop-filter:none;transition:none}
+#questApp .gbtn:active,#questApp .primary:active,#questApp .ghost:active,#questApp .ib:active,#questApp #questTaler:active{transform:translateY(4px)!important;box-shadow:0 2px 0 var(--fs),2px 5px 6px rgba(30,14,50,.3)}
+#questApp .gbtn.go,#questApp .primary,#questApp .seg button.sel{--f:#ffd23f;--f1:#fff0a8;--f2:#ffe27a;--f3:#eba823;--f4:#d98d12;--fs:#a9650a}
+#questApp button:focus-visible{outline:3px solid #2a1746;outline-offset:2px}
+#questApp .ib{width:46px;height:46px;font:800 22px var(--display)}
+#questApp .primary{font:800 20px/1.1 var(--display);min-height:54px;padding:2px 18px 0}
+#questApp .ghost{font:800 17px/1.1 var(--display);min-height:50px;padding:2px 14px 0}
+
+/* ---------- Startseite ---------- */
+#questApp #home{background:linear-gradient(var(--oben),var(--unten))}
+#questApp .hm{max-width:none;display:flex;gap:0;justify-content:stretch;padding:calc(10px + var(--sat)) 16px calc(20px + var(--sab))}
+#questApp .zone{width:100%}
+#questApp .z1{gap:4px;position:relative;z-index:2}
+#questApp .hm-top{align-items:center;gap:8px}
+#questApp .hm-top .ib{width:46px;height:46px;border-radius:3px}
+#questApp #questTaler{display:flex;align-items:center;gap:7px;min-height:46px;margin-right:auto;padding:0 11px 0 8px;font:800 19px/1 var(--display)}
+#questApp #questTaler b{padding-top:.18em}
+#questApp #questTaler span{font:600 15px/1 var(--display);padding-top:.18em}
+#questApp #questTaler i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff6bf,#ffce3a 52%,#cf8208);box-shadow:inset 0 0 0 2px #d48a10}
+#questApp #questMarke{padding-top:20px;text-align:center;font:800 clamp(52px,17.4vw,104px)/.95 var(--display);letter-spacing:-.035em;white-space:nowrap}
+#questApp #questMarke b{font-weight:800;color:#fff;-webkit-text-stroke:.11em #2a1746;paint-order:stroke fill;text-shadow:0 .03em 0 #2a1746,0 .06em 0 #2a1746,0 .09em 0 #2a1746,0 .12em 0 #2a1746}
+#questApp #questMarke b:first-child{color:#ff6fa6}
+#questApp #questMarke b:last-child{color:#ffd23f}
+#questApp .z2{flex:1;min-height:0;display:grid;place-items:center;position:relative}
+#questApp #hero{border:0;border-radius:0;background:none;box-shadow:none;animation:none;margin:-60px;cursor:pointer}
+#questApp #questPia{position:absolute;pointer-events:none}
+#questApp #questPia u,#questApp .questPiaKlein u{position:absolute;left:32%;top:62%;width:58%;height:20%;border-radius:50%;background:rgba(24,10,40,.42)}
+#questApp #questPia span,#questApp .questPiaKlein span,#questApp .questProbe span{position:absolute;inset:0;transform-origin:50% 72%}
+#questApp #questPia span{animation:questWippen 2.4s ease-in-out infinite}
+#questApp #questPia i,#questApp .questPiaKlein i,#questApp .questProbe i{position:absolute;inset:0;background-repeat:no-repeat;width:auto;height:auto;border:0;box-shadow:none;animation:none}
+@keyframes questWippen{0%,100%{transform:scale(1.03,.96)}35%{transform:translateY(-3%) scale(.98,1.03)}50%{transform:translateY(-4%)}}
+#questApp #questPia.los span{animation:questSprung .36s cubic-bezier(.3,0,.6,1) forwards}
+@keyframes questSprung{0%{transform:scale(1.12,.8)}25%{transform:scale(1.12,.78)}100%{transform:translateY(-150%) scale(.94,1.1)}}
+#questApp #questWolken{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#questApp #questWolken i{position:absolute;width:230px;height:115px;background-size:contain;background-repeat:no-repeat;animation:questZiehen 90s linear infinite}
+#questApp #questWolken i:nth-child(1){top:23%}
+#questApp #questWolken i:nth-child(2){top:44%;width:150px;height:75px;animation-duration:130s;animation-delay:-52s}
+#questApp #questWolken i:nth-child(3){top:62%;width:290px;height:145px;animation-duration:110s;animation-delay:-83s}
+#questApp .questNacht #questWolken i{opacity:.16}
+@keyframes questZiehen{from{transform:translateX(-300px)}to{transform:translateX(100vw)}}
+#questApp .z3{position:relative;z-index:2}
+#questApp .gmenu.on{display:block}
+#questApp #blGo{display:flex;justify-content:space-between;width:100%;min-height:88px;padding:6px 20px 2px;border-width:7px;box-shadow:0 9px 0 var(--fs),7px 21px 14px rgba(30,14,50,.32);text-align:left}
+#questApp #blGo:active{transform:translateY(6px)!important;box-shadow:0 3px 0 var(--fs),3px 7px 8px rgba(30,14,50,.32)}
+#questApp #blGo span{align-items:flex-start;gap:3px;line-height:1}
+#questApp #blGo b{font:800 clamp(32px,10vw,40px)/1 var(--display);padding-top:.12em}
+#questApp #blGo small{font:600 15.5px/1.2 var(--body);letter-spacing:0;opacity:1}
+#questApp .questPfeil{width:0;height:0;border-left:26px solid #2a1746;border-top:17px solid transparent;border-bottom:17px solid transparent}
+#questApp #questReihe{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-top:24px}
+#questApp #questReihe .gbtn{min-height:60px;padding:0 12px;gap:9px;justify-content:flex-start;font:800 21px/1 var(--display)}
+#questApp #questReihe b{padding-top:.16em}
+#questApp #questReihe small{margin-left:auto;font:800 16px/1 var(--display);color:#8a4a00;padding-top:.16em}
+#questApp #questReihe svg{width:27px;height:27px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+@media(max-height:700px){
+#questApp #questMarke{font-size:clamp(40px,13vw,64px);padding-top:12px}
+#questApp #blGo{min-height:74px}
+#questApp #questReihe{margin-top:18px}
+#questApp #questReihe .gbtn{min-height:54px}
+#questApp .hm{padding-bottom:calc(14px + var(--sab))}
+}
+@media(min-width:700px) and (min-height:700px){
+#questApp .hm{padding:calc(20px + var(--sat)) 44px calc(44px + var(--sab))}
+#questApp .z3{width:min(100%,680px)}
+#questApp #questMarke{font-size:116px}
+#questApp #blGo{min-height:124px;padding:10px 30px 4px}
+#questApp #blGo b{font-size:56px}
+#questApp #blGo small{font-size:20px}
+#questApp #questReihe{gap:18px}
+#questApp #questReihe .gbtn{min-height:80px;padding:0 20px;font-size:28px}
+#questApp #questReihe small{font-size:22px}
+}
+@media(max-height:520px) and (min-width:560px){
+#questApp .hm{display:grid;grid-template-columns:1.12fr 1fr;grid-template-rows:auto 1fr;padding:calc(8px + var(--sat)) calc(18px + env(safe-area-inset-right,0px)) calc(16px + var(--sab)) calc(12px + env(safe-area-inset-left,0px));column-gap:12px}
+#questApp .z2{grid-column:1;grid-row:1/3;align-self:stretch}
+#questApp .z1{grid-column:2;grid-row:1;align-self:start}
+#questApp .z3{grid-column:2;grid-row:2;align-self:end}
+#questApp #questMarke{font-size:60px;padding-top:14px}
+}
+
+/* ---------- Tafel: wird wie ein Klotz aufgesetzt ---------- */
+#questApp #scrim{z-index:20;background:rgba(26,12,48,.58)}
+#questApp #sheet{z-index:21}
+#questApp #flash{z-index:22}
+#questApp #fx{z-index:23}
+#questApp #loader{z-index:24}
+#questApp #toast{z-index:41}
+#questApp #sheet{left:12px;right:12px;top:50%;bottom:auto;width:auto;max-width:560px;margin:0 auto;max-height:calc(100% - 28px - var(--sat) - var(--sab));padding:16px 16px 18px;gap:14px;border:8px solid;border-color:#fffefa #ecd9ac #d8bf87 #f8ebcb;border-radius:4px;background:var(--papier);box-shadow:0 9px 0 #a98a55,8px 24px 26px rgba(20,8,40,.45);-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink);opacity:0;pointer-events:none;transform:translateY(-44%);transition:opacity .16s,transform .16s ease-in}
+#questApp #sheet.on{opacity:1;pointer-events:auto;transform:translateY(-50%);transition:none;animation:questSetzen .34s cubic-bezier(.3,1.5,.5,1)}
+@keyframes questSetzen{from{transform:translateY(-62%) rotate(-1.2deg)}}
+#questApp #sheet .sh-head{gap:12px}
+#questApp #sheet>.sh-head:first-child{position:sticky;top:-16px;z-index:5;margin:-16px -16px 0;padding:14px 12px 10px 16px;background:var(--papier)}
+#questApp #sheet .sh-head h2{font:800 29px/1.05 var(--display);padding-top:.14em;letter-spacing:-.01em}
+#questApp #sheet p{color:#4b3a68;font-size:15px;line-height:1.5}
+#questApp #sheet>.btns:last-child{position:sticky;bottom:-18px;z-index:5;margin:0 -16px -18px;padding:10px 16px 20px;background:linear-gradient(0deg,var(--papier) 84%,rgba(255,247,230,0))}
+#questApp #sheet>p:last-child{text-align:center}
+#questApp .btns{gap:12px 10px}
+#questApp #sheet h3{font:800 20px/1.1 var(--display);letter-spacing:0;text-transform:none;color:var(--ink)}
+#questApp .lst-w{font:800 17px/1.2 var(--display)!important;letter-spacing:0;text-transform:none;color:#a02a60!important}
+#questApp .lst-g{color:#0c6a4b!important}
+#questApp .rules{gap:14px}
+#questApp .rules li{grid-template-columns:38px 1fr;gap:12px;font-size:15px;line-height:1.48;color:#3d2c5a}
+#questApp .rules li i{width:36px;height:36px;padding-top:4px;border:4px solid;border-color:#ffb7d2 #d93a76 #bd2660 #ff94bb;border-radius:3px;background:#a82058;color:#fff;font:800 17px/1 var(--display)}
+#questApp .opt{padding:13px 0;border:0;border-top:2px solid var(--line);border-radius:0;background:none}
+#questApp .opt b{font:800 19px/1.15 var(--display)}
+#questApp .opt small{font-size:13.5px}
+#questApp .tg{width:66px;height:34px;border:0;border-radius:4px;background:#cdbd98;box-shadow:inset 0 3px 0 rgba(42,23,70,.2)}
+#questApp .tg::after{left:3px;top:-1px;width:32px;height:32px;border-radius:3px;background:#fff3d6;border:4px solid;border-color:#fffdf6 #dcc391 #c9ab74 #f8e6bd;box-shadow:0 4px 0 #8f7244;box-sizing:border-box}
+#questApp .opt.on .tg{background:#28a878}
+#questApp .opt.on .tg::after{transform:translateX(28px)}
+#questApp .seg{padding:6px;gap:5px;border:0;border-radius:4px;background:#e4d3aa;box-shadow:inset 0 3px 0 rgba(42,23,70,.14)}
+#questApp .seg button{min-height:46px;padding-top:3px;border:5px solid transparent;border-radius:3px;font:800 16px/1 var(--display);color:#58436f}
+#questApp .seg button.sel{box-shadow:0 4px 0 var(--fs)}
+#questApp input[type=range]{height:44px}
+#questApp input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:3px;background:#dcc99c;box-shadow:inset 0 3px 0 rgba(42,23,70,.16)}
+#questApp input[type=range]::-webkit-slider-thumb{width:34px;height:34px;margin-top:-13px;border-radius:3px;border:5px solid;border-color:#fff0a8 #eba823 #d98d12 #ffe27a;background:#ffd23f;box-shadow:0 4px 0 #a9650a}
+#questApp details{border-top:2px solid var(--line)}
+#questApp summary{min-height:46px;display:flex;align-items:center;font:800 17px var(--display)}
+
+/* Ergebnis */
+#questApp .stars{font-size:62px;letter-spacing:2px;color:#ffc21f;-webkit-text-stroke:.09em #2a1746;paint-order:stroke fill;text-shadow:0 .06em 0 #2a1746}
+#questApp .stars i{color:#e4d3aa}
+#questApp .stats{gap:0}
+#questApp .stats div{padding:4px;border:0;border-radius:0;background:none}
+#questApp .stats div+div{border-left:2px solid var(--line)}
+#questApp .stats b{font:800 28px/1 var(--display);padding-top:.12em}
+#questApp .stats span{font-size:13px}
+#questApp .lwCoin{font:800 22px/1.1 var(--display)!important;color:#8a4a00!important}
+#questApp .lwChest{opacity:1}
+
+/* Weltblatt */
+#questApp #sheet.questWelt{padding:0}
+#questApp .lw{margin:0;padding:0 16px 20px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink)}
+#questApp #questKopf{height:170px;margin:0 -16px;overflow:hidden;display:grid;place-items:center}
+#questApp #questKopf img{width:300px;margin-top:26px}
+#questApp .lw-h{gap:12px;margin-top:14px}
+#questApp .lw-h i{width:46px;height:46px;padding-top:5px;border:5px solid;border-color:#ffffff66 #0003 #0004 #fff4;border-radius:3px;background:var(--pc);color:#1d0f33;font:800 23px/1 var(--display)}
+#questApp .lw-h b{font:800 26px/1 var(--display);text-shadow:none;padding-top:.12em}
+#questApp .lw-h span{font-size:14px;color:#4b3a68;text-shadow:none}
+#questApp .lw-h .ib{position:absolute;right:12px;top:12px}
+#questApp #sheet .lw p{color:#4b3a68;text-shadow:none;font-size:15px}
+#questApp .lw .lvg{gap:12px 8px;margin:16px 0 18px}
+#questApp .lvb{min-height:58px;padding:5px 0 0;gap:0;border:4px solid;border-color:#fffdf6 #dcc391 #c9ab74 #f8e6bd;border-radius:3px;background:#fff3d6;color:var(--ink);box-shadow:0 5px 0 #a58653}
+#questApp .lw .lvb{background:#fff3d6;border-color:#fffdf6 #dcc391 #c9ab74 #f8e6bd;padding:5px 0 0}
+#questApp .lw .lvb b{font:800 21px/1 var(--display)}
+#questApp .lw .lvb .st{font-size:11px;line-height:1.1;min-height:12px;color:#b26a00;letter-spacing:0}
+#questApp .lvb .st i{color:#dcc9a0}
+#questApp .lvb small{color:#8d2450;font-size:11px;line-height:9px;min-height:11px;letter-spacing:0}
+#questApp .lw .lvb.cur{background:#ffd23f;border-color:#fff0a8 #eba823 #d98d12 #ffe27a;box-shadow:0 5px 0 #a9650a;color:var(--ink)}
+#questApp .lw .lvb.lock{opacity:1;background:#eadfc6;border-color:#eadfc6;box-shadow:none;color:#8b7c98}
+#questApp .lw .lvb.lock small{color:#8b7c98}
+#questApp .lwf button{font-size:16px;min-height:48px}
+#questApp #sheet .lw-n{font-size:13px!important;opacity:1}
+
+/* Garderobe */
+#questApp .lgCoin{font:800 18px/1 var(--display);color:#8a4a00;text-align:right}
+#questApp .lgTabs{gap:8px 6px;margin:0}
+#questApp .lgTabs button{min-height:44px;padding:4px 12px 0;border:0;border-radius:3px;background:#eadbb6;font:800 16px/1 var(--display);color:#4b3a68}
+#questApp .lgTabs button.on{background:#2a1746;color:#fff}
+#questApp .lgGrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px 14px}
+#questApp .lgIt{border:0;border-radius:0;background:none;padding:0 0 10px;gap:4px}
+#questApp .lgIt.on{background:none}
+#questApp .lgIt b{font:800 17px/1.1 var(--display)}
+#questApp .lgIt small{opacity:1;color:#8d2450;font-size:12.5px}
+#questApp .lgIt button{min-height:46px;width:100%;font-size:17px;margin-top:4px}
+#questApp .lgOn{display:grid;place-items:center;min-height:46px;margin-top:4px;color:#0c6a4b;font:800 16px/1 var(--display)}
+#questApp .lgLock{display:grid;place-items:center;min-height:46px;margin-top:4px;opacity:1;color:#695788;font-size:14px}
+#questApp .questProbe{position:relative;width:112px;height:112px;margin-bottom:-6px}
+#questApp .lgSw{width:64px;height:64px;margin:12px 0;border-radius:4px;border:6px solid;border-color:#fff8 #0002 #0004 #fff5;box-shadow:0 5px 0 rgba(42,23,70,.35)}
+#questApp .lgRw{padding:10px 0;border-top:2px solid var(--line);border-radius:0;background:none}
+#questApp .lgRw b{font:800 17px/1.1 var(--display)}
+#questApp .lgRw em{padding:5px 10px;border-radius:3px;background:#ffd86a}
+#questApp .lgRw em.no{opacity:1;background:#eadfc6;color:#695788}
+#questApp .lgNote{opacity:1}
+
+/* ---------- Reise ---------- */
+#questApp #lcamp .wrap{max-width:none;padding:0;gap:0}
+#questApp #lcamp .top{position:sticky;top:0;z-index:6;padding:calc(10px + var(--sat)) 16px 10px;pointer-events:none;background:linear-gradient(rgba(42,23,70,.62),rgba(42,23,70,0))}
+#questApp #lcamp .top>*{pointer-events:auto}
+#questApp #lcamp h1{font:800 30px/1 var(--display)!important;padding-top:.16em;color:#fff;-webkit-text-stroke:.16em #2a1746;paint-order:stroke fill}
+#questApp .lcTop{flex-direction:row;align-items:center;gap:8px}
+#questApp .lcTop .ws{min-height:46px;display:flex;align-items:center;padding:4px 11px 0;border:5px solid;border-color:var(--f1) var(--f3) var(--f4) var(--f2);border-radius:3px;background:var(--f);box-shadow:0 6px 0 var(--fs);font:800 17px/1 var(--display);color:var(--ink)}
+#questApp #lcStars{border:0;min-height:0;padding:0 4px;background:none;box-shadow:none;font-size:22px;color:#ffd23f;-webkit-text-stroke:.2em #2a1746;paint-order:stroke fill}
+#questApp .lcGar{font-size:0!important}
+#questApp .lcGar br{display:none}
+#questApp .lcGar span{font-size:17px}
+#questApp #lcMap{border:0;outline:0;box-shadow:none;margin-top:calc(-76px - var(--sat))}
+#questApp #lcCv{display:none}
+#questApp #questSteine{position:absolute;inset:0;width:100%;height:100%}
+#questApp #questSteine .o{fill:#fff3d6}
+#questApp #questSteine .l{fill:#d8bf87}
+#questApp #questSteine .r{fill:#b3925a}
+#questApp #questSteine .zu{opacity:.32}
+#questApp .mn{display:block;padding:0}
+#questApp .mn .questInsel{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#questApp .mn.lock .questInsel{filter:brightness(.42) saturate(.35)}
+#questApp .mn>i{position:absolute;left:4%;bottom:0;width:46px;height:46px;padding-top:5px;border:5px solid;border-color:#fff9 #0003 #0004 #fff5;border-radius:3px;box-shadow:0 5px 0 rgba(30,14,50,.6);font:800 23px/1 var(--display);animation:none!important}
+#questApp .mn>span{position:absolute;left:calc(4% + 46px);bottom:3px;padding:7px 12px 4px;border:0;border-radius:0 3px 3px 0;box-shadow:none;background:var(--papier);color:var(--ink);font:800 17px/1.1 var(--display);letter-spacing:0;text-transform:none}
+#questApp .mn>em{position:absolute;left:calc(4% + 50px);bottom:-17px;font:800 15px/1 var(--display);color:#fff;text-shadow:none;-webkit-text-stroke:.24em #2a1746;paint-order:stroke fill}
+#questApp .mn.lock>i{background:#6c6484;color:#fff;border-color:#8d85a6 #564f6c #48425c #7c7496}
+#questApp .mn.lock>span{opacity:1;background:#4a4262;color:#f2ecff}
+#questApp .mn:active{transform:translate(-50%,-49%)}
+#questApp .mn:active i{transform:none}
+#questApp .mn .questPiaKlein i{background-color:transparent;border:0;box-shadow:none;width:auto;height:auto;animation:none}
+#questApp .mn .questPiaKlein u{border:0;box-shadow:none;animation:none}
+#questApp .mn .questPiaKlein u::before{content:none}
+#questApp .mn .questPiaKlein span{padding:0;border:0;background:none;box-shadow:none}
+#questApp .questPiaKlein{position:absolute;width:17%;aspect-ratio:1;transform:translate(-50%,-72%);pointer-events:none}
+#questApp #lcEnd{position:sticky;bottom:0;margin:0;padding:0 16px calc(20px + var(--sab))}
+#questApp #lcEnd:empty{display:none}
+#questApp #lcEndB{width:100%;font:800 22px var(--display)}
+
+/* ---------- Im Level ---------- */
+#questApp #lab .bar.glass{left:10px;right:10px;padding:4px 14px 4px 4px;border:5px solid;border-color:var(--f1) var(--f3) var(--f4) var(--f2);border-radius:3px;background:var(--f);box-shadow:0 6px 0 var(--fs),4px 14px 12px rgba(20,8,40,.35);-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink)}
+#questApp #lab .bar .ib{border:0;background:none;box-shadow:none}
+#questApp #lab .bar .t b{font:800 21px/1 var(--display);padding-top:.16em}
+#questApp #lab .bar .t span{font-size:13px;color:#4b3a68}
+#questApp #lab .bar .n{font:800 23px/1 var(--display);padding-top:.12em}
+#questApp #lab .bar .n small{color:#4b3a68;font-size:12.5px}
+#questApp #lab .bar .prog{height:5px;background:#ff4f8b}
+#questApp #lab .tools.glass{left:10px;right:10px;padding:0;gap:9px;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#questApp #lab .tb{flex:1;min-height:60px;border:5px solid;border-color:var(--f1) var(--f3) var(--f4) var(--f2);border-radius:3px;background:var(--f);box-shadow:0 6px 0 var(--fs),4px 14px 12px rgba(20,8,40,.35);color:var(--ink);font:600 13px/1 var(--body)}
+#questApp #lab .tb svg{color:var(--ink)}
+#questApp #lab .tb:active{transform:translateY(4px);box-shadow:0 2px 0 var(--fs)}
+#questApp #lTon{width:46px;height:46px;background:var(--f);left:10px;top:calc(98px + var(--sat))}
+#questApp #lInv{left:66px;top:calc(98px + var(--sat));border-radius:3px;border-color:transparent;background:rgba(42,23,70,.82)}
+#questApp #lInv i{border-radius:3px}
+#questApp #lMini{top:calc(98px + var(--sat));border-radius:3px;border:4px solid #fff3d6;background:rgba(42,23,70,.82)}
+#questApp #lTip{top:calc(98px + var(--sat));left:66px;right:66px;padding:12px 14px;border:5px solid;border-color:var(--f1) var(--f3) var(--f4) var(--f2);border-radius:3px;background:var(--papier);color:var(--ink);box-shadow:0 6px 0 var(--fs)}
+#questApp #cnBox{padding:22px 16px 14px;border:7px solid;border-color:#fffefa #ecd9ac #d8bf87 #f8ebcb;background:var(--papier);color:var(--ink);box-shadow:0 7px 0 #a98a55}
+#questApp #cnTxt{text-shadow:none}
+#questApp #cnWho{left:8px;top:-22px;padding:7px 12px 3px;border:4px solid;border-color:#fff0a8 #eba823 #d98d12 #ffe27a;background:#ffd23f;color:var(--ink);font:800 17px/1 var(--display);letter-spacing:0}
+#questApp #cnStage{border:0;outline:0;box-shadow:none}
+#questApp #cnSkip{min-height:44px;border:0;background:rgba(255,255,255,.14);color:#fff;font:800 16px/1 var(--display);letter-spacing:0;text-transform:none;border-radius:3px}
+
+/* ---------- Kleine Meldungen ---------- */
+#questApp #toast{padding:12px 18px 9px;border:5px solid;border-color:var(--f1) var(--f3) var(--f4) var(--f2);border-radius:3px;background:var(--papier);color:var(--ink);box-shadow:0 5px 0 var(--fs);font:600 15px/1.35 var(--body);width:max-content;max-width:min(88vw,460px)}
+#questApp #loader{background:rgba(26,12,48,.5)}
+#questApp #loader div{border:7px solid;border-color:#fffefa #ecd9ac #d8bf87 #f8ebcb;border-radius:4px;background:var(--papier);box-shadow:0 8px 0 #a98a55;-webkit-backdrop-filter:none;backdrop-filter:none;font:800 18px/1 var(--display)}
+#questApp #loader s u{width:20px;height:20px;border-radius:2px;border:4px solid;border-color:#ffb7d2 #d93a76 #bd2660 #ff94bb;background:#ff4f8b}
+#questApp #loader s u:nth-child(2){border-color:#fff0a8 #eba823 #d98d12 #ffe27a;background:#ffd23f}
+#questApp #loader s u:nth-child(3){border-color:#a6f0d2 #28a878 #1b8a60 #6fdcb2;background:#3fc794}
+@media(prefers-reduced-motion:reduce){
+#questApp #sheet.on,#questApp #questPia span,#questApp #questWolken i{animation:none}
+#questApp #questWolken i:nth-child(1){transform:translateX(6vw)}
+#questApp #questWolken i:nth-child(2){transform:translateX(66vw)}
+}

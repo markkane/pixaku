@@ -23,8 +23,12 @@
      settingsBind(el)  verdrahtet Zeilen und Knöpfe im geöffneten Blatt
    Die Einstellungen zeigen Ton, Look, Update und Version des Rahmens und dazu nur die Zeilen des gewählten Spiels.
    Das Menü eines Spiels liegt in games/<id>/html/menu.html und wird auf der Startseite in <div class="gmenu" data-game="<id>"> eingesetzt.
-   Der Rahmen zeigt immer nur das Menü des gewählten Spiels. */
-const Shell={games:[],cur:0,
+   Der Rahmen zeigt immer nur das Menü des gewählten Spiels.
+   Eigener Look einer App (games/<id>/app/look.js, nur in den einzelnen Apps): Shell.look={...}, alle Felder wahlweise.
+     layout()          ersetzt die Aufteilung der Startseite aus home.js. Der Look ordnet dann selbst an und setzt HOME.col und HOME.hh.
+     sheet(el,locked)  nach jedem Öffnen eines Blattes, bevor das Spiel es verdrahtet: Klassen setzen, Schmuck ergänzen
+   Ohne Look bleibt das Feld leer und der Rahmen verhält sich wie immer. */
+const Shell={games:[],cur:0,look:null,
   register(g){for(const k of['id','name','tagline','logo','hero'])if(!g[k])throw new Error('Spiel ohne Feld '+k);if(this.games.some(x=>x.id===g.id))throw new Error('Spiel doppelt angemeldet: '+g.id);this.games.push(g);return g},
   get game(){return this.games[this.cur]},
   /* Eigener Speicherbereich eines Spiels: Shell.store('kennung').get('rekord',0). Pixaku und Pias Quest nutzen aus Rücksicht auf alte Spielstände noch den gemeinsamen Bereich. */
