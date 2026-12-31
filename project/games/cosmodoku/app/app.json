@@ -2,6 +2,23 @@
   "name": "Cosmodoku",
   "appId": "io.github.markkane.cosmodoku",
   "version": "0.9.0",
-  "farbe": "#0a1030",
-  "symbolGrund": "#0a1030"
+  "farbe": "#0b1233",
+  "symbolGrund": "#0b1233",
+  "schriften": [
+    {
+      "paket": "oxanium",
+      "familie": "Oxanium",
+      "staerken": [
+        500,
+        700
+      ]
+    },
+    {
+      "paket": "ibm-plex-mono",
+      "familie": "IBM Plex Mono",
+      "staerken": [
+        500
+      ]
+    }
+  ]
 }

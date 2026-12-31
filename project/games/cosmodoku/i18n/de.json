@@ -1237,5 +1237,17 @@
   "cosmodoku.ziel.vorrat.regel": "Wer zur Tatzeit als einzige Person im selben Raum wie der Notvorrat im Lager war, hat sich daran bedient.",
   "cosmodoku.ziel.vorrat.regel_paar": "Diesmal waren zwei Personen zusammen mit dem Notvorrat im Lager. Beide stecken dahinter.",
   "cosmodoku.ziel.vorrat.tat": "hat sich am Notvorrat bedient",
-  "cosmodoku.ziel.vorrat.tat_paar": "haben sich gemeinsam am Notvorrat bedient"
+  "cosmodoku.ziel.vorrat.tat_paar": "haben sich gemeinsam am Notvorrat bedient",
+  "cosmodoku.app.reise": "Reise",
+  "cosmodoku.app.simulation": "Simulation",
+  "cosmodoku.app.sterne": "Sterne",
+  "cosmodoku.app.oeffnen": "Fall öffnen",
+  "cosmodoku.app.lesen": "Akte lesen",
+  "cosmodoku.app.einweisung": "Dienst antreten",
+  "cosmodoku.app.kopf_neu": "Ares-Basis, Mars",
+  "cosmodoku.app.kopf_ort": "{ort}, Fall {nr} von {n}",
+  "cosmodoku.app.kopf_tag": "Fall des Tages",
+  "cosmodoku.app.titel_neu": "Dein erster Dienst",
+  "cosmodoku.app.text_neu": "An Bord ist etwas passiert. Die Sensoren wissen, wo jemand stand, aber nicht, wer es war. Finde es mit den Aussagen der Crew heraus.",
+  "cosmodoku.app.stand": "{n} von {m} zugeordnet"
 }
