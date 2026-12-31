@@ -1,0 +1,8 @@
+{
+  "szenen": [
+    { "name": "start" },
+    { "name": "parcours", "js": "ninjaStart('day',true)", "warten": 4600 },
+    { "name": "turnier", "js": "$('#ninjaTourBtn').click()" },
+    { "name": "shop", "js": "$('#ninjaShopBtn').click()" }
+  ]
+}

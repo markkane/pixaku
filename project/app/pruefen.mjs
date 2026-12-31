@@ -64,13 +64,21 @@ console.log('  Bilder pro Sekunde auf der Startseite', await run('new Promise(r=
 check('WebGL und three.js', await run('Shell3D.load().then(()=>!Shell3D.failed&&!!window.THREE)') === true)
 
 /* Zurück-Taste: Blatt schließen, vom Bildschirm zur Startseite, App in den Hintergrund */
-await run('openSettings()')
-await sleep(800)
-adb('shell', 'input', 'keyevent', 'BACK')
-/* Der simulierte Grafikchip ist langsam, deshalb bis zu zehn Sekunden warten und die Dauer nennen */
-const pressed = Date.now()
-while (await run('sheetOpen') !== false && Date.now() - pressed < 10000) await sleep(200)
-check('Zurück schließt die Einstellungen', await run('sheetOpen') === false, `nach ${Date.now() - pressed} ms`)
+const focus = () => adb('shell', 'dumpsys', 'window').match(/mCurrentFocus=.*/)?.[0]
+let events = 0
+for (let round = 1; round <= 5; round++) {
+  await run('window.PX_ZURUECK=0;openSettings()')
+  await sleep(800)
+  const before = focus()
+  const pressed = Date.now()
+  adb('shell', 'input', 'keyevent', 'BACK')
+  /* Der simulierte Grafikchip ist langsam, deshalb bis zu zehn Sekunden warten */
+  while (await run('sheetOpen') !== false && Date.now() - pressed < 10000) await sleep(100)
+  const closed = await run('sheetOpen') === false
+  events = await run('PX_ZURUECK')
+  check(`Zurück schließt die Einstellungen, Runde ${round}`, closed, `nach ${Date.now() - pressed} ms`)
+  if (!closed) console.log('   ', { before, after: focus(), events, tiefe: await run('navDepth'), sichtbar: await run('document.visibilityState'), })
+}
 check('Und bleibt auf der Startseite', await run("$('#home').classList.contains('on')") === true)
 
 /* Zweitkopie der Spielstände */

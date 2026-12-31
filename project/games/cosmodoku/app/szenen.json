@@ -1,0 +1,12 @@
+{
+  "speicher": {
+    "cosmodoku.tut": 1, "cosmodoku.seenCamp": 1,
+    "cosmodoku.camp": { "lv": { "mars-1": { "s": 3, "t": 200, "c": false }, "mars-2": { "s": 2, "t": 420, "c": false }, "mars-3": { "s": 3, "t": 380, "c": false }, "mars-4": { "s": 3, "t": 500, "c": false } } }
+  },
+  "szenen": [
+    { "name": "start" },
+    { "name": "fall", "js": "cosmodokuOpen('mars-5')", "warten": 3000 },
+    { "name": "karte", "js": "$('#cosmodokuCamp').click()", "warten": 3000 },
+    { "name": "sternkarte", "js": "$('#cosmodokuSky').click()" }
+  ]
+}

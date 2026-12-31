@@ -70,6 +70,7 @@
 
   /* Zurück-Taste und Wischgeste: erst Blätter schließen, dann im Rahmen zurück, auf der Startseite die App in den Hintergrund legen */
   App.addListener('backButton', () => {
+    window.PX_ZURUECK = (window.PX_ZURUECK || 0) + 1
     if (navDepth > 0) history.back()
     else if (sheetOpen) {
       if (!sheetLocked) closeSheet()

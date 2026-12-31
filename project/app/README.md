@@ -12,6 +12,7 @@ Alle vier Spiele laufen durch denselben Bau. Was eine App ausmacht, liegt in `ga
 ## Bauen
 
 - `python3 tools/build_app.py <kennung>` baut die Webseite der App, `python3 tests/e2e/app.py <kennung>` prüft sie ohne Netz.
+- `python3 tools/store_bilder.py <kennung>` macht die Bildschirmfotos für beide Stores nach `games/<kennung>/app/szenen.json`.
 - `app/android.sh <kennung> <test|store>` baut Android, `app/ios.sh <kennung> <test|store|hochladen>` baut iOS.
 - GitHub baut und prüft bei jeder Änderung an den Apps (`android.yml`, `ios.yml`).
 - `einreichen.yml` startet man von Hand. Es unterschreibt und lädt bei Apple gleich hoch.
