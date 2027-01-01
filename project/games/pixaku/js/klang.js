@@ -390,7 +390,7 @@ function pixakuWerk(ac) {
     druckAb(t, { m, i = 2, groesse = .4, v = 1 }) {
       const f = pixakuHz(pixakuTon(m, i)), tief = f / (groesse > .6 ? 4 : 2)
       ton(tief, t, .11 + groesse * .12, v * (.24 + groesse * .12), fx, { a: .002, nach: tief * .82, weg: .08 })
-      ton(f, t, .07, v * .10, fx, { a: .002 })
+      ton(f, t, .07 + groesse * .05, v * (.10 + groesse * .07), fx, { a: .002 })
       ton(f * 2.756, t, .03, v * .05 * Math.min(1, 800 / f), fx, { a: .001 })
       hauch(1900 - groesse * 900, t, .022 + groesse * .02, v * .11, fx, { q: .8, a: .001 })
     },

@@ -5,7 +5,7 @@
      3. Bleiruten: runde Profile und Lötpunkte. Ihre Form liegt fertig in einem Bild, das Licht darauf wandert
      4. Scheiben: Dicke, Fase, Schlieren, Brechung der Landschaft, Druckstelle unter dem Finger
      5. Lichtbahnen und Staub vor dem Fenster
-   Eine Scheibe: { x, y, w, h, farbe: [r, g, b] von 0 bis 1, art: 0 Glas, 1 Leuchtscheibe, saat, p Druck, puls, auf (0 bis 1), fx, fy (Finger in Bildpunkten) } */
+   Eine Scheibe: { x, y, w, h, farbe: [r, g, b] von 0 bis 1, art: 0 Glas, 0.2 Glas mit einem Buchstaben, 1 Leuchtscheibe, saat, p Druck, puls, auf (0 bis 1), fx, fy (Finger in Bildpunkten) } */
 function pixakuFensterGL(cv) {
   const MAX = 20
   const gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power', })
@@ -89,7 +89,7 @@ function pixakuFensterGL(cv) {
         float deck = clamp(d * uD + .5, 0., 1.) * clamp(uP.z * 2.5, 0., 1.);
         if (deck <= 0.) discard;
         /* Fase ringsum, auf Gehrung geschnitten */
-        float B = mix(6.5, 9., art), f = 1. - smoothstep(B - .9, B + .4, d);
+        float B = art > .5 ? 9. : 6.5, f = 1. - smoothstep(B - .9, B + .4, d);
         vec2 r = hb - abs(c), g = (r.x < r.y ? vec2(1., 0.) : vec2(0., 1.)) * sign(c);
         /* Handgezogenes Glas: breite Wellen und feine Schlieren, jede Scheibe anders gedreht */
         float cs = cos(saat * 2.1), sn = sin(saat * 2.1);
@@ -106,7 +106,8 @@ function pixakuFensterGL(cv) {
         vec2 sv = (vP + n * 60. + kipp * 26. - uSonne.xy) / uSonne.z;
         float licht = exp(-dot(sv, sv));
         vec3 C = uC.rgb, col;
-        float druck = exp(-dot(vP - uF, vP - uF) / (2. * mix(1700., 5200., art)));
+        float gross = step(.5, art);
+        float druck = exp(-dot(vP - uF, vP - uF) / (2. * mix(1700., 5200., gross)));
 
         if (art < .5) {
           float l = .34 + sl * .42 + licht * .46 + (w1.b - .5) * .34 + (w2.b - .5) * .16;
@@ -114,6 +115,10 @@ function pixakuFensterGL(cv) {
           col += (C * .6 + .08) * smoothstep(.62, .95, w2.b) * licht * .35;
           /* Unten rechts dünner und heller, unter der Schrift oben links satt und dunkel */
           col *= mix(.74, 1.22, smoothstep(.1, 1.05, dot(q / uR.zw, vec2(.42, .66))));
+          /* Weiße Schrift braucht Dunkel: Hinter ihr bleibt das Glas unter einer festen Helligkeit, darunter darf es strahlen.
+             art 0.2 sind die Buchstaben des Namens, groß genug für hellere Scheiben. */
+          float hoechst = art > .1 ? .50 : mix(.345, .80, smoothstep(74., 128., q.y)), hell0 = dot(col, vec3(.30, .59, .11)) + .001;
+          col *= mix(min(1., hoechst / hell0), 1., .6 * p);
           /* Im Druck sammelt sich das Licht, der Rest der Scheibe glüht auf */
           col *= 1. + .45 * p;
           col += (C * 1.7 + .34) * druck * p * .9;
@@ -129,26 +134,27 @@ function pixakuFensterGL(cv) {
 
         /* Licht auf der Fase: zur Sonne hell, abgewandt dunkel. Eingedrückt kehrt es sich um. */
         float zu = dot(g, normalize(uSonne.xy - vP + .01)) * (1. - 1.9 * p), oben = dot(g, vec2(-.45, -.89)) * (1. - 1.8 * p);
-        vec3 hell = mix(C * 1.25 + .28, vec3(1.), art);
-        col = mix(col, col * (1. + .30 * zu) + hell * max(0., .6 * zu + .5 * oben) * mix(.55, .4, art), f);
-        col *= 1. - f * max(0., -.55 * zu - .5 * oben) * mix(.62, .34, art);
-        col += hell * (1. - smoothstep(0., 1.1, abs(d - B))) * (.16 + .30 * max(0., zu + oben * .5)) * mix(1., .8, art);
+        vec3 hell = mix(C * 1.25 + .28, vec3(1.), gross);
+        col = mix(col, col * (1. + .30 * zu) + hell * max(0., .6 * zu + .5 * oben) * mix(.55, .4, gross), f);
+        col *= 1. - f * max(0., -.55 * zu - .5 * oben) * mix(.62, .34, gross);
+        col += hell * (1. - smoothstep(0., 1.1, abs(d - B))) * (.16 + .30 * max(0., zu + oben * .5)) * mix(1., .8, gross);
         col += hell * (1. - smoothstep(0., 1.3, abs(d - 1.2))) * .18;
 
         /* Spiegelung auf der Oberfläche: schräge Bahn, die mit Neigung und Finger wandert */
         float z = dot(q, vec2(.72, .69)) - 30. - uNeig.x * 130. - uNeig.y * 90. - kipp.x * 34. - n.x * 16.;
-        col += (1. - f) * (exp(-z * z / 900.) * .11 + exp(-(z - 62.) * (z - 62.) / 90.) * .07) * mix(1., 1.3, art) * (1. - .6 * p);
+        col += (1. - f) * (exp(-z * z / 900.) * .08 + exp(-(z - 62.) * (z - 62.) / 90.) * .07) * mix(1., 1.3, gross) * (1. - .6 * p);
 
         /* Schatten der Rute auf dem Glas. Er wird tief, wenn die Scheibe nachgibt. */
-        float sch = exp(-q.y / (3.5 + 15. * p)) * (.34 + .50 * p) + exp(-q.x / (3. + 9. * p)) * (.22 + .42 * p) + exp(-d / (2. + 6. * p)) * (.20 + .25 * p);
-        col *= 1. - min(.9, sch * mix(1., .8, art));
+        float mass = clamp(min(hb.x, hb.y) / 44., .4, 1.);
+        float sch = exp(-q.y / (3.5 + 15. * p * mass)) * (.34 + .50 * p) + exp(-q.x / (3. + 9. * p * mass)) * (.22 + .42 * p) + exp(-d / (2. + 6. * p)) * (.20 + .25 * p);
+        col *= 1. - min(.9, sch * mix(1., .8, gross));
 
-        col += welle(vP + n * 20.) * (C * .9 + .22) * mix(1., .25, art);
-        col += (C * 1.2 + .22) * uP.y * mix(.75, .30, art) * (.6 + .6 * licht + .5 * f);
+        col += welle(vP + n * 20.) * (C * .9 + .22) * mix(1., .25, gross);
+        col += (C * 1.2 + .22) * uP.y * mix(1.25, .42, gross) * (.6 + .6 * licht + .5 * f);
         /* Aufbau: erst dunkel, dann ein kurzes Aufleuchten */
         col *= mix(.25, 1., uP.z) + .9 * uP.z * (1. - uP.z) * 1.6;
         /* nur was wirklich hell ist, läuft weich gegen Weiß */
-        float knie = mix(.74, .90, art);
+        float knie = mix(.74, .90, gross);
         vec3 ueber = max(col - knie, 0.);
         col = min(col, knie) + ueber / (1. + ueber * 2.8);
         gl_FragColor = vec4(col * deck, deck);
@@ -373,7 +379,7 @@ function pixakuFensterGL(cv) {
     const r = new Float32Array(MAX * 4).fill(-9e3)
     const c = new Float32Array(MAX * 3)
     liste.forEach((s, i) => {
-      const k = (s.art ? .62 : .62 + .5 * Math.exp(-((s.x + s.w / 2 - o.sonne[0]) ** 2 + (s.y + s.h / 2 - o.sonne[1]) ** 2) / o.sonne[2] ** 2)) * s.auf * (1 + 1.5 * Math.max(0, s.p)) + s.puls * .9
+      const k = (s.art === 1 ? .62 : .62 + .5 * Math.exp(-((s.x + s.w / 2 - o.sonne[0]) ** 2 + (s.y + s.h / 2 - o.sonne[1]) ** 2) / o.sonne[2] ** 2)) * s.auf * (1 + 1.5 * Math.max(0, s.p)) + s.puls * .9
       r.set([s.x, s.y, s.w, s.h], i * 4)
       c.set([s.farbe[0] * k, s.farbe[1] * k, s.farbe[2] * k], i * 3)
     })

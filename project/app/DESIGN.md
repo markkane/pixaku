@@ -45,12 +45,17 @@ Die Startseite ist die Titelseite des aktuellen Falls: Illustration des Orts, da
 
 ## Pixaku: das Fenster über dem Leuchttisch
 
-Das Menü ist selbst ein gelöstes Shikaku. Jede Funktion ist eine Glasscheibe in Bleifassung, ihre Größe zeigt ihre Bedeutung. Nur die Scheibe, mit der es weitergeht, wird voll durchleuchtet.
+Das Menü ist selbst ein gelöstes Shikaku. Jede Funktion ist eine Glasscheibe in Bleifassung, ihre Größe zeigt ihre Bedeutung. Hinter dem Fenster liegt eine der Landschaften aus dem Spiel, je nach Tageszeit. Auf der hellen Leuchtscheibe setzen sich echte Steine zu einem Bild zusammen, ein angefangenes Bild liegt dort so, wie man es verlassen hat. Das nächste Fenster der Kampagne wird dabei nicht verraten.
 
-- **Form:** Rechtecke im festen Raster, verbunden durch Bleiruten mit Lötpunkten. Glas mit Schlieren, Glanzkante oben links.
-- **Schrift:** Jost, geometrisch wie die Glasmalerei der zwanziger Jahre. Jeder Buchstabe des Namens sitzt auf einer eigenen Scheibe.
-- **Farben:** Werkstatt `#0e1416`, Blei `#2a3033`, Rauchglas in Blaugrün, dazu Rubin, Bernstein, Smaragd und Kobalt, immer nur wenig auf einmal.
-- **Bewegung:** Scheiben leuchten auf, Blätter gleiten wie eine Glastafel über den Tisch.
+- **Form:** Rechtecke im festen Raster, verbunden durch runde Bleiruten mit Lötpunkten. Jede Scheibe hat eine auf Gehrung geschnittene Fase, eigene Schlieren und wirft ihre Farbe auf die Rute daneben. Symbole bestehen aus Glassteinen.
+- **Schrift:** Jost, geometrisch wie die Glasmalerei der zwanziger Jahre. Jeder Buchstabe des Namens sitzt auf einer eigenen Scheibe. Hinter weißer Schrift hält der Shader das Glas unter einer festen Helligkeit.
+- **Farben:** Blei `#10181a`, Petrol `#2f525d` für alles Ruhige, warmes Licht `#fff4d2` bis `#f7d48c` für das, was startet oder gewählt ist. Dazu Rubin `#c22a50`, Smaragd `#11896a`, Kobalt `#2566c4`, Bernstein `#bd7410`, Türkis `#187f8f` und Amethyst `#7446ac`, je Bereich eine.
+- **Druck:** Die Scheibe sinkt ein, am Rand quillt Licht aus der Fuge, die Rute wirft Schatten nach innen, unter dem Finger sammelt sich Licht. Ein Lichtring läuft durch das Fenster, die Nachbarn geben ein wenig mit. Außerhalb der Startseite gilt dasselbe in CSS, der Schein um den Finger fällt dort auf die Umgebung. Helle Knöpfe werden beim Druck satter statt heller.
+- **Klang:** Auflegen ist ein satter, gedämpfter Glaston, Loslassen ein heller Nachklang. Jede Scheibe hat ihre Stufe auf der Leiter des Pixaku-Themas, die Buchstaben spielen seinen Anfang. Schalter klingen beim Einschalten höher als beim Ausschalten.
+- **Bewegung:** Das Fenster baut sich in 0,8 Sekunden auf, eine Berührung beendet das sofort. Aus der gedrückten Scheibe wächst der nächste Bildschirm oder das Blatt, dessen Kopfzeile ihre Farbe als Linie behält.
+- **Name:** Die Kampagne heißt überall „Fenster von Lumen“.
+
+Gezeichnet wird in `games/pixaku/app/fenster.js` mit höchstens 30 Bildern pro Sekunde, nur während einer Berührung mit voller Rate. Ohne WebGL tragen die Knöpfe ihr Glas in CSS (`ohnegl`).
 
 ## Technik
 

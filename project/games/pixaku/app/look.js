@@ -46,7 +46,7 @@
   $('.z1').append(marke)
   const fenster = bau('button', 'pixakuFenster', '', 'gbtn')
   const alle = $('#bAlle')
-  alle.innerHTML = svg('<path d="M9 6l-6 6 6 6"/><rect x="13" y="5" width="3.6" height="5.4"/><rect x="18.6" y="5" width="3.6" height="5.4"/><rect x="13" y="13.6" width="3.6" height="5.4"/><rect x="18.6" y="13.6" width="3.6" height="5.4"/>')
+  alle.innerHTML = svg('<path d="M7.5 7L2.5 12l5 5"/><path d="M11.5 5h4v4h-4zM18.5 5h4v4h-4zM11.5 15h4v4h-4zM18.5 15h4v4h-4z"/>')
   alle.after(fenster)
   const haupt = bau('div', 'pixakuHaupt')
   const pfeil = () => bau('canvas', '', '', 'pixakuPfeil')
@@ -211,7 +211,7 @@
     const [titel, text] = naechstes.querySelectorAll('b,small')
     if (needTut()) {
       titel.textContent = 'Losspielen'
-      text.textContent = 'Du beginnst mit fünf kleinen Schritten'
+      text.textContent = 'Fünf kleine Schritte zum Start'
     } else if (n) {
       const d = lvDef(n.id)
       titel.textContent = `Fenster ${n.j + 1}`
@@ -238,13 +238,21 @@
     else openToday()
   }
   fenster.onclick = () => $('#bCamp').onclick()
+  /* Die Leuchtscheibe führt immer ins neueste Bild, nur das Schild „3 offen“ oben rechts öffnet die Liste */
+  weiter.onclick = () => {
+    const ort = ['--dx', '--dy'].map(k => parseFloat(weiter.style.getPropertyValue(k)))
+    const [x, y] = [ort[0] * weiter.offsetWidth, ort[1] * weiter.offsetHeight]
+    const t = $('#contN')
+    if (saves().length > 1 && x > t.offsetLeft - 14 && y < t.offsetTop + t.offsetHeight + 14) openSaves()
+    else resume()
+  }
 
   /* ---------- Scheiben ---------- */
   const FARBE = {
-    pixakuFenster: '#4b7683', bAlle: '#4b7683', bAch: '#4b7683', bSet: '#4b7683', bHelp: '#4b7683',
+    pixakuFenster: '#41707e', bAlle: '#41707e', bAch: '#41707e', bSet: '#41707e', bHelp: '#41707e',
     haupt: '#ffe2a0',
     bDaily: '#c22a50', bCamp: '#11896a', bPlay: '#2566c4', bArcade: '#bd7410', bUpload: '#187f8f', bGal: '#7446ac',
-    P: '#e23b28', i: '#e39112', x: '#0fa27a', a: '#d52f66', k: '#2477da', u: '#e39112',
+    P: '#e23b28', i: '#cf7d08', x: '#0fa27a', a: '#d52f66', k: '#2477da', u: '#cf7d08',
   }
   /* Stufe auf der Tonleiter des Pixaku-Themas. Die Buchstaben spielen von links nach rechts seinen Anfang. */
   const STUFE = { haupt: 0, bCamp: 1, bDaily: 2, bPlay: 3, bArcade: 4, bUpload: 5, bGal: 6, pixakuFenster: 5, bAlle: 5, bAch: 6, bSet: 7, bHelp: 8, }
@@ -314,7 +322,7 @@
       const gross = el === naechstes || el === weiter
       const name = gross ? 'haupt' : el.id || el.textContent
       return Object.assign(alt.get(el) || { p: 0, v: 0, ziel: 0, ab: 0, puls: 0, auf: aufbau.fertig ? 1 : 0, ein: 0, fx: -999, fy: -999, saat: i + 1, }, {
-        el, name, x: q.left - b.left, y: q.top - b.top, w: q.width, h: q.height, art: gross ? 1 : 0, farbe: farbe01(FARBE[name] || '#4b7683'), stufe: el.id || gross ? STUFE[name] : THEMA[i % 6],
+        el, name, x: q.left - b.left, y: q.top - b.top, w: q.width, h: q.height, art: gross ? 1 : el.id ? 0 : 0.2, farbe: farbe01(FARBE[name] || '#41707e'), stufe: el.id || gross ? STUFE[name] : THEMA[i % 6],
         hub: gross ? 7 : q.width > 90 ? 5 : 4,
       })
     })
@@ -402,7 +410,7 @@
       s.v += ((ziel - s.p) * k - s.v * d) * h
       s.p += s.v * h
     }
-    s.puls *= Math.exp(-dt / 150)
+    s.puls *= Math.exp(-dt / 210)
     if (s.puls < 0.004) s.puls = 0
     if (Math.abs(s.p - ziel) < 0.002 && Math.abs(s.v) < 0.05 && now >= s.ab) {
       s.p = ziel
@@ -439,7 +447,7 @@
         s.t = t
         s.el.style.transform = t
         s.el.style.opacity = s.auf < 1 ? s.auf.toFixed(3) : ''
-        if (s.art) {
+        if (s.art === 1) {
           hero.style.transform = t
           hero.style.transformOrigin = `${s.w / 2 - hero.offsetLeft}px ${s.h / 2 - hero.offsetTop}px`
           hero.style.opacity = s.el.style.opacity
@@ -461,7 +469,7 @@
       const wf = new Float32Array(6)
       wellen.forEach((w, i) => {
         const a = now - w.ab
-        const k = a > 900 ? 0 : w.kraft * Math.exp(-a / 230)
+        const k = a > 1100 ? 0 : w.kraft * Math.exp(-a / 290)
         if (k > 0.01) aktiv = true
         ww.set([w.x, w.y, a * 0.95, k], i * 4)
         wf.set(w.farbe, i * 3)
@@ -539,7 +547,7 @@
       }
       if (phase === 'auf') {
         s.puls = 1
-        welle(s.fx, s.fy, s.farbe.map(v => v * 0.8 + 0.25), 0.95)
+        welle(s.fx, s.fy, s.farbe.map(v => v * 0.8 + 0.3), 1.4)
         ruheAb = now + 520
       }
     }
@@ -619,7 +627,7 @@
   let wartet = null
   function stufeVon(el) {
     const s = scheibeVon(el)
-    if (s) return { i: s.stufe, groesse: s.art ? 1 : s.w > 90 ? 0.5 : 0.15, }
+    if (s) return { i: s.stufe, groesse: s.art === 1 ? 1 : s.w > 90 ? 0.5 : 0.15, }
     const reihe = [...el.parentElement.children].indexOf(el)
     if (el.matches('.primary')) return { i: 2, groesse: 0.8, }
     if (el.matches('.tb')) return { i: 2 + reihe, groesse: 0.1, v: 0.6, }
@@ -661,7 +669,7 @@
     else flaecheDruck(el, phase, x, y)
     if (phase === 'auf') {
       const r = el.getBoundingClientRect()
-      herkunft = { r, farbe: s ? s.art ? '#ffe9b8' : FARBE[s.name] : getComputedStyle(el).getPropertyValue('--blende').trim() || '#3b5157', hell: !!(s && s.art), menue: !!s, zeit: performance.now(), el, }
+      herkunft = { r, farbe: s ? s.art === 1 ? '#ffe9b8' : FARBE[s.name] : getComputedStyle(el).getPropertyValue('--blende').trim() || '#3b5157', zeit: performance.now(), el, }
     }
   }
 

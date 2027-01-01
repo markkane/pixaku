@@ -1,7 +1,7 @@
 /* ================= Pixaku, Look der App: das Fenster über dem Leuchttisch =================
    Jede Fläche ist eine Scheibe Glas in Blei. --g ist die Farbe des Glases, --schlieren kommt als Bild aus look.js.
    Hell durchleuchtet ist nur, was startet oder gewählt ist. */
-#pixakuApp{--display:'Jost','Figtree',sans-serif;--ink:#141b1d;--blei:#1b2326;--rute:#3a4648;--rauch:#33474c;--licht:#ffeec2;--amber:#ffd489;--mint:#8ddcb8;--rose:#f08aa0;--coral:#f0a07a;--text:#f3f1e6;--muted:#b9c8c8;--line:rgba(200,220,220,.26);
+#pixakuApp{--display:'Jost','Figtree',sans-serif;--ink:#141b1d;--blei:#1b2326;--rute:#3a4648;--rauch:#2f525d;--licht:#ffeec2;--amber:#ffd489;--mint:#8ddcb8;--rose:#f08aa0;--coral:#f0a07a;--text:#f3f1e6;--muted:#b9c8c8;--line:rgba(200,220,220,.26);
   --glanz:linear-gradient(128deg,rgba(255,255,255,.26),rgba(255,255,255,.05) 22%,rgba(255,255,255,0) 46%,rgba(0,0,0,.16))}
 #pixakuApp body{background:var(--blei)}
 #pixakuApp #bg{background:linear-gradient(#20292c,#141b1d)}
@@ -23,7 +23,7 @@
 #pixakuApp #bAlle{grid-area:1/1/2/2}
 #pixakuApp #bAlle:not([hidden])+#pixakuFenster{grid-area:1/2/2/4;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:0 11px}
 #pixakuApp #bAlle:not([hidden])+#pixakuFenster small{font-size:13px;line-height:1}
-#pixakuApp #pixakuMarke b{display:grid;place-items:center;padding-bottom:.04em;font:700 clamp(42px,7.2vh,76px)/1 var(--display);text-shadow:0 2px 2px rgba(0,0,0,.34),0 0 16px rgba(255,255,255,.38);touch-action:manipulation;cursor:pointer}
+#pixakuApp #pixakuMarke b{display:grid;place-items:center;padding-bottom:.04em;font:700 clamp(42px,7.2vh,76px)/1 var(--display);text-shadow:0 2px 2px rgba(0,0,0,.45),0 0 5px rgba(0,0,0,.35);touch-action:manipulation;cursor:pointer}
 #pixakuApp #pixakuHaupt{grid-area:3/1/4/7;position:relative;display:grid}
 #pixakuApp #hero{position:absolute;z-index:1;pointer-events:none;border:0;border-radius:0;background:none;box-shadow:none;animation:none}
 #pixakuApp #pixakuHaupt .gbtn{grid-area:1/1;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-width:0;min-height:0;padding:0 16px 14px 20px;text-align:left;color:#2a1a08}
@@ -31,12 +31,12 @@
 #pixakuApp #pixakuHaupt b,#pixakuApp #pixakuHaupt span small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pixakuApp #pixakuHaupt b{font:700 clamp(29px,8.6vw,40px)/1.08 var(--display);letter-spacing:-.02em;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 #pixakuApp #pixakuHaupt small{font:600 15px/1.3 var(--body);color:#4b3413;opacity:1}
-#pixakuApp #pixakuHaupt .pixakuPfeil{flex:none;width:60px;height:60px}
+#pixakuApp #pixakuHaupt .pixakuPfeil{flex:none;width:60px;height:60px;border-radius:0;background:none}
 #pixakuApp #bCont .pl{display:none}
 #pixakuApp #bCont #contCv{position:absolute;inset:0;width:100%;height:100%;border-radius:0;opacity:0;background:none}
 #pixakuApp #bCont .tag{position:absolute;z-index:2;right:10px;top:10px;left:auto;padding:5px 11px;border:0;border-radius:3px;background:#2a1a08;color:#fff3cf;font:600 14px/1.2 var(--display);box-shadow:0 2px 6px rgba(80,40,0,.4)}
 /* Scheiben mit Beschriftung oben, Steinbild unten rechts */
-#pixakuApp .gmenu .gbtn{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;min-height:0;aspect-ratio:auto;padding:9px 12px;text-align:left;overflow:visible;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.25)}
+#pixakuApp .gmenu .gbtn{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;min-height:0;aspect-ratio:auto;padding:10px 13px;text-align:left;overflow:visible;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.25)}
 #pixakuApp .gmenu .gbtn>b{display:block;font:700 clamp(18px,5.1vw,22px)/1.12 var(--display);letter-spacing:-.01em}
 #pixakuApp .gmenu .gbtn .tag,#pixakuApp .gmenu .gbtn small{position:static;display:block;margin-top:2px;padding:0;border:0;border-radius:0;box-shadow:none;background:none;color:#fff;font:600 14px/1.25 var(--body)}
 #pixakuApp .gmenu .gbtn canvas{position:absolute;right:8px;bottom:8px;width:clamp(44px,12.6vw,62px);height:auto;aspect-ratio:1;border:0;border-radius:0;box-shadow:none;image-rendering:auto}
@@ -52,7 +52,7 @@
 #pixakuApp .mute{filter:none;opacity:1}
 @media(max-height:700px){
 #pixakuApp .hm{grid-template-rows:46px 58px minmax(0,1fr) repeat(4,46px);gap:9px;padding:calc(8px + var(--sat)) 8px calc(8px + var(--sab))}
-#pixakuApp .gmenu .gbtn{padding:5px 10px}
+#pixakuApp .gmenu .gbtn{padding:6px 11px}
 #pixakuApp .gmenu .gbtn canvas{width:42px;right:6px;bottom:5px}
 #pixakuApp #pixakuFrei{width:50px!important}
 #pixakuApp #icArcade{width:32px!important}
@@ -107,7 +107,7 @@
 
 /* Ohne WebGL tragen die Scheiben ihr Glas selbst */
 #pixakuApp.ohnegl .gbtn,#pixakuApp.ohnegl .hm-top .ib,#pixakuApp.ohnegl #pixakuMarke b{background:linear-gradient(128deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 24%,rgba(255,255,255,0) 50%,rgba(0,0,0,.2)),var(--schlieren),radial-gradient(120% 120% at 70% 80%,rgba(255,255,255,.28),rgba(255,255,255,0) 60%),var(--g,#35606c);background-size:auto,320px,auto,auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 4px 5px 0 -1px rgba(255,255,255,.16),inset -4px -5px 0 -1px rgba(0,0,0,.24),inset 3px 5px 9px rgba(0,0,0,.42)}
-#pixakuApp.ohnegl .gbtn.druck,#pixakuApp.ohnegl .hm-top .ib.druck{background:radial-gradient(circle 110px at calc(var(--dx)*100%) calc(var(--dy)*100%),rgba(255,255,255,.62),rgba(255,255,255,0)),linear-gradient(308deg,rgba(255,255,255,.34),rgba(255,255,255,0) 30%,rgba(0,0,0,.3)),var(--g,#35606c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),inset 8px 13px 17px rgba(0,0,0,.6)}
+#pixakuApp.ohnegl .gbtn.druck,#pixakuApp.ohnegl .hm-top .ib.druck{background:radial-gradient(circle 110px at calc(var(--dx)*100%) calc(var(--dy)*100%),rgba(255,255,255,.62),rgba(255,255,255,0)),linear-gradient(308deg,rgba(255,255,255,.34),rgba(255,255,255,0) 30%,rgba(0,0,0,.3)),var(--g,#35606c);box-shadow:0 0 0 2px #dff6fb,0 0 18px rgba(190,236,246,.6),inset 0 0 0 1px rgba(0,0,0,.4),inset 8px 13px 17px rgba(0,0,0,.6)}
 #pixakuApp.ohnegl #pixakuHaupt .gbtn{--g:#ffe3a2;background:linear-gradient(128deg,rgba(255,255,255,.8),rgba(255,255,255,0) 34%),var(--hellglas),radial-gradient(120% 90% at 50% 42%,#fffbee,#ffeec0 58%,#f3cd84);background-size:auto,320px,auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 -10px 30px rgba(196,130,40,.24),inset 3px 5px 9px rgba(120,70,0,.4)}
 #pixakuApp.ohnegl #pixakuHaupt .gbtn.druck{background:radial-gradient(circle 170px at calc(var(--dx)*100%) calc(var(--dy)*100%),#fff,rgba(255,255,255,0)),#eebd68;box-shadow:inset 10px 15px 22px rgba(110,60,0,.6)}
 #pixakuApp.ohnegl #pixakuMarke b:nth-child(1){--g:#cf3825}
@@ -129,15 +129,13 @@
 @keyframes pxKommt{0%,48%{opacity:0}100%{opacity:1}}
 
 /* ---------- Knöpfe und Felder ---------- */
-#pixakuApp .primary,#pixakuApp .ghost,#pixakuApp .ib{border:0;border-radius:3px;-webkit-backdrop-filter:none;backdrop-filter:none;transition:filter .12s}
+#pixakuApp .primary,#pixakuApp .ghost,#pixakuApp .ib{border:0;border-radius:3px;-webkit-backdrop-filter:none;backdrop-filter:none}
 #pixakuApp .primary{min-height:58px;color:#231f14;font:700 21px/1.1 var(--display);letter-spacing:0;text-transform:none;background:linear-gradient(128deg,rgba(255,255,255,.75),rgba(255,255,255,0) 40%),var(--hellglas),linear-gradient(#fff4d2,#f7d48c);box-shadow:0 0 0 3px var(--blei),0 0 0 4px var(--rute),inset 0 0 0 1px rgba(255,255,255,.7)}
-#pixakuApp .primary.druck{transform:none!important;filter:brightness(1.12)}
 #pixakuApp .ghost,#pixakuApp .ib{color:var(--text);background:var(--glanz),var(--schlieren),var(--rauch);box-shadow:0 0 0 3px var(--blei),0 0 0 4px var(--rute),inset 0 0 0 1px rgba(255,255,255,.1)}
 #pixakuApp .ghost{min-height:52px;font:500 18px/1.1 var(--display);letter-spacing:0;text-transform:none}
-#pixakuApp .ghost.druck,#pixakuApp .ib.druck{transform:none;filter:brightness(1.7)}
 #pixakuApp .ib{width:44px;height:44px;font:700 21px var(--display)}
 #pixakuApp .btns{gap:14px}
-#pixakuApp .opt,#pixakuApp .svo,#pixakuApp .stats div,#pixakuApp .pkCard,#pixakuApp .ach,#pixakuApp .wcard,#pixakuApp .gi{border:0;border-radius:3px;background:var(--glanz),var(--schlieren),#2c3c40;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 26px rgba(0,0,0,.25);-webkit-backdrop-filter:none;backdrop-filter:none}
+#pixakuApp .opt,#pixakuApp .svo,#pixakuApp .stats div,#pixakuApp .pkCard,#pixakuApp .ach,#pixakuApp .wcard,#pixakuApp .gi{border:0;border-radius:3px;background:var(--glanz),var(--schlieren),#2a434b;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 26px rgba(0,0,0,.25);-webkit-backdrop-filter:none;backdrop-filter:none}
 #pixakuApp .opt{padding:14px 16px}
 #pixakuApp .opt b{font:700 19px/1.15 var(--display)}
 #pixakuApp .opt small{font-size:14px;color:#cfdbd9}
@@ -146,7 +144,7 @@
 #pixakuApp .opt.on .tg{background:#172023;box-shadow:inset 0 0 0 2px #56676a}
 #pixakuApp .opt.on .tg::after{transform:translateX(28px);background:linear-gradient(#fff4d2,#f7cf80);box-shadow:0 0 14px rgba(255,214,130,.75)}
 #pixakuApp .seg{gap:4px;padding:0;border:0;border-radius:0;background:none}
-#pixakuApp .seg button{min-height:48px;border-radius:3px;background:var(--glanz),#2c3c40;font:500 15.5px/1.1 var(--display);letter-spacing:0;color:var(--text)}
+#pixakuApp .seg button{min-height:48px;border-radius:3px;background:var(--glanz),#2a434b;font:500 15.5px/1.1 var(--display);letter-spacing:0;color:var(--text)}
 #pixakuApp .seg button.sel{background:linear-gradient(#fff4d2,#f7d48c);color:#231f14;font-weight:700}
 #pixakuApp input[type=range]{height:44px}
 #pixakuApp input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:2px;background:#0f1618;box-shadow:inset 0 0 0 1px #4a5a5c}
@@ -197,7 +195,7 @@
 #pixakuApp .ck.on~em{background:none;color:var(--mint);padding:10px 0}
 #pixakuApp .wkrow canvas{border:0;border-radius:2px;background:linear-gradient(#fffbee,#fbdc9c);box-shadow:0 0 0 5px #10181a,0 0 0 6px #5c6a6a}
 #pixakuApp .wkd{gap:4px}
-#pixakuApp .wkd button{min-height:46px;border:0;border-radius:3px;background:#2c3c40;font:500 16px var(--display)}
+#pixakuApp .wkd button{min-height:46px;border:0;border-radius:3px;background:#2a434b;font:500 16px var(--display)}
 #pixakuApp .wkd button.on{background:var(--mint);color:#0d2a20}
 #pixakuApp .wkd button.av{background:linear-gradient(#fff4d2,#f7d48c);color:#231f14}
 #pixakuApp .wkd button:disabled{opacity:1;color:#8fa1a2}
@@ -233,7 +231,7 @@
 #pixakuApp .myName{min-height:46px;border:0;border-radius:3px;background:#10181a;box-shadow:inset 0 0 0 1px #56676a;font:500 19px var(--display)}
 #pixakuApp .myAct button{min-height:44px;border-radius:3px;font-size:13px}
 #pixakuApp .edPals{gap:4px}
-#pixakuApp .edPals button{min-height:44px;border:0;border-radius:3px;background:#2c3c40;font:500 15px var(--display);color:var(--text)}
+#pixakuApp .edPals button{min-height:44px;border:0;border-radius:3px;background:#2a434b;font:500 15px var(--display);color:var(--text)}
 #pixakuApp .edPals button.sel{background:linear-gradient(#fff4d2,#f7d48c);color:#231f14}
 #pixakuApp .edC{width:44px;height:44px;border-radius:3px}
 
@@ -251,7 +249,7 @@
 #pixakuApp .wcard.locked{opacity:1;background:#232e31}
 #pixakuApp .wmap{border:0;border-radius:0;box-shadow:0 0 0 6px #10181a,0 0 0 7px #5c6a6a;margin:6px}
 #pixakuApp .wmap>canvas{border-radius:0}
-#pixakuApp .nd{width:46px;height:46px;border:0;border-radius:3px;background:#2c3c40;box-shadow:0 0 0 3px #10181a,0 0 0 4px #7d8a88;font:700 21px var(--display)}
+#pixakuApp .nd{width:46px;height:46px;border:0;border-radius:3px;background:#2a434b;box-shadow:0 0 0 3px #10181a,0 0 0 4px #7d8a88;font:700 21px var(--display)}
 #pixakuApp .nd canvas{border-radius:2px}
 #pixakuApp .nd.next{color:#231f14;background:linear-gradient(#fffbee,#f9d58c);box-shadow:0 0 0 3px #10181a,0 0 0 4px #7d8a88,0 0 26px 6px rgba(255,220,140,.6);animation:none}
 #pixakuApp .nd:disabled{color:#b9c8c8}
@@ -273,7 +271,7 @@
 #pixakuApp .gi b{font:700 17px/1.15 var(--display)}
 #pixakuApp .gi span{font-size:13.5px;color:#cfdbd9}
 #pixakuApp .galCheck{width:30px;height:30px;border-radius:3px}
-#pixakuApp .galBar{border:0;border-radius:3px;background:#2c3c40;box-shadow:0 0 0 4px #10181a,0 0 0 5px #7d8a88;-webkit-backdrop-filter:none;backdrop-filter:none}
+#pixakuApp .galBar{border:0;border-radius:3px;background:#2a434b;box-shadow:0 0 0 4px #10181a,0 0 0 5px #7d8a88;-webkit-backdrop-filter:none;backdrop-filter:none}
 #pixakuApp .empty{display:grid;place-items:center;min-height:240px;padding:28px;border:0;border-radius:3px;color:#231f14;font:500 18px/1.4 var(--display);background:linear-gradient(128deg,rgba(255,255,255,.8),rgba(255,255,255,0) 34%),radial-gradient(#fffbee,#ffe9b4);box-shadow:0 0 0 6px #10181a,0 0 0 7px #7d8a88;-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---------- Am Brett ---------- */
@@ -305,3 +303,97 @@
 #pixakuApp #bonus b{color:#14573f}
 #pixakuApp #bonus small{color:#231f14}
 #pixakuApp #cdn b{font:700 clamp(150px,50vw,240px)/1 var(--display);color:#fff3cf;text-shadow:0 0 46px rgba(255,214,130,.75)}
+
+/* ---------- Druck auf allen übrigen Flächen ----------
+   druck.js setzt .druck, solange der Finger liegt, und danach .los. --ruhe ist die Ruhelage von Elementen, die sich über transform ausrichten.
+   Die Scheibe sinkt ein: Licht quillt am Rand heraus, die Rute wirft Schatten nach innen, unter dem Finger sammelt sich Licht.
+   Schatten wechseln in einem Schritt, bewegt werden nur transform und opacity. */
+#pixakuApp :where(.primary,.ghost,.ib,.opt,.svo,.pkCard,.tb,.nd,.gi,.ar,.seg button,.wkd button,.edPals button,.myAct button,summary){--ruhe:translate(0,0);--druckhell:rgba(150,222,240,.66);--spalt:#9fdcec;position:relative;isolation:isolate;transition:transform .2s cubic-bezier(.3,1.9,.5,1),filter .25s}
+#pixakuApp .nd{--ruhe:translate(-50%,-50%);position:absolute;transform:var(--ruhe)}
+#pixakuApp .sw .ar{--ruhe:translateY(-50%);position:absolute}
+#pixakuApp :where(.primary,.ghost,.ib,.opt,.svo,.pkCard,.tb,.nd,.gi,.seg button,.wkd button,.edPals button,.myAct button,summary)::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(circle var(--rad,120px) at calc(var(--dx,.5)*100%) calc(var(--dy,.5)*100%),var(--druckhell),rgba(255,255,255,.10) 60%,rgba(255,255,255,0));transition:opacity .34s ease-out}
+#pixakuApp :where(.primary,.ghost,.ib,.opt,.svo,.pkCard,.tb,.nd,.gi,.seg button,.wkd button,.edPals button,.myAct button,summary).druck::after{opacity:1;transition-duration:.03s}
+#pixakuApp :where(.primary,.ghost,.ib,.opt,.svo,.pkCard,.tb,.nd,.gi,.ar,.seg button,.wkd button,.edPals button,.myAct button,summary).druck{transform:var(--ruhe) translateY(2px) scale(var(--sink,.965))!important;filter:none;transition-duration:.05s;box-shadow:0 0 0 2px var(--spalt),0 0 0 5px #0b1214,0 0 0 6px #6c8086,0 0 22px 2px var(--spalt),inset 5px 8px 13px rgba(0,8,12,.72),inset -1px -1px 0 rgba(255,255,255,.35)!important}
+#pixakuApp :where(.primary,.ghost,.ib,.opt,.svo,.pkCard,.nd,.ar,.seg button,.wkd button,.edPals button,.myAct button).los{animation:pxLos .24s ease-out}
+@keyframes pxLos{0%{filter:brightness(1.55)}100%{filter:brightness(1)}}
+#pixakuApp .neben{transform:var(--ruhe,translate(0,0)) scale(.985)!important}
+#pixakuApp :is(.opt,.svo,.pkCard,.gi){--sink:.98}
+#pixakuApp :is(.ib,.nd,.tb,.ar){--sink:.90;--rad:40px}
+/* Helle Flächen: Beim Druck werden sie satter statt heller, nur die Druckstelle bleibt weiß */
+#pixakuApp .primary,#pixakuApp .nd.next,#pixakuApp .seg button.sel,#pixakuApp .wkd button.av,#pixakuApp .edPals button.sel,#pixakuApp .tb.act{--druckhell:rgba(255,255,255,.95);--spalt:#fff0c0}
+#pixakuApp .primary.druck,#pixakuApp .nd.next.druck,#pixakuApp .seg button.sel.druck,#pixakuApp .wkd button.av.druck,#pixakuApp .edPals button.sel.druck{background:#e8a949!important;box-shadow:0 0 0 2px #fff4d0,0 0 0 5px #0b1214,0 0 0 6px #a89468,0 0 30px 4px rgba(255,214,120,.75),inset 6px 9px 14px rgba(98,48,0,.66)!important}
+/* Schein um den Finger: fällt auf alles, was um den Knopf herum liegt */
+#pixakuApp #pixakuSchein{position:fixed;z-index:45;width:380px;height:380px;margin:-190px 0 0 -190px;border-radius:50%;pointer-events:none;opacity:0;transform:scale(1.5);background:radial-gradient(closest-side,rgba(196,238,248,.30),rgba(150,214,230,.12) 45%,rgba(150,214,230,0));transition:transform .36s cubic-bezier(.1,.7,.3,1),opacity .36s ease-out}
+#pixakuApp #pixakuSchein.ab{opacity:1;transform:scale(.72);transition-duration:.05s}
+#pixakuApp #pixakuSchein.auf{opacity:0;transform:scale(1.5)}
+
+/* Dicke: Lichtkante oben links, Schattenkante unten rechts */
+#pixakuApp .primary{box-shadow:0 0 0 3px #10181a,0 0 0 4px #7f8d8c,0 6px 16px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.8),inset 4px 5px 0 -1px rgba(255,255,255,.5),inset -4px -5px 0 -1px rgba(178,112,24,.42)}
+#pixakuApp .ghost,#pixakuApp .ib{box-shadow:0 0 0 3px #10181a,0 0 0 4px #5f7276,0 4px 12px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.2),inset 3px 4px 0 -1px rgba(255,255,255,.15),inset -3px -4px 0 -1px rgba(0,0,0,.28)}
+#pixakuApp .hm-top .ib,#pixakuApp .hm-top .ib.druck{box-shadow:none!important}
+#pixakuApp .hm-top .ib::after{content:none}
+#pixakuApp :is(.opt,.svo,.pkCard){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 3px 4px 0 -1px rgba(255,255,255,.08),inset -3px -4px 0 -1px rgba(0,0,0,.22),inset 0 0 26px rgba(0,0,0,.2)}
+#pixakuApp .svd{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset -3px -4px 0 -1px rgba(0,0,0,.25)}
+#pixakuApp .top .ib{box-shadow:none;background:none}
+#pixakuApp :is(.seg,.wkd,.edPals) button{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 2px 3px 0 -1px rgba(255,255,255,.1),inset -2px -3px 0 -1px rgba(0,0,0,.26)}
+#pixakuApp .seg button.sel,#pixakuApp .wkd button.av,#pixakuApp .edPals button.sel{box-shadow:0 0 16px rgba(255,212,120,.4),inset 0 0 0 1px rgba(255,255,255,.7),inset -2px -3px 0 -1px rgba(178,112,24,.35)}
+#pixakuApp #go:not(.druck){box-shadow:0 0 0 10px #1b2326,0 0 0 11px var(--rute),inset 0 0 0 1px rgba(255,255,255,.8),inset 4px 5px 0 -1px rgba(255,255,255,.5),inset -4px -5px 0 -1px rgba(178,112,24,.42)}
+#pixakuApp #go{position:sticky}
+#pixakuApp .nd{box-shadow:0 0 0 3px #10181a,0 0 0 4px #7d8a88,0 5px 10px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.2),inset -3px -4px 0 -1px rgba(0,0,0,.3)}
+/* Eine ganze Zeile ist die Scheibe, nicht nur der Text darin */
+#pixakuApp .opt.col.druck{transform:none!important}
+
+/* Schalter: Der Glaszylinder wird unter dem Finger breit und schnappt dann hinüber */
+#pixakuApp .tg::after{transform-origin:0 50%;transition:transform .22s cubic-bezier(.3,1.7,.5,1),background .12s}
+#pixakuApp .opt.druck .tg::after{transform:scaleX(1.34);background:#a8c6cc}
+#pixakuApp .opt.on.druck .tg::after{transform:translateX(20px) scaleX(1.34);background:#fff3cf}
+#pixakuApp .opt.on .tg{box-shadow:inset 0 0 0 2px #8d7a4a,inset 0 0 16px rgba(255,206,110,.45)}
+
+/* Regler: Das Licht füllt die Rinne bis zum Griff */
+#pixakuApp input[type=range]::-webkit-slider-runnable-track{height:10px;background:linear-gradient(90deg,#ffce6e,#fff0c0) 0 0/var(--w,50%) 100% no-repeat,#0b1214;box-shadow:inset 0 0 0 1px #4a5a5c,0 0 12px rgba(255,206,110,.16)}
+#pixakuApp input[type=range]::-moz-range-track{height:10px;border-radius:2px;background:linear-gradient(90deg,#ffce6e,#fff0c0) 0 0/var(--w,50%) 100% no-repeat,#0b1214}
+#pixakuApp input[type=range]::-webkit-slider-thumb{margin-top:-12px;box-shadow:0 0 0 3px #10181a,0 0 0 4px #7f8d8c,inset 2px 3px 0 -1px #fff,inset -2px -3px 0 -1px rgba(178,112,24,.4);transition:transform .2s cubic-bezier(.3,1.9,.5,1)}
+#pixakuApp input[type=range].druck::-webkit-slider-thumb{transform:scale(.88);transition-duration:.05s;box-shadow:0 0 0 3px #fff3cb,0 0 0 6px #10181a,0 0 26px 9px rgba(255,214,120,.75),inset 3px 5px 8px rgba(98,48,0,.55)}
+#pixakuApp input[type=range]:disabled{opacity:.45}
+
+/* Bilder zum Antippen: Das Bild selbst sinkt ein, die Schrift bleibt stehen */
+#pixakuApp :is(.mo,.pal,#pxHimmelWahl button){transform:none;filter:none}
+#pixakuApp :is(.mo canvas,.mo .up,.pal i,#pxHimmelWahl i){transition:transform .2s cubic-bezier(.3,1.9,.5,1)}
+#pixakuApp :is(.mo canvas,.mo .up,.pal i){box-shadow:0 0 0 2px #0e1618,0 0 0 3px #4d5f63}
+#pixakuApp :is(.mo.druck canvas,.mo.druck .up,.pal.druck i,#pxHimmelWahl .druck i){transform:translateY(2px) scale(.90);transition-duration:.05s;filter:brightness(1.3) saturate(1.1);box-shadow:0 0 0 3px #d5f4fb,0 0 0 6px #0b1214,0 0 24px 3px rgba(170,228,242,.8)!important}
+#pixakuApp :is(.mo.sel canvas,.pal.sel i){box-shadow:0 0 0 3px #1b2326,0 0 0 6px #ffd98c,0 0 18px 4px rgba(255,214,120,.35)}
+#pixakuApp #pxHimmelWahl i{border-radius:2px}
+
+/* Werkzeugleiste: liegt tief im Blei, jede Taste ist eine eigene Scheibe */
+#pixakuApp #game .tb.druck{background:#3c6673;color:#fff}
+#pixakuApp #game .tb.act.druck{background:#e8a949}
+#pixakuApp #game .tools:has(.druck){background:linear-gradient(#20343a,#172226)}
+#pixakuApp #game .bar .ib.druck,#pixakuApp .top .ib.druck{background:#3c6673}
+/* Galerie: Das Bild gibt in seinem Rahmen nach */
+#pixakuApp .gi.druck{box-shadow:none!important}
+#pixakuApp .gi.druck canvas{box-shadow:0 0 0 3px #fff0c0,0 0 0 8px #10181a,0 0 0 9px #a89468,0 0 46px 10px rgba(255,220,150,.55)}
+#pixakuApp summary.druck{box-shadow:none!important;color:#fff}
+#pixakuApp .pkCard .tag{display:inline-block}
+#pixakuApp .btns .primary{padding:0 12px;font-size:clamp(17px,4.9vw,21px)}
+
+/* ---------- Blätter und Bildschirme treten ein ---------- */
+#pixakuApp #sheet{background:linear-gradient(#2a3b41,#1b2529 240px);box-shadow:0 -1px 0 #93a3a2,0 -7px 0 #323d3f,0 -8px 0 #0c1112,0 -30px 60px rgba(0,0,0,.4)}
+#pixakuApp #sheet>.sh-head:first-child{background:#2a3b41;box-shadow:0 3px 0 -1px var(--quelle,#5b7379)}
+#pixakuApp #sheet.neu>*{animation:pxTritt .34s cubic-bezier(.16,.9,.3,1) backwards}
+#pixakuApp #sheet.neu>:nth-child(1){animation:none}
+#pixakuApp #sheet.neu>:nth-child(2){animation-delay:.05s}
+#pixakuApp #sheet.neu>:nth-child(3){animation-delay:.085s}
+#pixakuApp #sheet.neu>:nth-child(4){animation-delay:.12s}
+#pixakuApp #sheet.neu>:nth-child(5){animation-delay:.155s}
+#pixakuApp #sheet.neu>:nth-child(n+6){animation-delay:.19s}
+@keyframes pxTritt{from{opacity:0;transform:translateY(18px)}}
+#pixakuApp .stars b,#pixakuApp .stars i{display:inline-block;font-weight:inherit}
+#pixakuApp #sheet.neu .stars b{animation:pxStern .5s cubic-bezier(.3,1.8,.5,1) backwards}
+#pixakuApp #sheet.neu .stars :nth-child(1){animation-delay:.28s}
+#pixakuApp #sheet.neu .stars :nth-child(2){animation-delay:.44s}
+#pixakuApp #sheet.neu .stars :nth-child(3){animation-delay:.60s}
+@keyframes pxStern{0%{opacity:0;transform:scale(2.4) rotate(-20deg)}60%{opacity:1}}
+#pixakuApp .stars b{color:#ffd76e;text-shadow:0 0 22px rgba(255,206,100,.75)}
+@media(prefers-reduced-motion:reduce){
+#pixakuApp *,#pixakuApp *::before,#pixakuApp *::after{animation:none!important;transition:none!important}
+}
