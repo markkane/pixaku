@@ -18,7 +18,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         ctx=await b.new_context(viewport={'width':300,'height':600},device_scale_factor=1,has_touch=True,is_mobile=True);pg=await ctx.new_page()
-        pg.on('pageerror',lambda e: errs.append(str(e)));pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
+        pg.on('pageerror',lambda e: errs.append(str(e)+' '+(e.stack or '')[:500]));pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
         css=os.path.join(ROOT,'shell','fontcss.css')
         await pg.route('**/fonts.googleapis.com/**',lambda r: r.fulfill(body=open(css).read() if os.path.exists(css) else '',content_type='text/css'))
         await pg.route('**/localfont/**',lambda r: r.fulfill(path=os.path.join(FONTS,r.request.url.split('/')[-1]),content_type='font/woff2'))
@@ -79,6 +79,8 @@ async def main():
         # ---------- Ninja Gewinner 2033 ----------
         print('Ninja');await ev("Shell.select('ninja',true)");await wait(500);await pg.click('#ninjaPlay');await wait(1200)
         check('Ninja: Countdown läuft, die Uhr steht',await ev("!$('#cdn').hidden&&ninjaWait&&ninjaS.t===0"))
+        # Die Rettung an der Kante käme je nach Tagesparcours zuvor, sie wird weiter unten eigens geprüft
+        await ev("ninjaS.kk=false")
         for _ in range(100):
             await wait(100)
             if await ev("ninjaRes.on"):break
