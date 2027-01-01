@@ -15,7 +15,7 @@ body { color-scheme: dark; background: #0b0d18; color: #f4f1ea; font: 16px/1.4 F
 main { height: 100%; overflow-y: auto; max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;
   padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); transition: transform .32s cubic-bezier(.3, 0, .2, 1), opacity .25s; }
 h1 { flex: none; font-size: 26px; line-height: 1.1; font-weight: 800; margin: 0; }
-nav { flex: 1; display: grid; gap: 20px; grid-template-columns: 1fr; grid-auto-rows: minmax(118px, 1fr); max-height: 1000px; }
+nav { flex: 1; display: grid; gap: 20px; grid-template-columns: 1fr; grid-auto-rows: minmax(118px, 1fr); max-height: 1640px; }
 /* Eine Kachel ist eine dicke Tafel: Die Kante unten trägt sie, beim Drücken verschwindet sie in der Unterlage */
 nav a { --tiefe: 9px; position: relative; display: block; border-radius: 16px; color: inherit; text-decoration: none; outline: none; cursor: pointer; }
 nav a::before { content: ''; position: absolute; inset: 0 0 calc(var(--tiefe) * -1); border-radius: 16px; background: linear-gradient(transparent calc(100% - 9px), rgba(0, 0, 0, .28)), var(--kante); box-shadow: 0 14px 26px rgba(0, 0, 0, .55); transition: box-shadow .2s; }
@@ -35,7 +35,7 @@ nav a.druck img { transform: scale(1.05) translate(calc((.5 - var(--dx, .5)) * 4
 /* Die Nachbarn rücken ein wenig vom Finger weg, die Unterlage gibt mit nach */
 nav a.oben > span { transform: translateY(-2px); }
 nav a.unten > span { transform: translateY(3px); }
-@media (min-aspect-ratio: 1/1), (min-width: 760px) { nav { grid-template-columns: 1fr 1fr; gap: 26px 22px; } main { justify-content: center; } nav { max-height: 680px; } }
+@media (min-aspect-ratio: 1/1) { nav { grid-template-columns: 1fr 1fr; gap: 26px 22px; } main { justify-content: center; } nav { max-height: 620px; } }
 #spiel { position: fixed; inset: 0; background: var(--farbe, #0b0d18); overflow: hidden; visibility: hidden; }
 #spiel iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .28s; }
 #spiel img { pointer-events: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .28s; }
