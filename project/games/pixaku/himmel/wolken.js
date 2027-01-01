@@ -34,8 +34,8 @@ function pixakuBallen(c, w, h, z, wurzeln) {
   }
   wurzeln.forEach(([x, y, r, t = 3]) => wachse(x, y, z() * r * .5, r, t, x, y, r))
   /* Rauschtafel, 256 mal 256 und kachelbar: franst die Kugeln aus und gibt ihnen eine Oberfläche */
-  const tafel = new Float32Array(65536)
-  for (let o = 0, a = .5, m = 8; o < 5; o++, a *= .56, m *= 2) {
+  const neu = !pixakuBallen.tafel, tafel = pixakuBallen.tafel = pixakuBallen.tafel || new Float32Array(65536)
+  for (let o = 0, a = .5, m = 8; neu && o < 5; o++, a *= .56, m *= 2) {
     const g = new Float32Array(m * m).map(z), q = m / 256
     for (let j = 0; j < 256; j++) {
       const y = j * q, y0 = y | 0, v = (y - y0) * (y - y0) * (3 - 2 * (y - y0)), A = y0 * m, B = (y0 + 1) % m * m
