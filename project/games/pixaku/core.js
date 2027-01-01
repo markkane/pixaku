@@ -1,5 +1,5 @@
 /* ================= CORE: Zufall, Farben, Motive, Generator, Löser ================= */
-if(typeof module!=='undefined'&&typeof mulberry32==='undefined')Object.assign(global,require('../../shell/lib/rng.js'),require('../../shell/lib/color.js'));
+if(typeof module!=='undefined'&&(typeof mulberry32==='undefined'||typeof rgb2hex==='undefined'))Object.assign(global,require('../../shell/lib/rng.js'),require('../../shell/lib/color.js'));
 function hsl(h,s,l){h=((h%360)+360)%360;s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return rgb2hex(f(0)*255,f(8)*255,f(4)*255)}
 const mk=(W,H,colors)=>({W,H,colors:colors.slice(),cells:new Uint8Array(W*H)});
 
