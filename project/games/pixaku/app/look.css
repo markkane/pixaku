@@ -9,7 +9,7 @@
 
 /* Scheibe */
 #pixakuApp .gbtn,#pixakuApp .hm-top .ib,#pixakuApp #pixakuMarke b{border:0;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 0 22px rgba(0,0,0,.34);background:var(--glanz),var(--schlieren),var(--g,var(--rauch));background-size:auto,320px,auto;color:var(--text);-webkit-backdrop-filter:none;backdrop-filter:none;text-transform:none;letter-spacing:0;transform:none;transition:filter .12s}
-#pixakuApp .gbtn:active,#pixakuApp .hm-top .ib:active{transform:none;filter:brightness(1.75) saturate(1.15)}
+#pixakuApp .gbtn.druck,#pixakuApp .hm-top .ib.druck{transform:none;filter:brightness(1.75) saturate(1.15)}
 #pixakuApp button:focus-visible{outline:3px solid #fff6da;outline-offset:-3px}
 
 /* ---------- Startseite: sechs Spalten, lückenlos gefüllt ---------- */
@@ -30,7 +30,7 @@
 #pixakuApp #pixakuHaupt{grid-area:3/1/4/7;position:relative;display:grid}
 #pixakuApp #hero{position:absolute;z-index:1;pointer-events:none;border:0;border-radius:0;background:none;box-shadow:none;animation:none}
 #pixakuApp #pixakuHaupt .gbtn{grid-area:1/1;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-width:0;min-height:0;padding:0 22px 16px;text-align:left;color:#231f14;background:linear-gradient(128deg,rgba(255,255,255,.8),rgba(255,255,255,0) 34%),var(--hellglas),radial-gradient(120% 90% at 50% 42%,#fffbee,#ffeec0 58%,#f3cd84);background-size:auto,320px,auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 -10px 30px rgba(196,130,40,.24)}
-#pixakuApp #pixakuHaupt .gbtn:active{filter:brightness(1.06)}
+#pixakuApp #pixakuHaupt .gbtn.druck{filter:brightness(1.06)}
 #pixakuApp #pixakuHaupt span{min-width:0;flex:1}
 #pixakuApp #pixakuHaupt b,#pixakuApp #pixakuHaupt span small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pixakuApp #pixakuHaupt b{font:700 clamp(29px,8.4vw,38px)/1.08 var(--display);letter-spacing:-.015em}
@@ -97,10 +97,10 @@
 /* ---------- Knöpfe und Felder ---------- */
 #pixakuApp .primary,#pixakuApp .ghost,#pixakuApp .ib{border:0;border-radius:3px;-webkit-backdrop-filter:none;backdrop-filter:none;transition:filter .12s}
 #pixakuApp .primary{min-height:58px;color:#231f14;font:700 21px/1.1 var(--display);letter-spacing:0;text-transform:none;background:linear-gradient(128deg,rgba(255,255,255,.75),rgba(255,255,255,0) 40%),var(--hellglas),linear-gradient(#fff4d2,#f7d48c);box-shadow:0 0 0 3px var(--blei),0 0 0 4px var(--rute),inset 0 0 0 1px rgba(255,255,255,.7)}
-#pixakuApp .primary:active{transform:none!important;filter:brightness(1.12)}
+#pixakuApp .primary.druck{transform:none!important;filter:brightness(1.12)}
 #pixakuApp .ghost,#pixakuApp .ib{color:var(--text);background:var(--glanz),var(--schlieren),var(--rauch);box-shadow:0 0 0 3px var(--blei),0 0 0 4px var(--rute),inset 0 0 0 1px rgba(255,255,255,.1)}
 #pixakuApp .ghost{min-height:52px;font:500 18px/1.1 var(--display);letter-spacing:0;text-transform:none}
-#pixakuApp .ghost:active,#pixakuApp .ib:active{transform:none;filter:brightness(1.7)}
+#pixakuApp .ghost.druck,#pixakuApp .ib.druck{transform:none;filter:brightness(1.7)}
 #pixakuApp .ib{width:44px;height:44px;font:700 21px var(--display)}
 #pixakuApp .btns{gap:14px}
 #pixakuApp .opt,#pixakuApp .svo,#pixakuApp .stats div,#pixakuApp .pkCard,#pixakuApp .ach,#pixakuApp .wcard,#pixakuApp .gi{border:0;border-radius:3px;background:var(--glanz),var(--schlieren),#2c3c40;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 26px rgba(0,0,0,.25);-webkit-backdrop-filter:none;backdrop-filter:none}

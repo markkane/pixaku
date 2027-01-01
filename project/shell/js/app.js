@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Marke: Eine eigenständige App aus diesem Rahmen setzt vor dem Rahmen window.SHELL_BRAND={store:'präfix.',skin:'rund'}.
    store trennt ihre Spielstände von anderen Apps derselben Adresse, skin legt den Look fest und blendet die Wahl in den Optionen aus.
+   sammlung ist eine Funktion, die zurück zur Spielesammlung führt. Nur dann zeigt die Startseite den Knopf dafür.
    info ist HTML für das Blatt „Datenschutz und Lizenzen“, das die App aus dem Store in den Optionen zeigt. */
 const BRAND=window.SHELL_BRAND||{},STORE_PRE=BRAND.store||'pixaku.';
 const store={get(k,d){try{const v=localStorage.getItem(STORE_PRE+k);return v?JSON.parse(v):d}catch(e){return d}},
@@ -59,4 +60,3 @@ let RND=1;
 let SKIN='k3';
 function setSkin(k,user){if(!['rund','k3','arc'].includes(k))k='k3';SKIN=k;const d=document.documentElement.classList;d.toggle('k3',k!=='rund');d.toggle('arc',k==='arc');RND=k==='rund'?1:0;if(user){store.set('skin',k);drawLogo(false);if($('#home').classList.contains('on'))heroStart();Shell.each('onSkin')}}
 setSkin(BRAND.skin||store.get('skin','k3'));
-document.addEventListener('pointerdown',e=>{if(SKIN==='arc'&&e.target.closest&&e.target.closest('.gbtn,.primary,.ghost,.ib'))tone(190,.05,'square',.03)});

@@ -29,12 +29,12 @@
 #ninjaApp #ninjaPlay span{font:600 15px/1.25 var(--body);text-transform:none;letter-spacing:0}
 #ninjaApp #ninjaPlay i{position:absolute;left:0;right:0;bottom:0;height:6px;display:flex;gap:3px;background:#23103a;padding-top:2px}
 #ninjaApp #ninjaPlay i u{flex:1}
-#ninjaApp #ninjaPlay:active{transform:none;filter:brightness(1.12)}
+#ninjaApp #ninjaPlay.druck{transform:none;filter:brightness(1.12)}
 #ninjaApp #ninjaBahnen{padding:8px 0 0}
 #ninjaApp #ninjaBahnen .gbtn{position:relative;overflow:hidden;width:100%;min-height:58px;padding:0 20px;display:flex;justify-content:space-between;gap:14px;border:0;border-bottom:1.5px solid rgba(107,86,216,.42);border-radius:0;background:none;box-shadow:none;text-transform:none;letter-spacing:0;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
 #ninjaApp #ninjaBahnen .gbtn:last-child{border-bottom:0}
 #ninjaApp #ninjaBahnen .gbtn::before{content:'';position:absolute;inset:0;background:var(--lila);transform:translateX(-115%) skewX(-14deg);transform-origin:0 100%;transition:transform .16s ease-out}
-#ninjaApp #ninjaBahnen .gbtn:active::before{transform:translateX(-30%) skewX(-14deg)}
+#ninjaApp #ninjaBahnen .gbtn.druck::before{transform:translateX(-30%) skewX(-14deg)}
 #ninjaApp #ninjaBahnen b{position:relative;font:italic 800 32px/1 var(--display);white-space:nowrap}
 #ninjaApp #ninjaBahnen span{position:relative;display:flex;align-items:center;gap:10px;font:600 14px/1.2 var(--body);color:#cfc7f2;text-align:right}
 #ninjaApp .ninjaRunden{display:flex;gap:3px;transform:skewX(-14deg)}
@@ -78,7 +78,7 @@
 #ninjaApp .primary,#ninjaApp .ghost{border:0;border-radius:0;font:italic 800 22px/1 var(--display);letter-spacing:.01em;text-transform:none;min-height:52px;clip-path:polygon(var(--schnitt) 0,100% 0,calc(100% - var(--schnitt)) 100%,0 100%);transition:filter .1s}
 #ninjaApp .primary{color:#23103a;background:linear-gradient(180deg,#ffd873,#ffb52e);box-shadow:none}
 #ninjaApp .ghost{color:#fff;background:#392b87;box-shadow:none}
-#ninjaApp .primary:active,#ninjaApp .ghost:active{transform:translateX(3px)!important;filter:brightness(1.2)}
+#ninjaApp .primary.druck,#ninjaApp .ghost.druck{transform:translateX(3px)!important;filter:brightness(1.2)}
 #ninjaApp .primary:focus-visible,#ninjaApp .ghost:focus-visible,#ninjaApp #ninjaPlay:focus-visible{outline:0;box-shadow:inset 0 0 0 3px #fff}
 #ninjaApp .sh-head .ib{width:46px;height:46px;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font:800 28px var(--display)}
 #ninjaApp .sh-head .ib svg{width:28px;height:28px;stroke-width:2.6}

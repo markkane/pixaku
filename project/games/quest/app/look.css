@@ -8,7 +8,7 @@
 
 /* Der Klotz: Farben über --f (Fläche), --f1 bis --f4 (Fasen oben, links, rechts, unten) und --fs (Seite) */
 #questApp .gbtn,#questApp .primary,#questApp .ghost,#questApp .ib,#questApp .seg button.sel,#questApp #questTaler{border:5px solid;border-color:var(--f1) var(--f3) var(--f4) var(--f2);border-radius:3px;background:var(--f);color:var(--ink);box-shadow:0 6px 0 var(--fs),5px 15px 12px rgba(30,14,50,.3);text-transform:none;letter-spacing:0;-webkit-backdrop-filter:none;backdrop-filter:none;transition:none}
-#questApp .gbtn:active,#questApp .primary:active,#questApp .ghost:active,#questApp .ib:active,#questApp #questTaler:active{transform:translateY(4px)!important;box-shadow:0 2px 0 var(--fs),2px 5px 6px rgba(30,14,50,.3)}
+#questApp .gbtn.druck,#questApp .primary.druck,#questApp .ghost.druck,#questApp .ib.druck,#questApp #questTaler.druck{transform:translateY(4px)!important;box-shadow:0 2px 0 var(--fs),2px 5px 6px rgba(30,14,50,.3)}
 #questApp .gbtn.go,#questApp .primary,#questApp .seg button.sel{--f:#ffd23f;--f1:#fff0a8;--f2:#ffe27a;--f3:#eba823;--f4:#d98d12;--fs:#a9650a}
 #questApp button:focus-visible{outline:3px solid #2a1746;outline-offset:2px}
 #questApp .ib{width:46px;height:46px;font:800 22px var(--display)}
@@ -50,7 +50,7 @@
 #questApp .z3{position:relative;z-index:2}
 #questApp .gmenu.on{display:block}
 #questApp #blGo{display:flex;justify-content:space-between;width:100%;min-height:88px;padding:6px 20px 2px;border-width:7px;box-shadow:0 9px 0 var(--fs),7px 21px 14px rgba(30,14,50,.32);text-align:left}
-#questApp #blGo:active{transform:translateY(6px)!important;box-shadow:0 3px 0 var(--fs),3px 7px 8px rgba(30,14,50,.32)}
+#questApp #blGo.druck{transform:translateY(6px)!important;box-shadow:0 3px 0 var(--fs),3px 7px 8px rgba(30,14,50,.32)}
 #questApp #blGo span{align-items:flex-start;gap:3px;line-height:1}
 #questApp #blGo b{font:800 clamp(32px,10vw,40px)/1 var(--display);padding-top:.12em}
 #questApp #blGo small{font:600 15.5px/1.2 var(--body);letter-spacing:0;opacity:1}
@@ -207,8 +207,8 @@
 #questApp .mn>em{position:absolute;left:calc(4% + 50px);bottom:-17px;font:800 15px/1 var(--display);color:#fff;text-shadow:none;-webkit-text-stroke:.24em #2a1746;paint-order:stroke fill}
 #questApp .mn.lock>i{background:#6c6484;color:#fff;border-color:#8d85a6 #564f6c #48425c #7c7496}
 #questApp .mn.lock>span{opacity:1;background:#4a4262;color:#f2ecff}
-#questApp .mn:active{transform:translate(-50%,-49%)}
-#questApp .mn:active i{transform:none}
+#questApp .mn.druck{transform:translate(-50%,-49%)}
+#questApp .mn.druck i{transform:none}
 #questApp .mn .questPiaKlein i{background-color:transparent;border:0;box-shadow:none;width:auto;height:auto;animation:none}
 #questApp .mn .questPiaKlein u{border:0;box-shadow:none;animation:none}
 #questApp .mn .questPiaKlein u::before{content:none}
@@ -229,7 +229,7 @@
 #questApp #lab .tools.glass{left:10px;right:10px;padding:0;gap:9px;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #questApp #lab .tb{flex:1;min-height:60px;border:5px solid;border-color:var(--f1) var(--f3) var(--f4) var(--f2);border-radius:3px;background:var(--f);box-shadow:0 6px 0 var(--fs),4px 14px 12px rgba(20,8,40,.35);color:var(--ink);font:600 13px/1 var(--body)}
 #questApp #lab .tb svg{color:var(--ink)}
-#questApp #lab .tb:active{transform:translateY(4px);box-shadow:0 2px 0 var(--fs)}
+#questApp #lab .tb.druck{transform:translateY(4px);box-shadow:0 2px 0 var(--fs)}
 #questApp #lTon{width:46px;height:46px;background:var(--f);left:10px;top:calc(98px + var(--sat))}
 #questApp #lInv{left:66px;top:calc(98px + var(--sat));border-radius:3px;border-color:transparent;background:rgba(42,23,70,.82)}
 #questApp #lInv i{border-radius:3px}

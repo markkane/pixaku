@@ -26,6 +26,8 @@
    Der Rahmen zeigt immer nur das Menü des gewählten Spiels.
    Eigener Look einer App (games/<id>/app/look.js, nur in den einzelnen Apps): Shell.look={...}, alle Felder wahlweise.
      layout()          ersetzt die Aufteilung der Startseite aus home.js. Der Look ordnet dann selbst an und setzt HOME.col und HOME.hh.
+     druck(el,phase,x,y)  Finger auf einem Knopf ('ab'), losgelassen ('auf') oder weggezogen ('weg'), siehe druck.js
+     klang(el,phase)   eigener Klang dazu, liefert dann true
      sheet(el,locked)  nach jedem Öffnen eines Blattes, bevor das Spiel es verdrahtet: Klassen setzen, Schmuck ergänzen
    Ohne Look bleibt das Feld leer und der Rahmen verhält sich wie immer. */
 const Shell={games:[],cur:0,look:null,

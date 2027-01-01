@@ -46,6 +46,7 @@
 %%INCLUDE shell/js/i18n.js%%
 %%INCLUDE shell/js/app.js%%
 %%INCLUDE shell/js/games.js%%
+%%INCLUDE shell/js/druck.js%%
 %%INCLUDE shell/js/settings.js%%
 %%INCLUDE shell/js/three.js%%
 %%INCLUDE shell/js/effects.js%%

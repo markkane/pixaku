@@ -22,7 +22,7 @@
 /* Register: ragen hinter der Akte hervor, jedes mit eigener Farbe */
 #cosmodokuApp #cosmodokuRegister{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr;gap:4px;padding:0 12px;align-items:end}
 #cosmodokuApp #cosmodokuRegister .gbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;min-height:62px;padding:9px 0 0 11px;border:0;border-radius:0;box-shadow:none;background:var(--r);color:var(--nacht);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);-webkit-backdrop-filter:none;backdrop-filter:none;letter-spacing:0;text-transform:none;transform:none;transition:none}
-#cosmodokuApp #cosmodokuRegister .gbtn:active{transform:translateY(5px);filter:brightness(1.1)}
+#cosmodokuApp #cosmodokuRegister .gbtn.druck{transform:translateY(5px);filter:brightness(1.1)}
 #cosmodokuApp #cosmodokuRegister b{font:700 15.5px/1.1 var(--display);letter-spacing:-.01em}
 #cosmodokuApp #cosmodokuRegister .tag{position:static;padding:0;border:0;border-radius:0;box-shadow:none;background:none;color:inherit;font:500 13px/1.2 var(--mono)}
 #cosmodokuApp #cosmodokuCamp{--r:#f0c060}
@@ -40,9 +40,9 @@
 #cosmodokuApp #cosmodokuLeute b{font:500 14px var(--mono);color:var(--muted);margin-left:4px}
 #cosmodokuApp #cosmodokuAktion{display:flex;gap:10px}
 #cosmodokuApp #cosmodokuAktion .gbtn{flex:1.5;min-height:62px;padding:0 18px;border:0;border-radius:0;letter-spacing:0;text-transform:none;font:700 22px/1.1 var(--display);-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--nacht);background:var(--rost);box-shadow:none;transition:none}
-#cosmodokuApp #cosmodokuAktion .gbtn:active{transform:none;background:#ff9a72}
+#cosmodokuApp #cosmodokuAktion .gbtn.druck{transform:none;background:#ff9a72}
 #cosmodokuApp #cosmodokuAktion #cosmodokuLesen{flex:1;padding:0 8px;font-size:17px;color:var(--text);background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
-#cosmodokuApp #cosmodokuAktion #cosmodokuLesen:active{background:#24327a}
+#cosmodokuApp #cosmodokuAktion #cosmodokuLesen.druck{background:#24327a}
 #cosmodokuApp #cosmodokuCont span{display:flex;flex-direction:column;gap:3px;align-items:center}
 #cosmodokuApp #cosmodokuCont b{font:inherit}
 #cosmodokuApp #cosmodokuCont small{font:500 13px/1.2 var(--mono);opacity:1}
@@ -84,9 +84,9 @@
 /* ---------- Knöpfe, Felder, Schalter ---------- */
 #cosmodokuApp .primary,#cosmodokuApp .ghost{border:0;border-radius:0;box-shadow:none;font:700 19px/1.1 var(--display);letter-spacing:0;text-transform:none;min-height:54px;transition:none}
 #cosmodokuApp .primary{background:var(--rost);color:var(--nacht)}
-#cosmodokuApp .primary:active{transform:none!important;background:#ff9a72}
+#cosmodokuApp .primary.druck{transform:none!important;background:#ff9a72}
 #cosmodokuApp .ghost{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--text);font-size:17px}
-#cosmodokuApp .ghost:active{transform:none;background:#24327a}
+#cosmodokuApp .ghost.druck{transform:none;background:#24327a}
 #cosmodokuApp button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #cosmodokuApp .ib{width:44px;height:44px;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font:700 21px var(--display)}
 #cosmodokuApp .opt{padding:16px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}

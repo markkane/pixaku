@@ -2,6 +2,8 @@
 function refreshHome(){$('#bAch').innerHTML=I.trophy;$('#bSet').innerHTML=I.gear;Shell.each('onHome');layoutHome();heroStart()}
 /* Die drei Knöpfe oben rechts gehören dem Rahmen und rufen das gewählte Spiel */
 $('#bSet').onclick=openSettings;$('#bHelp').onclick=()=>{if(Shell.game.help)Shell.game.help()};$('#bAch').onclick=()=>{if(Shell.game.records)Shell.game.records()};
+/* Läuft die App in der Spielesammlung, führt ein Knopf auf der Startseite dorthin zurück. BRAND.sammlung ist die Funktion dafür. */
+if(BRAND.sammlung){const b=$('#bAlle');b.hidden=false;b.innerHTML=I.grid;b.onclick=()=>BRAND.sammlung()}
 const HOME={col:340,hh:340};
 /* Alle Spiele bekommen dieselbe Menühöhe: die des längsten Menüs (höchstens vier Knopfreihen). So stehen Schriftzug, Vorschau, Knicklinien
    und der erste Knopf bei jedem Spiel an derselben Stelle. Kürzere Menüs dürfen ihre Reihen etwas strecken, der Rest bleibt unten frei. */

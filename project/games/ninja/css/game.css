@@ -56,7 +56,7 @@ html.k3 #ninjaHint{border-radius:0}
 #ninjaWahl .ninjaPK [data-k] small{color:#ffc857;font-weight:700}
 #ninjaWahl .ninjaPK [data-k] i{display:block;font:500 12.5px/1.2 var(--body);opacity:.75}
 #ninjaWahl .ninjaPK.on{background:rgba(255,200,87,.24)}
-#ninjaWahl .ninjaPK button:active{background:rgba(255,255,255,.12)}
+#ninjaWahl .ninjaPK button.druck{background:rgba(255,255,255,.12)}
 #ninjaWahl .ninjaStern{flex:none;width:44px;display:grid;place-items:center;padding:0;opacity:.55}
 #ninjaWahl .ninjaStern.an{color:#ffc857;opacity:1}
 #ninjaWahl .ninjaStern svg{width:20px;height:20px}

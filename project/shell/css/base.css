@@ -32,7 +32,7 @@ h1,h2,h3,p{margin:0} h1,h2{text-wrap:balance}
 .row{display:flex;align-items:center;gap:10px}
 .ib{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font:700 18px var(--display)}
 .ib svg,.tb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ib:active,.tb:active,.primary:active{transform:scale(.96)}
+.ib.druck,.tb.druck,.primary.druck{transform:scale(.96)}
 [role=button]{cursor:pointer;touch-action:pan-y}
 canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 
@@ -51,9 +51,9 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 #hero{border-radius:24px;background:rgba(4,14,20,.5);border:1px solid var(--line);box-shadow:0 22px 60px rgba(0,0,0,.5),0 0 90px rgba(255,170,90,.2),inset 0 1px 0 rgba(255,255,255,.2)}
 .menu{display:flex;flex-direction:column;gap:15px}
 .gbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:18px;font:700 19px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--text);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07));border:1px solid var(--line);box-shadow:0 6px 0 rgba(3,12,18,.6),0 14px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);transition:transform .07s,box-shadow .07s}
-.gbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(3,12,18,.6),0 6px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+.gbtn.druck{transform:translateY(4px);box-shadow:0 2px 0 rgba(3,12,18,.6),0 6px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.4)}
 .gbtn.go{min-height:60px;font-size:clamp(17px,5.6vw,23px);color:#2a1206;background:linear-gradient(180deg,#ffdc80,#ff8a5c);border-color:rgba(255,255,255,.55);box-shadow:0 6px 0 #a3421d,0 16px 32px rgba(255,122,89,.42),inset 0 2px 0 rgba(255,255,255,.65)}
-.gbtn.go:active{box-shadow:0 2px 0 #a3421d,0 6px 14px rgba(255,122,89,.35),inset 0 2px 0 rgba(255,255,255,.65)}
+.gbtn.go.druck{box-shadow:0 2px 0 #a3421d,0 6px 14px rgba(255,122,89,.35),inset 0 2px 0 rgba(255,255,255,.65)}
 .gbtn.sq{flex-direction:column;gap:6px;padding:10px 1px 8px;font-size:clamp(9px,2.9vw,12.5px);letter-spacing:0;min-height:82px;min-width:0}
 .gbtn.sq canvas{width:38px;height:38px;border-radius:8px}
 .tag{position:absolute;top:-8px;right:-4px;font:700 11px var(--display);font-style:normal;text-transform:none;letter-spacing:0;padding:2px 7px;border-radius:99px;background:var(--rose);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.3)}
@@ -62,10 +62,10 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 @media(max-height:680px){.gbtn.go{min-height:52px}.gbtn.sq{min-height:74px}.menu{gap:11px}.duo .gbtn{min-height:50px}}
 /* Tasten */
 .primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;font:700 19px var(--display);letter-spacing:.05em;text-transform:uppercase;color:#2a1206;background:linear-gradient(180deg,#ffdc80,#ff8a5c);box-shadow:0 5px 0 #a3421d,0 12px 24px rgba(255,122,89,.35),inset 0 2px 0 rgba(255,255,255,.6);transition:transform .07s}
-.primary:active{transform:translateY(3px)!important}
-.primary:disabled{opacity:.45;filter:saturate(.35);cursor:default}.primary:disabled:active{transform:none!important}
+.primary.druck{transform:translateY(3px)!important}
+.primary:disabled{opacity:.45;filter:saturate(.35);cursor:default}.primary:disabled.druck{transform:none!important}
 .ghost{min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));font:700 15px var(--display);letter-spacing:.04em;text-transform:uppercase;box-shadow:0 4px 0 rgba(3,12,18,.55),inset 0 1px 0 rgba(255,255,255,.3)}
-.ghost:active{transform:translateY(3px)}
+.ghost.druck{transform:translateY(3px)}
 /* Spiel */
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 #gl{pointer-events:none}

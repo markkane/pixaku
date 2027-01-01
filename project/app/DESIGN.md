@@ -11,8 +11,8 @@ Der Satz, aus dem alles folgt: **Das Licht zeigt, wo es weitergeht.** Jede Start
 | Eine Hauptaktion | Ein Tipp führt ins Spiel. Sie ist die hellste Fläche im Bild und liegt in Reichweite des Daumens. |
 | Fortschritt gehört ins Bild | Sterne, Runden, Münzen und Tagesaufgaben verändern die Szene oder stehen direkt beim Ziel, zu dem sie gehören. |
 | Blätter kommen von dort, wo sie hingehören | Jede App hat eine eigene Bewegung für Blätter, etwa 0,3 Sekunden hinein und 0,2 hinaus. |
-| Knöpfe sind Material | Drücken verschiebt sie in Richtung ihrer Befestigung, sofort und höchstens 5 px. Kein Schweben, kein Pulsieren. |
-| Ruhe | Es bewegt sich nur, was in der Szene lebt. Unter einem Blatt und im Hintergrund steht alles still, bei reduzierter Bewegung immer. |
+| Knöpfe sind Material | Finger drauf: Der Knopf gibt sofort nach und bleibt unten, solange der Finger liegt, und die Fläche um ihn herum antwortet. Finger weg: Er federt zurück, dann erst folgt nach 120 Millisekunden die Aktion. Zu jeder Phase gehört ein Klang aus dem Material des Spiels. Den Ablauf liefert `shell/js/druck.js` über die Klassen `druck` und `los`. |
+| Lebendige Ruhe | Die Startseite atmet: Licht wandert, Luft bewegt sich, Figuren leben. Nichts davon drängt sich vor oder blinkt. Unter einem Blatt und im Hintergrund steht alles still, bei reduzierter Bewegung immer. |
 
 Maße: Raster 4 px, Rand 20 px, auf dem Tablet 44 px. Tippflächen ab 44 px, wichtige ab 52 px. Fließtext überall Figtree ab 14 px, damit Regeln und Einstellungen in jeder App gleich gut lesbar sind. Die Titelschrift wechselt je Spiel. Textkontrast mindestens 4,5 zu 1. Eine Signalfarbe je App, reserviert für das, was startet oder gewählt ist.
 
