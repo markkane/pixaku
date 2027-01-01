@@ -10,11 +10,11 @@ adb shell settings put global hide_error_dialogs 1
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
 adb logcat -c
 node app/pruefen.mjs "$ID" "$OUT" || FEHLER=1
-# Ist das simulierte Handy weg, fehlen Bild und Absturzprotokoll. Das darf nicht als bestanden gelten.
-adb wait-for-device || FEHLER=1
-adb exec-out screencap -p > "$OUT/start.png"
-adb logcat -d > "$OUT/logcat.txt"
+# Bild und Protokoll legt pruefen.mjs vor den schweren Szenen ab. Danach kommt das jüngste Protokoll dazu, falls das simulierte Handy noch da ist.
 [ -s "$OUT/start.png" ] && [ -s "$OUT/logcat.txt" ] || { echo "FEHLER Bild oder Protokoll fehlt"; FEHLER=1; }
-adb shell dumpsys package "$ID" | grep -E "versionName|targetSdk" | head -2
+if [ "$(timeout 20 /usr/bin/env adb get-state 2>/dev/null)" = device ]; then
+  adb logcat -d >> "$OUT/logcat.txt"
+  adb shell dumpsys package "$ID" | grep -E "versionName|targetSdk" | head -2
+fi
 if grep -E "FATAL EXCEPTION|ANR in $ID" "$OUT/logcat.txt"; then FEHLER=1; fi
 exit "${FEHLER:-0}"

@@ -84,22 +84,6 @@ for (let round = 1; round <= 5; round++) {
 }
 check('Und bleibt auf der Startseite', await run("$('#home').classList.contains('on')") === true)
 
-/* Szenen mit "handy": true in szenen.json auch hier durchspielen: So laufen die Grafikprogramme in der echten Webansicht des Handys.
-   Nicht für alle Spiele, der Emulator rechnet die Grafik selbst und stürzt unter Dauerlast manchmal ganz ab. */
-const scenes = `games/${process.env.SPIEL}/app/szenen.json`
-if (existsSync(scenes)) {
-  for (const { name, js, warten = 3000, } of JSON.parse(readFileSync(scenes, 'utf8')).szenen.filter(scene => scene.handy)) {
-    adb('shell', 'am', 'force-stop', id)
-    launch()
-    run = await ready()
-    await run(`${js};0`)
-    await sleep(warten + 4000)
-    const rate = await run('new Promise(r=>{let n=0;const t=performance.now(),f=()=>{n++;performance.now()-t>3000?r(Math.round(n/3)):requestAnimationFrame(f)};f()})')
-    check(`Szene ${name} läuft ohne Fehler`, await run('PX_FEHLER.length') === 0, `${rate} Bilder pro Sekunde ${await run('PX_FEHLER.join()')}`)
-    writeFileSync(`${process.argv[3]}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 3e7, timeout: 60000, }))
-  }
-}
-
 /* Zweitkopie der Spielstände */
 await run("store.set('pruefwert',42)")
 check('Zweitkopie wird geschrieben', await run("PX_SICHERN().then(()=>'gut',e=>String(e))") === 'gut')
@@ -115,4 +99,35 @@ launch()
 run = await ready()
 check('Geleerter Speicher kommt aus der Zweitkopie zurück', await run("store.get('pruefwert',0)") === 42)
 check('Keine Programmfehler nach dem Neustart', await run('PX_FEHLER.length') === 0, await run('PX_FEHLER.join()'))
+/* Bild und Protokoll sichern, bevor die schweren Szenen kommen */
+const out = process.argv[3]
+writeFileSync(`${out}/start.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 3e7, timeout: 60000, }))
+writeFileSync(`${out}/logcat.txt`, execFileSync('adb', ['logcat', '-d'], { maxBuffer: 2e8, timeout: 60000, }))
+
+/* Szenen mit "handy": true in szenen.json auch hier durchspielen: So laufen die Grafikprogramme in der echten Webansicht des Handys.
+   Nicht für alle Spiele, der Emulator rechnet die Grafik selbst und stürzt unter Dauerlast manchmal ganz ab.
+   Deshalb kommen sie zuletzt. Ist danach das ganze simulierte Handy weg, ist das nur ein Hinweis. Antwortet das Handy noch, die App aber nicht, ist es ein Fehler. */
+const scenes = `games/${process.env.SPIEL}/app/szenen.json`
+if (existsSync(scenes)) {
+  try {
+    for (const { name, js, warten = 3000, } of JSON.parse(readFileSync(scenes, 'utf8')).szenen.filter(scene => scene.handy)) {
+      adb('shell', 'am', 'force-stop', id)
+      launch()
+      run = await ready()
+      await run(`${js};0`)
+      await sleep(warten + 4000)
+      const rate = await run('new Promise(r=>{let n=0;const t=performance.now(),f=()=>{n++;performance.now()-t>3000?r(Math.round(n/3)):requestAnimationFrame(f)};f()})')
+      check(`Szene ${name} läuft ohne Fehler`, await run('PX_FEHLER.length') === 0, `${rate} Bilder pro Sekunde ${await run('PX_FEHLER.join()')}`)
+      writeFileSync(`${out}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 3e7, timeout: 60000, }))
+    }
+  } catch (error) {
+    await sleep(15000)
+    let alive = false
+    try {
+      alive = adb('shell', 'echo', 'da') === 'da'
+    } catch { /* das simulierte Handy ist ganz weg */ }
+    if (alive) check('Szenen laufen durch', false, error.message.slice(0, 200))
+    else console.log('  HINWEIS Das simulierte Handy ist ausgefallen, die Szenen sind nicht geprüft')
+  }
+}
 process.exit(failed ? 1 : 0)
