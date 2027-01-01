@@ -78,7 +78,7 @@ async function cosmodokuArtRaster(id,k){const key=id+'|'+k.toFixed(3),da=cosmodo
   return R}
 /* Wie schwer tut sich das Gerät? 0 volle Schärfe mit 30 Bildern je Sekunde, 1 einfache Auflösung, 2 dazu nur 12 Bilder, 3 das Bild ruht.
    Gilt für alle Szenen, bis die App neu startet. Kommen Bilder wiederholt deutlich zu spät, geht es eine Stufe weiter. */
-let cosmodokuArtStufe=0
+let cosmodokuArtStufe=0,cosmodokuArtGemessen=false
 const COSMODOKU_ART_TAKT=[31,31,80,80]
 function cosmodokuArtPlay(cv,id,alive,o={}){const A=COSMODOKU_ART[id];if(!A)return false;const c0=cv.getContext('2d');if(c0)c0.clearRect(0,0,cv.width,cv.height);
   const fy=o.fy==null?.5:o.fy,cam=!!o.cam&&!reduce,cw=cv.clientWidth||cv.width,ch=cv.clientHeight||cv.height,dicht=()=>cosmodokuArtStufe?1:Math.min(2,devicePixelRatio||1),Z=cam?1.12:1,s=Math.max(cw/A.w,ch/A.h);
@@ -106,17 +106,24 @@ function cosmodokuArtPlay(cv,id,alive,o={}){const A=COSMODOKU_ART[id];if(!A)retu
       c.translate(-qx,-qy);c.drawImage(r.o,x,y,w,h);c.restore()};
     /* Himmel, Sterne und Galaxie ganz hinten ändern sich langsam. Sie kommen gemeinsam in einen Puffer, der nur jedes sechste Mal neu entsteht
        und dazwischen mit der Kamera verschoben wird. */
-    const M=12;let nf=0,fern=null,f0=null,lahm=0,mittel=31;while(nf<R.length&&R[nf].dep<=.2&&!COSMODOKU_ART_FREI[R[nf].tag])nf++;
+    const M=12;let nf=0,fern=null,f0=null,lahm=0,mittel=31,gezeigt=0;while(nf<R.length&&R[nf].dep<=.2&&!COSMODOKU_ART_FREI[R[nf].tag])nf++;
     if(nf>2&&!reduce){fern=document.createElement('canvas');fern.width=Math.ceil((cw+2*M)*d);fern.height=Math.ceil((ch+2*M)*d)}
+    /* Ein Stau in der Grafik ist an den Bildabständen nicht zu sehen. Deshalb einmal je Start ein ganzes Bild auf eine eigene Fläche zeichnen und warten,
+       bis es wirklich fertig ist. Das erste Mal räumt nur den Stau ab, das zweite zählt. */
+    const messen=(t,S,P)=>{cosmodokuArtGemessen=true;const q=document.createElement('canvas');q.width=cv.width;q.height=cv.height;const b=q.getContext('2d');let ms=0;
+      for(let n=0;n<2;n++){const ab=performance.now();b.setTransform(d,0,0,d,0,0);for(const r of R)male(b,r,t,S,P,0);b.getImageData(0,0,1,1);ms=performance.now()-ab;if(ms>400)break}
+      q.width=q.height=0;if(ms<=24)return;const einfach=ms/(d*d);stufe(Math.max(cosmodokuArtStufe,einfach<=24?1:einfach<=70?2:3))};
+    const stufe=n=>{cosmodokuArtStufe=n;mittel=COSMODOKU_ART_TAKT[n];lahm=0;const neu=dicht();if(neu===d)return;
+      d=neu;cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);if(fern){fern.width=Math.ceil((cw+2*M)*d);fern.height=Math.ceil((ch+2*M)*d);bild=0}};
     /* 30 Bilder je Sekunde reichen für langsame Bewegung und schonen den Akku */
     (function f(now){if(!alive()){if(io)io.disconnect();return}if(now-last<COSMODOKU_ART_TAKT[cosmodokuArtStufe]||!sicht){if(!sicht)prev=now;requestAnimationFrame(f);return}
       const luecke=now-last;last=now;
       /* Gleitendes Mittel der Abstände, weil jedes sechste Bild mehr Arbeit macht als die anderen */
       if(luecke<4000){mittel+=(luecke-mittel)*.08;lahm++;
-        if(lahm>18&&mittel>COSMODOKU_ART_TAKT[cosmodokuArtStufe]*1.55&&!reduce&&cosmodokuArtStufe<3){cosmodokuArtStufe++;mittel=COSMODOKU_ART_TAKT[cosmodokuArtStufe];lahm=0;const neu=dicht();
-          if(neu!==d){d=neu;cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);if(fern){fern.width=Math.ceil((cw+2*M)*d);fern.height=Math.ceil((ch+2*M)*d);bild=0}}}}
+        if(lahm>18&&mittel>COSMODOKU_ART_TAKT[cosmodokuArtStufe]*1.55&&!reduce&&cosmodokuArtStufe<3)stufe(cosmodokuArtStufe+1)}
       const t=(now-t0)/1000,dt=Math.min(.1,(now-prev)/1000);prev=now;
       if(cam&&!held)phi+=dt*Math.PI*2/34;const z=cam?1+(Z-1)*(.5-.5*Math.cos(t*.16)):1,S=s*z,P=pan();
+      if(!reduce&&!cosmodokuArtGemessen&&++gezeigt===5)messen(t,S,P);
       c.setTransform(d,0,0,d,0,0);let i=0;
       if(fern){const r=R[0],[ox,oy]=lage(r,S,P);
         if(bild++%6===0){const b=fern.getContext('2d');b.setTransform(d,0,0,d,M*d,M*d);for(let k=0;k<nf;k++)male(b,R[k],t,S,P,M);b.globalAlpha=1;f0=[ox,oy,S]}
