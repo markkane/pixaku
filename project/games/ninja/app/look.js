@@ -36,7 +36,8 @@
   bahn('ninjaTourBtn', 'Turnier')
   bahn('ninjaTrain', 'Training')
   bahn('ninjaRnd', 'Zufallsparcours')
-  $('#ninjaPlay').innerHTML = '<b>Parcours des Tages</b><span id="ninjaHeute"></span><i id="ninjaStrecke" aria-hidden="true"></i>'
+  /* Der Startknopf ist eine Platte mit Dicke: Der Sockel bleibt stehen, die Platte fährt beim Drücken in ihn hinein */
+  $('#ninjaPlay').innerHTML = '<em id="ninjaSockel" aria-hidden="true"></em><span id="ninjaPlatte"><b>Parcours des Tages</b><span id="ninjaHeute"></span><i id="ninjaStrecke" aria-hidden="true"></i></span>'
   const stufe = $('#ninjaSkTag')
   $('#ninjaLookBtn').innerHTML = '<b>Mein Ninja</b>'
   $('#ninjaLookBtn').append(stufe)
@@ -72,6 +73,22 @@
   let raum = null
   let kulisse = null
   let abgang = 0
+
+  /* ---------- Was der Finger gerade hält ----------
+     Die Bühne fragt daraus ab, wie tief die Platte sitzt, wohin die Scheinwerfer schwenken und was der Ninja tut. */
+  const TIEFE = 9
+  const griff = { art: '', x: 0, y: 0, ab: -1e9, auf: 0, }
+  /* 0 bis 1 beim Halten, nach dem Loslassen schwingt der Wert über null hinaus aus */
+  const kraft = (now, ab = 40, feder = 15) => {
+    const tief = 1 - Math.exp(-(Math.min(now, griff.auf || now) - griff.ab) / ab)
+    if (!griff.auf) return tief
+    const s = (now - griff.auf) / 1000
+    return tief * Math.exp(-s * feder) * Math.cos(s * 26)
+  }
+  const gespannt = now => !griff.auf || now - griff.auf < 700
+  const licht = { q: 0, x: 0, y: 0, }
+  const mische = (a, b, q) => a.map((v, i) => v + (b[i] - v) * q)
+  const posen = (A, B, q) => Object.fromEntries(Object.keys(A).map(k => [k, mische(A[k], B[k], q)]))
 
   /* Alles hängt am Hauptknopf: seine Oberkante ist die Plattform, auf der der Ninja steht */
   function vermessen() {
@@ -129,6 +146,7 @@
     const mitte = Math.min(r.x1 - 30, r.x + Math.max(r.u * 1.75, r.W * 0.36))
     const an = turnierStand().geschafft
     const bei = q => breit * (1 - q * 0.52)
+    r.turm = { mitte, fuss, hoch, bei, }
     const dunkel = '#0b0826'
     c.fillStyle = 'rgba(10,7,36,.72)'
     c.beginPath(); c.moveTo(mitte - bei(0), fuss); c.lineTo(mitte - bei(1), fuss - hoch); c.lineTo(mitte + bei(1), fuss - hoch); c.lineTo(mitte + bei(0), fuss); c.fill()
@@ -230,27 +248,63 @@
       c.save(); c.translate(l.x, ty + 16); c.fillStyle = '#51429a'; c.fillRect(-2, 0, 4, 8)
       c.translate(0, 13); c.rotate(l.w); c.fillStyle = '#15103c'; c.fillRect(-9, -7, 18, 19); c.fillStyle = '#5a4ab0'; c.fillRect(-9, -7, 18, 3); c.fillStyle = '#fff3cf'; c.fillRect(-8, 10, 16, 4); c.restore()
     })
-    /* Deckfläche der Plattform, leicht von oben gesehen */
+    return cv
+  }
+
+  /* Deckfläche der Plattform, leicht von oben gesehen. Sie sinkt mit der Platte. */
+  function deckMalen(c, r, dy) {
     const tief = r.tief
+    const y = r.y + dy
     const deck = c.createLinearGradient(r.x0, 0, r.x1, 0)
     deck.addColorStop(0, '#5b3fae'); deck.addColorStop(0.45, '#8a62d8'); deck.addColorStop(1, '#4a3398')
+    c.fillStyle = '#0a0820'
+    c.fillRect(r.x0, y, r.x1 - r.x0, TIEFE + 8)
     c.fillStyle = deck
-    c.beginPath(); c.moveTo(r.x0 - (r.x0 < 8 ? 20 : 0), r.y + 1); c.lineTo(r.x0 + (r.x0 < 8 ? -20 : tief), r.y - tief); c.lineTo(r.x1 - tief * 1.1, r.y - tief); c.lineTo(r.x1, r.y + 1); c.fill()
-    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(r.x0, r.y - 1, r.x1 - r.x0, 2)
-    return cv
+    c.beginPath(); c.moveTo(r.x0 - (r.x0 < 8 ? 20 : 0), y + 1); c.lineTo(r.x0 + (r.x0 < 8 ? -20 : tief), y - tief); c.lineTo(r.x1 - tief * 1.1, y - tief); c.lineTo(r.x1, y + 1); c.fill()
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(r.x0, y - 1, r.x1 - r.x0, 2)
+  }
+
+  const HOCKE = { hip: [-0.1, 0.5], sh: [0.17, 0.97], head: [0.29, 1.17], fl: [0.3, 0], fr: [-0.27, 0], hl: [-0.3, 0.74], hr: [-0.46, 0.66], }
+  const FLUG = { hip: [0, 0.98], sh: [0.2, 1.48], head: [0.3, 1.7], fl: [0.52, 0.62], fr: [-0.5, 0.34], hl: [0.66, 1.92], hr: [-0.3, 1.78], }
+  const KRAFTPOSE = { hip: [0, 0.87], sh: [0, 1.42], head: [0.05, 1.66], fl: [0.32, 0], fr: [-0.3, 0], hl: [0.36, 1.86], hr: [-0.34, 1.84], }
+  const ZEIGT = { hip: [0.01, 0.84], sh: [0.13, 1.36], head: [0.24, 1.55], fl: [0.3, 0], fr: [-0.27, 0], hl: [0.66, 0.86], hr: [0.2, 1.02], }
+  const HIEB = { hip: [0.03, 0.85], sh: [0.14, 1.38], head: [0.18, 1.61], fl: [0.34, 0], fr: [-0.3, 0], hl: [0.82, 1.42], hr: [0.24, 1.2], }
+  const HIEB2 = { ...HIEB, hl: [0.32, 1.22], hr: [0.84, 1.36], }
+  const STRECKT = { hip: [0, 0.9], sh: [0.02, 1.47], head: [0.04, 1.7], fl: [0.2, 0], fr: [-0.2, 0], hl: [0.14, 2.08], hr: [-0.08, 2.06], }
+
+  /* Zwischendurch macht sich der Ninja warm: abwechselnd zwei schnelle Hiebe und einmal strecken */
+  function geste(t, J) {
+    const T = t % 9
+    const glocke = (a, b) => { const q = (T - a) / (b - a); return q <= 0 || q >= 1 ? 0 : Math.min(1, Math.sin(q * Math.PI) * 1.5) }
+    if (Math.floor(t / 9) % 2) return posen(J, STRECKT, glocke(5.4, 7.8))
+    J = posen(J, HIEB, glocke(5.2, 5.62))
+    J = posen(J, HIEB2, glocke(5.56, 5.98))
+    return posen(J, HIEB, glocke(6.5, 6.95))
   }
 
   /* Haltungen in Metern, Füße auf 0 */
   function haltung(t) {
     const a = Math.sin(t * 1.9)
-    const nick = Math.max(0, Math.sin(t * 0.7)) ** 8
+    const now = performance.now()
     if (abgang) {
-      const q = Math.min(1.6, (performance.now() - abgang) / 260)
-      const s = Math.sin(q * 8)
-      return { x: q * q * 1.9 + q * 0.5, y: 0, J: { hip: [0, 0.9], sh: [0.2, 1.42], head: [0.3, 1.64], fl: [0.42 * s + 0.1, Math.max(0, 0.25 * Math.cos(q * 8))], fr: [-0.42 * s, Math.max(0, -0.25 * Math.cos(q * 8))], hl: [0.4 - 0.3 * s, 1.2], hr: [0.1 + 0.34 * s, 1.16], }, }
+      /* Erst strecken, dann im Bogen nach rechts oben aus dem Bild */
+      const ms = now - abgang
+      const q = Math.max(0, ms - 40) / 360
+      return { x: 2.5 * q * (0.6 + q * 0.5), y: Math.max(0, 2.5 * q - 0.85 * q * q), J: posen(HOCKE, FLUG, Math.min(1, ms / 90)), }
     }
+    const nick = Math.max(0, Math.sin(t * 0.7)) ** 8
     const b = 0.018 * a
-    return { x: 0, y: 0, J: { hip: [0, 0.88 + b], sh: [0.05, 1.43 + b * 1.4], head: [0.09 + nick * 0.02, 1.665 + b * 1.5], fl: [0.3, 0], fr: [-0.27, 0], hl: [0.43, 1.2 + b * 2], hr: [0.31, 1.06 + b * 2.4], }, }
+    let J = { hip: [0, 0.88 + b], sh: [0.05, 1.43 + b * 1.4], head: [0.09 + nick * 0.02, 1.665 + b * 1.5], fl: [0.3, 0], fr: [-0.27, 0], hl: [0.43, 1.2 + b * 2], hr: [0.31, 1.06 + b * 2.4], }
+    if (!gespannt(now)) return { x: 0, y: 0, J: reduce ? J : geste(t, J), }
+    if (griff.art === 'start') {
+      /* Je länger gehalten wird, desto tiefer geht er, und desto mehr zittert die Spannung */
+      const k = Math.max(-0.12, kraft(now, 70, 9))
+      const lang = griff.auf ? 0 : Math.min(1, (now - griff.ab) / 900)
+      J = posen(J, HOCKE, Math.min(1.08, k * (0.9 + lang * 0.16)))
+      const z = Math.sin(now / 17) * 0.008 * lang
+      for (const g of ['hip', 'sh', 'head', 'hl', 'hr']) J[g] = [J[g][0] + z, J[g][1]]
+    } else if (griff.art) J = posen(J, griff.art === 'ninja' ? KRAFTPOSE : ZEIGT, Math.max(0, kraft(now, 60, 7)))
+    return { x: 0, y: 0, J, }
   }
 
   function kegel(c, x, y, ziel, breite, staerke, farbe) {
@@ -274,14 +328,64 @@
       r.lampen.forEach(l => { l.w = -Math.atan2((l.ziel === 0 ? nx : r.W * 0.5) - l.x, r.y - r.ty) })
       kulisse = kulisseMalen(r, d)
     }
+    const now = performance.now()
+    const hebel = gespannt(now) ? kraft(now) : 0
+    const sinkt = griff.art === 'start' ? hebel * TIEFE : 0
+    /* Die beiden bewegten Scheinwerfer zucken zu dem, was der Finger hält */
+    const dt = Math.min(0.1, t - (licht.t || t))
+    licht.t = t
+    const ruft = griff.art && !griff.auf
+    licht.q += ((ruft ? 1 : 0) - licht.q) * (1 - Math.exp(-dt / (ruft ? 0.045 : 0.32)))
     c.setTransform(1, 0, 0, 1, 0, 0)
     c.drawImage(kulisse, 0, 0)
     c.setTransform(d, 0, 0, d, 0, 0)
+    /* Leuchtstäbe wiegen sich im Publikum */
+    const zs = mulberry32(41)
+    c.lineCap = 'round'
+    for (let i = 0; i < 11; i++) {
+      const x = ((i + 0.2 + zs() * 0.6) / 11) * r.W
+      const y = r.y - r.u * (0.42 + zs() * 0.62)
+      const w = Math.sin(t * 1.5 + i * 0.55) * 0.42
+      const l = r.u * 0.15
+      c.strokeStyle = ['rgba(255,86,140,.62)', 'rgba(110,220,255,.55)', 'rgba(255,205,90,.55)'][i % 3]
+      c.lineWidth = Math.max(2, r.u * 0.026)
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin(w) * l, y - Math.cos(w) * l); c.stroke()
+    }
+    c.lineCap = 'butt'
     c.globalCompositeOperation = 'lighter'
     const ly = r.ty + 40
     const s = Math.sin(t * 0.35)
-    kegel(c, r.lampen[1].x, ly, [r.W * (0.62 + 0.12 * s), r.y - r.u * 1.2], r.W * 0.09, 0.2, '130,110,255')
-    kegel(c, r.lampen[2].x, ly, [r.W * (0.3 - 0.12 * s), r.y - r.u * 1.2], r.W * 0.09, 0.2, '255,80,140')
+    const q = licht.q
+    for (const [l, farbe, seite] of [[r.lampen[1], '130,110,255', 1], [r.lampen[2], '255,80,140', -1]]) {
+      const ruhe = [r.W * (0.5 + seite * (0.12 + 0.12 * s)), r.y - r.u * 1.2]
+      const ziel = mische(ruhe, [licht.x + seite * 10, licht.y], q)
+      const hell = 0.2 + q * 0.34
+      kegel(c, l.x, ly, ziel, r.W * (0.09 + q * 0.05), hell, farbe)
+      if (q > 0.02) {
+        /* Lichtfleck auf der getroffenen Bahn */
+        const R = r.W * 0.34
+        const g = c.createRadialGradient(0, 0, 0, 0, 0, R)
+        g.addColorStop(0, `rgba(${farbe},${0.5 * q})`); g.addColorStop(1, `rgba(${farbe},0)`)
+        c.save(); c.translate(...ziel); c.scale(1, 0.32); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fill(); c.restore()
+      }
+    }
+    /* Wer das Turnier anfasst, sieht die Ringe des Turms von unten nach oben angehen */
+    if (r.turm && griff.art === 'turnier' && gespannt(now)) {
+      const T = r.turm
+      const aus = griff.auf ? Math.max(0, 1 - (now - griff.auf) / 420) : 1
+      const bis = griff.auf ? 6 : (now - griff.ab) / 55
+      for (let i = 0; i < 6; i++) {
+        const an = Math.min(1, Math.max(0, bis - i)) * aus
+        if (!an) continue
+        const h = (i + 0.7) / 6
+        const b = T.bei(h) + 7
+        const y = T.fuss - T.hoch * h
+        const g = c.createRadialGradient(T.mitte, y, 0, T.mitte, y, b * 1.7)
+        g.addColorStop(0, `rgba(255,190,70,${0.5 * an})`); g.addColorStop(1, 'rgba(255,190,70,0)')
+        c.fillStyle = g; c.fillRect(T.mitte - b * 1.7, y - b * 1.7, b * 3.4, b * 3.4)
+        c.fillStyle = `rgba(255,212,103,${an})`; c.fillRect(T.mitte - b, y - 3, b * 2, 6)
+      }
+    }
     /* Handylichter im Publikum */
     const z = mulberry32(99)
     for (let i = 0; i < 16; i++) {
@@ -293,15 +397,37 @@
     }
     const h = haltung(t)
     const fx = r.x + h.x * r.u
-    const fy = r.y - r.tief * 0.42
-    kegel(c, r.lampen[0].x, ly, [r.x, fy], r.u * 0.95, 0.42, '255,232,180')
+    const fy = r.y + sinkt - r.tief * 0.42
+    c.globalCompositeOperation = 'source-over'
+    deckMalen(c, r, sinkt)
+    c.globalCompositeOperation = 'lighter'
+    /* Der Hauptscheinwerfer flammt auf, wenn es losgeht, und tritt zurück, wenn eine Bahn dran ist */
+    const flamme = griff.art === 'start' || abgang ? Math.max(0, abgang ? 1 : hebel) : 0
+    kegel(c, r.lampen[0].x, ly, [r.x, fy], r.u * (0.95 + flamme * 0.14), 0.42 + flamme * 0.3 - (griff.art === 'start' ? 0 : q * 0.16), '255,232,180')
+    /* Staub im Lichtkegel */
+    const zk = mulberry32(7)
+    for (let i = 0; i < 16; i++) {
+      const weg = (zk() + t * (0.018 + zk() * 0.02)) % 1
+      const h = 1 - weg
+      const quer = (zk() * 2 - 1) * (0.15 + h * 0.75) + Math.sin(t * 0.5 + i) * 0.05
+      const x = r.lampen[0].x + (r.x - r.lampen[0].x) * h + quer * r.u * h
+      c.fillStyle = `rgba(255,236,196,${Math.sin(weg * Math.PI) * 0.55})`
+      c.fillRect(x, ly + (fy - ly) * h, 1.6, 1.6)
+    }
     const pool = c.createRadialGradient(0, 0, 0, 0, 0, r.u)
     pool.addColorStop(0, 'rgba(255,226,160,.75)'); pool.addColorStop(0.7, 'rgba(255,200,120,.35)'); pool.addColorStop(1, 'rgba(255,200,120,0)')
-    c.save(); c.beginPath(); c.rect(0, r.y - r.tief, r.W, r.tief); c.clip(); c.translate(r.x, fy); c.scale(1, 0.16); c.fillStyle = pool; c.beginPath(); c.arc(0, 0, r.u, 0, TAU); c.fill(); c.restore()
+    c.save(); c.beginPath(); c.rect(0, r.y + sinkt - r.tief, r.W, r.tief); c.clip(); c.translate(r.x, fy); c.scale(1, 0.16); c.fillStyle = pool; c.beginPath(); c.arc(0, 0, r.u, 0, TAU); c.fill(); c.restore()
     c.globalCompositeOperation = 'source-over'
     /* Der Scheinwerfer hängt rechts vom Ninja, der Schatten fällt nach links */
     const sch = Math.min(1, Math.max(0, h.y))
     c.fillStyle = `rgba(20,8,60,${0.6 - sch * 0.4})`
+    if (sinkt > 0.5) {
+      /* Licht tritt unter der eingedrückten Platte aus */
+      const g = c.createLinearGradient(0, r.y1, 0, r.y1 + 46)
+      g.addColorStop(0, `rgba(255,190,70,${0.55 * hebel})`); g.addColorStop(1, 'rgba(255,190,70,0)')
+      const sch0 = c.fillStyle
+      c.fillStyle = g; c.fillRect(r.x0, r.y1, r.x1 - r.x0 - 20, 46); c.fillStyle = sch0
+    }
     c.beginPath(); c.ellipse(fx - r.u * 0.2, fy + 1, r.u * 0.55, r.u * 0.055, 0, 0, TAU); c.fill()
     const ink = ninjaNB.M
     ninjaNB.M = ninjaNB.LICHT.studio[0]
@@ -324,27 +450,159 @@
     let letzte = 0
     const bild = now => {
       if (run !== heroRun || !$('#home').classList.contains('on')) return
-      /* 30 Bilder pro Sekunde reichen, unter einem Blatt steht die Bühne still */
-      if (now - letzte > 30 && !(sheetOpen && letzte)) { letzte = now; zeichnen(c, d, now / 1000) }
+      /* In Ruhe reichen 30 Bilder pro Sekunde, unter dem Finger läuft sie voll mit, unter einem Blatt steht sie still */
+      if ((now - letzte > 30 || gespannt(now) || abgang) && !(sheetOpen && letzte)) { letzte = now; zeichnen(c, d, now / 1000) }
       if (!reduce) requestAnimationFrame(bild)
     }
     bild(performance.now())
   }
 
-  /* Beim Start läuft der Ninja los, dann beginnt der Parcours */
+  /* ---------- Übergang: Die gedrückte Platte wächst über das Bild und fährt dann wie ein Tor nach oben weg ---------- */
+  const tor = bau('div', 'ninjaTor')
+  tor.setAttribute('aria-hidden', 'true')
+  document.body.append(tor)
+  let faehrt = false
+  function durchsTor(el, farbe, tun) {
+    if (faehrt) return
+    if (reduce) { tun(); return }
+    faehrt = true
+    const k = el.getBoundingClientRect()
+    const mitte = k.top + k.height / 2
+    const hoch = (Math.max(mitte, innerHeight - mitte) * 2 + innerWidth * 0.3) / k.height
+    Object.assign(tor.style, { top: k.top + 'px', height: k.height + 'px', background: farbe, display: 'block', })
+    const zu = tor.animate([{ transform: 'none', }, { transform: `skewY(-5deg) scaleY(${hoch})`, }], { duration: 210, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards', })
+    zu.onfinish = () => {
+      try { tun() } finally {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const auf = tor.animate([{ transform: `skewY(-5deg) scaleY(${hoch})`, }, { transform: `translateY(-${Math.round(innerHeight * 1.5)}px) skewY(-5deg) scaleY(${hoch})`, }], { duration: 340, easing: 'cubic-bezier(.5,0,.75,.5)', fill: 'forwards', })
+          auf.onfinish = () => { tor.style.display = ''; zu.cancel(); auf.cancel(); faehrt = false }
+        }))
+      }
+    }
+  }
+
+  /* Beim Loslassen springt der Ninja ab, dann schließt sich das Tor, dahinter beginnt der Parcours */
   const los = $('#ninjaPlay').onclick
   $('#ninjaPlay').onclick = () => {
-    if (abgang) return
-    if (reduce) { los(); return }
-    abgang = performance.now()
-    tone(220, 0.1, 'square', 0.05)
-    tone(440, 0.22, 'square', 0.05, 0.1)
-    setTimeout(los, 340)
+    if (!reduce && !abgang) abgang = performance.now()
+    setTimeout(() => durchsTor($('#ninjaPlay'), 'linear-gradient(180deg,#ffd873,#ffb52e 62%,#f59a1c)', los), reduce ? 0 : 50)
+  }
+  const zufall = $('#ninjaRnd').onclick
+  $('#ninjaRnd').onclick = () => durchsTor($('#ninjaRnd'), '#6b56d8', zufall)
+
+  /* ---------- Klang: Tatami, Holz und gedämpftes Metall ----------
+     Alles kurz und tief, jede Wiederholung klingt ein wenig anders. */
+  let rauschen = null
+  const bereit = () => {
+    if (!S.sound) return null
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)()
+      if (AC.state === 'suspended') AC.resume()
+      if (!rauschen) {
+        rauschen = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate)
+        const w = rauschen.getChannelData(0)
+        for (let i = 0; i < w.length; i++) w[i] = Math.random() * 2 - 1
+      }
+      return AC
+    } catch (e) { return null }
+  }
+  const huelle = (ac, t, d, v) => {
+    const g = ac.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.linearRampToValueAtTime(v, t + 0.003)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d)
+    g.connect(ac.destination)
+    return g
+  }
+  const ton = (f, f2, d, v, w = 0) => {
+    const ac = bereit()
+    if (!ac) return
+    const t = ac.currentTime + w
+    const o = ac.createOscillator()
+    o.frequency.setValueAtTime(f, t)
+    o.frequency.exponentialRampToValueAtTime(f2, t + d * 0.7)
+    o.connect(huelle(ac, t, d, v))
+    o.start(t); o.stop(t + d + 0.02)
+  }
+  const schlag = (art, f, f2, d, v, w = 0) => {
+    const ac = bereit()
+    if (!ac) return
+    const t = ac.currentTime + w
+    const n = ac.createBufferSource()
+    const q = ac.createBiquadFilter()
+    n.buffer = rauschen
+    q.type = art
+    q.Q.value = 0.9
+    q.frequency.setValueAtTime(f, t)
+    q.frequency.exponentialRampToValueAtTime(f2, t + d)
+    n.connect(q); q.connect(huelle(ac, t, d, v))
+    n.start(t, Math.random() * 0.1); n.stop(t + Math.min(0.38, d) + 0.02)
+  }
+  const KLEIN = '.ib,.ninjaStern,.ninjaSw button,.ninjaChips button,.ninjaOSx,#ninjaSuchX,#ninjaShopBtn,#ninjaLookBtn'
+  const SCHALTER = '[role=switch],.seg button,.ninjaOwnBtns button,[aria-expanded],summary,#ninjaRep button,.ninjaOwnCnt button'
+  let zuletzt = -1e9
+  const klang = (el, phase) => {
+    zuletzt = performance.now()
+    const p = 0.95 + Math.random() * 0.1
+    const ab = phase === 'ab'
+    if (el.id === 'ninjaPlay') {
+      if (ab) {
+        ton(104 * p, 48, 0.2, 0.2)
+        schlag('lowpass', 420, 160, 0.09, 0.2)
+        for (const [f, v] of [[311, 0.018], [524, 0.012], [816, 0.007]]) ton(f * p, f * p * 0.995, 0.3, v)
+      } else {
+        schlag('bandpass', 420, 2600, 0.3, 0.09)
+        for (const [f, v, d] of [[174, 0.06, 0.9], [258, 0.03, 0.7], [352, 0.026, 0.55], [477, 0.014, 0.4]]) ton(f, f * 0.997, d, v)
+      }
+    } else if (el.matches(KLEIN)) {
+      if (ab) { ton(430 * p, 320, 0.045, 0.07); schlag('bandpass', 2300 * p, 1700, 0.014, 0.08) } else ton(570 * p, 640, 0.04, 0.035)
+    } else if (el.matches(SCHALTER)) {
+      if (ab) { ton(210 * p, 150, 0.05, 0.08); schlag('bandpass', 1500 * p, 1100, 0.016, 0.08) } else { ton(520 * p, 500, 0.05, 0.05); schlag('bandpass', 3000 * p, 2400, 0.012, 0.07) }
+    } else if (ab) {
+      ton(138 * p, 74, 0.11, 0.13)
+      schlag('lowpass', 560 * p, 200, 0.07, 0.2)
+      schlag('bandpass', 1900 * p, 1500, 0.012, 0.05)
+    } else {
+      ton(176 * p, 262 * p, 0.07, 0.05)
+      schlag('bandpass', 1300 * p, 1900, 0.03, 0.035)
+    }
+    return true
+  }
+  /* Der Tick vieler Klickbehandlungen steckt schon im Druckklang, gleich danach bleibt er stumm */
+  const tickAlt = sfx.tick
+  sfx.tick = () => { if (performance.now() - zuletzt > 320) tickAlt() }
+
+  /* ---------- Antwort der Fläche ---------- */
+  const ARTEN = { ninjaPlay: 'start', ninjaTourBtn: 'turnier', ninjaTrain: 'bahn', ninjaRnd: 'bahn', ninjaLookBtn: 'ninja', }
+  function druck(el, phase) {
+    const blatt = el.closest('#sheet')
+    if (blatt) {
+      if (phase === 'ab') blatt.style.setProperty('--ninjaNeigt', (((el.getBoundingClientRect().left + el.offsetWidth / 2) / innerWidth - 0.5) * 1.6).toFixed(2) + 'deg')
+      blatt.classList.toggle('ninjaGibtNach', phase === 'ab')
+      return
+    }
+    if (!$('#home').classList.contains('on') || !ARTEN[el.id]) return
+    const now = performance.now()
+    if (phase === 'ab') {
+      const k = el.getBoundingClientRect()
+      Object.assign(griff, { art: ARTEN[el.id], ab: now, auf: 0, })
+      licht.x = el.id === 'ninjaLookBtn' || el.id === 'ninjaPlay' ? raum.x : k.left + k.width * 0.42
+      licht.y = el.id === 'ninjaLookBtn' || el.id === 'ninjaPlay' ? raum.y - raum.tief * 0.5 : k.top + k.height / 2
+      abgang = 0
+      return
+    }
+    griff.auf = now
+    if (phase !== 'auf' || griff.art !== 'start' || reduce) return
+    abgang = now
+    /* Blieb der Klick aus, steht er wieder da */
+    setTimeout(() => { if (abgang === now && !faehrt) abgang = 0 }, 900)
   }
 
   /* ---------- Blätter ---------- */
   Shell.look = {
     layout: anordnen,
+    druck,
+    klang,
     sheet(el, fest) {
       const tafel = fest || !!el.querySelector('#ninjaRep')
       el.classList.toggle('ninjaTafel', tafel)

@@ -45,8 +45,12 @@
   $('.hm-top').prepend(taler)
   const pia = bau('div', 'questPia', '<u></u><span><i></i><i></i><i></i></span>')
   pia.setAttribute('aria-hidden', 'true')
-  const ort = bau('div', 'questOrt')
-  $('.z2').append(pia)
+  /* Lose Brocken schweben unter der Insel und sacken mit ihr ab */
+  const brocken = bau('div', 'questBrocken', '<i></i><i></i><i></i><i></i>'.replace(/<i>/g, '<i><svg viewBox="0 0 24 28"><path class="o" d="M12 0L24 7 12 14 0 7z"/><path class="l" d="M0 7L12 14V28L0 21z"/><path class="r" d="M24 7L12 14V28L24 21z"/></svg>'))
+  brocken.setAttribute('aria-hidden', 'true')
+  const buehne = $('.z2')
+  buehne.prepend(brocken)
+  buehne.append(pia)
   const reihe = bau('div', 'questReihe')
   reihe.append($('#blLv'), $('#blRnd'))
   menue.append($('#blGo'), reihe, $('#blHelp'))
@@ -164,6 +168,10 @@
     const cv = $('#hero')
     cv.style.width = HOME.col + 'px'
     cv.style.height = HOME.hh + 'px'
+    brocken.style.width = HOME.col + 'px'
+    brocken.style.height = HOME.hh + 'px'
+    brocken.style.left = (b - breite) / 2 + 'px'
+    brocken.style.top = (h - HOME.hh) / 2 + 'px'
     const { feld, } = stand()
     const f = W.felder[feld].m
     const g = breite * 0.145
@@ -189,22 +197,146 @@
   spiel.hero = () => {
     ++heroRun
     const { w, feld, endlos, } = stand()
-    pia.classList.remove('los')
+    pia.classList.remove('los', 'duckt')
     inselMalen($('#hero'), w, endlos ? LW_N : feld, HOME.col)
   }
 
+  /* ---------- Übergang: Aus dem gedrückten Klotz wächst eine Wand, dahinter wechselt das Bild, dann sackt sie wieder weg ---------- */
+  const wand = bau('div', 'questWand')
+  wand.setAttribute('aria-hidden', 'true')
+  document.body.append(wand)
+  let baut = false
+  function durchDieWand(el, farbe, tun) {
+    if (baut) return
+    if (reduce) { tun(); return }
+    baut = true
+    const n = Math.max(5, Math.min(12, Math.round(innerWidth / 76)))
+    const k = el.getBoundingClientRect()
+    const mitte = (k.left + k.width * (parseFloat(el.style.getPropertyValue('--dx')) || 0.5)) / innerWidth * n - 0.5
+    wand.className = farbe
+    wand.innerHTML = '<i></i>'.repeat(n)
+    const takt = [...wand.children].map((_, i) => Math.abs(i - mitte) * 18)
+    const gehen = (von, nach, dauer, kurve) => Promise.all([...wand.children].map((e, i) => e.animate([{ transform: `translateY(${von})`, }, { transform: `translateY(${nach})`, }], { duration: dauer, delay: takt[i], easing: kurve, fill: 'both', }).finished))
+    gehen('104%', '0%', 180, 'cubic-bezier(.3,.6,.4,1)').then(() => {
+      try { tun() } catch (e) { console.error(e) }
+      /* Der Aufbau eines Levels dauert etwas. Die Wand wartet darauf, aber nie länger als eine Sekunde. */
+      const t0 = performance.now()
+      const warte = () => {
+        if (performance.now() - t0 < 1000 && (performance.now() - t0 < 60 || $('#loader').classList.contains('on'))) { setTimeout(warte, 30); return }
+        requestAnimationFrame(() => gehen('0%', '106%', 260, 'cubic-bezier(.6,0,.9,.6)').then(() => { wand.className = ''; wand.innerHTML = ''; baut = false }))
+      }
+      warte()
+    })
+  }
+
   /* Ein Tipp auf den Knopf oder auf die Insel: Pia hüpft los, dann beginnt das Level */
+  const gesicht = name => teil(pia.querySelectorAll('i')[1], name)
   const los = $('#blGo').onclick
-  const start = () => {
-    if (pia.classList.contains('los')) return
+  const start = e => {
+    if (baut) return
     if (reduce) { los(); return }
-    teil(pia.querySelectorAll('i')[1], 'froh')
+    const von = e.currentTarget
+    gesicht('froh')
+    pia.classList.remove('duckt')
     pia.classList.add('los')
-    klang('klick')
-    setTimeout(los, 330)
+    setTimeout(() => durchDieWand(von, 'questGelb', los), 60)
   }
   $('#blGo').onclick = start
-  $('#hero').onclick = start
+  const insel = $('#hero')
+  insel.onclick = start
+  insel.setAttribute('role', 'button')
+  const zurReise = $('#blLv').onclick
+  $('#blLv').onclick = () => durchDieWand($('#blLv'), 'questHell', zurReise)
+  const zufall = $('#blRnd').onclick
+  $('#blRnd').onclick = () => durchDieWand($('#blRnd'), 'questHell', zufall)
+
+  /* ---------- Antwort der Fläche ---------- */
+  let letzter = null
+  const schau = (x, y) => {
+    pia.style.setProperty('--sx', x.toFixed(1) + '%')
+    pia.style.setProperty('--sy', y.toFixed(1) + '%')
+  }
+  const hoppla = el => { el.classList.remove('huepft'); void el.offsetWidth; el.classList.add('huepft') }
+  function druck(el, phase, x) {
+    const k = el.getBoundingClientRect()
+    if (phase === 'ab') letzter = { x: k.left + k.width / 2, y: k.top + k.height / 2, t: performance.now(), }
+    else if (letzter) letzter.t = performance.now()
+    const blatt = el.closest('#sheet')
+    if (blatt) {
+      if (phase === 'ab') blatt.style.setProperty('--questKipp', (((letzter.x / innerWidth) - 0.5) * 0.9).toFixed(2) + 'deg')
+      blatt.classList.toggle('questGibtNach', phase === 'ab')
+      return
+    }
+    if (!$('#home').classList.contains('on')) return
+    const springt = el === insel || el.id === 'blGo'
+    if (phase === 'ab') {
+      /* Die Insel sackt ab und neigt sich dorthin, wo gedrückt wird */
+      const seite = el === insel ? x - 0.5 : letzter.x / innerWidth - 0.5
+      buehne.style.setProperty('--questKipp', (seite * (springt ? 5 : 3.4)).toFixed(2) + 'deg')
+      buehne.style.setProperty('--questTief', springt ? '16px' : '9px')
+      buehne.classList.add('questSackt')
+      const p = pia.getBoundingClientRect()
+      const dx = letzter.x - p.left - p.width / 2
+      const dy = letzter.y - p.top - p.height / 2
+      const l = Math.hypot(dx, dy) || 1
+      pia.classList.remove('huepft')
+      if (springt) { pia.classList.add('duckt'); gesicht('grinsen') } else schau(dx / l * 13, dy / l * 9)
+      return
+    }
+    buehne.classList.remove('questSackt')
+    pia.classList.remove('duckt')
+    schau(0, 0)
+    if (springt && phase === 'auf') return
+    gesicht('laecheln')
+    if (phase === 'auf') hoppla(pia)
+  }
+  /* Ohne Berührung sieht sich Pia um und hüpft ab und zu auf der Stelle */
+  const umsehen = () => {
+    setTimeout(umsehen, 2600 + Math.random() * 3200)
+    if (reduce || sheetOpen || document.hidden || !$('#home').classList.contains('on') || Druck.gehalten || baut) return
+    const a = Math.random()
+    if (a < 0.28) { hoppla(pia); return }
+    schau((Math.random() * 2 - 1) * 8, (Math.random() - 0.35) * 6)
+    setTimeout(() => { if (!Druck.gehalten) schau(0, 0) }, 1100)
+  }
+  umsehen()
+
+  /* ---------- Klang: hohler Klotz und Plopp ----------
+     Nutzt die Bausteine aus klang.js und damit auch den Regler für Geräusche. */
+  const KLEIN = '.ib,.tb,.lgTabs button,#cnSkip,.lcGar,#questTaler'
+  let zuletzt = -1e9
+  const klotz = (f, v) => {
+    klT(f, 0.1, 0.34 * v, { f2: f * 0.72, fd: 0.05, })
+    klT(f * 2.42, 0.045, 0.13 * v)
+    klN(900, 0.035, 0.3 * v, { q: 1.6, f2: 500, })
+  }
+  const plopp = (f, v) => {
+    klT(f, 0.09, 0.3 * v, { f2: f * 1.9, fd: 0.06, })
+    klN(1900, 0.014, 0.1 * v)
+  }
+  const klang2 = (el, phase) => {
+    if (!S.sound) return true
+    /* Der Nachhall wird beim ersten Mal erst nach dem Druck gebaut, damit der Knopf nicht stockt. So lange spielt der Klang des Rahmens. */
+    if (!KL.ac) { setTimeout(klReady, 90); return false }
+    if (!klReady()) return true
+    zuletzt = performance.now()
+    const p = 0.95 + Math.random() * 0.1
+    const ab = phase === 'ab'
+    const gross = el.id === 'blGo' || el === insel
+    if (gross) {
+      if (ab) { klotz(150 * p, 1.2); klT(64, 0.2, 0.4, { f2: 42, }) } else { plopp(330 * p, 1); klT(520 * p, 0.2, 0.16, { f2: 1240, fd: 0.16, }) }
+    } else if (el.matches(KLEIN)) {
+      if (ab) klotz(370 * p, 0.7)
+      else plopp(620 * p, 0.6)
+    } else if (el.matches('[role=switch],.seg button')) {
+      if (ab) klotz(290 * p, 0.8)
+      else { klotz(440 * p, 0.7); plopp(700 * p, 0.4) }
+    } else if (ab) klotz(225 * p, 1)
+    else plopp(430 * p, 0.9)
+    return true
+  }
+  const klickAlt = LKLANG.klick
+  LKLANG.klick = () => { if (performance.now() - zuletzt > 320) klickAlt() }
 
   /* ---------- Reise: Inselkette statt Pixelkarte ---------- */
   function reise() {
@@ -278,7 +410,14 @@
   /* ---------- Blätter ---------- */
   Shell.look = {
     layout: anordnen,
+    druck,
+    klang: klang2,
     sheet(el) {
+      /* Die Tafel springt aus dem Knopf, der sie gerufen hat */
+      const ruf = letzter && performance.now() - letzter.t < 700 ? letzter : null
+      el.style.setProperty('--ux', ruf ? Math.round(ruf.x - innerWidth / 2) + 'px' : '0px')
+      el.style.setProperty('--uy', ruf ? Math.round(ruf.y - innerHeight / 2) + 'px' : '-60px')
+      el.style.setProperty('--us', ruf ? '.22' : '.92')
       const lw = el.querySelector('.lw')
       el.classList.toggle('questWelt', !!lw)
       if (lw) {
@@ -303,7 +442,7 @@
     },
   }
   /* Nach der Garderobe steht Pia gleich in den neuen Sachen da */
-  new MutationObserver(() => { if (!sheetOpen && $('#home').classList.contains('on')) refreshHome() }).observe($('#sheet'), { attributes: true, attributeFilter: ['class'], })
+  new MutationObserver(() => { $('#home').classList.toggle('questStill', sheetOpen); if (!sheetOpen && $('#home').classList.contains('on')) refreshHome() }).observe($('#sheet'), { attributes: true, attributeFilter: ['class'], })
   if (document.fonts) document.fonts.ready.then(() => { if ($('#home').classList.contains('on')) { anordnen(); heroStart() } })
   for (const [i, el] of [...wolken.children].entries()) el.style.backgroundImage = `url(${quelle(W.wolken[i % 2])})`
 })()
