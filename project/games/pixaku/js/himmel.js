@@ -13,7 +13,8 @@
                     t  Zeit in Sekunden, läuft immer weiter
      ebenen       wahlweise bis zu sechs gezeichnete Bilder { w, h, mal(c, w, h, zufall) }, in glsl als sampler2D uE0 bis uE5.
                   w und h sind Zweierpotenzen, die Bilder wiederholen sich waagerecht. Deckung ist mit der Farbe malgenommen.
-   Bausteine in glsl: uAsp, uSaat (Zufall je Besuch), uPan (Verschiebung des Bretts in Bildhöhen, für Parallaxe mal Tiefe nehmen),
+   Bausteine in glsl: uAsp, uSaat (Zufall je Besuch), uPan (Verschiebung des Bretts in Bildhöhen, rechts und oben positiv.
+     Mitziehende Ebenen rechnen p - uPan * Tiefe, Fernes mit kleiner Tiefe),
      hash(vec2), hash2(vec2), rausch(vec2), wolke(vec2) (fünf Stufen), wolke3(vec2) (drei Stufen). */
 const PIXAKU_HIMMEL = []
 const pixakuHimmel = szene => PIXAKU_HIMMEL.push(szene)
@@ -55,24 +56,26 @@ const PixakuHimmel = (() => {
     gl.linkProgram(p)
     const u = {}
     for (const n of ['uT', 'uAsp', 'uSaat', 'uHell', 'uRes', 'uPan', 'uE0', 'uE1', 'uE2', 'uE3', 'uE4', 'uE5']) u[n] = gl.getUniformLocation(p, n)
-    const bilder = (szene.ebenen || []).map((e, i) => {
-      const b = document.createElement('canvas')
-      b.width = e.w
-      b.height = e.h
-      e.mal(b.getContext('2d'), e.w, e.h, mulberry32(hashStr(szene.id + i)))
-      const t = gl.createTexture()
-      gl.activeTexture(gl.TEXTURE0 + i)
-      gl.bindTexture(gl.TEXTURE_2D, t)
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b)
-      gl.generateMipmap(gl.TEXTURE_2D)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-      return t
-    })
-    return { szene, p, u, bilder, saat: Math.random() * 100 }
+    return { szene, p, u, bilder: [], saat: Math.random() * 100 }
+  }
+  /* Ein gezeichnetes Bild je Durchgang, damit beim Einblenden nichts stockt */
+  function ebene(l, i) {
+    const { szene, bilder } = l, e = szene.ebenen[i], b = document.createElement('canvas')
+    b.width = e.w
+    b.height = e.h
+    e.mal(b.getContext('2d'), e.w, e.h, mulberry32(hashStr(szene.id + i)))
+    const t = gl.createTexture()
+    gl.activeTexture(gl.TEXTURE0 + i)
+    gl.bindTexture(gl.TEXTURE_2D, t)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    bilder.push(t)
+    b.width = b.height = 0
   }
   function weg(l) {
     if (!l || !gl) return
@@ -163,7 +166,7 @@ const PixakuHimmel = (() => {
   /* Szene einblenden. Die Grundfarbe steht sofort, das Bild blendet darüber ein. */
   function zeige(id) {
     const s = PIXAKU_HIMMEL.find(x => x.id === id) || null
-    if (wunsch === id && (lauf || !s || aus)) {
+    if (wunsch === id) {
       weiter()
       return
     }
@@ -175,18 +178,32 @@ const PixakuHimmel = (() => {
       weg(lauf)
       lauf = null
       if (!s || !bereit()) return
-      try {
-        lauf = programm(s)
-      } catch (e) {
-        console.error('Hintergrund', e)
-        return
+      let neu, i = 0
+      const schritt = () => {
+        if (wunsch !== id || gl.isContextLost()) {
+          weg(neu)
+          return
+        }
+        try {
+          if (!neu) neu = programm(s)
+          else if (i < (s.ebenen || []).length) ebene(neu, i++)
+          else {
+            lauf = neu
+            start = performance.now()
+            mess = []
+            zeit = 20 + Math.random() * 60
+            bild(start)
+            cv.classList.add('an')
+            weiter()
+            return
+          }
+        } catch (e) {
+          console.error('Hintergrund', e)
+          return
+        }
+        setTimeout(schritt, 30)
       }
-      start = performance.now()
-      mess = []
-      zeit = 20 + Math.random() * 60
-      bild(start)
-      cv.classList.add('an')
-      weiter()
+      schritt()
     }, $('#pxHimmel').classList.contains('an') ? 500 : 30)
   }
   document.addEventListener('visibilitychange', weiter)
@@ -195,6 +212,7 @@ const PixakuHimmel = (() => {
     zeige, weiter,
     get aktuell() { return wunsch },
     get stufe() { return stufe },
+    get bereit() { return !!lauf },
     /* Nur für Prüfungen: eine Szene zu einem festen Zeitpunkt und einer festen Verschiebung malen */
     probe(t, x = 0, y = 0) {
       cancelAnimationFrame(raf)
@@ -224,7 +242,7 @@ function pixakuHimmelFuer(meta) {
 const PIXAKU_HIMMEL_WAHL = [['passend', 'Passend zum Bild'], ['wechsel', 'Jeden Tag anders'], ['ohne', 'Ohne']]
 const pixakuHimmelZeile = () => `<div class="opt col"><span><b>Hintergrund</b><small id="pxHimmelTxt"></small></span><div id="pxHimmelWahl">${[...PIXAKU_HIMMEL_WAHL, ...PIXAKU_HIMMEL.map(h => [h.id, h.name])].map(([id, name]) => {
   const h = PIXAKU_HIMMEL.find(x => x.id === id), f = h ? h.farbe : id === 'ohne' ? ['#141b24', '#0a0f16'] : null
-  return `<button data-h="${id}"><i style="background:${f ? `linear-gradient(${f[0]},${f[1]})` : `linear-gradient(115deg,${PIXAKU_HIMMEL.slice(0, 5).map((x, i) => `${x.farbe[0]} ${i * 20}% ${i * 20 + 20}%`).join(',')})`}"></i>${name}</button>`
+  return `<button data-h="${id}"><i style="background:${f ? `${h && PIXAKU_HIMMEL_BILD[h.id] ? `url(${PIXAKU_HIMMEL_BILD[h.id]}) center/cover,` : ''}linear-gradient(${f[0]},${f[1]})` : `linear-gradient(115deg,${PIXAKU_HIMMEL.slice(0, 5).map((x, i) => `${x.farbe[0]} ${i * 20}% ${i * 20 + 20}%`).join(',')})`}"></i>${name}</button>`
 }).join('')}</div></div>`
 function pixakuHimmelBinden(s) {
   const box = s.querySelector('#pxHimmelWahl'), sync = () => {

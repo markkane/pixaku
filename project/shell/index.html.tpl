@@ -67,6 +67,7 @@
 %%INCLUDE games/pixaku/himmel/meer.js%%
 %%INCLUDE games/pixaku/himmel/herbst.js%%
 %%INCLUDE games/pixaku/himmel/zug.js%%
+%%INCLUDE games/pixaku/himmel/vorschau.js%%
 %%INCLUDE games/pixaku/js/state.js%%
 %%INCLUDE games/pixaku/js/view.js%%
 %%INCLUDE games/pixaku/js/input.js%%

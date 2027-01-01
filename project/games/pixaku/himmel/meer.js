@@ -1,7 +1,7 @@
 /* Hintergrund „Endloses Meer“: Abendlicht hinter feinem Dunst, die Dünung läuft auf den Betrachter zu. Etwa alle 20 bis 40 Sekunden springt in der Ferne ein Delfin,
    manchmal folgt ein zweiter. Selten zieht ein Segelboot am Horizont entlang. */
 pixakuHimmel({
-  id: 'meer', name: 'Endloses Meer', stimmung: 'meer', farbe: ['#86b6cc', '#1c6478'], motive: ['wellen', 'riff', 'palme', 'sunset', 'turm', 'fisch'],
+  id: 'meer', name: 'Endloses Meer', stimmung: 'meer', farbe: ['#86b6cc', '#1c6478'], motive: ['wellen', 'riff', 'palme', 'sunset', 'turm', 'fisch', 'wrack', 'quallen', 'wal', 'koi', 'hafen'],
   ebenen: [
     /* links der Delfin, gestreckt und nach rechts schwimmend, rechts das Boot */
     { w: 1024, h: 256, mal(c) {

@@ -1,7 +1,7 @@
 /* Hintergrund „Herbstnebel“: Blick von einer Anhöhe über bewaldete Rücken. Die Sonne steht rechts oben hinter dem Nebel. Gelände und Bäume malen die Helfer aus
    zug.js mit Licht von links, deshalb werden alle Ebenen im Shader gespiegelt. */
 pixakuHimmel({
-  id: 'herbst', name: 'Herbstnebel', stimmung: 'nebel', farbe: ['#cdb89a', '#b0703a'], motive: ['baum', 'haus', 'pilz', 'katze'],
+  id: 'herbst', name: 'Herbstnebel', stimmung: 'nebel', farbe: ['#cdb89a', '#b0703a'], motive: ['baum', 'haus', 'pilz', 'katze', 'herbstwald', 'windmuehle', 'regenstadt', 'gewitter', 'pilzwald'],
   ebenen: [
     /* Waldrücken, mittlere Entfernung */
     { w: 2048, h: 256, mal(c, w, h, z) {

@@ -40,7 +40,7 @@ function pixakuFelsen(c, w, h, zufall, art) {
 }
 
 pixakuHimmel({
-  id: 'ringmond', name: 'Mond am Ringplaneten', stimmung: 'abend', farbe: ['#3a2a5c', '#c8705a'], motive: ['sunset', 'synth', 'wueste', 'vulkan', 'kaktus'],
+  id: 'ringmond', name: 'Mond am Ringplaneten', stimmung: 'abend', farbe: ['#3a2a5c', '#c8705a'], motive: ['synth', 'wueste', 'vulkan', 'kaktus', 'canyon', 'garten', 'laternen', 'lavendel'],
   ebenen: [
     { w: 1024, h: 256, mal(c, w, h, zufall) { pixakuFelsen(c, w, h, zufall, { hoch: .42, rau: .22, zacken: [[.22, .035, .22, 5], [.63, .05, .30, 4], [.70, .02, .2, 6]], licht: [.98, .62, .46], schatten: [.50, .30, .42], dunst: [.86, .48, .42], tief: 1.2, nebel: 1.1 }) } },
     { w: 1024, h: 256, mal(c, w, h, zufall) { pixakuFelsen(c, w, h, zufall, { hoch: .46, rau: .30, zacken: [[.12, .03, .34, 7], [.40, .045, .28, 5], [.47, .014, .22, 9], [.83, .05, .36, 5]], licht: [.90, .46, .34], schatten: [.27, .145, .27], dunst: [.80, .42, .38], tief: 1.8, nebel: 1.5 }) } },

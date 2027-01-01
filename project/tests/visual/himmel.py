@@ -15,9 +15,9 @@ async def main():
         await c.route('**/*',netz);await pg.goto('https://localhost/');await pg.evaluate("store.set('tut',1);store.set('seen',1);store.set('himmel','%s')"%ID);await pg.wait_for_timeout(800)
         if Z=='spiel':
             for d in('true','false'):
-                await pg.evaluate(f"setView({d},true)");await pg.evaluate(SPIEL);await pg.wait_for_timeout(3000);await pg.screenshot(path=f"{OUT}/{ID}-{'3d' if d=='true' else '2d'}.png")
+                await pg.evaluate(f"setView({d},true)");await pg.evaluate(SPIEL);await pg.wait_for_function('PixakuHimmel.bereit',timeout=60000);await pg.wait_for_timeout(2500);await pg.screenshot(path=f"{OUT}/{ID}-{'3d' if d=='true' else '2d'}.png")
         else:
-            await pg.evaluate("show('game');document.querySelectorAll('#game>*:not(#pxHimmel):not(#pxHimmelFarbe)').forEach(e=>e.style.visibility='hidden')");await pg.wait_for_timeout(1500)
+            await pg.evaluate("show('game');document.querySelectorAll('#game>*:not(#pxHimmel):not(#pxHimmelFarbe)').forEach(e=>e.style.visibility='hidden')");await pg.wait_for_function('PixakuHimmel.bereit',timeout=60000);await pg.wait_for_timeout(2500)
             for t in Z.split(','):
                 for i,q in enumerate(P.split(';')):
                     print(ID,t,q,await pg.evaluate(f"PixakuHimmel.probe({t},{q})"));await pg.screenshot(path=f'{OUT}/{ID}-{t}-{i}.png')

@@ -212,7 +212,7 @@ const R3_FLOOR_F = `
     if (o < 0.) {
       vec2 m = (p + ${GLAS_PAD}.) / uMap, one = 1. / uMap;
       vec3 soft = texture2D(uSoft, m).rgb, hue = texture2D(uSharp, m - vec2(.34, .40) * one).rgb;
-      c = vec3(.088, .118, .158);
+      c = vec3(.135, .172, .222);
       float well = 0., lift = 0.;
       if (uDet > .02) {
         /* Mulde je Feld */
@@ -221,7 +221,7 @@ const R3_FLOOR_F = `
         float lit = dot(f, vec2(.6, .8)) / max(length(f), .01);
         well = 1. - smoothstep(-aa, aa, sd);
         lift = e * e * max(lit, 0.);
-        c = mix(c, vec3(.040, .056, .080) - .012 * smoothstep(-.30, .02, sd) * max(-lit, 0.), well * uDet);
+        c = mix(c, vec3(.072, .096, .130) - .012 * smoothstep(-.30, .02, sd) * max(-lit, 0.), well * uDet);
         c += (lift * vec3(.13, .165, .20) - e * max(-lit, 0.) * .03) * uDet;
       }
       c *= 1. - .55 * texture2D(uSharp, m - vec2(.10, .13) * one).a;

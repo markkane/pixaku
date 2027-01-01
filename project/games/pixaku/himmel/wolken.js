@@ -74,7 +74,7 @@ function pixakuBallen(c, w, h, z, wurzeln) {
 }
 
 pixakuHimmel({
-  id: 'wolken', name: 'Über den Wolken', stimmung: 'himmel', farbe: ['#3b74bd', '#b9c0da'], motive: ['ballons', 'bogen', 'pixling', 'herz', 'rakete', 'ente'],
+  id: 'wolken', name: 'Über den Wolken', stimmung: 'himmel', farbe: ['#3b74bd', '#b9c0da'], motive: ['ballons', 'bogen', 'pixling', 'herz', 'ente', 'schloss'],
   ebenen: [
     /* Wolkentürme */
     { w: 1024, h: 256, mal(c, w, h, z) {

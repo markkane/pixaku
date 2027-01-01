@@ -1,7 +1,7 @@
 /* Hintergrund „Blauer Planet“: Die Kugel liegt groß hinter dem Brett und schaut oben und unten hervor.
    Die Sonne steht links oben vor dem Bild. Sie beleuchtet Planet und Mond, unten rechts ist Nacht. */
 pixakuHimmel({
-  id: 'planet', name: 'Blauer Planet', stimmung: 'sterne', farbe: ['#2f6fa8', '#0a1430'], motive: ['planet', 'roboter'],
+  id: 'planet', name: 'Blauer Planet', stimmung: 'sterne', farbe: ['#2f6fa8', '#0a1430'], motive: ['planet', 'roboter', 'mondblick', 'oase'],
   ebenen: [
     /* Karte der Kugel, 360 x 180 Grad: Rot Höhe des Landes, Grün Wolken, Blau Lichter der Städte */
     { w: 1024, h: 512, mal(c, w, h, zufall) {

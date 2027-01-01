@@ -112,7 +112,7 @@ function pixakuPolarBaum(c, x, y, g, zufall, hell) {
 }
 
 pixakuHimmel({
-  id: 'polar', name: 'Polarlicht', stimmung: 'polar', farbe: ['#123a5c', '#1f7a72'], motive: ['polar', 'gipfel', 'pinguin', 'baum'],
+  id: 'polar', name: 'Polarlicht', stimmung: 'polar', farbe: ['#123a5c', '#1f7a72'], motive: ['polar', 'gipfel', 'pinguin', 'winterdorf'],
   ebenen: [
     { w: 1024, h: 256, mal: pixakuPolarBerge },
     /* Waldsaum am Ufer */

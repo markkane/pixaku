@@ -235,7 +235,7 @@ function glasWell(n) {
 
 function glasFloor(c, s, x0, y0, x1, y1, k) {
   const L = glasLight(G), P = GLAS_PAD, w = (x1 - x0) * s, h = (y1 - y0) * s
-  c.fillStyle = '#161e28'
+  c.fillStyle = '#212b37'
   c.fillRect(0, 0, w, h)
   if (L !== glasLayer.light) {
     const part = L.was && L.was === glasLayer.light

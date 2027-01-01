@@ -47,7 +47,7 @@ function pixakuFeldbild(c, n, felder) {
 }
 
 pixakuHimmel({
-  id: 'nebel', name: 'Sternennebel', stimmung: 'sterne', farbe: ['#123a55', '#4a1f4e'], motive: ['rakete', 'stern', 'ufo', 'mandala', 'diamant'],
+  id: 'nebel', name: 'Sternennebel', stimmung: 'sterne', farbe: ['#123a55', '#4a1f4e'], motive: ['rakete', 'stern', 'ufo', 'mandala', 'diamant', 'drache', 'galaxie', 'raumstation'],
   ebenen: [
     { w: 512, h: 512, mal(c, w, h, zufall) { pixakuFeldbild(c, w, [pixakuRauschfeld(w, zufall, 3, 7), pixakuRauschfeld(w, zufall, 4, 7, .8), pixakuRauschfeld(w, zufall, 2, 5)]) } },
   ],

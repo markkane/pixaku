@@ -239,7 +239,7 @@ function pixakuHaus(c, x, y, b, z, o) {
 }
 
 pixakuHimmel({
-  id: 'zug', name: 'Zugfahrt', stimmung: 'reise', farbe: ['#7fb0dc', '#4f8038'], motive: ['gipfel', 'haus', 'baum', 'skyline'],
+  id: 'zug', name: 'Zugfahrt', stimmung: 'reise', farbe: ['#7fb0dc', '#4f8038'], motive: ['skyline', 'viadukt', 'tempel'],
   ebenen: [
     /* Hochgebirge */
     { w: 1024, h: 256, mal(c, w, h, z) {
