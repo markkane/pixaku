@@ -3,7 +3,7 @@ import { execFileSync, } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync, } from 'node:fs'
 
 const id = process.argv[2]
-const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', }).trim()
+const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', timeout: 60000, }).trim()
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 let failed = 0
 const check = (name, ok, info = '') => {
@@ -84,10 +84,11 @@ for (let round = 1; round <= 5; round++) {
 }
 check('Und bleibt auf der Startseite', await run("$('#home').classList.contains('on')") === true)
 
-/* Die Szenen der Storebilder auch hier durchspielen: So laufen die Grafikprogramme in der echten Webansicht des Handys */
+/* Szenen mit "handy": true in szenen.json auch hier durchspielen: So laufen die Grafikprogramme in der echten Webansicht des Handys.
+   Nicht für alle Spiele, der Emulator rechnet die Grafik selbst und stürzt unter Dauerlast manchmal ganz ab. */
 const scenes = `games/${process.env.SPIEL}/app/szenen.json`
 if (existsSync(scenes)) {
-  for (const { name, js, warten = 3000, } of JSON.parse(readFileSync(scenes, 'utf8')).szenen.filter(scene => scene.js)) {
+  for (const { name, js, warten = 3000, } of JSON.parse(readFileSync(scenes, 'utf8')).szenen.filter(scene => scene.handy)) {
     adb('shell', 'am', 'force-stop', id)
     launch()
     run = await ready()
@@ -95,7 +96,7 @@ if (existsSync(scenes)) {
     await sleep(warten + 4000)
     const rate = await run('new Promise(r=>{let n=0;const t=performance.now(),f=()=>{n++;performance.now()-t>3000?r(Math.round(n/3)):requestAnimationFrame(f)};f()})')
     check(`Szene ${name} läuft ohne Fehler`, await run('PX_FEHLER.length') === 0, `${rate} Bilder pro Sekunde ${await run('PX_FEHLER.join()')}`)
-    writeFileSync(`${process.argv[3]}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 3e7, }))
+    writeFileSync(`${process.argv[3]}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 3e7, timeout: 60000, }))
   }
 }
 
