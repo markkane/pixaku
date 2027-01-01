@@ -95,7 +95,7 @@ async function startDaily(){
 async function startSprint(){const id='sprint-'+today(),rng=mulberry32(hashStr(id));loader(true,'Sprint wird gebaut');await frame();
   const puz=await build(compact(dayNo()%2?mosaic(10,10,rng):pixling(10,10,rng)),12,rng);A=null;newGame(puz,{mode:'sprint',name:'Tages-Sprint',diff:'normal',id});loader(false);toast('Die Uhr läuft. Das Brett ist heute für alle gleich.',2600)}
 async function startRule(){const r=ruleOf(),id='rule-'+today();if(dayOf().r){toast('Die Sonderregel von heute hast du schon geschafft.');return}
-  const rng=mulberry32(hashStr(id)),L=SCENES.filter(s=>s.id!=='pixling'&&s.id!=='mosaik'),sc=L[hashStr(id)%L.length];loader(true,'Brett wird gebaut');await frame();
+  const rng=mulberry32(hashStr(id)),L=SCENES.filter(s=>s.id!=='pixling'&&s.id!=='mosaik'&&!PIXAKU_SZENEN.includes(s)),sc=L[hashStr(id)%L.length];loader(true,'Brett wird gebaut');await frame();
   const puz=await build(compact(sc.gen(r.size,rng)),DIFFS.find(d=>d.id===r.diff).max,rng);A=null;newGame(puz,{mode:'rule',rule:r.id,name:sc.name,diff:r.diff,id,motif:sc.id});
   if(r.id==='zeit')G.limit=Math.max(60,puz.rects.filter(q=>q.w*q.h>1).length*7);$('#gSub').textContent='Sonderregel: '+r.name;hud();loader(false);toast(r.desc,3200)}
 async function startWeek(k){const w=weekState(),id=`week-${w.id}-${k}`;if(w.done[k]){toast('Dieser Streifen ist schon fertig.');return}if(k>dayIdx()){toast('Dieser Streifen kommt erst an seinem Wochentag dazu.');return}
