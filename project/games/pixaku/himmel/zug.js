@@ -172,6 +172,7 @@ function pixakuPinsel(c, w, h, z) {
         tupfe(x + u * breit, y - z() * 3, 400, 1.5 + 2.6 * z(), .7, -1.57 + (z() - .5) * .9, .25 + .6 * z(), rampe)
       }
     },
+    tupfe,
     fertig() {
       const t = document.createElement('canvas')
       t.width = w
@@ -476,7 +477,7 @@ pixakuHimmel({
   float land(vec2 w) { return rausch(vec2(w.x * .17 + uSaat, w.y * .22 + 4.)) - .50 + .10 * (rausch(w * 1.3) - .5); }
   /* Eine Reihe Motive auf der Höhe yb. Die Reihenfolge springt um drei Felder, damit nie zweimal dasselbe nebeneinander steht. */
   vec4 reihe(vec2 p, float yb, float n, float luecke) {
-    float z = 1. / (ZH - yb), x = p.x * z + weg + n * 3.7, i = floor(x / .60);
+    float z = 1. / (ZH - yb), x = (p.x - uPan.x * (.03 + .18 * (ZH - yb))) * z + weg + n * 3.7, i = floor(x / .60);
     vec2 h = hash2(vec2(mod(i, 997.), n * 7.3 + floor(uSaat))), g = hash2(vec2(mod(i, 991.), n + 40.));
     float m = (i + .5) * .60, gr = .36 + .10 * g.x, f = (x - m) / gr, v = (p.y - yb - (g.y - .5) * .07 / z) * z / gr;
     f = (f + (h.y - .5) * .26) * (g.x < .5 ? 1. : -1.);
@@ -492,9 +493,9 @@ pixakuHimmel({
     float y = p.y;
     vec3 c, dunst = vec3(.72, .82, .90);
     float z = 1. / max(ZH - y, .02);
-    vec2 w = vec2((p.x + uPan.x * .1) * z + weg, z);
+    vec2 w = vec2((p.x - uPan.x * (.03 + .18 * (ZH - y))) * z + weg, z);
     float l = land(w);
-    vec2 fp = vec2(p.x + uPan.x * .03, y);
+    vec2 fp = vec2(p.x - uPan.x * .03, y);
     float see = step(y, UFER) * smoothstep(.012, -.012, l), yy = y;
     vec2 wl = vec2(0.);
     if (y < UFER) {
@@ -522,17 +523,16 @@ pixakuHimmel({
       c = mix(wiese, mix(wasser, dunst, .5 * smoothstep(5., 24., z)), see);
     }
     /* Motive am Talgrund in drei Tiefen */
-    vec2 q = p + vec2(uPan.x * .06, 0.);
-    vec4 e = ueber(reihe(q, .140, 1., .85), dunst, .40);
+    vec4 e = ueber(reihe(p, .140, 1., .85), dunst, .40);
     c = c * (1. - e.a) + e.rgb;
-    e = ueber(reihe(q + vec2(uPan.x * .01, 0.), .070, 4., .7), dunst, .27);
+    e = ueber(reihe(p, .070, 4., .7), dunst, .27);
     c = c * (1. - e.a) + e.rgb;
-    e = ueber(reihe(q + vec2(uPan.x * .03, 0.), -.065, 2., .6), dunst, .13);
+    e = ueber(reihe(p, -.065, 2., .6), dunst, .13);
     c = c * (1. - e.a) + e.rgb;
-    e = ueber(reihe(q + vec2(uPan.x * .07, 0.), -.325, 3., .66), dunst, .04);
+    e = ueber(reihe(p, -.325, 3., .66), dunst, .04);
     c = c * (1. - e.a) + e.rgb;
     /* Böschung und nahe Bäume */
-    float nx = p.x + uPan.x * .2, hub = .05 * rausch(vec2(nx * 1.3 + weg * .9, 5.)), zn = .70;
+    float nx = p.x - uPan.x * .2, hub = .05 * rausch(vec2(nx * 1.3 + weg * .9, 5.)), zn = .70;
     float i = floor((nx + weg * zn) / .62);
     vec2 h = hash2(vec2(mod(i, 983.), 71. + floor(uSaat)));
     float f = (nx + weg * zn - (i + .5) * .62) / .43 + (h.y - .5) * .36, v = (y + .435 - hub) / (.43 * (.85 + .3 * h.y));
