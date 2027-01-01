@@ -219,3 +219,25 @@ function pixakuHimmelFuer(meta) {
   }
   return ids[hashStr(String((meta && (meta.id || meta.sid || meta.name)) || '') + today()) % ids.length]
 }
+
+/* Zeile in den Einstellungen: kleine Vorschauen zum Antippen. Im Spiel wechselt das Bild sofort. */
+const PIXAKU_HIMMEL_WAHL = [['passend', 'Passend zum Bild'], ['wechsel', 'Jeden Tag anders'], ['ohne', 'Ohne']]
+const pixakuHimmelZeile = () => `<div class="opt col"><span><b>Hintergrund</b><small id="pxHimmelTxt"></small></span><div id="pxHimmelWahl">${[...PIXAKU_HIMMEL_WAHL, ...PIXAKU_HIMMEL.map(h => [h.id, h.name])].map(([id, name]) => {
+  const h = PIXAKU_HIMMEL.find(x => x.id === id), f = h ? h.farbe : id === 'ohne' ? ['#141b24', '#0a0f16'] : null
+  return `<button data-h="${id}"><i style="background:${f ? `linear-gradient(${f[0]},${f[1]})` : `linear-gradient(115deg,${PIXAKU_HIMMEL.slice(0, 5).map((x, i) => `${x.farbe[0]} ${i * 20}% ${i * 20 + 20}%`).join(',')})`}"></i>${name}</button>`
+}).join('')}</div></div>`
+function pixakuHimmelBinden(s) {
+  const box = s.querySelector('#pxHimmelWahl'), sync = () => {
+    const w = pixakuHimmelWahl()
+    box.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.h === w))
+    s.querySelector('#pxHimmelTxt').textContent = w === 'passend' ? 'Zu vielen Motiven gehört eine eigene Szene, sonst wechselt sie.' : w === 'wechsel' ? 'Jedes Bild bekommt eine andere Szene, am nächsten Tag wieder eine neue.' : w === 'ohne' ? 'Dunkler Raum, am sparsamsten für den Akku.' : 'Diese Szene bleibt hinter jedem Bild.'
+  }
+  box.onclick = e => {
+    const b = e.target.closest('[data-h]')
+    if (!b) return
+    store.set('himmel', b.dataset.h)
+    sync()
+    if ($('#game').classList.contains('on')) PixakuHimmel.zeige(pixakuHimmelFuer(G && G.meta))
+  }
+  sync()
+}

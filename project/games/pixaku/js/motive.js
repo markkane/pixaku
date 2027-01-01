@@ -14,7 +14,7 @@ function fixedMotif(id){if(!id)return null;const sp=SPRITES.find(s=>s.id===id);i
 function baseImage(){
   const fm=fixedMotif(cfg.motif);if(fm)return fm.img();
   if(cfg.motif==='upload'&&uploadSrc){const Z=sizeOf(),a=uploadSrc.width/uploadSrc.height,W=Math.max(4,Math.round(a>=1?Z:Z*a)),H=Math.max(4,Math.round(a>=1?Z/a:Z));
-    return quantize(uploadPixels(W,H),W,H,cfg.pal==='orig'?10:12)}
+    return quantize(uploadPixels(W,H),W,H,cfg.pal==='orig'?14:16,cfg.kraft===undefined?1:cfg.kraft)}
   const sc=SCENES.find(s=>s.id===cfg.motif)||SCENES[0];return compact(sc.gen(sizeOf(),mulberry32(seed)));
 }
 const motifName=()=>cfg.motif==='upload'?'Eigenes Bild':(fixedMotif(cfg.motif)||SCENES.find(s=>s.id===cfg.motif)||SCENES[0]).name;

@@ -165,6 +165,10 @@ body:has(#game.on) #bg{display:none}
 #pxHimmelFarbe,#pxHimmel{position:absolute;inset:0;width:100%;height:100%}
 #pxHimmel{opacity:0;transition:opacity .5s}
 #pxHimmel.an{opacity:1}
+#pxHimmelWahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+#pxHimmelWahl button{display:flex;flex-direction:column;gap:5px;padding:4px 4px 7px;border:2px solid transparent;border-radius:8px;background:rgba(255,255,255,.06);color:inherit;font:600 12.5px/1.2 var(--body);text-align:center}
+#pxHimmelWahl i{display:block;height:44px;border-radius:5px}
+#pxHimmelWahl .sel{border-color:#ffd98c}
 html #game .glass{background:linear-gradient(180deg,rgba(35,48,62,.95),rgba(16,24,33,.97));-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(205,228,250,.17);border-radius:14px!important;box-shadow:0 14px 34px rgba(0,0,0,.55),0 2px 0 rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.13)}
 html #game .bar .ib{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(205,228,250,.16);border-radius:10px!important;box-shadow:0 2px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.18);color:var(--text)}
 #game .bar .prog{height:4px;box-shadow:0 0 12px rgba(120,230,200,.55)}

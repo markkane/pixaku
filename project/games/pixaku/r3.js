@@ -212,7 +212,7 @@ const R3_FLOOR_F = `
     if (o < 0.) {
       vec2 m = (p + ${GLAS_PAD}.) / uMap, one = 1. / uMap;
       vec3 soft = texture2D(uSoft, m).rgb, hue = texture2D(uSharp, m - vec2(.34, .40) * one).rgb;
-      c = vec3(.052, .075, .102);
+      c = vec3(.088, .118, .158);
       float well = 0., lift = 0.;
       if (uDet > .02) {
         /* Mulde je Feld */
@@ -221,7 +221,7 @@ const R3_FLOOR_F = `
         float lit = dot(f, vec2(.6, .8)) / max(length(f), .01);
         well = 1. - smoothstep(-aa, aa, sd);
         lift = e * e * max(lit, 0.);
-        c = mix(c, vec3(.022, .034, .050) - .012 * smoothstep(-.30, .02, sd) * max(-lit, 0.), well * uDet);
+        c = mix(c, vec3(.040, .056, .080) - .012 * smoothstep(-.30, .02, sd) * max(-lit, 0.), well * uDet);
         c += (lift * vec3(.13, .165, .20) - e * max(-lit, 0.) * .03) * uDet;
       }
       c *= 1. - .55 * texture2D(uSharp, m - vec2(.10, .13) * one).a;
@@ -236,8 +236,8 @@ const R3_FLOOR_F = `
         /* Rahmen aus dunklem Metall, innen vom Glas gestreift */
         vec3 spill = texture2D(uSoft, (clamp(p, vec2(.2), uWH - .2) + ${GLAS_PAD}.) / uMap).rgb;
         float u = o / uLip, tl = dot(normalize(p - uWH * .5 + 1e-4), vec2(-.5, -.8));
-        c = vec3(.115, .145, .185) * (1.15 - .5 * p.y / uWH.y) + vec3(.05, .06, .07) * tl;
-        c += vec3(.42, .50, .58) * smoothstep(.30, .0, abs(u - .86)) * (.32 + .3 * tl);
+        c = vec3(.17, .21, .265) * (1.15 - .5 * p.y / uWH.y) + vec3(.05, .06, .07) * tl;
+        c += vec3(.52, .60, .68) * smoothstep(.30, .0, abs(u - .86)) * (.32 + .3 * tl);
         c *= .45 + .55 * smoothstep(.0, .16, u);
         c += spill * (.5 * smoothstep(.75, 0., u));
       }

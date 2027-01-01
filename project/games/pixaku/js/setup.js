@@ -21,6 +21,7 @@ function openSetup(fresh){
   <h3>Motiv</h3><div class="strip" id="motifs"></div>
   <div id="sizeRow"><h3><label for="size">Größe</label><output id="sizeOut" for="size"></output></h3><div class="stepper"><button class="ib" id="szM" aria-label="Kleiner">−</button><input type="range" id="size" min="0" max="${SIZES.length-1}" step="1"><button class="ib" id="szP" aria-label="Größer">+</button></div><p id="sizeNote"></p></div>
   <h3>Schwierigkeit</h3><div class="seg" id="diffs">${DIFFS.map(d=>`<button data-d="${d.id}">${d.name}</button>`).join('')}</div><p id="diffDesc"></p>
+  <div id="kraftRow"><h3>Farbkraft</h3><div class="seg s3" id="kraft">${FARBKRAFT.map((k,i)=>`<button data-k="${i}">${k.name}</button>`).join('')}</div></div>
   <h3>Palette</h3><div class="strip" id="pals"></div>
   <button class="primary" id="go">Los geht's</button>`);
   const mo=s.querySelector('#motifs');
@@ -47,15 +48,17 @@ function openSetup(fresh){
     s.querySelector('#diffDesc').textContent=DIFFS.find(d=>d.id===cfg.diff).desc;
     const fx=isFixed();s.querySelector('#sizeRow').classList.toggle('off',fx);s.querySelector('#size').disabled=s.querySelector('#szM').disabled=s.querySelector('#szP').disabled=fx;s.querySelector('#sizeNote').textContent=fx?(fixedMotif(cfg.motif).pack&&fixedMotif(cfg.motif).pack.license!=='Teil von Pixaku'?`Aus dem Paket „${fixedMotif(cfg.motif).pack.name}“: ${fixedMotif(cfg.motif).pack.credit}, ${fixedMotif(cfg.motif).pack.license}. `:'')+'Dieses Motiv hat eine feste Größe. Szenen, Pixling und Mosaik lassen sich frei skalieren, eigene Bilder stellst du im Editor ein.':'';s.querySelector('#reroll').hidden=fx||cfg.motif==='upload';
     s.querySelector('#size').value=cfg.size;
+    s.querySelector('#kraftRow').hidden=cfg.motif!=='upload';s.querySelectorAll('#kraft button').forEach(b=>b.classList.toggle('sel',+b.dataset.k===(cfg.kraft===undefined?1:cfg.kraft)));
     const base=baseImage(),img=applyPalette(base,(RAMPS.find(r=>r.id===cfg.pal)||RAMPS[0]).ramp);
     const pv=s.querySelector('#pv');paintImg(pv,img);pv.style.aspectRatio=img.W+'/'+img.H;pv.style.width=img.W>=img.H?'100%':(img.W/img.H*100)+'%';
     s.querySelector('#pvName').textContent=motifName();s.querySelector('#pvInfo').textContent=`${img.W} × ${img.H} Felder, ${img.colors.length} Farben`;
     const mx=Math.max(img.W,img.H);s.querySelector('#sizeOut').textContent=(fx?'fest ':'')+`${img.W} × ${img.H}, ${mx<=8?'Häppchen':mx<=16?'Klassiker':mx<=32?'Großformat':mx<=64?'Wandbild':'Monument'}`;
-    const pl=pals.scrollLeft;pals.innerHTML='';RAMPS.forEach(r=>{const cols=(r.ramp||base.colors.slice(0,6)),n=cols.length,b=document.createElement('button'),wi=r.lock?WORLDS.findIndex(w=>w.id===r.lock):-1,lk=wi>=0&&!worldDone(wi);b.className='pal'+(r.id===cfg.pal?' sel':'')+(lk?' lk':'');
+    const pl=pals.scrollLeft;pals.innerHTML='';RAMPS.forEach(r=>{const cols=(r.ramp||base.colors.slice().sort((a,b)=>lumOf(a)-lumOf(b)).filter((c,i,l)=>l.length<=8||i%Math.ceil(l.length/8)===0)),n=cols.length,b=document.createElement('button'),wi=r.lock?WORLDS.findIndex(w=>w.id===r.lock):-1,lk=wi>=0&&!worldDone(wi);b.className='pal'+(r.id===cfg.pal?' sel':'')+(lk?' lk':'');
       b.innerHTML=`<i style="background:linear-gradient(90deg,${cols.map((c,i)=>`${c} ${i/n*100}% ${(i+1)/n*100}%`).join(',')})"></i>${lk?'Welt '+(wi+1):r.name}`;b.onclick=()=>{if(lk){toast(`„${r.name}“ gibt es als Belohnung für Welt ${wi+1} der Kampagne.`,2800);return}cfg.pal=r.id;sync()};pals.append(b)});
     pals.scrollLeft=pl;strips.forEach(u=>u());store.set('cfg',cfg)};
   mo.onclick=e=>{const b=e.target.closest('[data-m]');if(b){cfg.motif=b.dataset.m;sync()}};
   s.querySelector('#diffs').onclick=e=>{const b=e.target.closest('[data-d]');if(b){cfg.diff=b.dataset.d;sync()}};
+  s.querySelector('#kraft').onclick=e=>{const b=e.target.closest('[data-k]');if(b){cfg.kraft=+b.dataset.k;sync()}};
   s.querySelector('#size').oninput=e=>{cfg.size=+e.target.value;sync()};
   s.querySelector('#szM').onclick=()=>{cfg.size=Math.max(0,cfg.size-1);sync()};s.querySelector('#szP').onclick=()=>{cfg.size=Math.min(SIZES.length-1,cfg.size+1);sync()};
   s.querySelector('#reroll').onclick=()=>{seed=(Math.random()*2**32)>>>0;sync()};

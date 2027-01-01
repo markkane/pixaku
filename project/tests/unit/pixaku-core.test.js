@@ -20,3 +20,12 @@ test('Retro-Paletten: Bildfarben landen auf der nächsten Palettenfarbe, eigene 
   assert.equal(K.pixakuNearest('#000000',gb),'#0f380f');assert.equal(K.pixakuNearest('#ffffff',gb),'#9bbc0f');
   const img={W:3,H:1,colors:['#010101','#020202','#fefefe'],cells:new Uint8Array([0,1,2])},r=K.pixakuRetro(img,gb);assert.equal(r.colors.length,2);assert.equal(r.cells[0],r.cells[1]);
   const o=K.pixakuRetro(img,gb,{'#fefefe':'#ff0000'});assert.ok(o.colors.includes('#ff0000'));for(const p of K.PIXAKU_RETRO)assert.ok(p.cols.every(h=>/^#[0-9a-f]{6}$/.test(h)),p.id)});
+
+test('Fotos mit Farbkraft: kräftiger als das Foto, höchstens so viele Farben wie gewünscht, Grau bleibt grau', () => {
+  const C=require('../../games/pixaku/core.js'),{hex2rgb}=require('../../shell/lib/color.js'),W=24,H=24,bunt=new Uint8ClampedArray(W*H*4),grau=new Uint8ClampedArray(W*H*4);
+  for(let i=0;i<W*H;i++){const x=i%W,f=x<8?[170,90,80]:x<16?[90,130,170]:[120,150,90];for(let k=0;k<3;k++){bunt[i*4+k]=f[k]+(i*7+k)%9;grau[i*4+k]=60+x*6}bunt[i*4+3]=grau[i*4+3]=255}
+  const chroma=im=>{let s=0;for(const c of im.cells){const q=C.rgb2lab(...hex2rgb(im.colors[c]));s+=Math.hypot(q[1],q[2])}return s/im.cells.length},[a,b,c]=[0,1,2].map(k=>C.quantize(bunt,W,H,8,k));
+  assert.ok(chroma(b)>chroma(a)*1.15&&chroma(c)>chroma(b));
+  for(const im of[a,b,c])assert.ok(im.colors.length<=8&&im.cells.every(v=>v<im.colors.length));
+  assert.ok(chroma(C.quantize(grau,W,H,8,2))<.02);
+});

@@ -211,7 +211,7 @@ function glasWell(n) {
   const o = so.getContext('2d'), u = n * .075, z = n - u * 2, r = n * .14
   /* Mulde: innen dunkler, Schatten oben links, Lichtkante unten rechts */
   glasPath(o, u, u, z, z, r)
-  o.fillStyle = 'rgba(2,6,11,.5)'
+  o.fillStyle = 'rgba(3,7,13,.46)'
   o.fill()
   o.save()
   o.clip()
@@ -235,7 +235,7 @@ function glasWell(n) {
 
 function glasFloor(c, s, x0, y0, x1, y1, k) {
   const L = glasLight(G), P = GLAS_PAD, w = (x1 - x0) * s, h = (y1 - y0) * s
-  c.fillStyle = '#0a1119'
+  c.fillStyle = '#161e28'
   c.fillRect(0, 0, w, h)
   if (L !== glasLayer.light) {
     const part = L.was && L.was === glasLayer.light
@@ -347,13 +347,13 @@ function glasFrame(c, ox, oy, bw, bh, wt) {
   c.globalAlpha = 1
   glasPath(c, ox - f, oy - f, bw + f * 2, bh + f * 2, 7)
   const g = c.createLinearGradient(ox, oy - f, ox + bw * .4, oy + bh + f)
-  g.addColorStop(0, '#46566a')
-  g.addColorStop(.18, '#232e3b')
-  g.addColorStop(1, '#121922')
+  g.addColorStop(0, '#62758c')
+  g.addColorStop(.18, '#35434f')
+  g.addColorStop(1, '#1d2732')
   c.fillStyle = g
   c.fill()
   c.lineWidth = 1
-  c.strokeStyle = 'rgba(210,230,250,.35)'
+  c.strokeStyle = 'rgba(220,236,252,.5)'
   c.stroke()
   c.strokeStyle = 'rgba(0,0,0,.75)'
   c.lineWidth = 2

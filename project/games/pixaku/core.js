@@ -11,29 +11,33 @@ function compact(img){
 
 const RAMPS=[
   {id:'orig',name:'Original',ramp:null},
-  {id:'glut',name:'Abendglut',ramp:['#2d0a31','#7a1745','#c9324a','#f26b3a','#fbb13c','#fff1b8']},
-  {id:'lagune',name:'Lagune',ramp:['#06283d','#0b5d8a','#1594c4','#3fc5d8','#8fe8dc','#effcf4']},
-  {id:'moos',name:'Moos',ramp:['#10231c','#1f4d38','#3c7d4c','#7fb35a','#c9d971','#f6f3c2']},
-  {id:'bonbon',name:'Bonbon',ramp:['#5b3a8c','#9b6bd6','#f08ac0','#ffb38a','#ffe08a','#f7fff0']},
-  {id:'neon',name:'Neon',ramp:['#0d0221','#3d0e61','#b5179e','#f72585','#4cc9f0','#f8f9fa']},
+  {id:'glut',name:'Abendglut',ramp:['#2d0a31','#6a1246','#b01f55','#e63a46','#f8693a','#ff9f2e','#ffd04f','#fff1b8']},
+  {id:'lagune',name:'Lagune',ramp:['#06243d','#08477a','#0a78b8','#10a9d8','#2fd0d0','#74e6c4','#c4f5d8','#f4fff0']},
+  {id:'moos',name:'Moos',ramp:['#0f2320','#19473a','#2a7044','#4c9a45','#86bf45','#c3d94e','#f2e27a','#fdf7d0']},
+  {id:'bonbon',name:'Bonbon',ramp:['#47297f','#7f45c9','#c05be0','#f46fc0','#ff8f9c','#ffb878','#ffe27a','#fffbe6']},
+  {id:'neon',name:'Neon',ramp:['#0d0221','#3a0ca3','#7a1be0','#c81ad0','#ff2a8a','#ff7a3c','#3ad6f5','#f8f9fa']},
   {id:'lcd',name:'Retro-LCD',ramp:['#0f380f','#306230','#8bac0f','#c4dc5a']},
-  {id:'tinte',name:'Tinte',ramp:['#111318','#3a3f4b','#6b7280','#a3aab8','#d6dbe4','#ffffff']},
-  {id:'synth',name:'Synthwave',ramp:['#12002b','#3a0ca3','#7209b7','#f72585','#ff9e00','#ffe66d']},
-  {id:'neon80',name:'Neon 80er',ramp:['#0a0a23','#2b00a6','#ff00a8','#00e5ff','#f9f002','#ffffff']},
-  {id:'miami',name:'Miami',ramp:['#1b1035','#5f2a84','#ff5fa2','#ff9a8b','#7df9e9','#fdfcdc']},
-  {id:'vapor',name:'Vaporwave',ramp:['#2d1b69','#7b5ea7','#f06292','#ffb3ba','#a0e7e5','#fbf8cc']},
-  {id:'sepia',name:'Sepia',ramp:['#2b1d0e','#5c4326','#8c6b43','#b9966b','#dcc59f','#f5ecd7']},
-  {id:'fade',name:'Verblasst',ramp:['#3b3a4a','#6b6a7b','#9a8f97','#c9b8a8','#e6d5b8','#f7efdf']},
-  {id:'gold',name:'Goldstunde',ramp:['#3d1c02','#8a3b12','#d9661f','#f6a94a','#fbd38d','#fff6e0']},
-  {id:'kuehl',name:'Kühl',ramp:['#0f1c2e','#1f3a5f','#4d7ea8','#8fb8d9','#cfe3ef','#f6fbff']},
-  {id:'bluete',name:'Kirschblüte',ramp:['#3d0c2b','#7b2d5b','#c8558a','#f08db3','#f9c6d6','#fff0f3']},
+  {id:'tinte',name:'Tinte',ramp:['#0e1015','#2a2e38','#474e5c','#6b7485','#929cae','#b9c2d0','#dde3ec','#ffffff']},
+  {id:'synth',name:'Synthwave',ramp:['#12002b','#3a0ca3','#7209b7','#c0129e','#f72585','#ff6a3d','#ffb020','#fff06a']},
+  {id:'neon80',name:'Neon 80er',ramp:['#0a0a23','#2b00a6','#8a00e0','#ff00a8','#ff6b1a','#00e5ff','#f9f002','#ffffff']},
+  {id:'miami',name:'Miami',ramp:['#1b1035','#4b1f86','#a02a98','#ff4f9a','#ff8a72','#ffc25e','#5ff2e2','#fdfcdc']},
+  {id:'vapor',name:'Vaporwave',ramp:['#2d1b69','#6a4bb0','#b05fc8','#f06292','#ff9aa8','#ffd0b0','#93ece4','#fbf8cc']},
+  {id:'sepia',name:'Sepia',ramp:['#24170b','#43301a','#66492a','#8c6b43','#b08b5c','#cfac7c','#e8d0a6','#f8eedb']},
+  {id:'fade',name:'Verblasst',ramp:['#33324a','#585a78','#7f7f98','#a8949c','#cba898','#e2c49c','#efdcb8','#fbf4e4']},
+  {id:'gold',name:'Goldstunde',ramp:['#3a1603','#74280a','#b2450f','#e0701a','#f79a2e','#ffc24d','#ffe08c','#fff6e0']},
+  {id:'kuehl',name:'Kühl',ramp:['#0c1829','#173557','#28588c','#3f83bd','#6cabd9','#a0cdea','#d0e6f4','#f8fcff']},
+  {id:'bluete',name:'Kirschblüte',ramp:['#3a0a2a','#6b1f50','#a8316f','#dc4a8c','#f578a6','#fba4bf','#fdd0dc','#fff3f5']},
+  {id:'tropen',name:'Tropenvogel',ramp:['#14213f','#1a4fa3','#f0352f','#0f9fb5','#ff7f11','#1fc48a','#ffd500','#fff8d6']},
+  {id:'juwel',name:'Juwelen',ramp:['#1a0b2e','#4a148c','#c2185b','#0d47c9','#00897b','#ff5252','#ffc400','#e8fff8']},
+  {id:'karneval',name:'Karneval',ramp:['#22104a','#5b2ad0','#ff2e63','#1e88ff','#ff7a1a','#00c2a0','#ffd91a','#ffffff']},
+  {id:'nordlicht',name:'Nordlicht',ramp:['#060f2b','#12306b','#7a3fd6','#2a5cc0','#12b59a','#45e68a','#b8f57a','#f2ffe6']},
   {id:'plakat',name:'Plakat',ramp:['#14213d','#e63946','#f1faee']},
-  {id:'cw1',name:'Werkstattglas',lock:'w1',ramp:['#1b1f3b','#3d5a80','#ee6c4d','#98c1d9','#ffd166','#fdf0d5']},
-  {id:'cw2',name:'Gartenlicht',lock:'w2',ramp:['#1b3a2b','#386641','#6a994e','#f28482','#f2e8cf','#fffcf2']},
-  {id:'cw3',name:'Hafenblau',lock:'w3',ramp:['#0b132b','#1c2541','#3a506b','#5bc0be','#f4d58d','#fdfcdc']},
-  {id:'cw4',name:'Glutstein',lock:'w4',ramp:['#1a0f0a','#5c1a1b','#9d0208','#e85d04','#faa307','#ffeda0']},
-  {id:'cw5',name:'Neonnacht',lock:'w5',ramp:['#0b0221','#240046','#ff006e','#7b2cbf','#3a86ff','#fffb00']},
-  {id:'cw6',name:'Sternenstaub',lock:'w6',ramp:['#03071e','#22223b','#4a4e69','#9a8c98','#c9ada7','#f2e9e4']},
+  {id:'cw1',name:'Werkstattglas',lock:'w1',ramp:['#1b1f3b','#2f4f7a','#c8443a','#ee6c4d','#4fa3c7','#98c1d9','#ffd166','#fdf0d5']},
+  {id:'cw2',name:'Gartenlicht',lock:'w2',ramp:['#16332a','#2c5a3c','#4b8a48','#e0606a','#7fb35a','#f5938a','#f2e2b0','#fffcf2']},
+  {id:'cw3',name:'Hafenblau',lock:'w3',ramp:['#0b132b','#1c2f58','#2f5f8a','#3593a8','#5bc8be','#f0a860','#f7dc8f','#fdfcdc']},
+  {id:'cw4',name:'Glutstein',lock:'w4',ramp:['#1a0f0a','#9d0208','#5c1a1b','#d42a06','#f26a05','#fb9a0a','#ffc93a','#ffeda0']},
+  {id:'cw5',name:'Neonnacht',lock:'w5',ramp:['#0b0221','#2c0458','#ff006e','#7b2cbf','#ff5a3c','#3a86ff','#30e0e8','#fffb00']},
+  {id:'cw6',name:'Sternenstaub',lock:'w6',ramp:['#03071e','#22223b','#443f6e','#75608f','#a8809e','#cfa3a8','#ecccc0','#fbf0e8']},
 ];
 function applyPalette(img,ramp){
   if(!ramp)return compact(img);
@@ -307,8 +311,110 @@ function mosaic(W,H,rng){
   return im;
 }
 
+/* ---------- Farben für das Auge: OKLab und zurück ---------- */
+function rgb2lab(r, g, b) {
+  const f = v => (v /= 255) <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4), R = f(r), G = f(g), B = f(b)
+  const l = Math.cbrt(.4122214708 * R + .5363325363 * G + .0514459929 * B), m = Math.cbrt(.2119034982 * R + .6806995451 * G + .1073969566 * B), s = Math.cbrt(.0883024619 * R + .2817188376 * G + .6299787005 * B)
+  return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s]
+}
+function lab2rgb(L, a, b) {
+  const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3
+  return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s]
+    .map(v => 255 * (v <= .0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - .055))
+}
+/* Farbe kräftigen, ohne dass sie aus dem darstellbaren Bereich fällt: Die Buntheit sinkt dann, Helligkeit und Ton bleiben */
+function labFit(L, a, b) {
+  for (let k = 1; k > 0; k -= .05) {
+    const c = lab2rgb(L, a * k, b * k)
+    if (c.every(v => v > -2 && v < 257)) return c
+  }
+  return lab2rgb(L, 0, 0)
+}
+
+/* ---------- Foto → Pixel-Art mit Farbkraft ----------
+   Ein Foto wird beim Verkleinern gemittelt und dadurch matt. kraft 1 und 2 geben ihm Kontrast und Buntheit zurück,
+   suchen die Farben nach Augenmaß (OKLab) und lassen kleine, leuchtende Flächen eine eigene Farbe behalten. kraft 0 ist das alte Verfahren. */
+const FARBKRAFT = [{ name: 'Natürlich' }, { name: 'Kräftig', bunt: 1.28, hub: .55, ziel: .05 }, { name: 'Knallig', bunt: 1.7, hub: .85, ziel: .1 }]
+function quantizeFarbe(rgba, W, H, N, kraft) {
+  const K = FARBKRAFT[kraft], n = W * H, P = new Float32Array(n * 3), w = new Float32Array(n), hell = []
+  for (let i = 0; i < n; i++) {
+    const q = rgb2lab(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2])
+    P.set(q, i * 3)
+    hell.push(q[0])
+  }
+  hell.sort((a, b) => a - b)
+  /* Helligkeit spreizen: dunkelste und hellste zwei Prozent rücken Richtung Schwarz und Weiß */
+  const lo = hell[Math.floor(n * .02)], hi = hell[Math.ceil(n * .98) - 1], weit = Math.max(hi - lo, .18), 
+    /* höchstens ein kleiner Schritt nach unten, damit helle, bunte Bilder nicht absaufen */
+    a0 = lo - Math.min(.09, Math.max(0, lo - .16)) * K.hub, a1 = hi + Math.max(0, .97 - hi) * K.hub
+  for (let i = 0; i < n; i++) {
+    const L = Math.max(0, Math.min(1, a0 + (P[i * 3] - lo) / weit * (a1 - a0))), C = Math.hypot(P[i * 3 + 1], P[i * 3 + 2]),
+      /* fast graue Felder bleiben grau, sonst bekommt Nebel einen Farbstich */
+      f = 1 + (K.bunt - 1) * Math.min(1, C / .05)
+    P[i * 3] = L
+    P[i * 3 + 1] *= f
+    P[i * 3 + 2] *= f
+    w[i] = 1 + 6 * C * f
+  }
+  /* Startfarben: immer das Feld, das von allen bisherigen am weitesten entfernt ist, gewichtet mit der Zahl ähnlicher Felder */
+  const fern = (i, c) => 1.1 * (P[i * 3] - c[0]) ** 2 + 3.4 * ((P[i * 3 + 1] - c[1]) ** 2 + (P[i * 3 + 2] - c[2]) ** 2), at = i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]
+  const fach = new Map(), key = i => ((P[i * 3] * 12 | 0) * 4096 + ((P[i * 3 + 1] + .5) * 24 | 0) * 64 + ((P[i * 3 + 2] + .5) * 24 | 0))
+  for (let i = 0; i < n; i++) fach.set(key(i), (fach.get(key(i)) || 0) + w[i])
+  let best = 0, mit = [], d = new Float32Array(n).fill(1e9)
+  for (let i = 0; i < n; i++) if (fach.get(key(i)) > fach.get(key(best))) best = i
+  while (mit.length < N) {
+    mit.push(at(best))
+    let top = 0
+    for (let i = 0; i < n; i++) {
+      d[i] = Math.min(d[i], fern(i, mit[mit.length - 1]))
+      const v = d[i] * Math.pow(fach.get(key(i)), .55)
+      if (v > top) {
+        top = v
+        best = i
+      }
+    }
+    if (!top || d[best] < .0006) break
+  }
+  const im = mk(W, H, [])
+  for (let r = 0; r < 12; r++) {
+    const sum = mit.map(() => [0, 0, 0, 0])
+    for (let i = 0; i < n; i++) {
+      let b = 0, bd = 1e9
+      for (let k = 0; k < mit.length; k++) {
+        const q = fern(i, mit[k])
+        if (q < bd) {
+          bd = q
+          b = k
+        }
+      }
+      im.cells[i] = b
+      /* buntere Felder ziehen stärker, so wird die Mischfarbe nicht grau */
+      const g = w[i], s = sum[b]
+      s[0] += P[i * 3] * g
+      s[1] += P[i * 3 + 1] * g
+      s[2] += P[i * 3 + 2] * g
+      s[3] += g
+    }
+    mit = mit.map((c, k) => sum[k][3] ? [sum[k][0] / sum[k][3], sum[k][1] / sum[k][3], sum[k][2] / sum[k][3]] : c)
+  }
+  im.colors = mit.map(c => {
+    const C = Math.hypot(c[1], c[2]), f = C > .025 ? 1 + K.ziel * Math.min(1, .12 / C) : 1
+    return rgb2hex(...labFit(c[0], c[1] * f, c[2] * f))
+  })
+  glaetten(im)
+  return compact(im)
+}
+
+/* Einzelne Ausreißer in großen Bildern an die Umgebung angleichen */
+function glaetten(im){const{W,H}=im;
+  if(W*H>=400){const src=im.cells.slice(),cnt=new Uint8Array(im.colors.length);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){cnt.fill(0);let bc=src[y*W+x],bn=0;
+      for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const c=src[yy*W+xx];if(++cnt[c]>bn){bn=cnt[c];bc=c}}
+      if(bn>=6)im.cells[y*W+x]=bc}}
+}
 /* ---------- Foto → Pixel-Art (Median Cut) ---------- */
-function quantize(rgba,W,H,N){
+function quantize(rgba,W,H,N,kraft){
+  if(kraft)return quantizeFarbe(rgba,W,H,N,kraft);
   const n=W*H,all=new Uint32Array(n);for(let i=0;i<n;i++)all[i]=i;
   const stat=idx=>{let mn=[255,255,255],mx=[0,0,0];for(const i of idx)for(let c=0;c<3;c++){const v=rgba[i*4+c];if(v<mn[c])mn[c]=v;if(v>mx[c])mx[c]=v}
     let ch=0;for(let c=1;c<3;c++)if(mx[c]-mn[c]>mx[ch]-mn[ch])ch=c;return{idx,ch,range:mx[ch]-mn[ch]}};
@@ -319,10 +425,7 @@ function quantize(rgba,W,H,N){
   const im=mk(W,H,[]);
   boxes.forEach((b,k)=>{let s=[0,0,0];for(const i of b.idx){s[0]+=rgba[i*4];s[1]+=rgba[i*4+1];s[2]+=rgba[i*4+2];im.cells[i]=k}
     im.colors.push(rgb2hex(s[0]/b.idx.length,s[1]/b.idx.length,s[2]/b.idx.length))});
-  if(W*H>=400){const src=im.cells.slice(),cnt=new Uint8Array(im.colors.length);
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){cnt.fill(0);let bc=src[y*W+x],bn=0;
-      for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const c=src[yy*W+xx];if(++cnt[c]>bn){bn=cnt[c];bc=c}}
-      if(bn>=6)im.cells[y*W+x]=bc}}
+  glaetten(im);
   return compact(im);
 }
 
@@ -404,4 +507,4 @@ async function buildPuzzle(img,maxArea,rng,tick){
   }
   return{W,H,colors:img.colors,cells:img.cells,rects};
 }
-if(typeof module!=='undefined')module.exports={sceneSynth,scenePalm,sceneGipfel,sceneLeuchtturm,sceneRegenbogen,sceneRiff,sceneWueste,sceneVulkan,scenePolarlicht,sceneBallons,sceneKacheln,sceneWellen,mulberry32,hashStr,RAMPS,applyPalette,SPRITES,spriteImage,sceneSunset,scenePlanet,sceneSkyline,sceneMandala,pixling,mosaic,quantize,partition,solve,buildPuzzle,compact};
+if(typeof module!=='undefined')module.exports={rgb2lab,lab2rgb,FARBKRAFT,sceneSynth,scenePalm,sceneGipfel,sceneLeuchtturm,sceneRegenbogen,sceneRiff,sceneWueste,sceneVulkan,scenePolarlicht,sceneBallons,sceneKacheln,sceneWellen,mulberry32,hashStr,RAMPS,applyPalette,SPRITES,spriteImage,sceneSunset,scenePlanet,sceneSkyline,sceneMandala,pixling,mosaic,quantize,partition,solve,buildPuzzle,compact};

@@ -84,13 +84,14 @@ function collParse(d){if(!d||d.pixaku!=='sammlung'||!Array.isArray(d.items))thro
 
 /* ---------- Bildeditor: Ausschnitt, Größe, Farben, Palette ---------- */
 const ED_SIZES=[8,10,12,14,16,20,24,28,32,40,48];
-function openEditor(src,init,done,skip){const st=Object.assign({crop:{x:0,y:0,w:1,h:1},size:24,n:8,pal:'orig',over:{},name:'Bild'},init||{});st.over=Object.assign({},st.over);let img=null,raw=null;
+function openEditor(src,init,done,skip){const st=Object.assign({crop:{x:0,y:0,w:1,h:1},size:24,n:12,kraft:init&&init.n&&init.kraft===undefined?0:1,pal:'orig',over:{},name:'Bild'},init||{});st.over=Object.assign({},st.over);let img=null,raw=null;
   const s=openSheet(`<div class="sh-head"><h2>Bild einrichten</h2><button class="ib" id="edX" aria-label="Abbrechen">${I.x}</button></div>
   ${init&&init.left?`<p class="pkNote">Danach noch ${init.left===1?'ein Bild':init.left+' Bilder'}.</p>`:''}
   <div class="edWrap"><div class="edSrc"><canvas id="edCv"></canvas></div><div class="edOut"><canvas class="px" id="edPv"></canvas><small id="edInfo"></small></div></div>
   <p class="pkNote">Ziehe den Rahmen auf das Motiv, an den Ecken änderst du seine Größe.</p>
   <h3><label for="edSize">Größe</label><output id="edSizeO"></output></h3><input type="range" id="edSize" min="0" max="${ED_SIZES.length-1}" step="1">
-  <h3><label for="edN">Farben</label><output id="edNO"></output></h3><input type="range" id="edN" min="2" max="12" step="1">
+  <h3><label for="edN">Farben</label><output id="edNO"></output></h3><input type="range" id="edN" min="2" max="16" step="1">
+  <h3>Farbkraft</h3><div class="seg s3" id="edKraft">${FARBKRAFT.map((k,i)=>`<button data-k="${i}">${k.name}</button>`).join('')}</div>
   <h3>Palette</h3><div class="edPals" id="edPals">${[{id:'orig',name:'Original'}].concat(PIXAKU_RETRO).map(p=>`<button data-p="${p.id}">${p.name}</button>`).join('')}</div>
   <h3>Farben anpassen<output>antippen zum Ändern</output></h3><div class="edSw" id="edSw"></div>
   <h3><label for="edName">Name</label></h3><input class="myName" id="edName" maxlength="28">
@@ -104,12 +105,13 @@ function openEditor(src,init,done,skip){const st=Object.assign({crop:{x:0,y:0,w:
     for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])c.fillRect((r.x+a*r.w)*W-6,(r.y+b*r.h)*H-6,12,12)}
   function compute(){const r=st.crop,sx=Math.round(r.x*src.width),sy=Math.round(r.y*src.height),sw_=Math.max(1,Math.round(r.w*src.width)),sh_=Math.max(1,Math.round(r.h*src.height)),a=sw_/sh_,Z=st.size;
     const W=Math.max(4,Math.round(a>=1?Z:Z*a)),H=Math.max(4,Math.round(a>=1?Z/a:Z)),sub=full.getContext('2d').getImageData(sx,sy,sw_,sh_);
-    const keep=uploadSrc;uploadSrc={width:sw_,height:sh_,data:sub.data};const px=uploadPixels(W,H);uploadSrc=keep;raw=quantize(px,W,H,st.n);
+    const keep=uploadSrc;uploadSrc={width:sw_,height:sh_,data:sub.data};const px=uploadPixels(W,H);uploadSrc=keep;raw=quantize(px,W,H,st.n,st.kraft);
     const P=PIXAKU_RETRO.find(p=>p.id===st.pal);img=pixakuRetro(raw,P?P.cols:null,st.over);paintImg(pv,img);pv.style.aspectRatio=W+'/'+H;
     s.querySelector('#edInfo').textContent=`${W} × ${H} Felder, ${img.colors.length} Farben`;
     sw.innerHTML='';raw.colors.forEach(h=>{const fin=st.over[h]||(P?pixakuNearest(h,P.cols):h),b=document.createElement('label');b.className='edC';b.style.background=fin;b.title='Farbe ändern';
       const i=document.createElement('input');i.type='color';i.value=fin;i.oninput=()=>{st.over[h]=i.value;b.style.background=i.value;const PP=PIXAKU_RETRO.find(p=>p.id===st.pal);img=pixakuRetro(raw,PP?PP.cols:null,st.over);paintImg(pv,img);s.querySelector('#edInfo').textContent=`${img.W} × ${img.H} Felder, ${img.colors.length} Farben`};b.append(i);sw.append(b)})}
   const sync=()=>{s.querySelector('#edSize').value=ED_SIZES.indexOf(st.size)<0?6:ED_SIZES.indexOf(st.size);s.querySelector('#edSizeO').textContent='längste Seite '+st.size;s.querySelector('#edN').value=st.n;s.querySelector('#edNO').textContent=st.n;
+    s.querySelectorAll('#edKraft button').forEach(b=>b.classList.toggle('sel',+b.dataset.k===st.kraft));
     s.querySelectorAll('#edPals [data-p]').forEach(b=>b.classList.toggle('sel',b.dataset.p===st.pal));compute()};
   let raf=0;const later=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;st.over={};compute()})};
   /* Rahmen ziehen: innen verschieben, an den Ecken skalieren */
@@ -124,9 +126,10 @@ function openEditor(src,init,done,skip){const st=Object.assign({crop:{x:0,y:0,w:
   const up=()=>{drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   s.querySelector('#edSize').oninput=e=>{st.size=ED_SIZES[+e.target.value];st.over={};sync()};
   s.querySelector('#edN').oninput=e=>{st.n=+e.target.value;st.over={};sync()};
+  s.querySelector('#edKraft').onclick=e=>{const b=e.target.closest('[data-k]');if(b){st.kraft=+b.dataset.k;st.over={};sync()}};
   s.querySelector('#edPals').onclick=e=>{const b=e.target.closest('[data-p]');if(b){st.pal=b.dataset.p;st.over={};sync()}};
   const nm=s.querySelector('#edName');nm.value=st.name;
   s.querySelector('#edX').onclick=()=>{closeSheet();if(skip)skip()};
   if(s.querySelector('#edSkip'))s.querySelector('#edSkip').onclick=()=>skip();
-  s.querySelector('#edOk').onclick=()=>{if(!img)return;const big=src.url;done({name:(nm.value.trim()||'Bild').slice(0,28),W:img.W,H:img.H,colors:img.colors,data:enc(img.cells),src:big,ed:{crop:st.crop,size:st.size,n:st.n,pal:st.pal,over:st.over}})};
+  s.querySelector('#edOk').onclick=()=>{if(!img)return;const big=src.url;done({name:(nm.value.trim()||'Bild').slice(0,28),W:img.W,H:img.H,colors:img.colors,data:enc(img.cells),src:big,ed:{crop:st.crop,size:st.size,n:st.n,kraft:st.kraft,pal:st.pal,over:st.over}})};
   requestAnimationFrame(fitCv);sync()}
