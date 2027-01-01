@@ -85,3 +85,9 @@ Die Motivpakete stehen in `games/pixaku/packs.js`. Es kommen nur Grafiken hinein
 - **Tyrian:** „Remastered Tyrian Graphics“ von Daniel Cook (Lostgarden.com), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Für Pixaku ausgeschnitten, verkleinert und auf höchstens acht Farben reduziert.
 
 Eigene Sammlungen der Spieler bleiben auf dem Gerät (localStorage) und lassen sich als `.pixaku.json` teilen.
+
+## Pixaku: Hintergründe und Klang
+
+Jede Hintergrundszene steht in `games/pixaku/himmel/<id>.js`, der Motor mit der Beschreibung der Schnittstelle in `games/pixaku/js/himmel.js`. Neue Szenen werden in `shell/index.html.tpl` eingebunden. Ansehen mit `python3 tests/visual/himmel.py <id> <ordner>`, die kleinen Vorschaubilder der Einstellungen erzeugt `python3 tools/himmel_vorschau.py`.
+
+Thema, Harmonien und Musik rechnet `games/pixaku/klangcore.js` ohne Browser, `games/pixaku/js/klang.js` spielt sie ab. Die `stimmung` einer Szene bestimmt auch die Musik.
