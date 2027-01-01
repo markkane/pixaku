@@ -16,7 +16,8 @@ def check(name,ok,info=''):
     results.append((name,bool(ok),info));print(('  ok   ' if ok else '  FEHLER ')+name+(' · '+str(info) if info!='' and not ok else ''),flush=True)
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+        # Der simulierte Grafikchip (SwiftShader) stürzt in langen Läufen gelegentlich selbst ab. Ohne die letzten beiden Schalter sperrt Chromium 3D danach für den Rest des Laufs
+        b=await p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--disable-gpu-process-crash-limit'])
         ctx=await b.new_context(viewport={'width':300,'height':600},device_scale_factor=1,has_touch=True,is_mobile=True);pg=await ctx.new_page()
         pg.on('pageerror',lambda e: errs.append(str(e)+' '+(e.stack or '')[:500]));pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
         css=os.path.join(ROOT,'shell','fontcss.css')
@@ -307,6 +308,8 @@ async def main():
         await pg.click('#cosmodokuBack');await wait(400);check('Cosmodoku: Zurück aus der Simulation führt zur Startseite',await ev("$('#home').classList.contains('on')"));noerr('Cosmodoku')
         await ev("Shell.select('pixaku',true)");await wait(400)
         # ---------- Pixaku ----------
+        # Frisch laden, falls der Grafikchip in den langen Abschnitten davor abgestürzt ist
+        await fresh(0);await wait(900)
         print('Pixaku');await pg.click('#bArcade');await wait(700)
         check('Arcade startet mit Countdown und stehender Uhr',await ev("A&&A.hold===true&&A.time===75&&!$('#cdn').hidden"));await wait(3600)
         check('Nach dem Countdown läuft die Uhr',await ev("A&&A.hold===false&&A.time<75&&$('#cdn').hidden"))
