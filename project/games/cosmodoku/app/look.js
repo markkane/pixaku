@@ -223,8 +223,8 @@
       reiben('bandpass', 1900 * p, 1500, 0.014, 0.11)
       reiben('lowpass', 500, 260, 0.045, 0.12, 0.002, 0.012)
     } else {
-      reiben('bandpass', 2900 * p, 2300, 0.011, 0.09)
-      ton(330 * p, 350, 0.035, 0.05)
+      reiben('bandpass', 2900 * p, 2300, 0.011, 0.055)
+      ton(330 * p, 350, 0.035, 0.035)
     }
     return true
   }

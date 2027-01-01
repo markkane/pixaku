@@ -324,7 +324,7 @@
     const ab = phase === 'ab'
     const gross = el.id === 'blGo' || el === insel
     if (gross) {
-      if (ab) { klotz(150 * p, 1.5); klT(64, 0.2, 0.5, { f2: 42, }) } else { plopp(330 * p, 1.5); klT(520 * p, 0.2, 0.16, { f2: 1240, fd: 0.16, }) }
+      if (ab) { klotz(150 * p, 1.2); klT(64, 0.2, 0.4, { f2: 42, }) } else { plopp(330 * p, 1); klT(520 * p, 0.2, 0.16, { f2: 1240, fd: 0.16, }) }
     } else if (el.matches(KLEIN)) {
       if (ab) klotz(370 * p, 0.7)
       else plopp(620 * p, 0.6)
