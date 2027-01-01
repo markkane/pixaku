@@ -317,6 +317,9 @@ async def main():
         await wait(700);await pg.click('#bDaily');await wait(900)
         if await ev("sheetOpen"): await ev("document.querySelector('#tB').click()")
         await wait(2500);check('Tagesbild startet',await ev("$('#game').classList.contains('on')&&!!G&&!A"))
+        h=await ev('''(async()=>{const r=[],warte=ms=>new Promise(f=>setTimeout(f,ms));for(const h of PIXAKU_HIMMEL){store.set('himmel',h.id);PixakuHimmel.zeige(pixakuHimmelFuer(G.meta));for(let i=0;i<150&&!(PixakuHimmel.aktuell===h.id&&PixakuHimmel.bereit&&$('#pxHimmel').classList.contains('an'));i++)await warte(100);r.push(PixakuHimmel.bereit&&$('#pxHimmel').classList.contains('an'))}
+          store.set('himmel','ohne');PixakuHimmel.zeige(pixakuHimmelFuer(G.meta));await warte(700);r.push(!PixakuHimmel.bereit&&!$('#pxHimmel').classList.contains('an'));store.set('himmel','passend');return r})()''')
+        check('Jeder Hintergrund lässt sich zeigen und ausschalten',len(h)>8 and all(h),h)
         # zwei freie Nachbarfelder suchen, damit der Test nicht vom Rätsel des Tages abhängt
         box=await ev("""(()=>{const r=bcv.getBoundingClientRect(),k=cw/(r.width||cw),free=c=>c.x>=0&&c.y>=0&&c.x<G.W&&c.y<G.H&&!blockedAt(c.x,c.y,1,1)&&!(G.rects.get(G.cellR[c.y*G.W+c.x])||{}).lock;
           for(let py=ch*.2;py<ch*.8;py+=3)for(let px=cw*.1;px<cw*.8;px+=3){const a=cellAt(px,py);if(!free(a))continue;for(let qx=px+3;qx<cw*.95;qx+=3){const b=cellAt(qx,py);if(b.y!==a.y||b.x>a.x+1)break;if(b.x===a.x+1&&free(b))return[r.left+px/k,r.top+py/k,r.left+qx/k,r.top+py/k]}}return null})()""")

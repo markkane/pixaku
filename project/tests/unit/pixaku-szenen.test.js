@@ -1,8 +1,6 @@
 /* Pixaku: weitere Szenen aus szenen.js */
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path')
 const { P, SRC } = require('./helpers.js')
-/* core.js lädt die Farbhelfer nur, wenn der Zufall noch fehlt, und den hat hier schon Pias Quest geladen */
-Object.assign(global, require('../../shell/lib/color.js'))
 const { PIXAKU_SZENEN: L } = require('../../games/pixaku/szenen.js')
 const { PIXAKU_PACKS } = require('../../games/pixaku/packs.js')
 const rd = f => fs.readFileSync(path.join(SRC, 'games', 'pixaku', f), 'utf8')
@@ -75,4 +73,13 @@ test('Szenen: das Tagesrätsel mit Sonderregel zieht weiter nur aus den 16 alten
   const alt = [...rd('js/base.js').split('...PIXAKU_SZENEN')[0].matchAll(/\{id:'([\w-]+)',name:'[^']+',gen:/g)].map(m => ({ id: m[1] }))
   assert.deepEqual(liste([...alt, ...L], L).map(s => s.id), alt.slice(2).map(s => s.id))
   assert.equal(alt.length, 18)
+})
+
+test('Hintergründe: jedes zugeordnete Motiv gibt es, und keines steht bei zwei Szenen', () => {
+  const ordner = path.join(__dirname, '../../games/pixaku/himmel'), { SPRITES } = require('../../games/pixaku/core.js')
+  const basis = fs.readFileSync(path.join(__dirname, '../../games/pixaku/js/base.js'), 'utf8'), kennt = new Set([...L.map(s => s.id), ...SPRITES.map(s => s.id), ...[...basis.matchAll(/id:\s*'(\w+)'/g)].map(m => m[1])])
+  const alle = fs.readdirSync(ordner).flatMap(f => [...fs.readFileSync(path.join(ordner, f), 'utf8').matchAll(/motive: \[([^\]]*)\]/g)].flatMap(m => [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1])))
+  assert.deepEqual(alle.filter(x => !kennt.has(x)), [])
+  assert.deepEqual(alle.filter((x, i) => alle.indexOf(x) !== i), [])
+  assert.deepEqual(L.map(s => s.id).filter(x => !alle.includes(x)), [])
 })
