@@ -8324,6 +8324,12 @@ function pixakuFensterGL(cv) {
   const MAX = 20
   const gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power', })
   if (!gl) return null
+  /* Android ohne Grafikchip gibt es nur im Simulator. Der stürzt unter dieser Last ganz ab, dort zeigt look.js die einfache Fassung. */
+  const wer = gl.getExtension('WEBGL_debug_renderer_info')
+  if (/Android/.test(navigator.userAgent) && wer && /SwiftShader|Android Emulator|llvmpipe/i.test(gl.getParameter(wer.UNMASKED_RENDERER_WEBGL))) {
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return null
+  }
 
   const ALLES = 'attribute vec2 a; varying vec2 vP; uniform vec2 uRes; void main() { vP = vec2(a.x * .5 + .5, .5 - a.y * .5) * uRes; gl_Position = vec4(a, 0., 1.); }'
   const KOPF = `precision highp float;
