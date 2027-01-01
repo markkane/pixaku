@@ -155,7 +155,7 @@ pixakuHimmel({
     return min(1., ring * .8 + sp * smoothstep(1.4, .6, z));
   }
   vec3 szene(vec2 p, vec2 s, float t) {
-    float hz = HZ + uPan.y * .03, h = p.y - hz, x = p.x + uPan.x * .02;
+    float hz = HZ + uPan.y * .03, h = p.y - hz, x = p.x - uPan.x * .02;
     sonne = vec3(-min(uAsp * .27, .42), .105, 0.);
     vec3 c = luft(p.x, max(h, 0.));
     /* Schleier und lange Wolkenbänke */
@@ -179,10 +179,10 @@ pixakuHimmel({
     b *= step(abs(bo.x), .9) * step(0., bo.y) * step(bo.y, 1.);
     if (h < 0.) {
       float z = 1. / (-h + .004), fern = z * z * .0062;
-      vec2 w = vec2(x * z * 1.9 + uPan.x * .35, z * 1.7 + uPan.y * .7);
+      vec2 w = vec2(x * z * 1.9 - uPan.x * .35, z * 1.7 - uPan.y * .7);
       /* Wellenhöhe verschiebt den Blickpunkt, dadurch türmt sich die nahe Dünung */
       float hoch = welle(w * .9 + vec2(0., t * .26)).x;
-      w.y += hoch * .55 * min(1., 3. / z);
+      w.y += hoch * .26 * min(1., 3. / z);
       vec3 v = see(w, t, fern);
       float rau = clamp(fern * .35, 0., 1.);
       vec3 n = normalize(vec3(-v.y * .30, 1., -v.z * .30)), a = normalize(vec3(p.x, h, 1.)), r = reflect(a, n);
@@ -196,10 +196,10 @@ pixakuHimmel({
       /* Lichtbahn zur Sonne */
       vec3 L = normalize(vec3(sonne.x, sonne.y, 1.));
       float g = max(dot(r, L), 0.);
-      c += vec3(1., .78, .54) * (.95 * pow(g, 420.) + .42 * pow(g, 46.) * (1. - .6 * rau)) * max(vec3(0.), 1.04 - c);
+      c += vec3(1., .78, .54) * (.95 * pow(g, 420.) + .42 * pow(g, 46.) * (1. - .6 * rau)) * max(vec3(0.), 1.04 - c) * mix(.42, 1., smoothstep(-.62, -.18, h));
       /* wenige Schaumstreifen auf den nahen Kämmen */
-      float sch = smoothstep(.34, .6, v.x) * smoothstep(.52, .8, rausch(w * 9. + v.yz * .8)) * smoothstep(9., 2., z);
-      c = mix(c, vec3(.86, .93, .93), .42 * sch);
+      float sch = smoothstep(.40, .66, v.x) * smoothstep(.62, .84, rausch(w * vec2(9., 15.)) * .6 + rausch(w * vec2(24., 37.)) * .4) * smoothstep(9., 2., z);
+      c = mix(c, vec3(.86, .93, .93), .34 * sch);
       /* Spiegelung des Boots, von den Wellen verwischt */
       vec2 bs = vec2((x - bx) / .052 + v.y * .05, (-h - .0235) / .034);
       c = mix(c, vec3(.55, .57, .60), .30 * step(0., bs.y) * step(abs(bs.x), .5) * smoothstep(.5, .2, abs(bs.x)) * smoothstep(1., .0, bs.y));

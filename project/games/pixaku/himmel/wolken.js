@@ -117,21 +117,21 @@ pixakuHimmel({
     c = mix(c, vec3(.13, .38, .72), smoothstep(.20, .58, y));
     c += vec3(.95, .66, .36) * .42 * exp(-d * 5.5) * (1.2 - c) + vec3(1., .9, .7) * .4 * exp(-d * d * 420.);
     /* Schleierwolken, weit oben */
-    vec2 k = vec2(p.x * 1.5 + y * .9 + t * .0012 + uPan.x * .02, y * 7. - p.x * 1.1 + uSaat);
+    vec2 k = vec2(p.x * 1.5 + y * .9 + t * .0012 - uPan.x * .02, y * 7. - p.x * 1.1 + uSaat);
     float zi = wolke(k + .8 * wolke3(k * .7));
     c = mix(c, vec3(1., .95, .90), .55 * smoothstep(.44, .80, zi) * smoothstep(.12, .3, y));
     dunst = mix(vec3(.80, .80, .88), vec3(1., .86, .70), exp(-d * 2.4));
     /* Gemeinsames Rauschen franst alle Ränder aus und quillt langsam */
     f = vec2(wolke3(p * 30. + vec2(t * .05, -t * .03)), wolke3(p * 30. + vec2(31.7 - t * .04, 5.))) - .44;
     /* ferne und nahe Türme */
-    q = vec2(p.x + t * .0016 + uPan.x * .03, y - .085 - uPan.y * .02);
+    q = vec2(p.x + t * .0016 - uPan.x * .03, y - .085 - uPan.y * .02);
     c = lage(c, uE0, vec2(q.x * .92 + .31 + u, q.y * 3.9), vec2(.008, .03), .55, smoothstep(.09, .0, q.y), 0.);
-    q = vec2(p.x + t * .0036 + uPan.x * .06, y - .02 - uPan.y * .04);
+    q = vec2(p.x + t * .0036 - uPan.x * .06, y - .02 - uPan.y * .04);
     c = lage(c, uE0, vec2(q.x * .52 + u, q.y * 2.4), vec2(.010, .04), .14, smoothstep(.17, .02, q.y), 0.);
     /* Dunstmeer: weiche Decke in Perspektive, von der Sonne gestreift */
     float z = 1. / (.19 - y);
     if (y < .10) {
-      vec2 b = vec2(p.x * z + (t * .016 + uPan.x * .12) * 1.6, z * 2.1 + uPan.y * .2) * 1.3 + uSaat;
+      vec2 b = vec2(p.x * z + (t * .016 - uPan.x * .12) * 1.6, z * 2.1 - uPan.y * .2) * 1.3 + uSaat;
       float a = wolke3(b), h = a - wolke3(b + vec2(.22, .30));
       vec3 meer = mix(vec3(.70, .76, .90), vec3(.33, .48, .76), smoothstep(.10, -.50, y)) + vec3(.9, .72, .55) * clamp(h * .9, -.12, .3) + .10 * (a - .45);
       c = mix(c, mix(meer, dunst, .5 * smoothstep(-.02, .10, y)), smoothstep(.10, .03, y));
@@ -139,7 +139,7 @@ pixakuHimmel({
     /* Ballen tauchen in Reihen daraus auf, nach vorn größer und schneller, jede an anderer Stelle hoch oder versunken */
     for (int i = 0; i < 5; i++) {
       float g = float(i), m = 1. / (.36 + g * .34);
-      q = vec2(p.x + t * (.006 + .0046 * g) + uPan.x * (.08 + .04 * g), y - (.045 - .092 * g - .012 * g * g) - uPan.y * (.05 + .03 * g));
+      q = vec2(p.x + t * (.006 + .0046 * g) - uPan.x * (.08 + .04 * g), y - (.045 - .092 * g - .012 * g * g) - uPan.y * (.05 + .03 * g));
       float hub = rausch(vec2(q.x * 2.3 * m + g * 17. + uSaat, g)) - .42;
       vec2 o = vec2(q.x * .58 * m + g * .37 + u, q.y * 3.3 * m + .36 - .55 * hub);
       c = lage(c, uE1, o, vec2(.008, .05) * (.5 + .5 * m), .34 - .085 * g, max(smoothstep(.03, -.085, q.y * m + .03 * f.x), smoothstep(.36, .03, o.y + .1 * f.y)), g * .25);
