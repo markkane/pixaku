@@ -9,7 +9,7 @@ function renderGallery(){const g=store.get('gal',[]),grid=$('#galGrid');grid.inn
   g.forEach((it,i)=>{if(i&&i%per===0){const seg=document.createElement('div');seg.className='gal galSeg '+(up?'galUp':'galDn');host.append(seg);host=seg;up=!up}
     const b=document.createElement('div');b.setAttribute('role','button');b.tabIndex=0;b.className='glass gi'+(galPick&&galPick.has(it.id)?' sel':'');b.dataset.id=it.id;const cv=document.createElement('canvas');cv.className='px';paintImg(cv,galImg(it));
     b.append(cv);b.insertAdjacentHTML('beforeend',`<b>${it.name}</b><span>${it.W} × ${it.H}, ${fmt(it.time)}</span><i class="galCheck"></i>`);
-    b.onclick=()=>{if(!galPick)return openWork(it);galPick.has(it.id)?galPick.delete(it.id):galPick.add(it.id);b.classList.toggle('sel');sfx.tick();galBar()};host.append(b)});
+    b.onclick=()=>{if(!galPick)return openWork(it);galPick.has(it.id)?galPick.delete(it.id):galPick.add(it.id);b.classList.toggle('sel');PixakuKlang.knopf();galBar()};host.append(b)});
   /* Die Wand um die halbe Knicktiefe nach hinten schieben, damit sie vorn wie hinten gleich weit aus der Ebene ragt */
   const tile=grid.querySelector('.gi');grid.style.setProperty('--galZ',g.length>per&&tile?-((tile.offsetHeight+14)*3*Math.sin(Math.PI/36)/2).toFixed(1)+'px':'0px');
   grid.classList.toggle('picking',!!galPick);galFit()}

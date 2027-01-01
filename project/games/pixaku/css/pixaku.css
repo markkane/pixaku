@@ -180,3 +180,4 @@ html #game #mini{padding:4px;border-radius:9px!important}
 html #game #bubble{border-radius:9px!important;border:1px solid rgba(255,255,255,.22);background:rgba(12,19,27,.94);box-shadow:0 6px 18px rgba(0,0,0,.5);padding:6px 12px}
 html #game #bubble.ok{background:var(--mint);border-color:rgba(255,255,255,.6);box-shadow:0 0 22px rgba(79,227,193,.55)}
 html #game #bubble.no{background:var(--rose);border-color:rgba(255,255,255,.5)}
+.pxKl input{margin-top:4px}
