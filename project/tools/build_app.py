@@ -46,6 +46,10 @@ js=lambda x:json.dumps(x,ensure_ascii=False).replace('</','<\\/')
 rep('</head>',f'<script>window.SHELL_BRAND={js(brand)};window.PX_VER={js(ver)}</script>\n<script src="vendor/capacitor.js"></script>\n<script src="nativ.js"></script>\n</head>')
 if ART=='test':
     shutil.copy('app/testmeldung.js',f'{out}/testmeldung.js');rep('<script src="vendor/capacitor.js">','<script src="testmeldung.js"></script>\n<script src="vendor/capacitor.js">')
+# Bis der Look steht, bleibt die Seite in der Startfarbe, sonst blitzt beim Laden die gemeinsame Startseite der Sammlung auf. Auf die Schriften wird höchstens 0,8 Sekunden gewartet.
+rep('</head>',f"<style>html{{background:{A['farbe']}}}html:not(.bereit) body{{visibility:hidden;background:{A['farbe']}}}</style>\n</head>")
+ende='<script>{const zeigen=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add("bereit")));Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,800))]).then(zeigen,zeigen)}</script>'
+i=h.rindex('</body>');h=h[:i]+ende+'\n'+h[i:]
 rest=[u for u in re.findall(r'(?:src|href)="(https?://[^"]+)"',h)]
 assert not rest,rest
 open(f'{out}/index.html','w',encoding='utf-8').write(h)

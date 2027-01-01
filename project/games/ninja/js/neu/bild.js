@@ -1,5 +1,5 @@
-/* ================= Ninja Gewinner 2033, neue Grafik: ein ganzes Bild =================
-   ninjaNeuBild ersetzt ninjaDraw, solange in den Einstellungen nicht „Klassisch“ gewählt ist. Dazu gehören Staub, Schatten, Anzeigen und die Zeile in den Einstellungen. */
+/* ================= Ninja Gewinner 2033, Grafik: ein ganzes Bild =================
+   ninjaNeuBild zeichnet Kulisse, Parcours und Figur, dazu Staub, Schatten und Anzeigen. Wird auch für die Vorschau auf der Startseite der Sammlung benutzt. */
 const ninjaNeuBild = (() => {
   const Z = ninjaNB, { TAU, mix, clamp, misch, glow, pille } = Z
   let staub = [], vorher = null, letzte = 0, mess = [], davor = 0, schluss = false
@@ -42,7 +42,7 @@ const ninjaNeuBild = (() => {
     const h = Math.max(0, S.y - y), k = clamp(1 - h / 3.5, 0, 1); if (!k) return
     c.fillStyle = `rgba(10,4,20,${0.45 * k})`; c.beginPath(); c.ellipse(X(S.x) + u * 0.06, Y(y) + u * 0.06, u * (0.52 - 0.12 * h), u * 0.065, 0, 0, TAU); c.fill()
   }
-  /* ---------- Anzeigen: gleiche Bedeutung wie klassisch ---------- */
+  /* ---------- Anzeigen ---------- */
   function balken(G, x, y, w, h, v, f0, f1) {
     const { c } = G; c.fillStyle = Z.M.ink; pille(c, x - 3, y - 3, w + 6, h + 6); c.fill(); c.fillStyle = 'rgba(255,255,255,.16)'; pille(c, x, y, w, h); c.fill(); if (v <= 0.01) return
     const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, f0); g.addColorStop(1, f1); c.fillStyle = g; pille(c, x, y, Math.max(h, w * clamp(v, 0, 1)), h); c.fill(); c.fillStyle = 'rgba(255,255,255,.45)'; pille(c, x + h * 0.3, y + h * 0.16, Math.max(0, w * clamp(v, 0, 1) - h * 0.6), h * 0.2); c.fill()
@@ -129,12 +129,3 @@ const ninjaNeuBild = (() => {
   zeichnen.spanne = spanne
   return zeichnen
 })()
-/* Zeile in den Einstellungen. Solange „Klassisch“ gewählt ist, ändert sich für niemanden etwas. */
-const ninjaStilZeile = () => `<div class="opt col"><span><b>Grafik in Ninja Gewinner</b><small>Neu zum Ausprobieren: Fernsehstudio für Turnier und Tagesparcours, Kletterhalle fürs Training, japanischer Sonnenuntergang für Zufallsparcours.</small></span><div class="seg" style="grid-template-columns:1fr 1fr" id="ninjaStilSeg">${NINJA_STILE.map(([v, n]) => `<button data-v="${v}">${n}</button>`).join('')}</div></div>`
-function ninjaStilSetzen() { $('#ninja').classList.toggle('ninjaNeu', ninjaStil() !== 'klassisch') }
-function ninjaStilBind(s) {
-  const box = s.querySelector('#ninjaStilSeg'); if (!box) return
-  const sync = () => box.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.v === ninjaStil())); sync()
-  box.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; ninjaSave.set('stil', b.dataset.v); sfx.tick(); sync(); ninjaStilSetzen(); refreshHome() }
-}
-ninjaStilSetzen()

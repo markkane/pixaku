@@ -1,10 +1,8 @@
-/* ================= Ninja Gewinner 2033, neue Grafik: Grundlagen =================
-   Die neue Grafik zeichnet dieselben Läufe wie die klassische, nur anders. Regeln, Physik und Gelenkpunkte bleiben gleich.
-   Welche Grafik gilt, steht in den Einstellungen (ninjaStil): klassisch oder neu. Die Kulisse wählt das Spiel nach der Spielart (ninjaKulisseFuer): studio, halle oder arena.
+/* ================= Ninja Gewinner 2033, Grafik: Grundlagen =================
+   Hier wird nur gezeichnet, Regeln und Physik stehen in core.js. Die Gelenkpunkte liefern ninjaMan (game.js) und gear.js.
+   Die Kulisse wählt das Spiel nach der Spielart (ninjaKulisseFuer): studio, halle oder arena.
    Aufteilung: basis.js Farben und Zeichenhilfen, kulisse.js Hintergrund, halle.js Trainingshalle, geraete.js Hindernisse, figur.js Ninja, knall.js Buzzer-Finale, bild.js setzt alles zusammen.
    G ist überall das Bild: Zeichenfläche c, Maßstab u (Bildpunkte je Meter), X und Y rechnen Meter in Bildpunkte um, S ist der Lauf, t die Zeit. */
-const NINJA_STILE = [['klassisch', 'Klassisch'], ['neu', 'Neu']]
-const ninjaStil = () => (ninjaSave.get('stil', 'klassisch') === 'klassisch' ? 'klassisch' : 'neu')
 /* Die Kulisse folgt der Spielart: Training in der Halle, Turnier und Parcours des Tages im Fernsehstudio, alles andere in der Holzschnitt-Arena */
 const NINJA_KULISSE = { train: 'halle', prac: 'halle', own: 'halle', tour: 'studio', day: 'studio' }
 const ninjaKulisseFuer = kind => NINJA_KULISSE[kind] || 'arena'

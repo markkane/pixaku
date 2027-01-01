@@ -1,4 +1,4 @@
-/* ================= Ninja Gewinner 2033, neue Grafik: der Ninja =================
+/* ================= Ninja Gewinner 2033, Grafik: der Ninja =================
    Bleibt ein Strichmännchen, aber mit Pinselstrichen, Tuschekontur, Licht und Schatten. Die Gelenke J kommen aus dem Spiel.
    haltung() verfeinert sie nur fürs Auge: echter Laufschritt, Absprung und Landung, weiche Übergänge. Griffe bleiben, wo sie sind. */
 const ninjaFigur = (() => {
@@ -51,7 +51,7 @@ const ninjaFigur = (() => {
       if (m === 'ledge') { s = S.ls; len = ninjaLedgeLen(b); pt = b.path ? v => ninjaPathPt(b, v) : v => [b.x0 + v, b.y] }
       else { const [x0, y0, x1, y1] = b.segs[S.hj]; len = Math.hypot(x1 - x0, y1 - y0); s = S.hs * len; pt = v => [x0 + (x1 - x0) * v / len, y0 + (y1 - y0) * v / len] }
       if (V.gj !== S.hj) { V.gj = S.hj; V.gs = null }
-      /* er hängt etwas tiefer als in der klassischen Haltung, damit die Arme fast gestreckt sind */
+      /* er hängt etwas tiefer als in der Haltung aus game.js, damit die Arme fast gestreckt sind */
       const J0 = J; J = {}; for (const e of TEILE) J[e] = [J0[e][0], J0[e][1] - (HAENDE.includes(e) ? 0 : 0.11)]
       folge(s, 60); const Z2 = 1.12, q = s / Z2, A = hand(q, Z2, 0.6), B = hand(q + 0.5, Z2, 0.6), k = V.gv, sw = Math.sin(TAU * q) * k, N = { ...J }, setz = (o, d) => { const p = pt(clamp(s + o[0], 0, len)); return [p[0] + d, p[1] - 0.17 * o[1] * k] }
       N.hl = setz(A, 0.03); N.hr = setz(B, -0.03)
@@ -238,7 +238,7 @@ const ninjaFigur = (() => {
     return B.p
   }
 
-  /* ---------- Kleidung aus dem Shop: mit der klassischen Zeichnung vormalen, dann Kontur und Licht dazu ---------- */
+  /* ---------- Kleidung aus dem Shop: mit ninjaKleid vormalen, dann Kontur und Licht dazu ---------- */
   let blatt = null, umriss = null
   function aufkleber(c, u, X, Y, mitte, gross, winkel, kontur, malen) {
     const d = c.getTransform().a || 1, n = Math.ceil(gross * u * d)
@@ -280,7 +280,7 @@ const ninjaFigur = (() => {
     const dh = u * 0.022, db = u * 0.028, stoffAuf = (s, col, d, von, bis) => { c.fillStyle = misch(col, '#ffffff', 0.4); mal(c, s, d, 0, 0, von, bis); c.fillStyle = col; mal(c, s, d - u * 0.013, -rx, -ry, von, bis) }
     let hautF = haut
     if (gold) { const yt = hy - r, yb = Math.max(P(fl)[1], P(fr)[1]), m = Math.sin(t * 1.3 + hip[0] * 0.8) * 0.07, g = c.createLinearGradient(hx - u * 0.4, yt, hx + u * 0.4, yb); g.addColorStop(0, '#fffbe0'); g.addColorStop(0.17 + m, '#ffd34d'); g.addColorStop(0.33 + m, '#a8740c'); g.addColorStop(0.47 + m, '#ffeb94'); g.addColorStop(0.62 + m, '#c08a0a'); g.addColorStop(0.8 + m, '#fff3b8'); g.addColorStop(1, '#8f6206'); hautF = g }
-    const sp = (teil, mitte, gross, winkel = 0, kontur = !['stern', 'halo'].includes(L.head) || teil !== 'k') => aufkleber(c, u, X, Y, mitte, gross, winkel, kontur, (b, x, y) => ninjaBody(b, u, x, y, J, t, speed, L, F, teil)), mitteK = [(hip[0] + sh[0]) / 2, (hip[1] + sh[1]) / 2]
+    const sp = (teil, mitte, gross, winkel = 0, kontur = !['stern', 'halo'].includes(L.head) || teil !== 'k') => aufkleber(c, u, X, Y, mitte, gross, winkel, kontur, (b, x, y) => ninjaKleid(b, u, x, y, J, t, speed, L, F, teil)), mitteK = [(hip[0] + sh[0]) / 2, (hip[1] + sh[1]) / 2]
     if (['cape', 'schwert', 'zuckerstange', 'sack'].includes(L.extra)) sp('h', mitteK, 4.4)
 
     /* Kontur in Tusche unter allem */

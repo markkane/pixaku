@@ -1,4 +1,4 @@
-/* ================= Ninja Gewinner 2033, neue Grafik: Trainingshalle =================
+/* ================= Ninja Gewinner 2033, Grafik: Trainingshalle =================
    Kletterhalle am Nachmittag: hinter den Fenstern Bäume, an der Wand Kletterwände, davor Übungsgeräte und ein paar Leute beim Training.
    Unter dem Parcours liegt statt Wasser eine Grube voller Schaumstoffwürfel. */
 const ninjaHalle = (() => {

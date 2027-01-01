@@ -1,4 +1,4 @@
-/* ================= Ninja Gewinner 2033, neue Grafik: Kulissen =================
+/* ================= Ninja Gewinner 2033, Grafik: Kulissen =================
    Fernsehstudio und Holzschnitt-Arena. Beide bestehen aus Ebenen, die sich je nach Entfernung verschieden schnell verschieben.
    jubel (0 bis 1) lässt das Publikum springen, siegel ist der Text auf den Leinwänden nach dem Buzzer. */
 const ninjaKulisse = (() => {

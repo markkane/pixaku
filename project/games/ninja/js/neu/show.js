@@ -1,4 +1,4 @@
-/* ================= Ninja Gewinner 2033, neue Grafik: Showeffekte im Lauf =================
+/* ================= Ninja Gewinner 2033, Grafik: Showeffekte im Lauf =================
    Leuchtspur hinter dem Ninja, Lichtblitz beim Zugreifen, Funkenfontänen nach einem geschafften Hindernis, Laser und Lauflicht im Studio.
    Alles besteht aus vorgezeichneten Leuchtpunkten und einfachen Linien, damit es kaum Rechenzeit kostet. */
 const ninjaShow = (() => {

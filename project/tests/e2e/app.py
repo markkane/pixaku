@@ -16,11 +16,12 @@ async def main():
             if u.startswith('https://localhost/'):
                 f=os.path.join(W,u[18:].split('?')[0] or 'index.html');await (r.fulfill(path=f) if os.path.exists(f) else r.fulfill(status=404))
             else:fremd.append(u);await r.abort()
-        await c.route('**/*',netz);await pg.goto('https://localhost/');await pg.wait_for_timeout(1500)
+        await c.route('**/*',netz);await c.add_init_script('window.PX_BLITZ=[];(function f(){const h=document.getElementById("home");if(h&&getComputedStyle(h).visibility!=="hidden"&&(!document.documentElement.id||!document.documentElement.classList.contains("bereit")))PX_BLITZ.push(Math.round(performance.now()));if(performance.now()<4000)requestAnimationFrame(f)})()');await pg.goto('https://localhost/');await pg.wait_for_timeout(1500)
         ev=pg.evaluate
         async def bild(n):
             if BILD:await pg.screenshot(path=os.path.join(BILD,n+'.png'))
         check('Nur ein Spiel ist angemeldet',await ev('Shell.games.map(g=>g.id).join()')==G,await ev('Shell.games.map(g=>g.id).join()'))
+        check('Beim Laden blitzt keine fremde Startseite auf',await ev("PX_BLITZ.length===0&&document.documentElement.classList.contains('bereit')"),await ev('PX_BLITZ.slice(0,5).join()'))
         check('Die Spielauswahl ist versteckt',await ev("$('#gPrev').hidden&&$('#gNext').hidden&&$('#gDots').hidden"))
         check('Menüknöpfe sind sichtbar',await ev("[...document.querySelectorAll('.gmenu.on button')].filter(b=>b.offsetParent).length>1"));await bild('start')
         await ev('openSettings()');await pg.wait_for_timeout(300);check('Knopf für Datenschutz und Lizenzen',await ev("!!$('#oInfo')"));await ev("$('#oInfo').click()");await pg.wait_for_timeout(400)

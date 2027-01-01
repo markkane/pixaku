@@ -1,4 +1,4 @@
-/* ================= Ninja Gewinner 2033, neue Grafik: Hindernisse =================
+/* ================= Ninja Gewinner 2033, Grafik: Hindernisse =================
    Farben haben feste Bedeutung: Rot trägt (darauf steht man), Gold wird gegriffen, Grün heißt jetzt tippen.
    Alle Maße kommen aus core.js, hier wird nichts gerechnet, was das Spiel beeinflusst. */
 const ninjaGeraete = (() => {

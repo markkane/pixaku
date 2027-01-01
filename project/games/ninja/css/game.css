@@ -183,17 +183,17 @@ html.k3 #ninjaRep button{border-radius:0}
 #ninjaOwnSet .ninjaOwnCnt b{flex:1;max-width:11em;text-align:center;font:700 20px var(--body);color:#ffc857}
 html.k3 #ninjaOwnLine .ninjaOSb,html.k3 #ninjaOwnAdd,html.k3 #ninjaOwnLine .ninjaOSx{border-radius:0}
 
-/* Neue Grafik (Einstellungen): Kopfleiste und Hinweise passend zur Kulisse */
-#ninja.ninjaNeu .bar{background:linear-gradient(180deg,rgba(24,30,66,.86),rgba(8,10,28,.9));border:2px solid #060a1a;border-radius:16px;box-shadow:0 4px 0 rgba(4,6,18,.75),inset 0 2px 0 rgba(255,255,255,.2)}
-#ninja.ninjaNeu .bar .t b,#ninja.ninjaNeu .bar .n{font-family:Figtree,var(--body);font-weight:800;font-style:italic;letter-spacing:0}
-#ninja.ninjaNeu #ninjaTime{color:#f7c25a}
-#ninja.ninjaNeu #ninjaTime.ninjaLow{color:#ff6a5a}
-#ninja.ninjaNeu #ninjaHint{background:rgba(8,10,28,.88);border:2px solid #060a1a;border-radius:14px;box-shadow:0 3px 0 rgba(4,6,18,.7),inset 0 1px 0 rgba(255,255,255,.18)}
+/* Kopfleiste und Hinweise passend zur Kulisse */
+#ninja.screen .bar{background:linear-gradient(180deg,rgba(24,30,66,.86),rgba(8,10,28,.9));border:2px solid #060a1a;border-radius:16px;box-shadow:0 4px 0 rgba(4,6,18,.75),inset 0 2px 0 rgba(255,255,255,.2)}
+#ninja.screen .bar .t b,#ninja.screen .bar .n{font-family:Figtree,var(--body);font-weight:800;font-style:italic;letter-spacing:0}
+#ninja.screen #ninjaTime{color:#f7c25a}
+#ninja.screen #ninjaTime.ninjaLow{color:#ff6a5a}
+#ninja.screen #ninjaHint{background:rgba(8,10,28,.88);border:2px solid #060a1a;border-radius:14px;box-shadow:0 3px 0 rgba(4,6,18,.7),inset 0 1px 0 rgba(255,255,255,.18)}
 /* Kein Weichzeichner über dem laufenden Spiel: der müsste auf jedem Bild neu gerechnet werden */
 #ninja .bar.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,14,34,.82)}
-#ninja.ninjaNeu .bar.glass{background:linear-gradient(180deg,rgba(24,30,66,.92),rgba(8,10,28,.94))}
+#ninja.screen .bar.glass{background:linear-gradient(180deg,rgba(24,30,66,.92),rgba(8,10,28,.94))}
 /* Dunkler Rand: liegt fest über dem Bild, statt jedes Mal mitgemalt zu werden */
-#ninja.ninjaNeu::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 80% at 50% 55%,rgba(6,2,18,0) 45%,rgba(6,2,18,.5))}
-/* Neue Grafik: Kulisse auf eigener Fläche hinter dem Parcours */
+#ninja.screen::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 80% at 50% 55%,rgba(6,2,18,0) 45%,rgba(6,2,18,.5))}
+/* Kulisse auf eigener Fläche hinter dem Parcours */
 #ninjaBg{position:absolute;inset:0;width:100%;height:100%;display:none}
-#ninja.ninjaNeu #ninjaBg{display:block}
+#ninja.screen #ninjaBg{display:block}

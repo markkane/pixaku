@@ -1,4 +1,4 @@
-/* ================= Ninja Gewinner 2033, neue Grafik: Buzzer-Finale =================
+/* ================= Ninja Gewinner 2033, Grafik: Buzzer-Finale =================
    Der Schlag auf den Buzzer: Lichtblitz, Druckwelle, Kamerastoß, dann Gasflammen hinter dem Podest, Feuerwerk, Konfetti und tobendes Publikum.
    Alles rechnet sich aus der Zeit seit dem Schlag, dadurch bleibt es auf jedem Gerät gleich lang. */
 const ninjaKnall = (() => {

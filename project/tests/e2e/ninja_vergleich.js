@@ -1,6 +1,6 @@
 /* Vergleicht für jedes Gerät und jede Plattform das vorgezeichnete Bild mit dem direkt gezeichneten.
    Fehlt im vorgezeichneten Bild etwas, war sein Ausschnitt zu klein und das Gerät im Spiel ganz oder teilweise unsichtbar. */
-()=>{const Z=ninjaNB,bad={},u=30,cs=[];let n=0;const alt=ninjaSave.get('stil');ninjaSave.set('stil','neu')
+()=>{const Z=ninjaNB,bad={},u=30,cs=[];let n=0;
 for(const k of Object.keys(NINJA_KINDS))for(let s=1;s<=(k==='ladx'?8:1);s++){try{const C=ninjaPractice(k,s,s%4);if(C)cs.push([k,C])}catch(e){}}
 for(let st=0;st<6;st++)for(let s=1;s<=1;s++){try{cs.push(['tour'+st,ninjaTourCourse(st,s,false)])}catch(e){}}
 const cv=document.createElement('canvas');cv.width=900;cv.height=1500;const c=cv.getContext('2d',{willReadFrequently:true});Z.d=1
@@ -15,4 +15,4 @@ for(const [name,C] of cs){const S=ninjaNew(5,{course:C});S.freeze=0;S.bar=-1
   Z.direkt=false;n++
   let diff=0;for(let i=0;i<1500;i++)diff+=Math.max(0,r[0][1][i]-Math.max(r[1][1][i],i?r[1][1][i-1]:0,r[1][1][i+1]||0)-3)
   if(diff>12+r[0][0]*.01||(r[0][0]===0&&YY(o.y||0)>0)){const id=typ+' '+(o.kind||Object.keys(o).filter(q=>o[q]===true||q==='ramp'||q==='pole').join('+')),e=bad[id]=bad[id]||{n:0,wo:new Set,max:0};e.n++;e.wo.add(name);e.max=Math.max(e.max,diff/(r[0][0]||1))}}}
-ninjaSave.set('stil',alt||'klassisch');return {n,bad:Object.entries(bad).map(([k,v])=>v.n?[k,v.n,+v.max.toFixed(2),[...v.wo].join(' ')]:[k,[...v].join(' ')])}}
+return {n,bad:Object.entries(bad).map(([k,v])=>v.n?[k,v.n,+v.max.toFixed(2),[...v.wo].join(' ')]:[k,[...v].join(' ')])}}
