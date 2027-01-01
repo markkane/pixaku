@@ -1249,5 +1249,6 @@
   "cosmodoku.app.kopf_tag": "Fall des Tages",
   "cosmodoku.app.titel_neu": "Dein erster Dienst",
   "cosmodoku.app.text_neu": "An Bord ist etwas passiert. Die Sensoren wissen, wo jemand stand, aber nicht, wer es war. Finde es mit den Aussagen der Crew heraus.",
-  "cosmodoku.app.stand": "{n} von {m} zugeordnet"
+  "cosmodoku.app.stand": "{n} von {m} zugeordnet",
+  "cosmodoku.app.stempel": "Freigegeben"
 }

@@ -32,7 +32,11 @@
   const lesen = bau('button', 'cosmodokuLesen', esc(cosmodokuT('app.lesen')))
   lesen.className = 'gbtn'
   knoepfe.append(lesen, neu, $('#cosmodokuCont'))
-  akte.append(seite, knoepfe)
+  /* Der Schein einer Schreibtischlampe wandert langsam über die Akte und springt dorthin, wo der Finger liegt */
+  const schein = bau('div', 'cosmodokuSchein', '<i></i>')
+  schein.setAttribute('aria-hidden', 'true')
+  const lampe = schein.firstChild
+  akte.append(schein, seite, knoepfe)
   menue.append(register, akte)
   for (const d of menue.querySelectorAll('.duo')) d.remove()
   const reiter = (id, name) => {
@@ -85,7 +89,148 @@
     $('#cosmodokuContInfo').textContent = sv ? cosmodokuT('app.stand', { n: Object.keys(sv.place).length, m: def.crew.length, }) : ''
     $('#cosmodokuTodayTag').hidden = false
   }
-  neu.onclick = () => (jetzt.art === 'neu' ? cosmodokuTutStart() : cosmodokuOpen(jetzt.key))
+
+  /* ---------- Übergang: Ein Blatt wächst aus dem gedrückten Gegenstand, dahinter wechselt das Bild, dann klappt es nach oben weg ---------- */
+  const blende = bau('div', 'cosmodokuBlende')
+  blende.setAttribute('aria-hidden', 'true')
+  const stempel = bau('div', 'cosmodokuStempel', esc(cosmodokuT('app.stempel')))
+  blende.append(stempel)
+  document.body.append(blende)
+  let blaettert = false
+  function umblaettern(el, farbe, tun, vorher) {
+    if (blaettert) return
+    if (reduce) { tun(); return }
+    blaettert = true
+    const k = el.getBoundingClientRect()
+    const klein = `translate(${k.left}px,${k.top}px) scale(${k.width / innerWidth},${Math.max(0.02, Math.min(k.height, innerHeight - k.top) / innerHeight)})`
+    blende.style.setProperty('--cosmodokuB', farbe)
+    blende.style.display = 'block'
+    blende.style.transformOrigin = '0 0'
+    const zu = blende.animate([{ transform: klein, }, { transform: 'none', }], { duration: 200, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards', })
+    zu.onfinish = async () => {
+      if (vorher) await vorher()
+      try { tun() } catch (e) { console.error(e) }
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        blende.style.transformOrigin = '50% 0'
+        const auf = blende.animate([{ transform: 'perspective(1100px) rotateX(0deg)', }, { transform: 'perspective(1100px) rotateX(96deg)', }], { duration: 330, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards', })
+        auf.onfinish = () => { blende.style.display = ''; stempel.style.visibility = ''; zu.cancel(); auf.cancel(); blaettert = false }
+      }))
+    }
+  }
+  /* Die Hauptaktion legt ein Aktenblatt auf, der Stempel knallt darauf, dann klappt es auf */
+  const stempeln = () => new Promise(fertig => {
+    stempel.style.visibility = 'visible'
+    stempelKlang()
+    stempel.animate([{ transform: 'translate(-50%,-50%) rotate(-2deg) scale(2.2)', opacity: 0, }, { transform: 'translate(-50%,-50%) rotate(-9deg) scale(1)', opacity: 1, }], { duration: 110, easing: 'cubic-bezier(.6,0,.9,.5)', })
+    setTimeout(fertig, 180)
+  })
+  const oeffnen = (el, tun) => umblaettern(el, '#131d4c', tun, stempeln)
+  neu.onclick = () => oeffnen(neu, () => (jetzt.art === 'neu' ? cosmodokuTutStart() : cosmodokuOpen(jetzt.key)))
+  const weiter = $('#cosmodokuCont').onclick
+  $('#cosmodokuCont').onclick = () => oeffnen($('#cosmodokuCont'), weiter)
+  const reise = $('#cosmodokuCamp').onclick
+  $('#cosmodokuCamp').onclick = () => umblaettern($('#cosmodokuCamp'), '#f0c060', reise)
+
+  /* ---------- Antwort der Fläche ---------- */
+  let farbe = ''
+  let gerufen = -1e9
+  let nachlicht = 0
+  function druck(el, phase, x, y) {
+    const ab = phase === 'ab'
+    /* Auf dem Plan zählt jeder Tipp sofort, auch der doppelte. Dasselbe gilt fürs Blättern und für die Wahl der Person. */
+    if (ab && el.closest('#cosmodokuBoard,#cosmodokuTray,#cosmodokuTicker')) el.dataset.sofort = ''
+    const blatt = el.closest('#sheet')
+    if (blatt) { blatt.classList.toggle('cosmodokuGibtNach', ab); return }
+    if (!$('#home').classList.contains('on')) return
+    farbe = el.parentElement === register ? getComputedStyle(el).getPropertyValue('--r') : ''
+    gerufen = performance.now()
+    menue.classList.toggle('cosmodokuGibtNach', ab)
+    clearTimeout(nachlicht)
+    menue.classList.toggle('cosmodokuNachlicht', !ab)
+    if (!ab) { nachlicht = setTimeout(() => menue.classList.remove('cosmodokuNachlicht'), 500); return }
+    const k = el.getBoundingClientRect()
+    const a = akte.getBoundingClientRect()
+    lampe.style.setProperty('--cosmodokuX', Math.round(k.left + k.width * x - a.left) + 'px')
+    lampe.style.setProperty('--cosmodokuY', Math.round(Math.max(-10, k.top + k.height * y - a.top)) + 'px')
+  }
+
+  /* ---------- Klang: Papier, Schalter, Stempel ---------- */
+  let rauschen = null
+  const bereit = () => {
+    if (!S.sound) return null
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)()
+      if (AC.state === 'suspended') AC.resume()
+      if (!rauschen) {
+        rauschen = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate)
+        const w = rauschen.getChannelData(0)
+        for (let i = 0; i < w.length; i++) w[i] = Math.random() * 2 - 1
+      }
+      return AC
+    } catch (e) { return null }
+  }
+  const huelle = (ac, t, an, d, v) => {
+    const g = ac.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.linearRampToValueAtTime(v, t + an)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d)
+    g.connect(ac.destination)
+    return g
+  }
+  const ton = (f, f2, d, v, w = 0) => {
+    const ac = bereit()
+    if (!ac) return
+    const t = ac.currentTime + w
+    const o = ac.createOscillator()
+    o.frequency.setValueAtTime(f, t)
+    o.frequency.exponentialRampToValueAtTime(f2, t + d * 0.7)
+    o.connect(huelle(ac, t, 0.002, d, v))
+    o.start(t); o.stop(t + d + 0.02)
+  }
+  const reiben = (art, f, f2, d, v, an = 0.002, w = 0) => {
+    const ac = bereit()
+    if (!ac) return
+    const t = ac.currentTime + w
+    const n = ac.createBufferSource()
+    const q = ac.createBiquadFilter()
+    n.buffer = rauschen
+    q.type = art
+    q.Q.value = 0.7
+    q.frequency.setValueAtTime(f, t)
+    q.frequency.exponentialRampToValueAtTime(f2, t + d)
+    n.connect(q); q.connect(huelle(ac, t, an, d, v))
+    n.start(t, Math.random() * 0.1); n.stop(t + d + 0.02)
+  }
+  function stempelKlang() {
+    ton(118, 46, 0.2, 0.24, 0.1)
+    reiben('lowpass', 900, 200, 0.09, 0.26, 0.002, 0.1)
+    reiben('bandpass', 2400, 1300, 0.12, 0.045, 0.01, 0.2)
+  }
+  let zuletzt = -1e9
+  function klang(el, phase) {
+    zuletzt = performance.now()
+    const p = 0.94 + Math.random() * 0.12
+    const ab = phase === 'ab'
+    if (el.closest('#cosmodokuBoard')) {
+      /* Bleistift auf dem Plan */
+      if (ab) { reiben('bandpass', 3100 * p, 2200, 0.022, 0.07); ton(380 * p, 300, 0.03, 0.035) }
+    } else if (el.parentElement === register || el.matches('.cosmodokuNode,.lvb,#cosmodokuSkies button,.cosmodokuTask,#cosmodokuClue')) {
+      /* Karton rutscht im Ordner */
+      if (ab) { reiben('bandpass', 1500 * p, 900, 0.075, 0.13, 0.012); ton(190 * p, 140, 0.05, 0.07, 0.03) } else reiben('bandpass', 1300 * p, 2600, 0.09, 0.08, 0.02)
+    } else if (ab) {
+      /* Schalter: erst der Hub, dann rastet er ein */
+      ton(212 * p, 150, 0.05, 0.1)
+      reiben('bandpass', 1900 * p, 1500, 0.014, 0.11)
+      reiben('lowpass', 500, 260, 0.045, 0.12, 0.002, 0.012)
+    } else {
+      reiben('bandpass', 2900 * p, 2300, 0.011, 0.09)
+      ton(330 * p, 350, 0.035, 0.05)
+    }
+    return true
+  }
+  const tickAlt = sfx.tick
+  sfx.tick = () => { if (performance.now() - zuletzt > 320) tickAlt() }
+
   lesen.onclick = () => cosmodokuBrief(jetzt.def.key || jetzt.key)
 
   function anordnen() {
@@ -113,7 +258,11 @@
 
   Shell.look = {
     layout: anordnen,
+    druck,
+    klang,
     sheet(el) {
+      /* Wer aus einem Register kommt, trägt dessen Farbe am oberen Rand */
+      el.style.setProperty('--cosmodokuRand', farbe && performance.now() - gerufen < 700 ? farbe : 'var(--rost)')
       el.classList.toggle('cosmodokuOrt', !!el.querySelector('#cosmodokuScene'))
     },
   }

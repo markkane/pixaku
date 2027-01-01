@@ -47,7 +47,10 @@ Die Startseite ist die Titelseite des aktuellen Falls: Illustration des Orts, da
 - **Form:** Druckbogen mit Eckmarken und feinen Linien, rechte Winkel, viel Luft.
 - **Schrift:** Oxanium 700 für Titel, IBM Plex Mono für alles, was eine Messung oder Kennung ist.
 - **Farben:** Nachtblau `#0b1233`, Papierweiß `#f3efe4`, Rost `#e2683c`, Gold `#e9b949`.
-- **Bewegung:** Akten schieben sich von unten ein und liegen dann still.
+- **Bewegung:** Akten schieben sich von unten ein und liegen dann still. Ihr oberer Rand trägt die Farbe des Registers, aus dem sie kommen. Vor einem Fall wächst aus dem Knopf ein Aktenblatt, der Stempel „Freigegeben“ knallt darauf, dann klappt es nach oben auf. Die Reise öffnet sich ebenso aus ihrem Register.
+- **Drücken:** Register rutschen hinter die Akte, Tasten verlieren ihre Kante, Linientasten schlagen auf Papierweiß um, Zeilen und Aufträge auf Gold. Die Akte rückt mit, ihre Eckmarken springen auf wie ein Sucher, der Schein der Schreibtischlampe springt zum Finger, die Crew duckt sich. Auf dem Plan handelt jeder Tipp ohne Verzögerung.
+- **Klang:** Karton für Register und Karten, Schalterklick für Tasten, Bleistift auf dem Plan, Stempelschlag beim Öffnen eines Falls.
+- **Ruhe:** Kamerafahrt im Bild, der Lampenschein wandert über die Akte, die Crew bewegt sich leicht.
 
 ## Pixaku: das Fenster über dem Leuchttisch
 
