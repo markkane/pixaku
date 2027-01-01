@@ -141,7 +141,7 @@ pixakuHimmel({
       for (int i = 0; i < 3; i++) {
         float fi = float(i), tf = .05 + fi * .065;
         float fuss = -.335 - fi * .078, hoch = .27 + fi * .02;
-        vec2 u = vec2((p.x - uPan.x * tf) / (1.15 + fi * .2) + .13 + fi * .31, (p.y - uPan.y * tf - fuss) / hoch);
+        vec2 u = vec2((p.x - uPan.x * tf) / (1.15 + fi * .2) + .13 + fi * .31, (p.y - uPan.y * tf * .6 - fuss) / hoch);
         vec4 e = vec4(0.);
         if (u.y < 1.) {
           vec2 v = vec2(u.x, max(u.y, .004));
@@ -153,7 +153,7 @@ pixakuHimmel({
         e *= smoothstep(1., .985, u.y);
         c = c * (1. - e.a) + e.rgb;
         float nb = korn(vec2(p.x * .5 - uPan.x * tf * .5 + t * (.0016 + fi * .0011) + fi * .37, p.y * 1.3 + fi * .21)).r;
-        float lage = exp(-pow((p.y - uPan.y * tf - fuss - .045 + fi * .02) * 15., 2.));
+        float lage = exp(-pow((p.y - uPan.y * tf * .6 - fuss - .045 + fi * .02) * 15., 2.));
         c = mix(c, staub * (1. - fi * .33), lage * (.25 + .9 * smoothstep(.3, .75, nb)) * (.78 - fi * .18));
       }
       return c;

@@ -170,6 +170,9 @@ pixakuHimmel({
         float n1 = korn(vec2(x * .21 + w * .12, fi * .31 + w * .10)).b, n2 = korn(vec2(x * .55 - w * .16, .6 + fi * .23 + w * .13)).b;
         float fuss = (i == 0 ? -.01 : i == 1 ? .235 : .12) + (n1 - .5) * (i == 2 ? .80 : .50) + (n2 - .5) * .22 + .03 * sin(x * 5. + w * 2.3);
         float h = p.y - fuss, dicht = .75 + 1.3 * smoothstep(.25, .8, korn(vec2(x * .42 + w * .2, .15 + fi * .4)).b);
+        /* weicher Schein um den Vorhang; unter dem Saum gibt es keine Strahlen zu rechnen */
+        c += vec3(.05, .34, .28) * exp(-h * h * 26.) * dicht * .15;
+        if (h < -.02) continue;
         vec2 st = vec2(x * 1.5 + n2 * .35 + w * .10, .4 * fi + w * .22 + h * .05);
         float s1 = korn(st).r, s2 = korn(st * vec2(3.4, 1.) + .3).r, strahl = .25 + 1.25 * s1 * s1 + .75 * s2 * s2 * s1;
         float lang = .085 + .20 * s1 * dicht * .7;
@@ -179,8 +182,6 @@ pixakuHimmel({
         f = mix(f, vec3(.80, .30, .62), smoothstep(.24, .42, h) * .6);
         f = mix(vec3(.80, .46, .62), f, smoothstep(-.012, .022, h));
         c += f * i0 * (i == 0 ? .50 : i == 1 ? .46 : .17);
-        /* weicher Schein um den Vorhang */
-        c += vec3(.05, .34, .28) * exp(-h * h * 26.) * dicht * .15;
       }
       return c;
     }

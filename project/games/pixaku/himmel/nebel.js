@@ -71,7 +71,7 @@ pixakuHimmel({
       float hoch = -.44 + .235 * exp(-pow(abs(x + .115) * 17., 3.)) + .13 * exp(-pow(abs(x - .05) * 24., 3.)) + .19 * exp(-pow(abs(x - .19) * 17., 3.)) + .17 * smoothstep(.27, .6, abs(x)) * (.5 + .5 * sin(x * 13.));
       vec3 g = gas(q * 1.25 + sw + sv), f = gas(q * vec2(3.1, 2.6) + sw * 3. + sv);
       float n = g.r * .8 + f.r * .42 + f.g * .16 - .22;
-      return n * 1.15 + clamp((hoch - y) * 3.6, -.85, .5) - .28;
+      return n * 1.15 + clamp((hoch - y) * (y > hoch ? 7. : 3.6), -1.3, .5) - .28;
     }
     vec3 szene(vec2 p, vec2 s, float t) {
       float saat = fract(uSaat * .137), z = t * .0011;
