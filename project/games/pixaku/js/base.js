@@ -7,7 +7,9 @@ const DIFFS=[
 const SCENES=[{id:'pixling',name:'Pixling',gen:(S,r)=>pixling(S,S,r)},{id:'mosaik',name:'Mosaik',gen:(S,r)=>mosaic(S,S,r)},{id:'sunset',name:'Abendsee',gen:sceneSunset},
  {id:'planet',name:'Ringplanet',gen:scenePlanet},{id:'skyline',name:'Nachtstadt',gen:sceneSkyline},{id:'mandala',name:'Mandala',gen:sceneMandala},
  {id:'synth',name:'Neonsonne',gen:sceneSynth},{id:'palme',name:'Palmeninsel',gen:scenePalm},{id:'gipfel',name:'Gipfel',gen:sceneGipfel},{id:'turm',name:'Leuchtturm',gen:sceneLeuchtturm},{id:'bogen',name:'Regenbogen',gen:sceneRegenbogen},{id:'riff',name:'Riff',gen:sceneRiff},
- {id:'wueste',name:'Wüste',gen:sceneWueste},{id:'vulkan',name:'Vulkan',gen:sceneVulkan},{id:'polar',name:'Polarlicht',gen:scenePolarlicht},{id:'ballons',name:'Ballons',gen:sceneBallons},{id:'kacheln',name:'Kacheln',gen:sceneKacheln},{id:'wellen',name:'Wellen',gen:sceneWellen}];
+ {id:'wueste',name:'Wüste',gen:sceneWueste},{id:'vulkan',name:'Vulkan',gen:sceneVulkan},{id:'polar',name:'Polarlicht',gen:scenePolarlicht},{id:'ballons',name:'Ballons',gen:sceneBallons},{id:'kacheln',name:'Kacheln',gen:sceneKacheln},{id:'wellen',name:'Wellen',gen:sceneWellen},
+ /* Weitere Szenen aus szenen.js. Neue immer hinten anhängen, das Tagesrätsel mit Sonderregel zieht nur aus den alten */
+ ...PIXAKU_SZENEN];
 const SIZES=[6,8,10,12,16,20,24,32,48,64,100,150,200];
 let cfg=Object.assign({motif:'katze',size:3,diff:'normal',pal:'orig'},store.get('cfg',{}));
 let uploadSrc=null,seed=(Math.random()*2**32)>>>0;
