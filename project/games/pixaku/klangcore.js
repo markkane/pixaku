@@ -50,6 +50,8 @@ function pixakuReibt(m, ton) {
 /* Akkord auf einer Stufe als Tonklassen 0 bis 11, Grundton zuerst. Terzen werden geschichtet, was sich reibt, fällt weg. */
 function pixakuAkkord(m, stufe) {
   const s = PIXAKU_LEITER[m.leiter], out = []
+  /* Reibt sich schon der Grundton (etwa die große Sexte im Dorischen), steht der Dreiklang eine Terzverwandte weiter */
+  while (pixakuReibt(m, m.ton + s[stufe])) stufe = (stufe + 4) % 7
   for (const d of [0, 2, 4, 8, 6]) {
     const k = (m.ton + s[(stufe + d) % 7]) % 12
     if (d && pixakuReibt(m, k)) continue
@@ -62,7 +64,7 @@ function pixakuAkkord(m, stufe) {
 /* Eine Tonklasse in die Oktave ab lo legen */
 const pixakuLege = (k, lo) => lo + ((((k - lo) % 12) + 12) % 12)
 /* Fläche: alle Stimmen in derselben Oktave, dadurch bewegen sie sich beim Wechsel von selbst nur wenig */
-const pixakuFlaeche = ks => ks.map(k => pixakuLege(k, 52)).sort((a, b) => a - b)
+const pixakuFlaeche = ks => ks.map(k => pixakuLege(k, 54)).sort((a, b) => a - b)
 const pixakuBass = k => pixakuLege(k, 36)
 
 /* ---------- Das Pixaku-Thema ---------- */
@@ -70,7 +72,7 @@ const PIXAKU_THEMA = [
   /* Motiv: dreimal hinauf (Pi-xa-ku), dann zurück */
   [2, 3, 5, 4, 3], [2, 3, 5, 7, 6, 5, 4], [3, 4, 2, 1, 0],
   /* Antwort: dasselbe aus dem Schatten, steigt weiter und bleibt offen stehen */
-  [4, 5, 7, 6, 4], [4, 5, 6, 8, 7, 6, 5], [6, 5, 4, 3, 6],
+  [3, 5, 7, 6, 4], [3, 5, 6, 8, 7, 6, 5], [6, 5, 4, 3, 6],
   /* Steigerung bis zum höchsten Ton, dann heim */
   [5, 7, 8, 9, 8], [7, 8, 10, 9, 8, 7, 6], [5, 6, 4, 3, 5],
 ]
@@ -181,7 +183,7 @@ const PIXAKU_RHYTHMUS = [
    Rollen: pad, bass, zupf, glocke, lied, zweit. farbe: Ton außerhalb der fünf Thementöne, schweigt, solange jemand das Thema spielt. */
 function pixakuAbschnitt(id, saat, nr, ort = 'menue') {
   const m = pixakuStimmung(id), B = m.schlaege, art = pixakuArt(ort, saat, nr), z = mulberry32(hashStr([saat, m.id, ort, nr].join('/'))), E = [], spiel = ort !== 'menue'
-  const dazu = (t, r, n, l, v, farbe) => E.push({ t, r, n, l, v: v * (.9 + z() * .2), farbe: !!farbe })
+  const dazu = (t, r, n, l, v, farbe) => t < 8 * B && E.push({ t, r, n, l, v: v * (.9 + z() * .2), farbe: !!farbe })
   /* Harmonien je Takt. Nie zweimal dieselbe Folge hintereinander, der Bogen endet auf der ersten Stufe. */
   const wahl = k => hashStr([saat, m.id, 'folge', Math.floor(k / m.folgen.length)].join('/')) + k
   const folge = m.folgen[wahl(nr) % m.folgen.length]

@@ -62,7 +62,7 @@ function pixakuWerk(ac) {
      Flächen laufen gemeinsam durch ein weiches Filter und zwei langsam wandernde Verzögerungen: das gibt Breite, ohne Stimmen zu kosten. */
   let sammeln = null
   function buehne() {
-    const ort = knoten(0), pad = knoten(1), padFilter = filter('lowpass', 1100, .3), lfo = [], weg = [ort, pad, padFilter], quellen = new Set()
+    const ort = knoten(0), pad = knoten(1), padFilter = filter('lowpass', 1400, .3), lfo = [], weg = [ort, pad, padFilter], quellen = new Set()
     const schwingung = (f, tiefe, ziel) => {
       const o = ac.createOscillator(), t = knoten(tiefe)
       o.frequency.value = f
@@ -103,8 +103,8 @@ function pixakuWerk(ac) {
     return ac.createPeriodicWave(r, i, { disableNormalization: true })
   }
   const WELLEN = {
-    glas: welle([1, .1, .22, .02, .05]),
-    weit: welle([1, .28, .06, .05]),
+    glas: welle([1, .28, .3, .06, .09]),
+    weit: welle([1, .42, .14, .1, .04]),
     warm: welle([1, .42, .2, .1, .06, .03]),
     chor: welle([.9, .5, .34, .08, .1, .07]),
     bass: welle([1, .36, .13, .04]),
@@ -195,7 +195,7 @@ function pixakuWerk(ac) {
     glocke(n, t, l, v, ziel, x) {
       const f = pixakuHz(n), o = stelle(ziel, x), hoch = Math.min(1, 700 / f)
       ton(f, t, 2.3 * Math.pow(hoch, .35), v * .5, o, { a: .007 })
-      ton(f * 2.756, t, .5, v * .075 * hoch, o)
+      ton(f * 2.756, t, .5, v * .12 * hoch, o)
       if (f < 900) ton(f * 2, t, .9, v * .06, o, { a: .01 })
     },
     vibra(n, t, l, v, ziel, x) {
@@ -286,7 +286,7 @@ function pixakuWerk(ac) {
     const l = e.l * schlag
     sammeln = B.quellen
     if (e.r === 'pad') flaeche(B.pad, m.flaeche, e.n, t, l, e.v * PEGEL[m.flaeche])
-    else if (e.r === 'bass') INSTR.bass(e.n, t, l, e.v * .17, B.ort)
+    else if (e.r === 'bass') INSTR.bass(e.n, t, l, e.v * .12, B.ort)
     else {
       const leise = e.r === 'zupf' || e.r === 'glocke', name = e.r === 'glocke' ? 'glocke' : m[e.r]
       INSTR[name](e.n, t, l, e.v * (leise ? .15 : .25) * (name === 'hauch' ? .8 : 1), B.ort, SEITE[e.r] * (leise ? zufall() * 2 - 1 : 1))
@@ -323,7 +323,7 @@ function pixakuWerk(ac) {
       const voll = Math.min(4, (s.anzahl > 4 ? 1 : 0) + (k > .25 ? 1 : 0) + (k > .5 ? 1 : 0) + (s.takt ? 1 : 0) + (s.letzter && s.anzahl > 3 ? 1 : 0))
       mit.slice(0, voll).forEach((a, i) => kelch(a, t + .012 + i * .014, .25 - i * .035, (i % 2 ? .5 : -.5) * .8, 1.4))
       if (k > .38 || s.durchgang) kelch(n + 12 > 91 ? n : n + 12, t + .03, .085, -x, .9)
-      if ((s.letzter && s.anzahl > 4) || (k > .6 && s.k === 0)) INSTR.bass(pixakuBass(klassen[0]), t, 1, .32, fx)
+      if ((s.letzter && s.anzahl > 4) || (k > .6 && s.k === 0)) INSTR.bass(pixakuBass(klassen[0]), t, 1, .2, fx)
       /* Im Rhythmus: Echo auf halbem und ganzem Schlag des Spielers */
       if (s.takt) {
         const h = s.takt > .55 ? s.takt / 2 : s.takt
@@ -382,7 +382,7 @@ function pixakuWerk(ac) {
         stein(n, tt, ende ? 20 : 3, ende ? .5 : .36, u * 1.2 - .6, { ohne: !ende })
         pixakuMitklang(m, n, klassen, ende ? 4 : N > 5 ? 2 : 1).forEach((a, j) => kelch(a, tt + j * .016, ende ? .24 : .14, j % 2 ? .6 : -.6, ende ? 2.6 : 1))
         if (ende) {
-          INSTR.bass(pixakuBass(klassen[0]), tt, 2, .42, fx);
+          INSTR.bass(pixakuBass(klassen[0]), tt, 2, .3, fx);
           [5, 7, 8, 10].forEach((g, j) => kelch(pixakuTon(m, g), tt + .12 + j * .1, .1, j * .4 - .6, 2))
         }
       })
@@ -428,8 +428,8 @@ const PixakuKlang = (() => {
     if (!W) return
     const v = pixakuKlangWahl(), t = AC.currentTime
     W.haupt.gain.setTargetAtTime(S.sound ? 1 : 0, t, .03)
-    W.fx.gain.setTargetAtTime(kurve(v.fx, 1.43), t, weich)
-    W.mus.gain.setTargetAtTime(kurve(v.mus, 3.6), t, weich)
+    W.fx.gain.setTargetAtTime(kurve(v.fx, 1.18), t, weich)
+    W.mus.gain.setTargetAtTime(kurve(v.mus, 2.1), t, weich)
   }
   /* Ohne Berührung gibt der Browser keinen Ton frei, vorher wird auch nichts gebaut */
   function bereit() {
@@ -439,8 +439,8 @@ const PixakuKlang = (() => {
       if (!W) {
         W = pixakuWerk(AC)
         const v = pixakuKlangWahl()
-        W.fx.gain.value = kurve(v.fx, 1.43)
-        W.mus.gain.value = kurve(v.mus, 3.6)
+        W.fx.gain.value = kurve(v.fx, 1.18)
+        W.mus.gain.value = kurve(v.mus, 2.1)
         W.haupt.gain.value = 1
       }
       if (AC.state !== 'running') AC.resume().catch(() => {})
@@ -498,7 +498,7 @@ const PixakuKlang = (() => {
     const fluss = serie.laeuft(jetzt)
     if (L.fluss !== fluss) {
       L.fluss = fluss
-      L.B.padFilter.frequency.setTargetAtTime(fluss ? 1500 : 1100, jetzt, 1.5)
+      L.B.padFilter.frequency.setTargetAtTime(fluss ? 1900 : 1400, jetzt, 1.5)
     }
     for (let schutz = 0; schutz < 400; schutz++) {
       const T = L.teil, s = T.schlag, taktAb = L.ab + L.takt * T.m.schlaege * s, e = T.E[L.i], eAb = e ? L.ab + e.t * s : Infinity
