@@ -123,8 +123,7 @@ body.drin main { transform: scale(.94); opacity: 0; pointer-events: none; }
       neighbours(true)
       soundDown(i)
     })
-    tile.addEventListener('click', event => {
-      event.preventDefault()
+    const go = () => {
       if (current || tile.wait) return
       const shown = held ? performance.now() - held.time : SHORTEST
       tile.wait = true
@@ -137,6 +136,12 @@ body.drin main { transform: scale(.94); opacity: 0; pointer-events: none; }
           location.hash = tile.hash
         }, RELEASE)
       }, Math.max(0, SHORTEST - shown))
+    }
+    /* Die Aktion hängt am Loslassen: Nach langem Halten schickt ein Handy keinen Klick mehr */
+    tile.addEventListener('pointerup', () => held?.tile === tile && go())
+    tile.addEventListener('click', event => {
+      event.preventDefault()
+      if (!event.detail) go()
     })
     tile.addEventListener('dragstart', event => event.preventDefault())
     tile.addEventListener('contextmenu', event => event.preventDefault())
@@ -146,10 +151,6 @@ body.drin main { transform: scale(.94); opacity: 0; pointer-events: none; }
     const { r, } = held
     if (event.clientX < r.left - 14 || event.clientX > r.right + 14 || event.clientY < r.top - 14 || event.clientY > r.bottom + 14) letGo()
   })
-  addEventListener('pointerup', () => setTimeout(() => {
-    /* Ohne folgenden Klick, etwa nach einem kleinen Wischer, kommt die Kachel einfach wieder hoch */
-    if (held && !held.tile.wait) letGo()
-  }, 60))
   addEventListener('pointercancel', letGo)
   addEventListener('blur', letGo)
 

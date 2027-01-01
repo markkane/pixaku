@@ -433,6 +433,8 @@ function pixakuFensterGL(cv) {
 
   return {
     male, szene: szeneBauen,
+    /* Wartet, bis die Grafik wirklich fertig gerechnet hat. Nur zum Messen, sonst bremst es. */
+    abwarten() { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)) },
     get szeneFertig() { return !!(szene && szene.ziel) },
     groesse(w, h, d, s) {
       const nw = Math.max(2, Math.round(w * d))

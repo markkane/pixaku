@@ -49,7 +49,7 @@ async def main():
       await k.scroll_into_view_if_needed()
       r = await k.bounding_box()
       await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': r['x'] + 120, 'y': r['y'] + 60}]})
-      await pg.wait_for_timeout(260)
+      await pg.wait_for_timeout(1000 if g == 'quest' else 260)
       check(f'{g}: Kachel gibt unter dem Finger nach, öffnet aber noch nicht', await pg.evaluate(f"document.querySelector('nav a[href=\"#{g}\"]').classList.contains('druck') && !location.hash.slice(1).includes('{g}')"))
       await bild(f'{g}-1-gedrueckt')
       await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})

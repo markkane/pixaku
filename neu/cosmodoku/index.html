@@ -1653,6 +1653,7 @@ const Druck = (() => {
   let halt = null
   let offen = null
   let echt = false
+  let erledigt = 0
 
   const melde = (el, phase, x, y) => {
     const look = Shell.look
@@ -1691,6 +1692,7 @@ const Druck = (() => {
   }
 
   const ab = e => {
+    erledigt = 0
     fertig()
     if (halt) weg()
     if (e.button || !e.isPrimary || !e.target.closest) return
@@ -1730,19 +1732,20 @@ const Druck = (() => {
     const sofort = el.matches(DRUCK_SOFORT)
     if (!rest) lass(el, 'auf')
     else setTimeout(() => lass(el, 'auf'), rest)
-    /* Der Klick des Browsers folgt gleich nach diesem Ereignis und wird unten abgefangen */
-    if (!sofort) el.druckRest = rest + DRUCK_LOS
+    /* Die Aktion hängt am Loslassen und nicht am Klick des Browsers: Nach langem Halten schickt ein Handy keinen Klick mehr.
+       Kommt der echte Klick noch, wird er verschluckt, auch wenn inzwischen etwas anderes unter dem Finger liegt. So läuft jede Aktion genau einmal. */
+    erledigt = performance.now() + 700
+    offen = { el, ziel: e.target, x: e.clientX, y: e.clientY, uhr: setTimeout(fertig, sofort ? 0 : rest + DRUCK_LOS), }
   }, true)
   addEventListener('click', e => {
-    if (echt || !e.isTrusted || !e.detail || !e.target.closest) return
-    const el = e.target.closest(DRUCK_WAHL)
-    if (!el || !el.druckRest) return
-    const frist = el.druckRest
-    el.druckRest = 0
+    if (echt || !e.isTrusted || !e.detail || performance.now() > erledigt) return
+    erledigt = 0
     e.preventDefault()
     e.stopImmediatePropagation()
-    fertig()
-    offen = { el, ziel: e.target, x: e.clientX, y: e.clientY, uhr: setTimeout(fertig, frist), }
+  }, true)
+  /* Langes Halten darf kein Menü des Browsers öffnen */
+  addEventListener('contextmenu', e => {
+    if (halt || e.target.closest?.(DRUCK_WAHL)) e.preventDefault()
   }, true)
 
   return {

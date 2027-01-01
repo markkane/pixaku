@@ -299,7 +299,32 @@
     return h < 5 || h > 20 ? 'polar' : h < 9 ? 'herbst' : h < 17 ? 'wolken' : 'meer'
   }
 
-  let guete = Math.min(1.75, devicePixelRatio || 1)
+  /* Auflösung des Fensters in Stufen. Der Start ist vorsichtig, dann wird gemessen, wie lange die Grafik wirklich braucht, und passend gewählt.
+     Die letzte Stufe ist das ruhende Fenster für sehr schwache Geräte: Es wird nur neu gemalt, wenn ein Finger etwas bewegt. Die Stufe wird gemerkt. */
+  const GUETE = [1.75, 1.3, 0.9, 0.6]
+  const STAND = GUETE.length - 1
+  const gemerkt = store.get('fensterstufe', -1)
+  let guteStufe = GUETE[gemerkt] ? gemerkt : 2
+  let guete = Math.min(GUETE[guteStufe], devicePixelRatio || 1)
+  let proben = []
+  function stufeSetzen(n) {
+    proben = null
+    store.set('fensterstufe', n)
+    if (n === guteStufe) return
+    guteStufe = n
+    guete = Math.min(GUETE[n], devicePixelRatio || 1)
+    anordnen()
+  }
+  /* Die ersten Bilder messen: Bild 1 und 2 enthalten das Übersetzen, die nächsten vier zählen */
+  function probe(ms) {
+    proben.push(ms)
+    if (proben.length > 1 && ms > 250) return stufeSetzen(STAND)
+    if (proben.length < 6) return
+    const kosten = proben.slice(2).sort((a, b) => a - b)[1]
+    const je = kosten / (guete * guete)
+    const passt = GUETE.findIndex((g, i) => i < STAND && je * Math.min(g, devicePixelRatio || 1) ** 2 < 15)
+    stufeSetzen(passt >= 0 ? passt : kosten > 70 ? STAND : 2)
+  }
   function anordnen() {
     for (const s of scheiben) s.el.style.transform = ''
     hero.style.transform = ''
@@ -493,21 +518,24 @@
     const d = letzte ? now - letzte : 32
     if (!volle && d < 31) return
     /* Zu langsam? Dann in Stufen weniger Bildpunkte, das Glas verzeiht es */
-    if (d < 300 && GLF && aufbau.fertig) {
-      mess.push(d)
-      if (mess.length >= 50) {
-        if (mess.sort((a, b) => a - b)[25] > 44 && guete > 0.8) {
-          guete *= 0.72
-          anordnen()
-        }
+    if (GLF && !proben && guteStufe < STAND && aufbau.fertig) {
+      mess.push(Math.min(d, 1000))
+      const lahm = mess.length >= 6 && mess.slice(-6).every(x => x > 150)
+      if (lahm || mess.length >= 50) {
+        if (lahm || mess.sort((a, b) => a - b)[25] > 44) stufeSetzen(lahm ? STAND : guteStufe + 1)
         mess.length = 0
       }
     }
     letzte = now
     zeit += Math.min(0.1, d / 1000)
+    const ab = performance.now()
     volle = bild(now, Math.min(50, d))
+    if (GLF && proben) {
+      GLF.abwarten()
+      probe(performance.now() - ab)
+    }
     /* Bei reduzierter Bewegung bleibt es bei diesem einen Bild */
-    if (reduce) {
+    if (reduce || (guteStufe === STAND && !proben && !volle)) {
       cancelAnimationFrame(raf)
       raf = 0
       letzte = 0
@@ -1035,7 +1063,7 @@
     if (!home.classList.contains('on')) return
     refreshHome()
     /* Die Landschaft erst nach dem Aufbau holen, damit die ersten Bilder flüssig laufen */
-    setTimeout(() => { if (GLF) GLF.szene(szene()) }, reduce ? 50 : 950)
+    setTimeout(() => { if (GLF && guteStufe < STAND) GLF.szene(szene()) }, reduce ? 50 : 950)
   }
   if (document.fonts && document.fonts.status !== 'loaded') Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 600))]).then(los)
   else los()
