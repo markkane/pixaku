@@ -119,6 +119,8 @@ async def main():
         check('Ninja: Ohne Leben zeigt das Turnier Ausgeschieden',await ev("sheetOpen&&$('#sheet').textContent.includes('Ausgeschieden')"));await ev("closeSheet()");await pg.click('#ninjaBack');await wait(300)
         await ev("ninjaSave.set('xp',{xp:100,all:100,sk:{}});refreshHome()");await wait(300);await pg.click('#ninjaLookBtn');await wait(400);await pg.click('#ninjaEdSk');await wait(400);await pg.click('#ninjaSk [data-sk="kraft"]');await wait(400)
         check('Ninja: Fähigkeit verbessern kostet Erfahrung und wirkt im Spiel',await ev("ninjaXp().sk.kraft===1&&ninjaXp().xp===70&&$('#sheet').textContent.includes('Stufe 1 von 10')"));await ev("closeSheet()");await wait(300)
+        h=await ev("(()=>{try{ninjaShop()}catch(e){return[String(e)]}const n=[...document.querySelectorAll('#sheet canvas')].map(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0));closeSheet();return[n.length,NINJA_SHOP.length,n.every(Boolean)]})()");await wait(400)
+        check('Ninja: Der Shop zeigt jedes Kleidungsstück an der Figur',len(h)==3 and h[0]>=h[1] and h[2],h)
         await pg.click('#ninjaTrain');await wait(400);await pg.click('#ninjaPrac [data-k="wall"]');await wait(3600)
         for _ in range(40):
             await wait(100)

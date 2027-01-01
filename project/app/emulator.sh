@@ -7,9 +7,12 @@ adb install -r "$APK" || exit 1
 adb shell settings put global hide_error_dialogs 1
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
 adb logcat -c
-node app/pruefen.mjs "$ID" || FEHLER=1
+node app/pruefen.mjs "$ID" "$OUT" || FEHLER=1
+# Ist das simulierte Handy weg, fehlen Bild und Absturzprotokoll. Das darf nicht als bestanden gelten.
+timeout 60 adb wait-for-device || FEHLER=1
 adb exec-out screencap -p > "$OUT/start.png"
 adb logcat -d > "$OUT/logcat.txt"
+[ -s "$OUT/start.png" ] && [ -s "$OUT/logcat.txt" ] || { echo "FEHLER Bild oder Protokoll fehlt"; FEHLER=1; }
 adb shell dumpsys package "$ID" | grep -E "versionName|targetSdk" | head -2
 if grep -E "FATAL EXCEPTION|ANR in $ID" "$OUT/logcat.txt"; then FEHLER=1; fi
 exit "${FEHLER:-0}"

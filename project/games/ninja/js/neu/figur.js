@@ -333,7 +333,7 @@ const ninjaFigur = (() => {
 
     /* vorderer Arm */
     c.fillStyle = M.ink; mal(c, armV, o * 0.75); if (oben && !ohneArm) mal(c, armV, o * 0.75 + dh, 0, 0, 0, ab); licht(armV); if (oben && !ohneArm) { stoffAuf(armV, oben, dh, 0, ab); if (L.top === 'nikolaus') { c.fillStyle = '#f4f7fb'; mal(c, armV, dh * 1.7, 0, 0, 9, 10) } }
-    if (L.extra === 'schal') sp('v', mitteK, 4.4); else if (['schnee', 'glitzer', 'lichter'].includes(L.extra) || gold) ninjaBody(c, u, X, Y, J, t, speed, L, F, 'v')
+    if (L.extra === 'schal') sp('v', mitteK, 4.4); else if (['schnee', 'glitzer', 'lichter'].includes(L.extra) || gold) ninjaKleid(c, u, X, Y, J, t, speed, L, F, 'v')
   }
   return { zeichnen }
 })()

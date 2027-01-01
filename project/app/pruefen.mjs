@@ -1,5 +1,6 @@
 /* Prüft die laufende Android-Testversion von innen über die Entwicklerschnittstelle der Webansicht. Aufruf durch app/emulator.sh. */
 import { execFileSync, } from 'node:child_process'
+import { existsSync, readFileSync, writeFileSync, } from 'node:fs'
 
 const id = process.argv[2]
 const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', }).trim()
@@ -82,6 +83,21 @@ for (let round = 1; round <= 5; round++) {
   if (!closed) console.log('   ', { before, after: focus(), events, tiefe: await run('navDepth'), sichtbar: await run('document.visibilityState'), })
 }
 check('Und bleibt auf der Startseite', await run("$('#home').classList.contains('on')") === true)
+
+/* Die Szenen der Storebilder auch hier durchspielen: So laufen die Grafikprogramme in der echten Webansicht des Handys */
+const scenes = `games/${process.env.SPIEL}/app/szenen.json`
+if (existsSync(scenes)) {
+  for (const { name, js, warten = 3000, } of JSON.parse(readFileSync(scenes, 'utf8')).szenen.filter(scene => scene.js)) {
+    adb('shell', 'am', 'force-stop', id)
+    launch()
+    run = await ready()
+    await run(`${js};0`)
+    await sleep(warten + 4000)
+    const rate = await run('new Promise(r=>{let n=0;const t=performance.now(),f=()=>{n++;performance.now()-t>3000?r(Math.round(n/3)):requestAnimationFrame(f)};f()})')
+    check(`Szene ${name} läuft ohne Fehler`, await run('PX_FEHLER.length') === 0, `${rate} Bilder pro Sekunde ${await run('PX_FEHLER.join()')}`)
+    writeFileSync(`${process.argv[3]}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 3e7, }))
+  }
+}
 
 /* Zweitkopie der Spielstände */
 await run("store.set('pruefwert',42)")
