@@ -11,9 +11,9 @@ function pixakuBallen(c, w, h, z, wurzeln) {
     for (let j = y0; j <= y1; j++) {
       const dy = j - y
       for (let i = x0; i <= x1; i++) {
-        const dx = i - x, d = dx * dx + dy * dy
-        if (d >= r2) continue
-        const s = Math.sqrt(r2 - d), k = j * w + ((i % w) + w) % w, a = Math.min(1, s / r / weich)
+        const dx = i - x, d = dx * dx + dy * dy, k = j * w + (i < 0 ? i + w : i >= w ? i - w : i)
+        if (d >= r2 || (zc + r <= tief[k] && deckung[k] === 1)) continue
+        const s = Math.sqrt(r2 - d), a = Math.min(1, s / r / weich)
         if (a > deckung[k]) deckung[k] = a
         if (zc + s <= tief[k]) continue
         tief[k] = zc + s
