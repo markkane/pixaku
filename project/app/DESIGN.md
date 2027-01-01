@@ -23,7 +23,10 @@ Der eigene Ninja steht im Scheinwerfer auf der Startplattform, und deren Stirnse
 - **Form:** schräge Schnitte wie bei Startnummern, keine Rundung. Das übrige Menü sind durchgehende Bahnen mit Linien.
 - **Schrift:** Saira Extra Condensed 800, schräg gestellt, sehr groß.
 - **Farben:** Nacht `#0a0820`, Hallenviolett `#1a1150`, Traverse `#6b56d8`, Gold `#ffc23d` für den Start, Stirnband `#ff4b3e`.
-- **Bewegung:** Blätter fahren von rechts wie eine Seitenwand herein. Ergebnisse hängen als Anzeigetafel an zwei Seilen von der Decke. Beim Start läuft der Ninja los.
+- **Bewegung:** Blätter fahren von rechts wie eine Seitenwand herein. Ergebnisse hängen als Anzeigetafel an zwei Seilen von der Decke.
+- **Drücken:** Alles ist Tafel mit Dicke. Die Startplatte fährt 9 px in ihren Sockel, die Plattform sinkt mit, der Ninja geht in die Hocke und springt beim Loslassen ab. Danach wächst die Platte über das Bild und fährt als Tor nach oben weg. Auf einer Bahn geht unter dem Finger Licht an, die Scheinwerfer schwenken dorthin, der Ninja zeigt hinunter, beim Turnier gehen die Ringe des Turms an. Die Anzeigetafel schwingt an ihren Seilen zur gedrückten Seite.
+- **Klang:** dumpfer Schlag auf Tatami und Holz, am Startknopf dazu gedämpftes Metall und beim Absprung ein leiser Gong.
+- **Ruhe:** Staub im Lichtkegel, wiegende Leuchtstäbe, alle neun Sekunden macht sich der Ninja warm.
 
 ## Pias Quest: schwebende Inseln
 
