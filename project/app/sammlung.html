@@ -22,7 +22,7 @@ nav a::before { content: ''; position: absolute; inset: 0 0 calc(var(--tiefe) * 
 nav a > span { position: absolute; inset: 0; border-radius: 16px; overflow: hidden; background: var(--farbe); transition: transform .26s cubic-bezier(.3, 1.9, .5, 1); }
 nav a > span::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .34), inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 -2px 0 rgba(0, 0, 0, .28); transition: box-shadow .2s; }
 nav a > span::before { content: ''; position: absolute; z-index: 1; inset: 0; opacity: 0; transition: opacity .3s; background: radial-gradient(circle 210px at calc(var(--dx, .5) * 100%) calc(var(--dy, .5) * 100%), rgba(255, 255, 255, .5), rgba(255, 255, 255, .1) 55%, transparent); }
-nav img { position: absolute; inset: -3%; width: 106%; height: 106%; object-fit: cover; transition: transform .4s cubic-bezier(.2, .8, .3, 1); pointer-events: none; animation: ziehen 17s ease-in-out infinite alternate; }
+nav img { position: absolute; inset: -3%; width: 106%; height: 106%; object-fit: cover; object-position: 50% 18%; transition: transform .4s cubic-bezier(.2, .8, .3, 1); pointer-events: none; animation: ziehen 17s ease-in-out infinite alternate; }
 nav a:nth-child(2n) img { animation-duration: 21s; animation-direction: alternate-reverse; }
 @keyframes ziehen { from { translate: -1.1% -.6%; } to { translate: 1.1% .6%; } }
 body.drin nav img { animation-play-state: paused; }
