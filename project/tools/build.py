@@ -8,7 +8,7 @@ NUR=sys.argv[sys.argv.index('--nur')+1] if '--nur' in sys.argv else None
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'));os.chdir(ROOT)
 rd=lambda p:open(p,encoding='utf-8').read()
 REQ="if(typeof module!=='undefined'&&typeof mulberry32==='undefined'){const C=require('../../shell/lib/rng.js');global.mulberry32=C.mulberry32;global.hashStr=C.hashStr}"
-quest=rd('games/quest/labcore.js').split("if(typeof module!=='undefined')module.exports")[0].replace(REQ,"")
+quest=rd('games/quest/levelplan.js').split("if(typeof module!=='undefined')module.exports")[0]+rd('games/quest/labcore.js').split("if(typeof module!=='undefined')module.exports")[0].replace(REQ,"")
 quest+=rd('games/quest/klangcore.js').split("if(typeof module!=='undefined')module.exports")[0].replace(REQ,"")
 for f in('klang.js','lab.js','boss.js','boss2.js','cine.js','garderobe.js'):quest+=rd('games/quest/'+f)
 import re

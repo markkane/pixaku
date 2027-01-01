@@ -1,5 +1,6 @@
 /* ================= LABYRINTH: Regeln, Generator, Prüfung ================= */
 if(typeof module!=='undefined'&&typeof mulberry32==='undefined'){const C=require('../../shell/lib/rng.js');global.mulberry32=C.mulberry32;global.hashStr=C.hashStr}
+if(typeof module!=='undefined'&&typeof LPLAN==='undefined')global.LPLAN=require('./levelplan.js');
 /* Feldarten: 0 Wand, 1 Boden, 2 Gegenstand, 3 Wasser, 4 Loch. Richtungen: 0 rechts, 1 links, 2 unten, 3 oben.
    Schlösser: L.locks=[{d:Türfeld,k:Schlüsselfeld,bomb}], der Spielstand dazu ist eine Bitmaske der geöffneten Schlösser. */
 const LDIR=[[1,0],[-1,0],[0,1],[0,-1]];
@@ -145,22 +146,31 @@ const LW_N=15,LW_C=13,
   /* Zutaten je Welt: p Portale, k höchste Zahl an Schlössern, b Bomben (1 gemischt, 2 nur Bomben), a Eisrinnen, g Wachen, rm Zimmer, wa Wasser, h Schlünde */
   LW_F=[{},{g:1},{p:1,rm:1},{p:1,m:.7},{p:1,k:1,wa:.15,m:.4},{p:1,k:1,g:1,m:.4},{p:1,k:3,b:1,g:1,rm:1},{p:1,k:1,b:1,a:1.7},{p:1,k:1,b:1,a:1},{p:1,k:2,b:2,a:.5},{p:1,k:1,a:.9,wa:.15,h:1.3},{p:1,k:1,b:1,a:1,g:1},{p:1,k:3,b:1,a:1,g:1,rm:1}],
   /* Verlauf einer Welt: Größe und Schwierigkeit wechseln sich ab und steigern sich gegenseitig */
-  LW_U=[.1,.4,.5,.15,.8,.55,.2,.9,.6,.25,.95,.65,1,.5,1],LW_D=[0,0,1,2,0,1,2,1,2,3,1,2,2,3,2],
-  /* Wachstum gegenüber den Grundmaßen in LW_SIZE: Breite und Höhe der gewöhnlichen Level */
-  LW_GROW=1.45;
+  LW_U=[.1,.4,.5,.15,.8,.55,.2,.9,.6,.25,.95,.65,1,.5,1],LW_D=[0,0,1,2,0,1,2,1,2,3,1,2,2,3,2];
+/* Wachstum der Kampagne: Zielgröße in Pflichtfeldern, von etwa 35 im ersten bis rund 400 in den größten Leveln am Ende. Innerhalb einer Welt schwankt sie mit LW_U */
+const LW_MAX=450,labZiel=(n,u,gr)=>Math.min(400,(42+235*Math.pow(Math.min(1,(n-1)/(LW_N*LW_C-1)),1.05))*(.78+.5*u)*(gr?1.25:1));
+/* Blinde Schlünde sieht man beim Losrollen noch nicht im Bild. Erlaubt sind sie nur in wenigen tückischen Leveln: in den ersten beiden Welten nie, dann eines, ab der siebten Welt zwei je Welt */
+const LW_SEHEN=[4,5],labTueckisch=(w,j)=>w>=2&&(j===13||(w>=6&&j===9));
 function labSpec(n,world){
-  const k=Math.floor((n-1)/LW_N),end=k>=LW_C,w=world!==undefined?world:end?[8,9,10,11,12,6,4][k%7]:k,j=(n-1)%LW_N,F=LW_F[w],u=LW_U[j],df=LW_D[j],S=LW_SIZE[w],W=Math.round(S[0]+(S[2]-S[0])*u),H=Math.round(S[1]+(S[3]-S[1])*u),a=W*H/100,rm=!!F.rm,locks=[];
+  const k=Math.floor((n-1)/LW_N),end=k>=LW_C,w=world!==undefined?world:end?[8,9,10,11,12,6,4][k%7]:k,j=(n-1)%LW_N,F=LW_F[w],u=LW_U[j],df=LW_D[j],S=LW_SIZE[w],rm=!!F.rm,locks=[],t=Math.min(1,(n-1)/(LW_N*LW_C-1));
+  /* Fünf größere Level je Welt als offene Höhlen, zwei Inselwelten aus Arealen mit Brücken. Zimmer nur bis 170 Felder, darüber findet der Generator kaum gute Grundrisse. Die Grundfläche folgt aus der Zielgröße und dem üblichen Anteil an Boden */
+  const gr=[4,7,10,12,14].includes(j),ar=!rm&&!gr&&(j===5||j===11),ziel=labZiel(n,u,gr),style=gr?'cave':ar?'areas':rm&&ziel<=170?'rooms':'cave',dicht=style==='rooms'?.36-.1*t:ar?.2+.06*t:.37+.06*t;
+  const fl=Math.max(40,ziel/dicht),seite=(S[1]+S[3])/(S[0]+S[2]),W=Math.max(6,Math.round(Math.sqrt(fl/seite))),H=Math.max(8,Math.round(fl/W)),big=(gr&&W*H>330)||W*H>620;
+  /* Die Zutaten wachsen mit der Spielfläche: A ist die Fläche in Hundert Feldern, a dasselbe in den Grundmaßen von früher */
+  const A=W*H/100,a=A/2.1,cap=big?6:4,tue=labTueckisch(w,j);
   if(F.k){const nl=Math.min(F.k,a>2.3?3:a>1.2?2:1);for(let i=0;i<nl;i++)locks.push(F.b===2||(F.b&&(i+j)%2===0)?'bomb':'key')}
-  /* Vier große Level je Welt mit doppelter Breite und Höhe der Grundmaße, zwei Inselwelten aus Arealen mit Brücken, alle übrigen Level mit etwa doppelt so viel Fläche wie früher.
-     Die Zutaten wachsen mit der Spielfläche: A ist die Fläche in Hundert Feldern. */
-  const big=[4,7,10,12,14].includes(j),ar=!rm&&!big&&(j===5||j===11),fW=big?2:ar?1.4*LW_GROW:LW_GROW,fH=big?2:ar?1.3*LW_GROW:LW_GROW,A=a*(big?4:LW_GROW*LW_GROW),cap=big?6:4;
-  return{W:Math.round(W*fW),H:Math.round(H*fH),w,j,df,big,areas:ar?Math.min(6,Math.round((2+(u>.6?1:0)+(w>=6?1:0))*1.6)):0,bridge:[3,4,5,7,8,9,10].includes(w),style:big?'cave':ar?'areas':rm?'rooms':'cave',holes:w===0&&j<5?0:w===0&&j===5?1:Math.round(A*(.9+df*.35)*(w<1?.8:1.05)*(F.h||1)*.9),holeSafe:w===0&&j===5,chest:!(w===0&&j<2),relic:[2,6,11].includes(j),skey:!(w===0&&j<2)&&(big||j===9),ports:F.p?Math.min(cap,1+Math.floor(A/1.6)):0,locks,
+  return{W,H,w,j,df,big,ziel:Math.round(ziel),areas:ar?Math.min(6,Math.round((2+(u>.6?1:0)+(w>=6?1:0))*1.6)):0,bridge:[3,4,5,7,8,9,10].includes(w),style,holes:w===0&&j<5?0:w===0&&j===5?1:Math.round(A*(.9+df*.35)*(w<1?.8:w<4?1.15:1.35)*(F.h||1)*.9),holeSafe:w===0&&j===5,blind:tue?2:0,tue,
+    chest:!(w===0&&j<2),relic:[2,6,11].includes(j),skey:!(w===0&&j<2)&&(big||j===9),ports:F.p?Math.min(cap,1+Math.floor(A/1.6)):0,locks,
     arr:F.a?Math.round(A*F.a):0,bmp:F.m?Math.max(1,Math.round(A*F.m)):w>=8?Math.round(A*.5):0,stars:w===0&&j<10?0:Math.min(cap+1,1+Math.floor(A/1.2)),water:rm?0:F.wa||.06,guards:F.g&&j>=({1:5,5:2}[w]||0)?Math.min(cap,1+Math.floor(A/1.4)):0,cand:big?1:[3,1,rm?2:5,rm?2:6][df]};
 }
-function labGenSpec(sp,seedStr,depth){
-  const rng=mulberry32(hashStr('lab3'+seedStr)),ri=k=>Math.floor(rng()*k),rm=sp.style==='rooms';let W=sp.W,H=sp.H,N=W*H,area=(W-2)*(H-2),bridge=null,first=null;
+/* Schlünde, die bei mindestens einem Anlauf außerhalb des Bildes liegen. Im Hochformat sieht man etwa vier Felder zur Seite und fünf nach oben und unten */
+function labBlind(L){const W=L.W,N=W*L.H,full=(1<<L.locks.length)-1,sn=new Uint8Array(N),q=[L.start],out=new Set();sn[L.start]=1;
+  while(q.length){const p=q.pop();for(let d=0;d<4;d++){const s=labSlide(L,p,d,full);if(s.dead){const h=s.cells[s.cells.length-1];if(Math.abs(h%W-p%W)>LW_SEHEN[0]||Math.abs(((h/W)|0)-((p/W)|0))>LW_SEHEN[1])out.add(h);continue}if(s.bad||!s.cells.length)continue;if(!sn[s.end]){sn[s.end]=1;q.push(s.end)}}}return[...out]}
+/* Jeder Versuch hat einen eigenen Startwert. So kann die Levelliste (levelplan.js) sofort beim erfolgreichen Versuch beginnen: ab ist dessen Nummer */
+function labGenSpec(sp,seedStr,depth,ab){
+  let r0=null;const rng=()=>r0(),ri=k=>Math.floor(rng()*k),rm=sp.style==='rooms';let W=sp.W,H=sp.H,N=W*H,area=(W-2)*(H-2),bridge=null,first=null;
   const count=(g,v)=>{let c=0;for(let i=0;i<N;i++)if(g[i]===v)c++;return c};
-  for(let att=0;att<90;att++){
+  for(let att=ab|0;att<90;att++){r0=mulberry32(hashStr('lab3'+seedStr+'/'+att));
     W=sp.W;H=sp.H;N=W*H;first=null;bridge=null;let fail=false,g=new Uint8Array(N),room=new Int8Array(N).fill(-1),keep=new Uint8Array(N);const rooms=[],lax=att>45?.8:1;
     if(rm){ /* Grundriss: getrennte Zimmer, durch Flure verbunden */
       const cen=[];for(let t=0,want=Math.max(3,Math.round(area/17));t<want*30&&rooms.length<want;t++){const w=3+ri(4),h=3+ri(4),x=1+ri(Math.max(1,W-1-w)),y=1+ri(Math.max(1,H-1-h));if(x+w>W-1||y+h>H-1)continue;
@@ -278,9 +288,9 @@ function labGenSpec(sp,seedStr,depth){
     /* Glücksklee, nur in Zufallsleveln: liegt in einer freiwilligen Kammer und verdoppelt die Taler des nächsten Levels */
     L.clover=-1;if(sp.clover&&L.opt.length){const cl=L.opt.filter(i=>L.grid[i]===1&&L.port[i]<0&&i!==L.chest&&i!==L.skey);if(cl.length)L.clover=cl[ri(cl.length)]}
     if(sp.relic&&L.chest<0&&att<60)continue;
-    for(let t=0,made=0;t<sp.holes*8&&made<sp.holes;t++){const c=[],fr=i=>L.grid[i]===1||L.grid[i]===4;for(let i=W+1;i<N-W-1;i++){const x=i%W;if(x<1||x>W-2)continue;if(sp.holeSafe?L.grid[i]===0&&!fr(i-1)&&!fr(i+1)&&!fr(i-W)&&!fr(i+W)&&(fr(i-W-1)||fr(i-W+1)||fr(i+W-1)||fr(i+W+1)||L.grid[i-1]===2||L.grid[i+1]===2)&&!labNearStart(L,i,4):(L.grid[i]===1||L.grid[i]===2)&&!keep[i]&&L.port[i]<0&&!labNearStart(L,i,4)&&!labHoleNear(L,i))c.push(i)}if(!c.length)break;
+    for(let t=0,made=0;t<sp.holes*24&&made<sp.holes;t++){const c=[],fr=i=>L.grid[i]===1||L.grid[i]===4;for(let i=W+1;i<N-W-1;i++){const x=i%W;if(x<1||x>W-2)continue;if(sp.holeSafe?L.grid[i]===0&&!fr(i-1)&&!fr(i+1)&&!fr(i-W)&&!fr(i+W)&&(fr(i-W-1)||fr(i-W+1)||fr(i+W-1)||fr(i+W+1)||L.grid[i-1]===2||L.grid[i+1]===2)&&!labNearStart(L,i,4):(L.grid[i]===1||L.grid[i]===2)&&!keep[i]&&L.port[i]<0&&!labNearStart(L,i,4)&&!labHoleNear(L,i))c.push(i)}if(!c.length)break;
       /* Ein Schlund ersetzt bevorzugt eine Bande und braucht eine Anlaufbahn von mindestens drei Feldern, sonst rollt man nur aus Versehen hinein */
-      const cb=t<sp.holes*4?c.filter(i=>L.grid[i]===2):[],pk=cb.length?cb:c,i=pk[ri(pk.length)];if(trial(()=>{L.grid[i]=4},()=>L.grid[i]===4&&(sp.holeSafe?!labThreat(L,i):labThreatLen(L,i)>=3)))made++}
+      const cb=t<sp.holes*14?c.filter(i=>L.grid[i]===2):[],pk=cb.length?cb:c,i=pk[ri(pk.length)];if(trial(()=>{L.grid[i]=4},()=>L.grid[i]===4&&(sp.holeSafe?!labThreat(L,i):labThreatLen(L,i)>=3&&labBlind(L).length<=(sp.blind||0))))made++}
     /* Eisrinnen liegen auf einer Rollbahn: Pia kommt von der Seite mit Anlauf herein und wird auf mindestens drei freie Felder umgelenkt, nie gegen eine Wand */
     for(let t=0,made=0,no=new Set();t<sp.arr*12&&made<sp.arr;t++){const f=floors();if(f.length<8)break;const c=[];for(const a of f)for(let d=0;d<4;d++)if(!no.has(a*4+d)&&labArrOk(L,a,d)&&labArrIn(L,a,d))c.push([a,d]);if(!c.length)break;const[a,d]=c[ri(c.length)];no.add(a*4+d);
       if(trial(()=>{L.arr[a]=d},()=>L.grid[a]===1))made++}
@@ -318,15 +328,19 @@ function labGenSpec(sp,seedStr,depth){
       /* Im ersten Level der Stadt steht auf jeden Fall einer, damit man ihn kennenlernt */
       if(sp.w===3&&sp.j===0&&!L.bmp.some(v=>v))for(let t=0;t<60;t++){const f=floors();if(!f.length)break;const a=f[ri(f.length)],o=1+ri(2);if(shape(a,o)&&trial(()=>{L.bmp[a]=o},()=>L.grid[a]===1))break}}
     {const f=floors();for(let s=0;s<sp.stars&&f.length;s++)L.stars.push(f.splice(ri(f.length),1)[0])}
-    L.shields=[];if(sp.w>=2&&!sp.holeSafe&&(sp.j*3+sp.w)%5<2&&L.grid.some(g=>g===4)){const f=floors().filter(i=>!L.stars.includes(i)&&i!==L.start);if(f.length)L.shields.push(f[ri(f.length)])}
+    L.shields=[];
     if(sp.water&&!first)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(L.grid[i]===0&&!(Math.abs(x-L.start%W)<=1&&y>=H0-3)&&!(L.exit>=0&&Math.abs(x-L.exit)<=1&&y<=6)&&(rng()<sp.water||((L.grid[i-1]===3||L.grid[i-W]===3)&&rng()<.55)))L.grid[i]=3}
     /* Schlünde, die nach allen Umbauten auf keiner Rollbahn mehr liegen, werden zu Gegenständen */
     if(!sp.holeSafe)for(let i=0;i<N;i++)if(L.grid[i]===4&&labThreatLen(L,i)<3){L.grid[i]=2;const r=labCheck(L);if(!r.ok||r.un.length||!inv())L.grid[i]=4}
+    /* Blinde Schlünde über dem Erlaubten verschwinden wieder. Gelingt das nicht, beginnt ein neuer Versuch. Tückische Level sollen mindestens einen haben */
+    for(const i of labBlind(L).slice(sp.blind||0)){const alt=L.grid[i];for(const v of[2,0,1]){L.grid[i]=v;const r=labCheck(L);if(r.ok&&!r.un.length&&inv())break;L.grid[i]=alt}}
+    {const bl=labBlind(L).length;if(bl>(sp.blind||0)||(sp.tue&&!bl&&att<50))continue}
     if(!sp.holeSafe&&L.grid.some((v,i)=>v===4&&labThreatLen(L,i)<3))continue;
-    if(!L.grid.some(g=>g===4))L.shields=[];
     /* Ein Prellbock, den das Level nach allen Umbauten nicht mehr braucht, verschwindet wieder */
     if(!(sp.w===3&&sp.j===0))for(let i=0;i<N;i++)if(L.bmp[i]){const o=L.bmp[i];L.bmp[i]=0;const r=labCheck(L);if(!r.ok||r.un.length||!inv())L.bmp[i]=o}
     labDeclutter(L);
+    /* Schutzschild: bewahrt nach einem Sturz das Licht. In tückischen Leveln liegt immer einer, sonst in gut der Hälfte der Level mit mehreren Schlünden. Er liegt in der Nähe des Starts und nie in einer freiwilligen Kammer */
+    {let nh=0;for(const v of L.grid)if(v===4)nh++;if(nh&&(sp.tue||(nh>1&&(sp.j*3+sp.w)%5<3))){const f=floors().filter(i=>!L.stars.includes(i)&&!L.opt.includes(i)&&L.port[i]<0&&labCheb(W,i,L.start)>3).sort((a,b)=>labCheb(W,a,L.start)-labCheb(W,b,L.start)||a-b);if(f.length)L.shields.push(f[ri(Math.max(1,Math.ceil(f.length*.3)))])}}
     /* Wachen: kurze gerade Laufwege auf freien Feldern, fern vom Start */
     /* Wachen bleiben dem Eingang und den Portalkammern fern */
     const nearCh=new Uint8Array(N);for(const cs of L.cham)for(const i of cs)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++)if(i+b*W+c>=0&&i+b*W+c<N)nearCh[i+b*W+c]=1;
@@ -341,8 +355,9 @@ function labGenSpec(sp,seedStr,depth){
         if(!ok||fl<1||fl>len-1)continue;
         /* nur behalten, wenn das Level auch mit dieser Bahn lösbar und ohne Sackgasse bleibt */
         const id=L.guards.length;L.guards.push(cells);cells.forEach(c=>L.gAt[c]=id);const r=labCheck(L);if(!r.ok||r.un.length){L.guards.pop();cells.forEach(c=>L.gAt[c]=-1);continue}cells.forEach(c=>used[c]=1)}}
-    sol=labGreedy(L);if(!sol)continue;L.sol=sol;L.par=sol.length;L.floor=count(L.grid,1);L.diff=labDiff(L);return L;
+    sol=labGreedy(L);if(!sol)continue;{const f=count(L.grid,1)-L.opt.filter(i=>L.grid[i]===1).length;if(f>LW_MAX||(sp.ziel&&att<60&&(f<sp.ziel*.75||f>sp.ziel*1.25)))continue;}L.sol=sol;L.weg=[seedStr,att];L.par=sol.length;L.floor=count(L.grid,1);L.diff=labDiff(L);return L;
   }
+  if(ab)return labGenSpec(sp,seedStr,depth);
   if((depth|0)<2)return labGenSpec(sp,seedStr+'~',(depth|0)+1);
   if(sp.W>8)return labGenSpec(Object.assign({},sp,{W:sp.W-2,H:sp.H-3,holes:Math.round(sp.holes*.8)}),seedStr+"s",0);
   const g=new Uint8Array(N);for(let x=1;x<W-1;x++)g[W+x]=g[(H-2)*W+x]=1;for(let y=1;y<H-1;y++)g[y*W+1]=g[y*W+W-2]=1;
@@ -374,5 +389,8 @@ function labGenPick(sp,seed){let best=null,bq=-1;const want=sp.locks.length;for(
     /* Bei gleich guten Schlössern zählt, ob alle gewünschten Eisrinnen ihren Platz gefunden haben */
     const ar=Math.min(sp.arr||0,L.arr.reduce((s,d)=>s+(d>=0),0));
     if(!best||q>bq||(q===bq&&(ar>best.ar0||(ar===best.ar0&&(sp.df===0?L.diff.score<best.diff.score:L.diff.score>best.diff.score))))){best=L;bq=q;L.ar0=ar}}if(best)delete best.ar0;return best}
-const labGen=(n,seed)=>labGenPick(labSpec(n),seed===undefined?'n'+n:seed);
-if(typeof module!=='undefined')module.exports={labArrOk,labArrIn,labStops,labThreatLen,labCheb,labNearStart,labHoleNear,labGate,labBombNear,labDeclutter,LDECL,labAscii,LBOSS,labKoenigProps,LG_K,labGuardPos,labRollPlan,labHit,labThreat,LDIR,labSlide,labCheck,labGreedy,labGen,labGenSpec,labGenPick,labSpec,labNextPath,labNear,labDiff};
+/* Kampagnenlevel: Die Levelliste kennt zu jedem Level den Versuch, der gelungen ist, so entsteht es ohne Suche. Jedes „s“ im Namen steht für ein verkleinertes Grundmaß.
+   Nach Änderungen am Generator: node tools/quest-plan.js */
+function labGen(n,seed){const sp=labSpec(n),pl=seed===undefined&&typeof LPLAN!=='undefined'&&LPLAN[n];if(!pl)return labGenPick(sp,seed===undefined?'n'+n:seed);
+  const[name,ab]=pl;let q=sp;for(const c of name.slice(('n'+n).length))if(c==='s')q=Object.assign({},q,{W:q.W-2,H:q.H-3,holes:Math.round(q.holes*.8)});return labGenSpec(q,name,2,ab)}
+if(typeof module!=='undefined')module.exports={labBlind,labTueckisch,LW_MAX,labArrOk,labArrIn,labStops,labThreatLen,labCheb,labNearStart,labHoleNear,labGate,labBombNear,labDeclutter,LDECL,labAscii,LBOSS,labKoenigProps,LG_K,labGuardPos,labRollPlan,labHit,labThreat,LDIR,labSlide,labCheck,labGreedy,labGen,labGenSpec,labGenPick,labSpec,labNextPath,labNear,labDiff};

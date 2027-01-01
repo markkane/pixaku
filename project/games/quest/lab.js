@@ -50,11 +50,12 @@ function labPlay(n){const d=labData(),w=Math.floor((n-1)/LW_N);
 function labStart(n,seed,pre){
   const rnd=seed!==undefined||!!(pre&&pre.tut!==undefined);loader(true,'Das Level entsteht');
   setTimeout(()=>{let sp,L;
-    if(pre){sp={w:pre.wi};L=pre.L}else if(rnd){const cur=Math.min(LW_C-1,Math.floor((labData().max-1)/LW_N)),w=hashStr(seed)%(cur+1);sp=labSpec(w*LW_N+6+hashStr(seed+'j')%10);sp.cand=1;sp.clover=hashStr(seed+'k')%4===0;L=labGenSpec(sp,seed)}else{sp=labSpec(n);L=labGen(n)}
+    if(pre){sp={w:pre.wi};L=pre.L}else if(rnd){const cur=Math.min(LW_C-1,Math.floor((labData().max-1)/LW_N)),w=hashStr(seed)%(cur+1);sp=labSpec(Math.min(w,7)*LW_N+6+hashStr(seed+'j')%10,w);sp.cand=1;sp.ziel=0;sp.clover=hashStr(seed+'k')%4===0;L=labGenSpec(sp,seed)}else{sp=labSpec(n);L=labGen(n)}
     LAB.ball=null;LB={L,n,seed:pre?'tut'+pre.tut:rnd?seed:'n'+n,rnd,th:LTH[sp.w],wi:sp.w,N:L.W*L.H,tut:pre?pre.tut:undefined};labReset();loader(false);show('lab');
     $('#lName').textContent=pre?pre.name:rnd?'Zufallslevel':'Level '+n;$('#lTip').hidden=!(pre&&pre.tut!==undefined);if(pre&&pre.tut!==undefined){$('#lTip').textContent=LTUT[pre.tut];setTimeout(()=>{if(LB&&LB.L===L&&!LB.moves){labHint();LB.hints=0}},1600)}$('#lab').style.background=`linear-gradient(${LB.th.bg[0]},${LB.th.bg[1]})`;
     klScene();const go=()=>{if(LB&&LB.L===L){labScene();labResize()}};
     if(LAB.fail||Shell3D.failed){LAB.fail=true;go()}else Shell3D.load().then(()=>{try{lab3Init()}catch(e){LAB.fail=true}go()}).catch(()=>{LAB.fail=true;go()});
+    if(!pre&&sp.tue)setTimeout(()=>{if(LB&&LB.L===L&&!LB.moves)toast('Tückisches Level: Ein Schlund liegt außerhalb des Bildes. Schau auf die Karte oben rechts und hol dir den Schutzschild.',5200)},1300);
     if(!pre&&L.chest>=0&&!store.get('lchestTip')){store.set('lchestTip',1);setTimeout(()=>{if(LB&&LB.L===L)toast('In diesem Level versteckt sich eine Schatztruhe. Die Kammer mit ihr ist freiwillig, sie zählt nicht zur Levelaufgabe.',4600)},6500)}
     if(!pre&&(L.W>12||L.H>18)&&!store.get('lzoom')){store.set('lzoom',1);setTimeout(()=>{if(LB&&LB.L===L)toast('Tipp: Zieh zwei Finger zusammen oder tipp auf die Karte oben rechts, dann siehst du das ganze Level.',4200)},1800)}
     labLoop()},40)}
@@ -82,7 +83,7 @@ function labArrive(c,now){const L=LB.L;if(LB.roll&&LB.roll.dr&&LB.roll.dr[c]!==u
   const ky=L.keyAt[c];if(ky>=0&&!(LB.got>>ky&1)){if(L.locks[ky].bomb){if(!LB.fz[ky]){LB.fz[ky]=now+3200;klang('lunte')}}else{LB.got|=1<<ky;klang('schluessel');labSpark(c,LKC[ky%3],10)}}
   if(L.arr[c]>=0)klang('eis');
   for(const s of LB.stars)if(s.c===c&&!s.got&&!s.gone){s.got=true;klang('stern');labSpark(c,'#ffe36b',12)}
-  for(const s of LB.shields)if(s.c===c&&!s.got){s.got=true;LB.shield=true;klang('schild');labSpark(c,'#6ad8ff',16);toast('Schutzschild! Beim nächsten Sturz in einen Schlund behältst du dein Licht.',2600)}
+  for(const s of LB.shields)if(s.c===c&&!s.got){s.got=true;LB.shield=true;klang('schild');labSpark(c,'#6ad8ff',16);toast('Schutzschild! Beim nächsten Sturz bleiben deine hellen Felder erhalten.',2600)}
   if(c===L.skey&&!LB.skey)labKeyPick();if(c===L.clover&&!LB.cloverHere)labCloverPick();if(c===L.chest&&!LB.chestOpen)labChestOpen();
   if(LB.boss)labBossArrive(c,now);
 }
@@ -98,7 +99,7 @@ function labStep(now,dt){
     LB.gp[gi]={x,y,dx:(b%W-a%W)*sg,dy:(((b/W)|0)-((a/W)|0))*sg};
     if(!LB.dead&&!LB.won&&now>LB.safe&&Math.abs(x-LB.bx)<.5&&Math.abs(y-LB.by)<.5)labCaught(now,`Erwischt! ${LB.th.gname||'Die Krähe'} trägt dich zum Start zurück.`)});
   if(LB.boss&&!LB.won&&!LB.dead)labBossStep(now,dt);
-  if(LB.dead){LB.fall=Math.min(1,(now-LB.dead)/520);if(LB.fall>=1&&now-LB.dead>760){const b=LB.burn;if(LB.shield){LB.dead=0;LB.fall=0;LB.burn=false;LB.shield=false;labCaught(now,'Dein Schutzschild ist zerplatzt, aber dein Licht bleibt. Zurück zum Start.')}else{LB.deaths++;LB.lost=true;labRestart();toast(b?'Zu nah an der Bombe. Das Level beginnt von vorn und kostet einen Stern.':'In den Schlund gefallen. Das Level beginnt von vorn und kostet einen Stern.',2600)}}return}
+  if(LB.dead){LB.fall=Math.min(1,(now-LB.dead)/520);if(LB.fall>=1&&now-LB.dead>760){const b=LB.burn;if(LB.shield){LB.dead=0;LB.fall=0;LB.burn=false;LB.shield=false;labCaught(now,'Dein Schutzschild ist zerplatzt. Zurück zum Start, aber deine hellen Felder bleiben.')}else{LB.deaths++;LB.lost=true;labRestart();toast(b?'Zu nah an der Bombe. Das Level beginnt von vorn und kostet einen Stern.':'In den Schlund gefallen. Das Level beginnt von vorn und kostet einen Stern.',2600)}}return}
   if(LB.walk){const w=LB.walk,u=Math.max(0,Math.min(1,(now-w.t0)/w.dur)),f=u*(w.path.length-1),k=Math.min(w.path.length-2,Math.floor(f)),a=w.path[k],b=w.path[k+1],e=f-k;
     LB.bx=a%W+(b%W-a%W)*e;LB.by=((a/W)|0)+(((b/W)|0)-((a/W)|0))*e;LB.spin=u>0&&u<1;LB.tp=u>.88?Math.max(0,1-(u-.88)*8.3):1;return}
   const r=LB.roll;if(!r)return;r.t+=dt;const P=r.plan,st=P.state(Math.min(r.t,P.T));LB.bx=st.x;LB.by=st.y;LB.tp=st.sc;LB.spin=st.sc===1;
@@ -112,7 +113,7 @@ function labStep(now,dt){
     labHud();if(LB.won)return;if(LB.left<=0&&!LB.boss){labWin();return}
     while(LB.queue.length&&!LB.roll){const q=LB.queue.shift(),m0=LB.moves;labMove(q);if(LB.moves===m0)LB.nudge=null}}
 }
-function labCaught(now,msg){const L=LB.L,W=L.W;LB.roll=null;LB.queue=[];LB.spin=false;LB.bump=null;LB.mask|=LB.got;labSpark(Math.round(LB.by)*W+Math.round(LB.bx),'#ffffff',14);LB.pos=L.start;LB.bx=L.start%W;LB.by=(L.start/W)|0;LB.tp=1;LB.deaths++;LB.safe=now+1800;LB.mini=true;klang(msg.includes('Schild')?'rettung':'erwischt');if(msg)toast(msg,1900);if(LB.boss&&B2[LB.boss.type]&&B2[LB.boss.type].caught)B2[LB.boss.type].caught(LB.boss,L)}
+function labCaught(now,msg){const L=LB.L,W=L.W;LB.roll=null;LB.queue=[];LB.spin=false;LB.bump=null;LB.mask|=LB.got;labSpark(Math.round(LB.by)*W+Math.round(LB.bx),'#ffffff',14);LB.pos=L.start;LB.bx=L.start%W;LB.by=(L.start/W)|0;LB.tp=1;LB.deaths++;LB.safe=now+1800;LB.mini=true;klang(msg.includes('schild')?'rettung':'erwischt');if(msg)toast(msg,1900);if(LB.boss&&B2[LB.boss.type]&&B2[LB.boss.type].caught)B2[LB.boss.type].caught(LB.boss,L)}
 function labRate(){const L=LB.L,goal=Math.ceil(L.par*1.25),all=LB.stars.every(s=>s.got);return{goal,all,s:Math.max(1,1+(LB.moves<=goal?1:0)+(all?1:0)-(LB.lost?1:0))}}
 function labHud(){if(!LB)return;const L=LB.L,pct=Math.round((LB.total-LB.left)/LB.total*100),got=LB.stars.filter(s=>s.got).length,now=performance.now(),el=LB.t0?(now-LB.t0)/1000:0,rest=Math.max(0,Math.ceil(LB.starT-el)),open=LB.stars.some(s=>!s.got&&!s.gone);
   {const nl=L.locks.length,fz=LB.fz.find(v=>v);let op=0;for(let k=0;k<nl;k++)if(LB.mask>>k&1)op++;$('#lSub').textContent=LB.th.name+(fz?', Lunte brennt: '+Math.max(0,Math.ceil((fz-now)/1000)):nl?`, offen ${op}/${nl}`:'')}if(LB.boss){$('#lSub').textContent='Bosskampf · '+LB.th.name;$('#lMoves').textContent='♥'.repeat(Math.max(0,LB.boss.hp))+'♡'.repeat(3-Math.max(0,LB.boss.hp))}else $('#lMoves').textContent=LB.moves+' / '+Math.ceil(L.par*1.25);
@@ -155,8 +156,8 @@ function labCamp(){const d=labData(),cur=Math.min(LW_C-1,Math.floor((d.max-1)/LW
   $('#lcEnd').innerHTML=endless?`<button class="gbtn go" id="lcEndB">Endlose Reise · Level ${d.max}</button>`:'';if(endless)$('#lcEndB').onclick=()=>labPlay(d.max);
   setTimeout(()=>{const el=document.querySelector('.mn.cur')||document.querySelector('.mn.done');if(el&&scrollY<10)scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-innerHeight*.6))},40)}
 function labWorld(w){const d=labData(),th=LTH[w];let g='',ws=0;
-  for(let j=0;j<LW_N;j++){const n=w*LW_N+j+1,s=d.st[n]||0,lock=n>d.max;ws+=s;g+=`<button class="lvb${lock?' lock':''}${n===d.max?' cur':''}" data-n="${n}" ${lock?'disabled':''}><b>${j+1}</b><span class="st">${lock?'':starStr(s)}</span><small>${LBOSSN[n]?'♛ Boss':['','•','••','•••'][LW_D[j]]}</small></button>`}
-  const s=openSheet(`<div class="lw" style="--c1:${th.bg[0]};--c2:${th.bg[1]};--pc:${th.paint}"><div class="lw-h"><i>${w+1}</i><div><b>${th.name}</b><span>${LSTORY[w][0]} · ★ ${ws}/${LW_N*3}</span></div><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>${LSTORY[w][1]}</p>${LSTORY[w][2]?`<p><b>${LSTORY[w][2]}</b></p>`:''}<div class="lvg">${g}</div>${window.gsap?`<div class="btns lwf">${Object.entries(LCINE).filter(([n])=>Math.floor((n-1)/LW_N)===w&&+n<=d.max).map(([n,c])=>`<button class="ghost" data-c="${c}">▶ ${LCNAME[c]}</button>`).join('')}</div>`:''}<p class="lw-n">Die Punkte zeigen, wie knifflig ein Level ist. Große Level dauern länger, kleine sind oft die härteren Nüsse.</p></div>`);
+  for(let j=0;j<LW_N;j++){const n=w*LW_N+j+1,s=d.st[n]||0,lock=n>d.max;ws+=s;g+=`<button class="lvb${lock?' lock':''}${n===d.max?' cur':''}" data-n="${n}" ${lock?'disabled':''}><b>${j+1}</b><span class="st">${lock?'':starStr(s)}</span><small>${LBOSSN[n]?'♛ Boss':labTueckisch(w,j)?'tückisch':['','•','••','•••'][LW_D[j]]}</small></button>`}
+  const s=openSheet(`<div class="lw" style="--c1:${th.bg[0]};--c2:${th.bg[1]};--pc:${th.paint}"><div class="lw-h"><i>${w+1}</i><div><b>${th.name}</b><span>${LSTORY[w][0]} · ★ ${ws}/${LW_N*3}</span></div><button class="ib" data-x aria-label="Schließen">${I.x}</button></div><p>${LSTORY[w][1]}</p>${LSTORY[w][2]?`<p><b>${LSTORY[w][2]}</b></p>`:''}<div class="lvg">${g}</div>${window.gsap?`<div class="btns lwf">${Object.entries(LCINE).filter(([n])=>Math.floor((n-1)/LW_N)===w&&+n<=d.max).map(([n,c])=>`<button class="ghost" data-c="${c}">▶ ${LCNAME[c]}</button>`).join('')}</div>`:''}<p class="lw-n">Die Punkte zeigen, wie knifflig ein Level ist. Große Level dauern länger, kleine sind oft die härteren Nüsse.${w>1?' In tückischen Leveln lauert ein Schlund außerhalb des Bildes.':''}</p></div>`);
   s.querySelectorAll('.lvb').forEach(b=>b.onclick=()=>{closeSheet();labPlay(+b.dataset.n)});s.querySelectorAll('[data-c]').forEach(f=>f.onclick=()=>{closeSheet();cinePlay(f.dataset.c)})}
 /* Landkarte als Pixel-Art: jedes Kartenpixel wird einzeln gesetzt, Bäume, Häuser und Berge sind kleine Sprites */
 const LMB=[['#1f5a3c','#184a31'],['#e8c44c','#d8b23c'],['#9ccc68','#8fbe5c'],['#bcae9e','#ae9f90'],['#cdb88c','#bfa97e'],['#a8a8b4','#9a9aa8'],['#8c8ca0','#7e7e94'],['#eefaff','#d8effc'],['#9c9088','#8e827a'],['#6c6058','#5e534c'],['#4c6e4a','#40603f'],['#8e4c3a','#7e4030'],['#5c4c9e','#50418e']],
