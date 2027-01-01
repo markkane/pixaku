@@ -130,7 +130,7 @@ Shell.register({id:'pixaku',name:'Pixaku',tagline:'Shikaku trifft Pixel-Art',log
     const ai=s.querySelector('#oAim'),aSync=()=>{ai.classList.toggle('on',aimOn());ai.setAttribute('aria-checked',aimOn())};ai.onclick=()=>{store.set('aim',!aimOn());aSync()};aSync();
     PixakuKlang.binden(s);const c=s.querySelector('#oClear');let armed=false;if(c)c.onclick=()=>{if(!armed){armed=true;c.textContent='Wirklich leeren?';return}clearBoard();closeSheet()};sync()},
 
-  onShow(id){if(id==='game'){resize();PixakuHimmel.zeige(pixakuHimmelFuer(G&&G.meta))}if(id==='gallery')renderGallery();if(id==='camp')renderCamp();if(id==='ach')renderAch()},
+  onShow(id){if(id==='game'){resize();PixakuHimmel.zeige(pixakuHimmelFuer(G&&G.meta))}if(id==='gallery')renderGallery();if(id==='camp')renderCamp();if(id==='ach')renderAch();PixakuKlang.nachziehen()},
   init(){paintIcons();
     $('#gl').addEventListener('webglcontextrestored',()=>{R3.lost=false;setTimeout(refreshVisuals,50)});
     $('#gl').addEventListener('webglcontextlost',()=>{R3.lost=true;$('#gl').hidden=true;boardSize();if(G)requestDraw()});

@@ -20,7 +20,7 @@ const ACH=[
 function achState(){const s=ST(),c=campGet();s.best=store.get('best',0);s.stars=campStars(c);s.worlds=WORLDS.filter((_,i)=>worldDone(i,c)).length;s.w1=worldDone(0,c);s.w3=worldDone(2,c);s.w6=worldDone(5,c);
   s.perfect=WORLDS.some((w,wi)=>w.lv.every((_,j)=>(c.lv[lvId(wi,j)]||{}).s===3))?1:0;return s}
 function checkAch(){const s=achState(),got=store.get('ach',{}),fresh=[];for(const[id,name,,fn]of ACH){if(got[id])continue;const[a,b]=fn(s);if(a>=b){got[id]=today();fresh.push(name)}}
-  if(!fresh.length)return;store.set('ach',got);fresh.forEach((n,i)=>setTimeout(()=>{toast('Erfolg freigeschaltet: '+n,2600);tone(784,.18,'triangle',.06);tone(1047,.3,'triangle',.06,.12)},i*2800))}
+  if(!fresh.length)return;store.set('ach',got);fresh.forEach((n,i)=>setTimeout(()=>{toast('Erfolg freigeschaltet: '+n,2600);PixakuKlang.erfolg()},i*2800))}
 function renderAch(){const s=achState(),got=store.get('ach',{}),host=$('#achList');host.innerHTML='';$('#achCount').textContent=`${Object.keys(got).length} / ${ACH.length}`;
   $('#recs').innerHTML=[[s.done,'Bilder gemalt'],[s.blocks,'Blöcke gesetzt'],[s.maxSize?s.maxSize+'er':'0','Größtes Bild'],[s.best,'Arcade-Bestwert'],[s.streak+' / '+s.streakBest,'Serie, aktuell und beste'],['★ '+s.stars,'Kampagne']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
   [...ACH].sort((a,b)=>(got[b[0]]?1:0)-(got[a[0]]?1:0)).forEach(([id,name,desc,fn])=>{const[a,b]=fn(s),ok=!!got[id],d=document.createElement('div');d.className='glass ach'+(ok?' got':'');

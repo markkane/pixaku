@@ -1,6 +1,6 @@
 /* ---------- Arcade ---------- */
 function showBonus(n){const e=$('#bonus'),g=$('#gNum');e.querySelector('b').textContent='+'+n+' Sekunden';e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');g.classList.remove('gain');void g.offsetWidth;g.classList.add('gain');
-  tone(660,.1,'triangle',.06);tone(880,.1,'triangle',.06,.09);tone(1320,.2,'triangle',.06,.18);clearTimeout(showBonus.t);showBonus.t=setTimeout(()=>{e.hidden=true;g.classList.remove('gain')},2100)}
+  PixakuKlang.bonus();clearTimeout(showBonus.t);showBonus.t=setTimeout(()=>{e.hidden=true;g.classList.remove('gain')},2100)}
 async function arcadeStart(){A={time:75,score:0,level:0,coll:[],hold:true};const a=A;await arcadeNext();if(A===a)arcadeCount()}
 function arcadeCount(){const a=A;countdown({note:'Jedes fertige Bild bringt Bonussekunden.',alive:()=>A===a&&$('#game').classList.contains('on'),cancel:()=>{if(A===a)a.hold=false},done:()=>{a.hold=false}})}
 async function arcadeNext(){A.level++;const z=Math.min(10,6+((A.level-1)>>1)),rng=mulberry32((Math.random()*2**32)>>>0),img=A.level%4===0?mosaic(z,z,rng):pixling(z,z,rng);

@@ -1,5 +1,5 @@
 /* ---------- Sieg ---------- */
-function win(){G.won=true;G.winAt=performance.now();G.wSpan=A?420:Math.min(1500,520+(G.W+G.H)*26);G.wJit=A?90:170;G.wHop=A?340:440;G.winDur=G.wSpan+G.wJit+G.wHop*1.9;const fx=reduce?200:G.wSpan+260;R3.winFx();sfx.win();buzz([20,40,20]);$('#bubble').classList.remove('on');
+function win(){G.won=true;G.winAt=performance.now();G.wSpan=A?420:Math.min(1500,520+(G.W+G.H)*26);G.wJit=A?90:170;G.wHop=A?340:440;G.winDur=G.wSpan+G.wJit+G.wHop*1.9;const fx=reduce?200:G.wSpan+260;R3.winFx();PixakuKlang.sieg({felder:G.N,dauer:(reduce?900:G.winDur)/1000});buzz([20,40,20]);$('#bubble').classList.remove('on');
   if(TUT){requestDraw();celebrate(G.puz.colors,3,fx);setTimeout(tutFinish,reduce?200:G.winDur+500);return}
   if(G.W*V.s>cw||G.H*V.s>ch-INS.top-INS.bot)tweenTo(fitTarget(),700);requestDraw();
   if(A){const z=G.W,bonus=6+z;A.score+=G.N*10+Math.round(A.time);A.time=Math.min(99,A.time+bonus);A.coll.push({W:G.W,H:G.H,colors:G.puz.colors,cells:G.puz.cells});

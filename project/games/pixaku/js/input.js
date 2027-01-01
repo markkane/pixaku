@@ -14,7 +14,7 @@ function aimFix(d){if(!aimOn()||!drag||drag.fax===undefined||d.w*d.h<2)return d;
     const sc=(e.exact?0:10)+(ax!==drag.ax)+(ay!==drag.ay)+(bx!==drag.bx)+(by!==drag.by);if(sc<bs){bs=sc;best={x,y,w,h,aim:1}}}
   return best||d}
 function moveDrag(p){const c=cellAt(p.x,p.y);drag.bx=Math.max(0,Math.min(G.W-1,c.x));drag.by=Math.max(0,Math.min(G.H-1,c.y));drag.fbx=c.fx;drag.fby=c.fy;
-  const d=dragRect(),e=evalRect(d.x,d.y,d.w,d.h),b=$('#bubble');const bl=blockedAt(d.x,d.y,d.w,d.h);b.textContent=bl?'belegt':`${d.w} × ${d.h} = ${d.w*d.h}`+(d.aim?' ✓':'');b.classList.toggle('ok',e.valid&&!bl);b.classList.toggle('no',bl);b.classList.toggle('on',d.w*d.h>1);
+  const d=dragRect(),e=evalRect(d.x,d.y,d.w,d.h),b=$('#bubble');const bl=blockedAt(d.x,d.y,d.w,d.h);b.textContent=bl?'belegt':`${d.w} × ${d.h} = ${d.w*d.h}`+(d.aim?' ✓':'');b.classList.toggle('ok',e.valid&&!bl);b.classList.toggle('no',bl);b.classList.toggle('on',d.w*d.h>1);PixakuKlang.ziehen(d.w*d.h,e.valid&&!bl);
   let by=V.oy+d.y*V.s-42;if(by<INS.top+4)by=V.oy+(d.y+d.h)*V.s+10;b.style.left=Math.max(60,Math.min(cw-60,V.ox+(d.x+d.w/2)*V.s))+'px';b.style.top=by+'px'}
 bcv.addEventListener('pointerdown',e=>{if(!G||G.won||(A&&A.hold))return;try{bcv.setPointerCapture(e.pointerId)}catch(_){}
   const p=pos(e);ptrs.set(e.pointerId,p);lastPtr=p;tween=null;
@@ -47,27 +47,27 @@ addEventListener('keyup',e=>{if(e.code==='Space')spaceDown=false});
 function commit(x,y,w,h){
   if(TUT&&!tutAllow(x,y,w,h))return;
   const ids=new Set();for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++){const id=G.cellR[b*G.W+a];if(id>=0)ids.add(id)}
-  for(const id of ids){const q=G.rects.get(id);if(w*h>1&&(q.lock||q.valid)){buzz(15);sfx.tick();toast('Dort liegt schon ein Block. Tippe ihn an, um ihn zu entfernen.',1700);return}if(q.lock)return}
-  if(w*h===1){if(!ids.size)return;const r=G.rects.get([...ids][0]);removeRect(r.id);if(r.valid)R3.puff(r);G.undo.push({add:[],del:[[r.x,r.y,r.w,r.h]]});sfx.pop();changed();return}
+  for(const id of ids){const q=G.rects.get(id);if(w*h>1&&(q.lock||q.valid)){buzz(15);PixakuKlang.stups();toast('Dort liegt schon ein Block. Tippe ihn an, um ihn zu entfernen.',1700);return}if(q.lock)return}
+  if(w*h===1){if(!ids.size)return;const r=G.rects.get([...ids][0]);removeRect(r.id);if(r.valid)R3.puff(r);G.undo.push({add:[],del:[[r.x,r.y,r.w,r.h]]});PixakuKlang.weg();changed();return}
   const del=[...ids].map(id=>{const r=G.rects.get(id);removeRect(id);return[r.x,r.y,r.w,r.h]}),r=addRect(x,y,w,h,0);
   G.undo.push({add:[[x,y,w,h]],del});if(G.undo.length>300)G.undo.shift();
-  if(r.valid){sfx.ok(w*h);buzz(8);R3.burst(r)}else if(r.wrong){sfx.bad();buzz(24)}else sfx.tick();
+  if(r.valid){PixakuKlang.richtig({flaeche:w*h,x:(x+w/2)/G.W*2-1});buzz(8);R3.burst(r)}else if(r.wrong){PixakuKlang.falsch();buzz(24)}else PixakuKlang.offen(w*h);
   if(!r.valid&&G.meta.rule==='strikes'){G.strikes=(G.strikes||0)+1;if(G.strikes>=3){G.strikes=0;clearBoard();toast('Dritter Fehler. Das Brett ist geleert.',2800);return}toast(`Fehler ${G.strikes} von 3`,1500)}
   changed();
 }
 function undo(){if(!G||G.won)return;if(G.meta.rule==='nohelp'){toast('Heute ohne Tipp und ohne Zurück.',1800);return}if(TUT&&TUT.step<4){toast('Gleich. Erst die markierte Stelle.',1500);return}const u=G.undo.pop();if(!u){toast('Nichts zum Zurücknehmen.',1200);return}
   for(const[x,y,w,h]of u.add){const r=G.rects.get(G.cellR[y*G.W+x]);if(r&&!r.lock&&r.x===x&&r.y===y&&r.w===w&&r.h===h)removeRect(r.id)}
   for(const[x,y,w,h]of u.del)if(free(x,y,w,h))addRect(x,y,w,h,0,true);
-  sfx.pop();changed()}
+  PixakuKlang.weg();changed()}
 function hint(){if(!G||G.won)return;if(G.meta.rule==='nohelp'){toast('Heute ohne Tipp und ohne Zurück.',1800);return}if(TUT&&TUT.step<4){toast('Gleich. Erst die markierte Stelle.',1500);return}if(!A&&G.meta.diff==='master'){toast('Im Meister-Modus gibt es keine Tipps.');return}
   const off=[...G.rects.values()].filter(r=>!r.lock&&(r.wrong||(r.valid&&!r.exact)));
-  if(off.length){off.forEach(r=>removeRect(r.id));G.hints++;G.undo.length=0;if(A)A.time=Math.max(1,A.time-8);sfx.pop();toast(off.length===1?'Ein Block lag falsch und ist wieder frei.':`${off.length} Blöcke lagen falsch und sind wieder frei.`,2600);changed();return}
+  if(off.length){off.forEach(r=>removeRect(r.id));G.hints++;G.undo.length=0;if(A)A.time=Math.max(1,A.time-8);PixakuKlang.weg();toast(off.length===1?'Ein Block lag falsch und ist wieder frei.':`${off.length} Blöcke lagen falsch und sind wieder frei.`,2600);changed();return}
   const mx=(cw/2-V.ox)/V.s,my=((INS.top+ch-INS.bot)/2-V.oy)/V.s;let best=null,bd=1e18;
   for(const r of G.puz.rects){if(r.w*r.h===1)continue;const p=G.rects.get(G.cellR[r.cy*G.W+r.cx]);if(p&&p.valid&&p.x===r.x&&p.y===r.y&&p.w===r.w&&p.h===r.h)continue;
     const d=Math.hypot(r.x+r.w/2-mx,r.y+r.h/2-my);if(d<bd){bd=d;best=r}}
   if(!best)return;
   for(let b=best.y;b<best.y+best.h;b++)for(let a=best.x;a<best.x+best.w;a++){const id=G.cellR[b*G.W+a];if(id>=0)removeRect(id)}
-  R3.burst(addRect(best.x,best.y,best.w,best.h,1));G.hints++;G.undo.length=0;if(A)A.time=Math.max(1,A.time-8);sfx.ok(best.w*best.h);
+  R3.burst(addRect(best.x,best.y,best.w,best.h,1));G.hints++;G.undo.length=0;if(A)A.time=Math.max(1,A.time-8);PixakuKlang.tipp(best.w*best.h);
   const sx=V.ox+(best.x+best.w/2)*V.s,sy=V.oy+(best.y+best.h/2)*V.s;
   if(sx<20||sx>cw-20||sy<INS.top+10||sy>ch-INS.bot-10)tweenTo({s:V.s,ox:V.ox+cw/2-sx,oy:V.oy+(INS.top+ch-INS.bot)/2-sy});
   changed()}
