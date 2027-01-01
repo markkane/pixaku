@@ -13,7 +13,7 @@ Alle vier Spiele laufen durch denselben Bau. Was eine App ausmacht, liegt in `ga
 
 - `python3 tools/build_app.py <kennung>` baut die Webseite der App, `python3 tests/e2e/app.py <kennung>` prüft sie ohne Netz.
 - `python3 tools/store_bilder.py <kennung>` macht die Bildschirmfotos für beide Stores nach `games/<kennung>/app/szenen.json`.
-- `python3 tools/build_probe.py` baut eine Testseite, auf der alle vier Einzelspiele im Browser laufen.
+- `python3 tools/build_sammlung.py probe` baut die Testseite für Claude, `… web` die neue Spielesammlung als Web-App. Beide zeigen vier Kacheln, dahinter läuft jedes Spiel als eigene App. Zurück führt nur der Knopf im Hauptmenü. `tools/release.sh` legt die Web-Fassung unter `/neu/` neben die bisherige Sammlung, beide benutzen dieselben Spielstände.
 - `app/android.sh <kennung> <test|store>` baut Android, `app/ios.sh <kennung> <test|store|hochladen>` baut iOS.
 - GitHub baut und prüft bei jeder Änderung an den Apps (`android.yml`, `ios.yml`).
 - `einreichen.yml` startet man von Hand. Es unterschreibt und lädt bei Apple gleich hoch.
