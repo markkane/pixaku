@@ -281,7 +281,7 @@ function pixakuWerk(ac) {
 
   /* Ein Ereignis der Musik spielen */
   const SEITE = { zupf: .45, glocke: -.5, lied: .08, zweit: -.15 }
-  const PEGEL = { glas: .05, weit: .05, warm: .038, chor: .036 }
+  const PEGEL = { glas: .032, weit: .032, warm: .026, chor: .024 }
   function note(B, m, e, t, schlag, zufall) {
     const l = e.l * schlag
     sammeln = B.quellen
@@ -289,15 +289,36 @@ function pixakuWerk(ac) {
     else if (e.r === 'bass') INSTR.bass(e.n, t, l, e.v * .12, B.ort)
     else {
       const leise = e.r === 'zupf' || e.r === 'glocke', name = e.r === 'glocke' ? 'glocke' : m[e.r]
-      INSTR[name](e.n, t, l, e.v * (leise ? .15 : .25) * (name === 'hauch' ? .8 : 1), B.ort, SEITE[e.r] * (leise ? zufall() * 2 - 1 : 1))
+      INSTR[name](e.n, t, l, e.v * (leise ? .19 : .33) * (name === 'hauch' ? .8 : 1), B.ort, SEITE[e.r] * (leise ? zufall() * 2 - 1 : 1))
     }
     sammeln = null
   }
 
   /* ---------- Steine ----------
      Der Ton des Themas, gefärbt nach der Größe: kleine Steine klingen hell und kurz, große bekommen Körper und Tiefe. */
+  let fxZiel = fx
+  const steine = []
+  /* Jeder Stein hat eine eigene Blende. Nach zwei bis drei neuen Steinen klingt der älteste zügig aus: das bleibt auch bei schnellem Spiel klar und spart Stimmen. */
+  function mitBlende(t, fn) {
+    const g = knoten(1), quellen = new Set()
+    g.connect(fx)
+    fxZiel = g
+    sammeln = quellen
+    try {
+      fn()
+    } finally {
+      fxZiel = fx
+      sammeln = null
+    }
+    steine.push({ g, quellen, t })
+    while (steine.length > 3 || (steine.length > 2 && t - steine[0].t < .9)) {
+      const alt = steine.shift()
+      alt.g.gain.setTargetAtTime(0, t, .08)
+      for (const q of alt.quellen) q.stop(t + .7)
+    }
+  }
   function stein(n, t, groesse, v, x = 0, o = {}) {
-    const g = Math.max(0, Math.min(1, Math.log2(Math.max(1, groesse)) / 5)), f = pixakuHz(n), z = stelle(fx, x), hoch = Math.pow(Math.min(1, 800 / f), .6)
+    const g = Math.max(0, Math.min(1, Math.log2(Math.max(1, groesse)) / 5)), f = pixakuHz(n), z = stelle(fxZiel, x), hoch = Math.pow(Math.min(1, 800 / f), .6)
     /* Zwei kaum verstimmte Grundtöne schweben langsam wie ein angeriebenes Glas */
     ton(f, t, 1.5 + g * 1.3, v * .34, z, { a: .003 })
     ton(f, t, 1.2 + g, v * .16, z, { a: .006, cent: 4 })
@@ -309,21 +330,22 @@ function pixakuWerk(ac) {
     if (!o.ohne) hauch(1500 - g * 800, t, .03 + g * .03, v * .06, z, { q: .7, a: .001 })
   }
   const kelch = (n, t, v, x = 0, d = 1.6) => {
-    const f = pixakuHz(n), z = stelle(fx, x)
+    const f = pixakuHz(n), z = stelle(fxZiel, x)
     ton(f, t, d, v * .4, z, { a: .006 })
-    ton(f * 2.756, t, .3, v * .05 * Math.min(1, 700 / f), z)
+    if (v > .18) ton(f * 2.756, t, .3, v * .05 * Math.min(1, 700 / f), z)
   }
 
   const EFFEKT = {
     /* s: Schritt der Serie, m: Stimmung, klassen: laufende Harmonie als Tonklassen, zwei: Startzeit */
-    richtig(t, { s, m, klassen, groesse, x }) {
+    richtig(t, o) { mitBlende(t, () => EFFEKT.schritt(t, o)) },
+    schritt(t, { s, m, klassen, groesse, x }) {
       const n = pixakuTon(m, s.i), mit = pixakuMitklang(m, n, klassen, 4), k = s.kraft
       stein(n, t, groesse, .5 + k * .1 - Math.max(0, s.i - 6) * .025, x)
       /* Erst ein Ton, dann eine zweite Stimme, dann Akkord und Glanz darüber */
       const voll = Math.min(4, (s.anzahl > 4 ? 1 : 0) + (k > .25 ? 1 : 0) + (k > .5 ? 1 : 0) + (s.takt ? 1 : 0) + (s.letzter && s.anzahl > 3 ? 1 : 0))
       mit.slice(0, voll).forEach((a, i) => kelch(a, t + .012 + i * .014, .25 - i * .035, (i % 2 ? .5 : -.5) * .8, 1.4))
       if (k > .38 || s.durchgang) kelch(n + 12 > 91 ? n : n + 12, t + .03, .085, -x, .9)
-      if ((s.letzter && s.anzahl > 4) || (k > .6 && s.k === 0)) INSTR.bass(pixakuBass(klassen[0]), t, 1, .2, fx)
+      if ((s.letzter && s.anzahl > 4) || (k > .6 && s.k === 0)) INSTR.bass(pixakuBass(klassen[0]), t, 1, .2, fxZiel)
       /* Im Rhythmus: Echo auf halbem und ganzem Schlag des Spielers */
       if (s.takt) {
         const h = s.takt > .55 ? s.takt / 2 : s.takt
@@ -379,10 +401,11 @@ function pixakuWerk(ac) {
       const Z = pixakuSieg(felder), ab = .16, D = Math.max(.6, dauer - .35), schritt = (D - ab) / (Z.length - 1 || 1), stufen = [3, 4], N = Z.length
       Z.forEach((i, k) => {
         const u = k / (N - 1), tt = t + ab + schritt * k, n = pixakuTon(m, i), ende = k === N - 1, klassen = pixakuAkkord(m, ende ? 0 : stufen[u < .5 ? 0 : 1])
-        stein(n, tt, ende ? 20 : 3, ende ? .5 : .36, u * 1.2 - .6, { ohne: !ende })
+        if (ende) stein(n, tt, 20, .5, .6)
+        else kelch(n, tt, .42, u * 1.2 - .6, 1.3)
         pixakuMitklang(m, n, klassen, ende ? 4 : N > 5 ? 2 : 1).forEach((a, j) => kelch(a, tt + j * .016, ende ? .24 : .14, j % 2 ? .6 : -.6, ende ? 2.6 : 1))
         if (ende) {
-          INSTR.bass(pixakuBass(klassen[0]), tt, 2, .3, fx);
+          INSTR.bass(pixakuBass(klassen[0]), tt, 2, .2, fx);
           [5, 7, 8, 10].forEach((g, j) => kelch(pixakuTon(m, g), tt + .12 + j * .1, .1, j * .4 - .6, 2))
         }
       })
@@ -429,7 +452,7 @@ const PixakuKlang = (() => {
     const v = pixakuKlangWahl(), t = AC.currentTime
     W.haupt.gain.setTargetAtTime(S.sound ? 1 : 0, t, .03)
     W.fx.gain.setTargetAtTime(kurve(v.fx, 1.18), t, weich)
-    W.mus.gain.setTargetAtTime(kurve(v.mus, 2.1), t, weich)
+    W.mus.gain.setTargetAtTime(kurve(v.mus, 2.2), t, weich)
   }
   /* Ohne Berührung gibt der Browser keinen Ton frei, vorher wird auch nichts gebaut */
   function bereit() {
@@ -440,7 +463,7 @@ const PixakuKlang = (() => {
         W = pixakuWerk(AC)
         const v = pixakuKlangWahl()
         W.fx.gain.value = kurve(v.fx, 1.18)
-        W.mus.gain.value = kurve(v.mus, 2.1)
+        W.mus.gain.value = kurve(v.mus, 2.2)
         W.haupt.gain.value = 1
       }
       if (AC.state !== 'running') AC.resume().catch(() => {})

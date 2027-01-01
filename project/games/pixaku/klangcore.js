@@ -195,12 +195,13 @@ function pixakuAbschnitt(id, saat, nr, ort = 'menue') {
   else if (z() < .35) plan[7] = plan[7] === 4 || m.leiter !== 'dur' ? plan[7] : 4
   const akk = plan.map(s => pixakuAkkord(m, s)), takte = art === 'ausklang' ? 6 : 8
 
-  /* Fläche und Bass */
+  /* Fläche und Bass. In manchen Abschnitten atmet die Fläche: sie klingt an und gibt dann den Raum für die Melodie frei. */
+  const atmet = art === 'zitat' || art === 'ausklang' || (art !== 'weite' && z() < .5) ? .55 : 1
   for (let b = 0; b < takte;) {
     let e = b + 1
     while (e < takte && plan[e] === plan[b]) e++
     const L = (e - b) * B, leise = art === 'weite' ? .8 : art === 'hoehe' ? 1 : .9
-    for (const n of pixakuFlaeche(akk[b])) dazu(b * B, 'pad', n, L, leise * .5)
+    for (const n of pixakuFlaeche(akk[b])) dazu(b * B, 'pad', n, Math.max(B * .9, L * atmet), leise * .5)
     if (!(art === 'weite' && b < 4) && !(art === 'auftakt' && b < 2)) {
       dazu(b * B, 'bass', pixakuBass(akk[b][0]), Math.min(L, B * 1.6), .6)
       if (L > B && z() < .5) dazu(b * B + B + (z() < .5 ? B - 1 : 0), 'bass', pixakuBass(akk[b][z() < .6 && akk[b][2] !== undefined ? 2 : 0]), B * .9, .36)
