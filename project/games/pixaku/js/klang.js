@@ -385,6 +385,23 @@ function pixakuWerk(ac) {
       ton(pixakuHz(pixakuTon(m, 5)), t, .09, .085, fx, { a: .003 })
       hauch(1300, t, .018, .028, fx, { a: .001 })
     },
+    /* Druckgefühl der App: Der Finger setzt auf einer Scheibe auf. Satter, gedämpfter Körper mit kurzem Glasanschlag.
+       i: Stufe der Leiter, groesse 0 (kleiner Knopf) bis 1 (große Scheibe), v: Stärke */
+    druckAb(t, { m, i = 2, groesse = .4, v = 1 }) {
+      const f = pixakuHz(pixakuTon(m, i)), tief = f / (groesse > .6 ? 4 : 2)
+      ton(tief, t, .11 + groesse * .12, v * (.24 + groesse * .12), fx, { a: .002, nach: tief * .82, weg: .08 })
+      ton(f, t, .07, v * .10, fx, { a: .002 })
+      ton(f * 2.756, t, .03, v * .05 * Math.min(1, 800 / f), fx, { a: .001 })
+      hauch(1900 - groesse * 900, t, .022 + groesse * .02, v * .11, fx, { q: .8, a: .001 })
+    },
+    /* Losgelassen: Das Glas ist frei und klingt hell nach. Große Scheiben öffnen sich zum Zweiklang. */
+    druckAuf(t, { m, i = 2, groesse = .4, v = 1 }) {
+      const n = pixakuTon(m, i), hoch = n + 12 > 88 ? n : n + 12
+      kelch(hoch, t, v * (.17 + groesse * .05), 0, .7 + groesse * .8)
+      ton(pixakuHz(hoch) * 2.756, t, .09, v * .022 * Math.min(1, 900 / pixakuHz(hoch)), fx)
+      if (groesse > .3) pixakuMitklang(m, hoch, pixakuAkkord(m, 0), groesse > .6 ? 3 : 1).forEach((a, k) => kelch(a, t + .035 + k * .03, v * .075, k % 2 ? .5 : -.5, 1 + groesse))
+      hauch(2600, t, .03, v * .03, fx, { q: .7, a: .002 })
+    },
     tipp(t, { m, groesse }) {
       hauch(900, t, .5, .03, fx, { a: .2, nach: 2600, q: 1.2 });
       [3, 5, 7].forEach((i, k) => kelch(pixakuTon(m, i), t + k * .075, .2, k * .4 - .4, 1.2))
@@ -594,8 +611,11 @@ const PixakuKlang = (() => {
   addEventListener('pagehide', schlafen)
   addEventListener('pageshow', e => e.persisted && aufwachen())
 
+  /* Zeitpunkt des letzten Druckklangs. Kurz danach schweigt der kleine Knopfton, sonst klingt jeder Druck doppelt. */
+  let druckZeit = -1e9
   function effekt(name, o = {}) {
-    if (!hier() || !bereit()) return
+    if (!hier() || !bereit()) return false
+    if (name === 'knopf' && performance.now() - druckZeit < 320) return false
     /* Direkt nach dem Wecken steht die Uhr noch: ein Hauch Vorlauf verhindert abgeschnittene Einsätze */
     const t = AC.currentTime + .004 + (o.spaeter || 0), m = lauf ? lauf.m : pixakuStimmung(stimmungJetzt())
     try {
@@ -603,6 +623,7 @@ const PixakuKlang = (() => {
     } catch (e) {
       console.error('Klang', name, e)
     }
+    return true
   }
 
   /* Die Pieptöne des Rahmens (Knöpfe, Countdown, Feuerwerk) klingen in Pixaku auch nach Glas. In allen anderen Spielen bleiben sie, wie sie sind. */
@@ -663,6 +684,11 @@ const PixakuKlang = (() => {
     erfolg: () => effekt('erfolg'),
     bonus: () => effekt('bonus', { spaeter: .5 }),
     knopf: () => effekt('knopf'),
+    /* phase: 'ab' oder 'auf', o: { i, groesse, v } wie oben bei druckAb. Das Loslassen gilt als Berührung und weckt den Ton. */
+    druck(phase, o) {
+      if (phase === 'auf') wecken()
+      if (effekt(phase === 'ab' ? 'druckAb' : 'druckAuf', o)) druckZeit = performance.now()
+    },
     /* ort: 'menue', 'spiel' oder null (still). stimmung wie in js/himmel.js, im Menü 'glas' */
     musik, nachziehen,
     zeilen() {

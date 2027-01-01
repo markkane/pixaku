@@ -54,7 +54,7 @@ function openSetup(fresh){
     s.querySelector('#pvName').textContent=motifName();s.querySelector('#pvInfo').textContent=`${img.W} × ${img.H} Felder, ${img.colors.length} Farben`;
     const mx=Math.max(img.W,img.H);s.querySelector('#sizeOut').textContent=(fx?'fest ':'')+`${img.W} × ${img.H}, ${mx<=8?'Häppchen':mx<=16?'Klassiker':mx<=32?'Großformat':mx<=64?'Wandbild':'Monument'}`;
     const pl=pals.scrollLeft;pals.innerHTML='';RAMPS.forEach(r=>{const cols=(r.ramp||base.colors.slice().sort((a,b)=>lumOf(a)-lumOf(b)).filter((c,i,l)=>l.length<=8||i%Math.ceil(l.length/8)===0)),n=cols.length,b=document.createElement('button'),wi=r.lock?WORLDS.findIndex(w=>w.id===r.lock):-1,lk=wi>=0&&!worldDone(wi);b.className='pal'+(r.id===cfg.pal?' sel':'')+(lk?' lk':'');
-      b.innerHTML=`<i style="background:linear-gradient(90deg,${cols.map((c,i)=>`${c} ${i/n*100}% ${(i+1)/n*100}%`).join(',')})"></i>${lk?'Welt '+(wi+1):r.name}`;b.onclick=()=>{if(lk){toast(`„${r.name}“ gibt es als Belohnung für Welt ${wi+1} der Kampagne.`,2800);return}cfg.pal=r.id;sync()};pals.append(b)});
+      b.innerHTML=`<i style="background:linear-gradient(90deg,${cols.map((c,i)=>`${c} ${i/n*100}% ${(i+1)/n*100}%`).join(',')})"></i>${lk?'Welt '+(wi+1):r.name}`;b.onclick=()=>{if(lk){toast(`„${r.name}“ gibt es als Belohnung, wenn alle Fenster in „${WORLDS[wi].name}“ leuchten.`,2800);return}cfg.pal=r.id;sync()};pals.append(b)});
     pals.scrollLeft=pl;strips.forEach(u=>u());store.set('cfg',cfg)};
   mo.onclick=e=>{const b=e.target.closest('[data-m]');if(b){cfg.motif=b.dataset.m;sync()}};
   s.querySelector('#diffs').onclick=e=>{const b=e.target.closest('[data-d]');if(b){cfg.diff=b.dataset.d;sync()}};

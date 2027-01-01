@@ -210,6 +210,8 @@ const PixakuHimmel = (() => {
 
   return {
     zeige, weiter,
+    /* Gerüst für andere Zeichenflächen, die eine Szene malen wollen (Startseite der App) */
+    glsl: { kopf: KOPF, fuss: FUSS, },
     get aktuell() { return wunsch },
     get stufe() { return stufe },
     get bereit() { return !!lauf },
