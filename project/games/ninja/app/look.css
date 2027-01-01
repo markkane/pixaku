@@ -110,7 +110,7 @@
 #ninjaApp #ninjaPlay.druck,#ninjaApp #ninjaBahnen .gbtn.druck,#ninjaApp #ninjaLookBtn.druck{translate:none;scale:none;box-shadow:none!important;background-image:none!important}
 #ninjaApp .ib{border-radius:0}
 #ninjaApp .ib.druck,#ninjaApp #ninjaShopBtn.druck{scale:.9;background-color:#6b56d8;box-shadow:inset 0 5px 0 rgba(6,3,28,.5)!important}
-#ninjaApp .opt.druck,#ninjaApp summary.druck{translate:5px 2px;scale:none;box-shadow:-9px 0 0 var(--gold)!important;background-image:linear-gradient(90deg,rgba(124,102,240,.75),rgba(107,86,216,.12))!important}
+#ninjaApp .opt.druck,#ninjaApp summary.druck{translate:5px 2px;scale:none;box-shadow:-7px 0 0 #7361dd,-12px 0 0 var(--gold)!important;background-image:linear-gradient(90deg,rgba(124,102,240,.75),rgba(107,86,216,.12))!important}
 #ninjaApp .opt{transition:translate .26s var(--feder)}
 #ninjaApp .opt.druck .tg{scale:.9}
 #ninjaApp .tg{transition:background .15s,scale .26s var(--feder)}

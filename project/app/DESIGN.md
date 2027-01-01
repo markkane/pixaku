@@ -35,7 +35,10 @@ Eine schwebende Insel aus gefasten Würfeln zeigt die aktuelle Welt. Ihr Weg hat
 - **Form:** Klötze mit sichtbarer Fase, Seitenfläche und Schlagschatten. Rundungen nur an der Kugel.
 - **Schrift:** Grandstander 800, freundlich und schwer.
 - **Farben:** Himmel und Klötze wechseln mit der Welt. Fest sind Pias Pink `#ff4f8b`, Kronengold `#ffd84d`, Tinte `#2a1746` und Papier `#fff7e6`.
-- **Bewegung:** Tafeln werden wie ein Klotz aufgesetzt, mit einem kurzen Nachfedern.
+- **Bewegung:** Tafeln springen als Klotz aus dem Knopf, der sie gerufen hat. Vor Level und Reise wächst aus dem gedrückten Klotz eine Wand aus Klötzen und sackt dahinter wieder weg.
+- **Drücken:** Der Klotz fährt fast ganz in den Boden, seine Seitenfläche verschwindet, die Fasen tauschen hell und dunkel. Die Insel sackt ab und kippt zur gedrückten Seite, die Brocken darunter fallen ein Stück. Pia schaut zum Finger. Am Startknopf und auf der Insel selbst duckt sie sich und springt beim Loslassen.
+- **Klang:** hohler Klotz beim Auflegen, Plopp beim Loslassen, beides über den Regler für Geräusche.
+- **Ruhe:** Die Insel schwebt, Brocken treiben, Wolken ziehen, Pia sieht sich um und hüpft ab und zu.
 
 ## Cosmodoku: die Fallakte
 
