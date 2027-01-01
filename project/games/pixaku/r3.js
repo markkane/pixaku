@@ -208,7 +208,7 @@ const R3_FLOOR_F = `
     vec2 p = vP, scr = gl_FragCoord.xy / uRes;
     vec2 far = abs(p - uWH * .5) - uWH * .5;
     float o = max(far.x, far.y);
-    vec3 c;
+    vec3 c; float deck = 1.;
     if (o < 0.) {
       vec2 m = (p + ${GLAS_PAD}.) / uMap, one = 1. / uMap;
       vec3 soft = texture2D(uSoft, m).rgb, hue = texture2D(uSharp, m - vec2(.34, .40) * one).rgb;
@@ -242,32 +242,30 @@ const R3_FLOOR_F = `
         c += spill * (.5 * smoothstep(.75, 0., u));
       }
       if (ro > -uPx) {
-        /* Raum dahinter, vom Bild beleuchtet */
+        /* Dahinter liegt die Hintergrundszene: Das Bild wirft farbiges Licht darauf, der Rahmen einen weichen Schatten. Farbe ist schon mit der Deckung malgenommen. */
         vec2 h = clamp((p / uWH + ${GLAS_REACH}) / ${1 + GLAS_REACH * 2}, 0., 1.), e = min(h, 1. - h);
-        vec3 bg = mix(vec3(.020, .032, .052), vec3(.040, .066, .092), scr.y);
-        bg += texture2D(uHalo, h).rgb * smoothstep(0., .22, min(e.x, e.y)) * (.95 + .75 * uGlow);
-        bg *= 1. - .35 * dot(scr - .5, scr - .5);
-        float sh = max(box(p - vec2(.6, 1.6) * uLip - uWH * .5, uWH * .5 + uLip, uLip), 0.) / uLip;
-        bg *= 1. - .55 / (1. + sh * sh * .35);
-        c = mix(c, bg, smoothstep(-uPx, uPx, ro));
+        vec3 licht = texture2D(uHalo, h).rgb * smoothstep(0., .22, min(e.x, e.y)) * (.5 + .6 * uGlow);
+        float sh = max(box(p - vec2(.6, 1.6) * uLip - uWH * .5, uWH * .5 + uLip, uLip), 0.) / uLip, dicht = .72 / (1. + sh * sh * .12), rand = smoothstep(-uPx, uPx, ro);
+        c = mix(c, licht * (1. - dicht), rand);
+        deck = mix(1., dicht, rand);
       }
     }
     if (uRip.w > 0. && o < uLip) { float dd = distance(p, vec2(uRip.x, -uRip.y)) - uRip.z * 11.; float c0 = dd + uRip.z * 11.; c += uRipC * uRip.w * (exp(-dd * dd * 1.4) * .5 + exp(-c0 * c0 * .12) * .35); }
     /* feines Korn gegen Farbstufen */
-    c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 170.;
-    gl_FragColor = vec4(c, 1.);
+    c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 170. * deck;
+    gl_FragColor = vec4(c, deck);
   }`
 
 function init3D() {
   const T = THREE
   let r
   try {
-    r = new T.WebGLRenderer({ canvas: $('#gl'), alpha: false, antialias: true, powerPreference: 'high-performance' })
+    r = new T.WebGLRenderer({ canvas: $('#gl'), alpha: true, antialias: true, powerPreference: 'high-performance' })
   } catch (e) {
     R3.failed = true
     throw e
   }
-  r.setClearColor(0x06090f, 1)
+  r.setClearColor(0x000000, 0)
   R3.r = r
   R3.scene = new T.Scene()
   R3.cam = new T.PerspectiveCamera(26, 1, .1, 4000)
