@@ -52,7 +52,8 @@ async def main():
       check(f'{len(ks)} Knöpfe der Startseite reagieren auf den Finger', len(ks) > 3 and not starr, starr)
       check('Abgebrochene Berührungen lösen nichts aus', await pg.evaluate("!sheetOpen && $('#home').classList.contains('on')"))
 
-      # Halten, loslassen, danach erst die Aktion
+      # Halten, loslassen, danach erst die Aktion. Das angetippte Kind des Knopfs bleibt das Ziel.
+      await pg.evaluate("$('#bSet').addEventListener('click', e => window.ZIEL = e.target.nodeName.toLowerCase())")
       x, y = await pg.evaluate("(() => { const r = $('#bSet').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })()")
       await pg.evaluate("window.T = []; for (const a of ['pointerup']) addEventListener(a, () => T.push(performance.now()), true); { const o = openSheet; window.openSheetT = new MutationObserver(() => T.push(performance.now())); openSheetT.observe($('#sheet'), { attributes: true, attributeFilter: ['class'] }) }")
       await finger('touchStart', x, y)
@@ -62,6 +63,7 @@ async def main():
       await pg.wait_for_timeout(450)
       t = await pg.evaluate("[sheetOpen, T[1] - T[0]]")
       check('Die Aktion folgt kurz nach dem Loslassen', t[0] and 100 <= t[1] < 320, t)
+      check('Der Klick trifft das angetippte Kind', await pg.evaluate('ZIEL') != 'button', await pg.evaluate('ZIEL'))
       await pg.evaluate("openSheetT.disconnect(); closeSheet()")
       await pg.wait_for_timeout(350)
 

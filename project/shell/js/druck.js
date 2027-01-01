@@ -39,13 +39,15 @@ const Druck = (() => {
   /* Wartende Aktion ausführen. Steht der Knopf inzwischen nicht mehr da, verfällt sie. */
   const fertig = () => {
     if (!offen) return
-    const { el, uhr, } = offen
+    const { el, ziel, x, y, uhr, } = offen
     clearTimeout(uhr)
     offen = null
     if (!el.isConnected || el.disabled) return
     echt = true
     try {
-      el.click()
+      /* Das angetippte Kind bleibt das Ziel, manche Knöpfe unterscheiden Bild und Schrift */
+      const auf = ziel.isConnected && el.contains(ziel) ? ziel : el
+      auf.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: x, clientY: y, }))
     } finally {
       echt = false
     }
@@ -103,7 +105,7 @@ const Druck = (() => {
     e.preventDefault()
     e.stopImmediatePropagation()
     fertig()
-    offen = { el, uhr: setTimeout(fertig, frist), }
+    offen = { el, ziel: e.target, x: e.clientX, y: e.clientY, uhr: setTimeout(fertig, frist), }
   }, true)
 
   return {
