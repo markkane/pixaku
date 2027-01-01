@@ -76,9 +76,13 @@ async function cosmodokuArtRaster(id,k){const key=id+'|'+k.toFixed(3),da=cosmodo
     return aus})();
   cosmodokuArtCache.set(key,R);while(cosmodokuArtCache.size>3)cosmodokuArtCache.delete(cosmodokuArtCache.keys().next().value);
   return R}
+/* Wie schwer tut sich das Gerät? 0 volle Schärfe mit 30 Bildern je Sekunde, 1 einfache Auflösung, 2 dazu nur 12 Bilder, 3 das Bild ruht.
+   Gilt für alle Szenen, bis die App neu startet. Kommen Bilder wiederholt deutlich zu spät, geht es eine Stufe weiter. */
+let cosmodokuArtStufe=0
+const COSMODOKU_ART_TAKT=[31,31,80,80]
 function cosmodokuArtPlay(cv,id,alive,o={}){const A=COSMODOKU_ART[id];if(!A)return false;const c0=cv.getContext('2d');if(c0)c0.clearRect(0,0,cv.width,cv.height);
-  const fy=o.fy==null?.5:o.fy,cam=!!o.cam&&!reduce,cw=cv.clientWidth||cv.width,ch=cv.clientHeight||cv.height,d=Math.min(2,devicePixelRatio||1),Z=cam?1.12:1,s=Math.max(cw/A.w,ch/A.h);
-  cosmodokuArtRaster(id,s*Z*d).then(R=>{if(!alive())return;
+  const fy=o.fy==null?.5:o.fy,cam=!!o.cam&&!reduce,cw=cv.clientWidth||cv.width,ch=cv.clientHeight||cv.height,dicht=()=>cosmodokuArtStufe?1:Math.min(2,devicePixelRatio||1),Z=cam?1.12:1,s=Math.max(cw/A.w,ch/A.h);
+  let d=dicht();cosmodokuArtRaster(id,s*Z*d).then(R=>{if(!alive())return;
     cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);const c=cv.getContext('2d');
     /* Kamera: phi läuft gleichmäßig, die Lage pendelt weich zwischen links und rechts. Wer zieht, schiebt die Kamera selbst. */
     let bild=0,phi=Math.acos(1-2*(o.fx==null?.5:o.fx)),held=null,last=-1e9,prev=performance.now(),sicht=true;const t0=prev,pan=()=>.5-.5*Math.cos(phi);
@@ -102,10 +106,16 @@ function cosmodokuArtPlay(cv,id,alive,o={}){const A=COSMODOKU_ART[id];if(!A)retu
       c.translate(-qx,-qy);c.drawImage(r.o,x,y,w,h);c.restore()};
     /* Himmel, Sterne und Galaxie ganz hinten ändern sich langsam. Sie kommen gemeinsam in einen Puffer, der nur jedes sechste Mal neu entsteht
        und dazwischen mit der Kamera verschoben wird. */
-    const M=12;let nf=0,fern=null,f0=null;while(nf<R.length&&R[nf].dep<=.2&&!COSMODOKU_ART_FREI[R[nf].tag])nf++;
+    const M=12;let nf=0,fern=null,f0=null,lahm=0,mittel=31;while(nf<R.length&&R[nf].dep<=.2&&!COSMODOKU_ART_FREI[R[nf].tag])nf++;
     if(nf>2&&!reduce){fern=document.createElement('canvas');fern.width=Math.ceil((cw+2*M)*d);fern.height=Math.ceil((ch+2*M)*d)}
     /* 30 Bilder je Sekunde reichen für langsame Bewegung und schonen den Akku */
-    (function f(now){if(!alive()){if(io)io.disconnect();return}if(now-last<31||!sicht){if(!sicht)prev=now;requestAnimationFrame(f);return}last=now;const t=(now-t0)/1000,dt=Math.min(.1,(now-prev)/1000);prev=now;
+    (function f(now){if(!alive()){if(io)io.disconnect();return}if(now-last<COSMODOKU_ART_TAKT[cosmodokuArtStufe]||!sicht){if(!sicht)prev=now;requestAnimationFrame(f);return}
+      const luecke=now-last;last=now;
+      /* Gleitendes Mittel der Abstände, weil jedes sechste Bild mehr Arbeit macht als die anderen */
+      if(luecke<4000){mittel+=(luecke-mittel)*.08;lahm++;
+        if(lahm>18&&mittel>COSMODOKU_ART_TAKT[cosmodokuArtStufe]*1.55&&!reduce&&cosmodokuArtStufe<3){cosmodokuArtStufe++;mittel=COSMODOKU_ART_TAKT[cosmodokuArtStufe];lahm=0;const neu=dicht();
+          if(neu!==d){d=neu;cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);if(fern){fern.width=Math.ceil((cw+2*M)*d);fern.height=Math.ceil((ch+2*M)*d);bild=0}}}}
+      const t=(now-t0)/1000,dt=Math.min(.1,(now-prev)/1000);prev=now;
       if(cam&&!held)phi+=dt*Math.PI*2/34;const z=cam?1+(Z-1)*(.5-.5*Math.cos(t*.16)):1,S=s*z,P=pan();
       c.setTransform(d,0,0,d,0,0);let i=0;
       if(fern){const r=R[0],[ox,oy]=lage(r,S,P);
@@ -114,7 +124,7 @@ function cosmodokuArtPlay(cv,id,alive,o={}){const A=COSMODOKU_ART[id];if(!A)retu
       else c.clearRect(0,0,cw,ch);
       for(;i<R.length;i++)male(c,R[i],t,S,P,0);
       c.globalAlpha=1;if(o.over){const ox=(cw-A.w*S)*(o.fx==null?.5:o.fx),oy=(ch-A.h*S)*fy;o.over(c,x=>ox+x*S,y=>oy+y*S,S,reduce?0:t)}
-      if(!reduce)requestAnimationFrame(f)})(t0)});
+      if(!reduce&&(cosmodokuArtStufe<3||held))requestAnimationFrame(f)})(t0)});
   return true}
 /* Ortsblatt: Illustration mit Kamerafahrt */
 function cosmodokuSceneArt(cv,id){const a=COSMODOKU_ART_OF[id];if(!a||!COSMODOKU_ART[a])return;cv.classList.add('cosmodokuArt');
